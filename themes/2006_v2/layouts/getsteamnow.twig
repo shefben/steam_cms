@@ -1,0 +1,43 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>{{ html_title() }}</title>
+<link href="styles_global.css" rel="stylesheet" type="text/css">
+<link href="styles_content.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+{{ header(true) }}
+<center>
+<div class="contentBG_2">
+<div class="headerBG_2">
+<div class="leftCol_6">
+<div class="leftCol_6_head"><h1 style="text-transform: uppercase;">Get Steam Now</h1></div>
+{{ content|raw }}
+</div>
+<div class="rightCol_2">
+<div class="rightCol_2_top_steam">&nbsp;</div>
+<div class="detail_install" onclick="location.href='download/SteamInstall.exe';" style="cursor:pointer;">
+<table border="0" cellpadding="0" cellspacing="0" width="227"><tr><td height="54" width="55">&nbsp;</td><td width="172"><span class="detail_install_Title">Free Download</span><br>Click here to install now!</td></tr></table>
+</div>
+<div class="rightCol_2_Hr"></div>
+<h1>SYSTEM REQUIREMENTS</h1>
+<div class="rightCol_2_Hr"></div>
+{{ system_requirements|raw }}
+<br>
+<h1>DEDICATED SERVER</h1>
+<div class="rightCol_2_Hr"></div>
+<p>If you want to run a game server on the Internet or a private LAN, get the necessary program files here. Servers are available for both Windows and Linux operating systems:</p>
+{% for link in download_links %}
+<a class="rightLink" href="{{ link.url }}"><img border="0" height="7" src="img/ico/ico_arrow_blue_wd.gif" width="22"> {{ link.label }}</a>
+{% endfor %}
+<div class="rightCol_2_Hr"></div>
+</div>
+<br clear="left">
+</div>
+<br clear="all">
+</div>
+{{ footer() }}
+</center>
+</body>
+</html>

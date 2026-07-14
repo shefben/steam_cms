@@ -221,7 +221,11 @@ function cms_get_support_page(string $theme): ?array
 function cms_get_download_page(string $theme): ?array
 {
     $db = cms_get_db();
-    $default = $theme === '2003_v2' ? '2003_v2_v2' : '2004_v3';
+    $default = match ($theme) {
+        '2003_v2' => '2003_v2_v2',
+        '2006_v2' => '2006_v2_v1',
+        default => '2004_v3',
+    };
     $ver = cms_get_setting('download_page_' . $theme, $default);
     try {
         $linkStmt = $db->prepare('SELECT category,label,url FROM download_links WHERE version=? ORDER BY ord,id');
@@ -254,11 +258,15 @@ function cms_get_download_page(string $theme): ?array
                 throw $e;
             }
         }
+        $contentStmt = $db->prepare('SELECT content FROM download_pages WHERE version=?');
+        $contentStmt->execute([$ver]);
+        $content = $contentStmt->fetchColumn();
         return [
             'version'    => $ver,
             'links'      => $links,
             'categories' => $categories,
             'system_requirements' => $sr,
+            'content' => $content === false ? '' : (string)$content,
         ];
     } catch (PDOException $e) {
         if ($e->getCode()==='42S02') return null;
@@ -1404,7 +1412,10 @@ function cms_render_header(string $theme, bool $with_buttons = true): string {
     }
     $out  = '<link href="' . $navbar_css . '" rel="stylesheet" type="text/css" id="navbar-css">';
     $out .= '<div style="min-width:850px;">';
-    $out .= '<div class="globalHeadBar_logo"><a href="'.$base.'/index.php"><img border="0" src="'.htmlspecialchars($logo).'" alt="[Valve]" height="54" width="152"></a></div>';
+    $logo_dimensions = $theme === '2006_v2'
+        ? ' height="38" width="165" style="height:38px;width:165px;"'
+        : ' height="54" width="152"';
+    $out .= '<div class="globalHeadBar_logo"><a href="'.$base.'/index.php"><img border="0" src="'.htmlspecialchars($logo).'" alt="[Valve]"'.$logo_dimensions.'></a></div>';
 
     $nav = $with_buttons ? cms_header_buttons_html($theme) : '';
     $out .= '<div class="globalHeadBar">'.$nav.'</div>';

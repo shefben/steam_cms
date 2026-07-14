@@ -43,12 +43,8 @@
 <body>
 
 <?php
-if (isset($_GET['i'])) {
-	$i = $_GET['i'];
-}
-if (isset($_GET['s'])) {
-	$s = $_GET['s'];
-}
+$i = $_GET['i'] ?? '';
+$s = $_GET['s'] ?? '';
 ?>
 
 <table bgcolor="black" width="100%" cellspacing="0">
@@ -75,7 +71,7 @@ if (isset($_GET['s'])) {
 </table>
 <br>
 <div style="max-width:720px;width:720px;text-align:left;">
-<b style="font-family:trebuchet ms bold; verdana, arial;font-size:16px;">THE CURRENT <a style="text-decoration:underline;" target="_new" href="/game_stats.html">MOST POPULAR</a> THIRD-PARTY GAMES ON STEAM:</b><br>
+<b style="font-family:trebuchet ms bold; verdana, arial;font-size:16px;">THE CURRENT <a style="text-decoration:underline;" target="_new" href="../?area=game_stats">MOST POPULAR</a> THIRD-PARTY GAMES ON STEAM:</b><br>
 </div>
 <?php
 require_once __DIR__.'/../cms/db.php';

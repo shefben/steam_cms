@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+- Split the 2006_v2 site into its archived standard-content and store-style Twig shells: Get Steam Now and News use the 2006 content treatment, while Forums and all tournament pages use the 710px store treatment. Rebuilt Search from `search_1_result.html` with archived form geometry, capsule images, Metascore, Type, and styled Price columns.
+- Added the archived 2006_v2 Get Steam body, requirements, and dedicated-server links to the fresh installer without a migration or runtime archive dependency.
+- Fixed repeated named PDO placeholders in the tournament calendar query so calendar, limited-license, and signup rendering can reach their theme layouts under native prepared statements.
+- Corrected the 2006_v2 shared header to use the archived Steam logo at its native 165×38 size with the navigation links alongside it instead of stacking beneath or vertically stretching the banner.
+- Added the archived 2006 Free Stuff storefront for 2006_v2 and 2007 variants, with database-driven Demos, Videos, and Game Mods tabs, HL1/HL2 mod type icons, archived latest-feature panels, and dated New Free Stuff links.
+- Rebuilt the 2006_v2 package detail page from archived `package_page.html`, restoring its dark package list, Metascore and price columns, and full-width package purchase panel.
+- Restored the archived 2006 price-state styling (`Third-party`, `In account`, and numeric prices) and Metascore column across the 2006_v2 All Games and search/browse result lists.
+- Rebuilt the 2006_v2 Browse Games page from archived `browser.html`, restoring its `contentBG_2` two-column layout, category and price tiles, genre links, and developer column.
+- Restored the archived dark 2006_v2 search form layout and made a fresh `?area=search` request render no game results until a search criterion is supplied.
+- Restored the dark 2006_v2 storefront from archived 2006 store pages, including the archived global, capsule, and content styles for dynamic game, demo, preload, metascore, browse, search, package, media, index, and all-games layouts.
+- Storefront controllers now resolve 2006_v2 layouts from the storefront subdirectory, preventing fallback to the empty generic 2004 layout.
+- 2006_v2 storefront pages now use the CMS-managed `header()` and `footer()` templates; archived store assets are installed by `tools/move_assets.py` without staging binaries.
 - Optimized admin dashboard by caching global stats and form counts with CacheManager to reduce database load.
 - Resolved N+1 query issue in sidebar management by using eager-loading with IN clauses.
 - Implemented efficient LIMIT/OFFSET pagination for bug reports, cafe signups, and storefront games admin pages.

@@ -22,6 +22,18 @@ $s          = $_GET['s'] ?? '';
 $i          = $_GET['i'] ?? '';
 $a          = $_GET['a'] ?? '';
 
+// Loading `?area=search` should show only the search form.  Treat a request
+// as a search/browse only when it includes one of the storefront's actual
+// criteria; routing and legacy language/session parameters do not qualify.
+$search_request_keys = ['term', 'type', 'category', 'developer', 'price', 'order', 'browse'];
+$has_search_request = false;
+foreach ($search_request_keys as $key) {
+  if (array_key_exists($key, $_GET)) {
+    $has_search_request = true;
+    break;
+  }
+}
+
 // Build canonical URL for links
 function build_url(array $params){
     $order = [
@@ -60,23 +72,59 @@ if($term !== ''){ $where[] = 'a.name LIKE ?'; $params[] = "%$term%"; }
 if($developer !== ''){ $where[] = 'a.developer=?'; $params[] = $developer; }
 if($category !== ''){ $where[] = 'a.appid IN (SELECT appid FROM app_categories WHERE category_id=?)'; $params[] = (int)$category; }
 if($price !== ''){
-    if(strpos($price,'-')!==false){ list($min,$max)=array_map('intval',explode('-', $price,2)); $where[]='a.price BETWEEN ? AND ?'; $params[]=$min/100; $params[]=$max/100; }
-    else { $where[]='a.price <= ?'; $params[]=(int)$price/100; }
+  if(strpos($price, ',') !== false){
+    [$min, $max] = array_map('floatval', explode(',', $price, 2));
+    $where[] = 'a.price BETWEEN ? AND ?';
+    $params[] = $min;
+    $params[] = $max;
+  } elseif(strpos($price,'-')!==false){
+    list($min,$max)=array_map('intval',explode('-', $price,2));
+    $where[]='a.price BETWEEN ? AND ?';
+    $params[]=$min/100;
+    $params[]=$max/100;
+  } else {
+    $where[]='a.price <= ?';
+    $params[]=(int)$price/100;
+  }
 }
 
-$sort_map = ['Name'=>'a.name','Developer'=>'a.developer','Price'=>'a.price','Metascore'=>'a.metacritic'];
+$sort_map = ['Name'=>'a.name','Developer'=>'a.developer','Price'=>'a.price','Metascore'=>'a.metacritic','Type'=>'is_mod'];
 $sort_col = $sort_map[$sort_by] ?? 'a.name';
 
-$sql = 'SELECT a.*, GROUP_CONCAT(sc.name ORDER BY sc.ord SEPARATOR ", ") as cats '
+$sql = 'SELECT a.*, GROUP_CONCAT(sc.name ORDER BY sc.ord SEPARATOR ", ") as cats, '
+   .'MAX(CASE WHEN ac.category_id IN (6, 7) THEN 1 ELSE 0 END) as is_mod '
       .'FROM store_apps a '
       .'LEFT JOIN app_categories ac ON a.appid=ac.appid '
       .'LEFT JOIN store_categories sc ON ac.category_id=sc.id';
 if($where) $sql .= ' WHERE '.implode(' AND ', $where);
 $sql .= ' GROUP BY a.appid ORDER BY '.$sort_col.' '.$sort_order;
 
-$stmt = $db->prepare($sql);
-$stmt->execute($params);
-$apps = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$apps = [];
+if ($has_search_request) {
+  $stmt = $db->prepare($sql);
+  $stmt->execute($params);
+ $apps = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+ $baseUrl = rtrim(cms_base_url(), '/') . '/';
+ foreach ($apps as &$app) {
+  $appid = (int)$app['appid'];
+  $candidates = [
+   ['file' => __DIR__ . "/../Images/gfx/apps/$appid/capsule_sm_120.jpg", 'url' => "Images/gfx/apps/$appid/capsule_sm_120.jpg"],
+   ['file' => __DIR__ . "/../Images/gfx/apps/$appid/capsule_sm.jpg", 'url' => "Images/gfx/apps/$appid/capsule_sm.jpg"],
+   ['file' => __DIR__ . "/../themes/2006_v2/storefront/images/gfx/apps/$appid/capsule_sm_120.jpg", 'url' => "themes/2006_v2/storefront/images/gfx/apps/$appid/capsule_sm_120.jpg"],
+   ['file' => __DIR__ . "/../themes/2006_v2/storefront/images/gfx/apps/$appid/capsule_sm.jpg", 'url' => "themes/2006_v2/storefront/images/gfx/apps/$appid/capsule_sm.jpg"],
+   ['file' => __DIR__ . "/../archived_steampowered/2006/v2/gfx/apps/$appid/capsule_sm.jpg", 'url' => "archived_steampowered/2006/v2/gfx/apps/$appid/capsule_sm.jpg"],
+  ];
+  $app['capsule_url'] = $baseUrl . 'themes/2006_v1/images/apps/placeholder.gif';
+  foreach ($candidates as $candidate) {
+   if (is_file($candidate['file'])) {
+    $app['capsule_url'] = $baseUrl . $candidate['url'];
+    break;
+   }
+  }
+ }
+ unset($app);
+}
 
 // Get category name for browse mode
 $category_name = '';
@@ -96,14 +144,12 @@ if ($browse == '1' && $category !== '') {
 $developers = cms_get_cached_developers();
 $categories = cms_get_cached_categories();
 $prices = [
-    ''       => '-',
-    '1'      => 'Third-party',
-    '1001'   => '$10 or less',
-    '2001'   => '$20 or less',
-    '3001'   => '$30 or less',
-    '4001'   => '$40 or less',
-    '5001'   => '$50 or less',
-    '999991' => 'All'
+  ''       => '-',
+  '0,0'    => 'Free',
+  '1,10'   => '$1 - $10',
+  '10,20'  => '$10 - $20',
+  '20,30'  => '$20 - $30',
+  '30,40'  => '$30 - $40'
 ];
 
 $browsePrice = $_GET['price'] ?? '';
@@ -124,10 +170,8 @@ $theme = cms_get_setting('theme','2005_v2');
 $links = cms_store_sidebar_links();
 $page  = cms_get_store_page('search');
 
-// Override page title for browse mode
-if ($browse == '1') {
-    $page['title'] = 'Browse Games';
-}
+// Filtered search URLs historically include browse=1, but remain Search pages.
+$page['title'] = 'Search';
 
 // Create sort link function for Twig
 function sort_link_func($label,$col,$base_params,$current,$order){
@@ -140,18 +184,18 @@ function sort_link_func($label,$col,$base_params,$current,$order){
 
 // Determine layout based on theme
 $layout = 'default.twig';
-if (in_array($theme, ['2005_v2', '2006_v1'])) {
+if (in_array($theme, ['2005_v2', '2006_v1', '2006_v2'], true)) {
     $layout = 'search.twig';
 }
 $tpl = cms_theme_layout($layout, $theme, 'storefront');
 // Create sort links
 $sort_links = [];
-foreach (['name', 'developer', 'metacritic', 'price'] as $col) {
+foreach (['Name', 'Metascore', 'Type', 'Price'] as $col) {
     $params = $base_params;
     $params['sort_by'] = $col;
     $params['sort_last'] = $col;
     $params['sort_order'] = ($sort_by === $col && $sort_order === 'ASC') ? 'DESC' : 'ASC';
-    $sort_links[$col] = 'search.php?' . http_build_query($params, '', '&');
+  $sort_links[strtolower($col)] = 'index.php?' . http_build_query($params, '', '&');
 }
 
 cms_render_template($tpl, [
@@ -178,6 +222,8 @@ cms_render_template($tpl, [
     'page'          => $page,
     'page_title'    => $page['title'],
     'theme_subdir'  => 'storefront',
-    'browse'        => $browse,
-    'category_name' => $category_name
+  'browse'             => $browse,
+  'category_name'      => $category_name,
+ 'has_search_request' => $has_search_request,
+ 'theme_css_scope' => 'root'
 ]);

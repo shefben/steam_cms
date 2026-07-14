@@ -77,6 +77,7 @@ $content = cms_render_string(
         'rendered_main_files' => $renderedMainFiles,
         'rendered_floating_files' => $renderedFloatingFiles,
         'system_requirements' => $page['system_requirements'] ?? '',
+        'page_content' => $page['content'] ?? '',
     ],
     $tplDir
 );
@@ -86,9 +87,11 @@ if ($theme === '2003_v1' && cms_get_setting('support2003_show', '1') === '1') {
     $content = $notice . $content;
 }
 
-$layout = cms_theme_layout(null, $theme);
+$layout = cms_theme_layout($theme === '2006_v2' ? 'getsteamnow.twig' : null, $theme);
 
 cms_render_template($layout, [
     'page_title' => $page_title,
     'content' => $content,
+    'system_requirements' => $page['system_requirements'] ?? '',
+    'download_links' => $links,
 ]);

@@ -1,0 +1,87 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<title>Steam - {{ package.name }}</title>
+<link href="storefront.css" rel="stylesheet" type="text/css"/>
+<link href="styles_global.css" rel="stylesheet" type="text/css"/>
+<link href="styles_capsules.css" rel="stylesheet" type="text/css"/>
+<link href="styles_content.css" rel="stylesheet" type="text/css"/>
+<link href="styles_lists.css" rel="stylesheet" type="text/css"/>
+<script src="minmax.js" type="text/javascript"></script>
+<script src="javascript.js" type="text/javascript"></script>
+</head>
+<body>
+{{ header(true) }}
+<center>
+<div class="contentBG_3">
+<div class="headerBG_3">
+<div class="leftMenu_2">{{ store_sidebar() }}</div>
+<div class="leftCol_3">
+<table cellpadding="0" cellspacing="0" width="710">
+<tr><td background="images/headers/head_allGames.jpg" height="100" width="710" style="background-color:#171717;background-repeat:no-repeat;background-size:710px 100px;"><span class="individual_package_title">&nbsp;&nbsp;{{ package.name }}</span></td></tr>
+</table>
+<table cellpadding="0" cellspacing="0" width="710">
+<tr><td height="10"></td></tr>
+<tr><td width="710">
+<table cellpadding="0" cellspacing="0" width="710">
+<tr><td></td><td colspan="14"><span class="detail_purchaseSuper">Items included:</span><br/></td></tr>
+<tr><td colspan="15" height="10"></td></tr>
+<tr>
+{% set columns = {'Name':'Name', 'Developer':'Developer', 'Metascore':'Metascore®', 'Price':'Price'} %}
+{% for key, label in columns %}
+<td background="images/btn_grey_l.gif" height="26" nowrap="nowrap" width="5"><img alt="" src="images/null.gif" width="5"/></td>
+<td background="images/btn_grey_m.gif" class="h" height="26" nowrap="nowrap"{% if key == 'Name' %} width="100%"{% endif %} onclick="location.href='{{ sort_links[key] }}'"><a class="header_link_user_admin" href="{{ sort_links[key] }}"{% if key == 'Name' %} style="width:100%;"{% endif %}><strong>{{ label }}</strong>{% if sort_by == key %} <img alt="" border="0" height="10" src="images/up.gif"{% if sort_order == 'DESC' %} style="transform:rotate(180deg);"{% endif %} width="10"/>{% endif %}</a></td>
+<td background="images/btn_grey_r.gif" height="26" nowrap="nowrap" width="5"><img alt="" src="images/null.gif" width="5"/></td>
+{% if not loop.last %}<td nowrap="nowrap" width="5"><img alt="" src="images/null.gif" width="5"/></td>{% endif %}
+{% endfor %}
+</tr>
+<tr><td colspan="15" height="2"></td></tr>
+{% for game in games %}
+{% set row_color = loop.index0 is even ? '#424242' : '#4c4c4c' %}
+<tr bgcolor="{{ row_color }}" class="h" id="row_{{ game.appid }}" onclick="location.href='index.php?area=game&amp;AppId={{ game.appid }}'" onmouseout="HiLiteRow('row_{{ game.appid }}', '{{ row_color }}');" onmouseover="HiLiteRow('row_{{ game.appid }}', '#5a5a5a');">
+<td height="20" nowrap="nowrap" width="5"></td><td height="20" nowrap="nowrap" width="100%"><span class="normal_text">{{ game.name }}</span></td><td colspan="3" width="15"></td>
+<td nowrap="nowrap"><span class="normal_text">{{ game.developer|default('Unknown') }}</span></td><td colspan="3" width="15"></td>
+<td align="center" nowrap="nowrap"><span class="normal_text">{{ game.metacritic|default('--', true) }}</span></td><td colspan="3" width="15"></td>
+<td align="right" nowrap="nowrap"><span class="normal_text">{% if owned_appids[game.appid] is defined %}<span class="owned_app">In account</span>{% elseif game.price > 0 %}<span class="price_text">${{ "%.2f"|format(game.price) }}</span>{% elseif game.developer and 'Valve' not in game.developer %}<span class="free_app">Third-party</span>{% else %}<span class="owned_app">In account</span>{% endif %}</span></td><td width="5"></td>
+</tr>
+{% endfor %}
+</table>
+<table cellpadding="0" cellspacing="0" width="710">
+<tr><td colspan="15" width="710"><hr class="generic_spacer"/></td></tr>
+<tr><td colspan="15" height="10"></td></tr>
+</table>
+<table cellpadding="0" cellspacing="0" width="710">
+<tr><td width="710">
+<div style="display:none;"><img alt="" src="images/btn_pkg_purchase.jpg"/></div>
+<a class="detail_pkg_purchase" href="steam://purchase/{{ package.subid }}">
+<table background="images/btn_pkg_purchase.jpg" border="0" cellpadding="0" cellspacing="0" height="62" style="cursor:pointer;" width="710">
+<tr>
+<td align="center" class="detail_pkg_num" width="40">{{ games|length }}</td>
+<td align="left"><span class="detail_purchaseSuper">click to purchase</span><br/><span class="detail_purchaseTitle">{{ package.name }}</span></td>
+<td align="right"><span class="detail_purchaseCost">${{ "%.2f"|format(package.price) }}</span><br/><span class="detail_purchaseTax">+tax</span></td>
+</tr>
+</table>
+</a>
+{% if individual_total > package.price %}
+<div class="detail_pkg_sav_bg"><table border="0" cellpadding="0" cellspacing="0" width="700"><tr><td>&nbsp;</td><td align="right"><div class="detail_pkg_sav_text">Total cost for games bought individually would be ${{ "%.2f"|format(individual_total) }}.</div><div class="detail_pkg_sav_green">You save ${{ "%.2f"|format(package_savings) }}!</div></td></tr></table></div>
+{% endif %}
+</td></tr>
+</table>
+</td></tr>
+</table><br/>
+</div>
+<br clear="left"/>
+</div>
+<br clear="all"/>
+</div>
+{{ footer() }}
+</center>
+<script type="text/javascript">
+function HiLiteRow(rowId, color) {
+  var row = document.getElementById(rowId);
+  if (row) { row.style.backgroundColor = color; }
+}
+</script>
+</body>
+</html>

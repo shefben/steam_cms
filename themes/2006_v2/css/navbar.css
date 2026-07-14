@@ -1,0 +1,52 @@
+.globalHeadBar {
+    background: #000000;
+    margin: 0;
+    width: 80%;
+    padding: 30px 0 9px;
+    float: left;
+}
+
+.globalHeadBar_logo {
+    background: #000000;
+    margin: 0;
+    width: 20%;
+    padding: 4px 0 9px;
+    float: left;
+}
+
+.globalHeadBar_logo img {
+    display: block;
+    width: 165px;
+    height: 38px;
+}
+
+.globalNavItem {
+    display: inline;
+    vertical-align: top;
+    margin-bottom: 0;
+}
+
+.globalNavItem a {
+    display: inline;
+    margin-right: 15px;
+    margin-left: 15px;
+    padding-bottom: 9px;
+    background-color: #000000;
+    text-decoration: none;
+}
+
+.globalNavItem a:hover {
+    background-color: #4C5844;
+    text-decoration: none;
+}
+
+.globalNavLink {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8em;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+    background-color: #000000;
+    text-decoration: none;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}

@@ -1898,7 +1898,8 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
     // Storefront pages ship their own css/ directory with storefront-specific
     // rules (menu_item, menu_spacer, browse_link, etc.) that don't exist in
     // the theme-root css/ directory. Prefer it when it actually has the file.
-    if (($vars['theme_subdir'] ?? '') === 'storefront') {
+    if (($vars['theme_subdir'] ?? '') === 'storefront'
+        && ($vars['theme_css_scope'] ?? 'storefront') !== 'root') {
         $storefrontCssDir = dirname(__DIR__)."/themes/$theme/storefront/css";
         if (cms_is_file($storefrontCssDir.'/storefront.css')) {
             $cssDir = 'storefront/css';
@@ -2266,13 +2267,19 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
         if (cms_is_file($themeFile)) {
             $result = $theme_url . '/images/' . $path;
         } else {
-            // Fallback to root images directory
-            $rootFile = dirname(__DIR__) . '/images/' . $path;
-            if (cms_is_file($rootFile)) {
-                $result = rtrim($base_url, '/') . '/images/' . $path;
+            // Historical site layouts can share their matching storefront assets.
+            $storefrontFile = dirname(__DIR__) . "/themes/$theme/storefront/images/" . $path;
+            if (cms_is_file($storefrontFile)) {
+                $result = $theme_url . '/storefront/images/' . $path;
             } else {
-                // File not found - use theme path (let it 404 from theme)
-                $result = $theme_url . '/images/' . $path;
+                // Fallback to root images directory
+                $rootFile = dirname(__DIR__) . '/images/' . $path;
+                if (cms_is_file($rootFile)) {
+                    $result = rtrim($base_url, '/') . '/images/' . $path;
+                } else {
+                    // File not found - use theme path (let it 404 from theme)
+                    $result = $theme_url . '/images/' . $path;
+                }
             }
         }
     }
@@ -2407,5 +2414,3 @@ function cms_store_sidebar_links(){
         throw $e;
     }
 }
-
-

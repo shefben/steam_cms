@@ -5,7 +5,7 @@ This document describes the built-in Twig tags available in the CMS templates. E
 ## Basic Tags
 
 ### `header(withButtons = true)`
-Renders the site header for the active theme.
+Renders the site header for the active theme. The 2006_v2 header preserves its archived logo at the native 165×38 dimensions and places navigation alongside it.
 
 - **withButtons** (`bool`, default `true`): when `false` the navigation buttons are omitted.
 - **Example:**

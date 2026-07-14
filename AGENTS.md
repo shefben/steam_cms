@@ -199,3 +199,18 @@ CI must execute the same QA scripts; agents should ensure green runs before comm
 * Ensure the exact HTML fragments requested are extracted.
 * Templatize ripped sections so the CMS remains customizable across different years and site versions.
 * When converting full pages, remove headers and footers and replace them with `header` and `footer` tags, setting `withbuttons=true` on the header when needed.
+
+
+<!-- headroom:memory-instructions -->
+## Memory
+
+Use the `headroom_memory` MCP server for persistent cross-session knowledge.
+
+**Before** answering questions about prior decisions, conventions, project context,
+architecture, user preferences, org info, codenames, debugging history, or anything
+from past sessions — call `memory_search` first.
+
+**After** making durable decisions, discovering conventions, or learning important
+facts — call `memory_save` to persist them for future sessions.
+
+Memory is your first source of truth for anything not visible in the current conversation.

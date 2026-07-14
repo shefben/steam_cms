@@ -125,9 +125,9 @@ UL	{
 	padding:0px 0 0px 0;
 	margin: 8px 0px 8px 16px ; \\ top right bottom left
 	list-style:image;
-	list-style-image:url(../images/square.gif);
+	list-style-image:url(/web/20051210210324im_/http://www.steampowered.com/img/square.gif);
 	}
- EM	{
+EM	{
 	color:white;
 	font-style:normal;
 	}
@@ -467,3 +467,24 @@ HR.status	{
 	width:100%;
 	text-align:left;
 	}
+
+/*
+     FILE ARCHIVED ON 21:03:24 Dec 10, 2005 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 18:56:15 Jul 06, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.485
+  exclusion.robots: 0.019
+  exclusion.robots.policy: 0.009
+  esindex: 0.01
+  cdx.remote: 6.912
+  LoadShardBlock: 122.507 (3)
+  PetaboxLoader3.datanode: 119.072 (4)
+  PetaboxLoader3.resolve: 224.128 (2)
+  load_resource: 264.102
+*/

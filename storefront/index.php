@@ -29,7 +29,7 @@ foreach (['l','s','i','a'] as $p) {
     }
 }
 
-if (in_array($area, ['browse', 'search', 'game', 'package', 'all'], true)) {
+if (in_array($area, ['browse', 'search', 'game', 'package', 'all', 'free'], true)) {
     include __DIR__ . '/' . $area . '.php';
     exit;
 }

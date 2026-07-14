@@ -1,0 +1,181 @@
+/* CSS Document */
+.tag_new {
+	color: White;
+	background-color: #c36414;
+	font-family: Tahoma;
+	font-size: 9px;
+	font-weight: bold;
+	text-transform: uppercase;
+	padding: 0px 4px 0px 4px;
+	margin: 0px;
+}
+.tag_soon {
+	color: White;
+	background-color: #800000;
+	font-family: Tahoma;
+	font-size: 9px;
+	font-weight: bold;
+	text-transform: uppercase;
+	padding: 0px 4px 0px 4px;
+	margin: 0px;
+}
+.tag_beta {
+	color: #000000;
+	background-color: #FFFFFF;
+	font-family: Tahoma;
+	font-size: 9px;
+	font-weight: bold;
+	text-transform: uppercase;
+	padding: 0px 4px 0px 4px;
+	margin: 0px;
+	text-decoration: blink;
+}
+.list_gameTitle {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 13px;
+	line-height: 14px;
+	font-weight: bold;
+	text-transform: none;
+	color: #FFFFFF;
+	text-decoration: none;
+	padding: 0px 0px 0px 5px;
+	letter-spacing: 0px;
+}
+.list_devTitle {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	line-height: 13px;
+	font-weight: normal;
+	text-transform: none;
+	color: #777777;
+	text-decoration: none;
+	padding: 0px 0px 0px 5px;
+}
+.list_games tr {
+	font-size: 11px;
+	cursor:pointer;
+	padding: 5px;
+	white-space: nowrap;
+}
+.list_games td {
+	font-size: 11px;
+	cursor:pointer;
+	padding: 5px;
+	white-space: nowrap;
+}
+.list_metascore {
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
+	font-size: 14px;
+	font-weight: bold;
+	color: #8BC53F;
+}
+.list_steamscore {
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
+	font-size: 14px;
+	font-weight: bold;
+	color: #FFFFFF;
+}
+.list_colHeader, .list_colHeader:link, .list_colHeader:visited, .list_colHeader:hover {
+	font-family: Verdana;
+	font-size: 11px;
+	width: auto;
+	color: #BBBDBF;
+	text-decoration: none;
+	line-height: 16px;
+	margin-top: 0px;
+	margin-right: 1px;
+	margin-bottom: 0px;
+	margin-left: 1px;
+	background-color: #282828;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.list_colHeader:hover {
+	color: #FFFFFF;
+}
+.tab {
+	float: left;
+	margin: 0 0 0 6px;
+	cursor: pointer;
+}
+.tab_text a {
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
+	font-size: 14px;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #FFFFFF;
+	text-decoration: none;
+}
+.tab_text a:hover {
+	color: #FFFFFF;
+}
+.list_results_notice {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-weight: normal;
+	color: #FFFFFF;
+	padding: 20px;
+	margin: 8px 0px 8px 0px;
+	height: 13px !important;
+	height: 53px;
+	background-image: url(/web/20061218021416im_/http://www.steampowered.com/v/img/img_search_results_bg.gif);
+	background-repeat: no-repeat;
+}
+.list_results_game {
+	color: #8BC53F;
+	font-weight: bold;
+}
+.list_results_advanced {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-weight: normal;
+	color: #FFFFFF;
+	padding: 20px;
+	margin: 8px 0px 8px 0px;
+	height: 156px !important;
+	height: 196px;
+	background-image: url(/web/20061218021416im_/http://www.steampowered.com/v/img/img_search_advanced_bg.gif);
+	background-repeat: no-repeat;
+}
+.list_results_advanced hr {
+	border-top-width: 1px;
+	border-right-width: 0px;
+	border-bottom-width: 0px;
+	border-left-width: 0px;
+	border-top-style: solid;
+	border-right-style: none;
+	border-bottom-style: none;
+	border-left-style: none;
+	border-top-color: #FFFFFF;
+	margin-top: 10px !important;
+	margin-top: 0px;
+	margin-bottom: 10px !important;
+	margin-bottom: 0px;
+	padding: 0px;
+}
+.list_results_advanced td {
+	cursor: auto;
+	padding: 4px;
+}
+/*
+     FILE ARCHIVED ON 02:14:16 Dec 18, 2006 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 01:06:18 Jul 14, 2026.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  capture_cache.get: 0.612
+  captures_list: 0.794
+  exclusion.robots: 0.077
+  exclusion.robots.policy: 0.06
+  esindex: 0.013
+  cdx.remote: 5.163
+  LoadShardBlock: 47.062 (3)
+  PetaboxLoader3.datanode: 88.414 (4)
+  load_resource: 146.132
+  PetaboxLoader3.resolve: 60.344
+*/

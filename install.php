@@ -2059,6 +2059,7 @@ DROP TABLE IF EXISTS store_apps;
 DROP TABLE IF EXISTS subscriptions;
 DROP TABLE IF EXISTS subscription_apps;
 DROP TABLE IF EXISTS app_categories;
+DROP TABLE IF EXISTS store_free_items;
 DROP TABLE IF EXISTS store_screenshots;
 DROP TABLE IF EXISTS store_sidebar_links;
 DROP TABLE IF EXISTS store_capsules;
@@ -2108,6 +2109,135 @@ CREATE INDEX idx_storefront_products_appid ON store_apps(appid);
 CREATE TABLE subscriptions(subid INT PRIMARY KEY,name TEXT,price DECIMAL(10,2));
 CREATE TABLE subscription_apps(subid INT,appid INT,PRIMARY KEY(subid,appid));
 CREATE TABLE app_categories(appid INT,category_id INT,PRIMARY KEY(appid,category_id));
+CREATE TABLE store_free_items(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    content_type ENUM('demo','video','mod') NOT NULL,
+    appid INT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    developer VARCHAR(255) NOT NULL DEFAULT '',
+    capsule_image VARCHAR(255) NOT NULL DEFAULT '',
+    mod_engine ENUM('hl1','hl2') DEFAULT NULL,
+    published_on DATE DEFAULT NULL,
+    feature_slot ENUM('latest_video','latest_mod') DEFAULT NULL,
+    ord INT UNSIGNED NOT NULL DEFAULT 0,
+    visible TINYINT(1) NOT NULL DEFAULT 1,
+    UNIQUE KEY uniq_store_free_type_app (content_type,appid),
+    UNIQUE KEY uniq_store_free_feature (feature_slot),
+    INDEX idx_store_free_listing (content_type,visible,ord)
+);
+INSERT INTO store_free_items (content_type,appid,name,developer,capsule_image,mod_engine,ord,visible) VALUES
+('demo',3340,'AstroPop Deluxe','Popcap','capsule_sm_120.jpg',NULL,1,1),
+('demo',3300,'Bejeweled 2 Deluxe','Popcap','capsule_sm_120(1).jpg',NULL,2,1),
+('demo',3350,'Bejeweled Deluxe','Popcap','capsule_sm_120(2).jpg',NULL,3,1),
+('demo',3360,'BigMoney Deluxe','Popcap','capsule_sm_120(3).jpg',NULL,4,1),
+('demo',3850,'BloodRayne 2 Demo','Terminal Reality','capsule_sm_120(4).jpg',NULL,5,1),
+('demo',3370,'Bookworm Deluxe','Popcap','capsule_sm_120(5).jpg',NULL,6,1),
+('demo',3310,'Chuzzle Deluxe','Popcap','capsule_sm_120(6).jpg',NULL,7,1),
+('demo',2120,'Dark Messiah Singleplayer Demo','Arkane Studios','capsule_sm_120(7).jpg',NULL,8,1),
+('demo',1502,'Darwinia Demo','Introversion Software','capsule_sm_120(8).jpg',NULL,9,1),
+('demo',1522,'DEFCON Demo','Introversion Software','capsule_sm_120(9).jpg',NULL,10,1),
+('demo',3380,'Dynomite Deluxe','Popcap','capsule_sm_120(10).jpg',NULL,11,1),
+('demo',3390,'Feeding Frenzy 2 Deluxe','Popcap','capsule_sm_120(11).jpg',NULL,12,1),
+('demo',219,'Half-Life 2: Demo','Valve','capsule_sm_120(12).jpg',NULL,13,1),
+('demo',3400,'Hammer Heads Deluxe','Popcap','capsule_sm_120(13).jpg',NULL,14,1),
+('demo',3410,'Heavy Weapon Deluxe','Popcap','capsule_sm_120(14).jpg',NULL,15,1),
+('demo',4810,'Heroes of Annihilated Empires Demo','GSC Game World','capsule_sm_120(15).jpg',NULL,16,1),
+('demo',3420,'Iggle Pop Deluxe','Popcap','capsule_sm_120(16).jpg',NULL,17,1),
+('demo',3320,'Insaniquarium Deluxe','Popcap','capsule_sm_120(17).jpg',NULL,18,1),
+('demo',4710,'Medieval II: Total War™ Demo','The Creative Assembly','capsule_sm_120(18).jpg',NULL,19,1),
+('demo',3430,'Pizza Frenzy Deluxe','Popcap','capsule_sm_120(19).jpg',NULL,20,1),
+('demo',4100,'Poker Superstars II','Funkitron','capsule_sm_120(20).jpg',NULL,21,1),
+('demo',3840,'Psychonauts Demo','Double Fine','capsule_sm_120(21).jpg',NULL,22,1),
+('demo',4310,'RoboBlitz Demo','Naked Sky Entertainment','capsule_sm_120(22).jpg',NULL,23,1),
+('demo',3440,'Rocket Mania Deluxe','Popcap','capsule_sm_120(23).jpg',NULL,24,1),
+('demo',2510,'Shadowgrounds Demo','Frozenbyte','capsule_sm_120(24).jpg',NULL,25,1),
+('demo',3460,'Talismania Deluxe','Popcap','capsule_sm_120(25).jpg',NULL,26,1),
+('demo',3450,'Typer Shark Deluxe','Popcap','capsule_sm_120(26).jpg',NULL,27,1),
+('demo',3330,'Zuma Deluxe','Popcap','capsule_sm_120(27).jpg',NULL,28,1),
+('video',938,'City Life Trailer','Monte Cristo','capsule_sm_120.jpg',NULL,1,1),
+('video',902,'Dangerous Waters Trailer','Sonalysts','capsule_sm_120(1).jpg',NULL,2,1),
+('video',935,'Dark Messiah Gameplay Trailer','Arkane Studios','capsule_sm_120(2).jpg',NULL,3,1),
+('video',940,'Dark Messiah Launch Trailer','Arkane Studios','capsule_sm_120(3).jpg',NULL,4,1),
+('video',920,'Dark Messiah: Assassin','Arkane Studios','capsule_sm_120(4).jpg',NULL,5,1),
+('video',919,'Dark Messiah: Warrior','Arkane Studios','capsule_sm_120(5).jpg',NULL,6,1),
+('video',921,'Dark Messiah: Wizard','Arkane Studios','capsule_sm_120(6).jpg',NULL,7,1),
+('video',903,'Darwinia Trailer','Introversion Software','capsule_sm_120(7).jpg',NULL,8,1),
+('video',901,'Day of Defeat: Prelude to Victory','Valve','capsule_sm_120(8).jpg',NULL,9,1),
+('video',918,'DoD Colmar Trailer','Valve','capsule_sm_120(9).jpg',NULL,10,1),
+('video',917,'DoD Jagd Trailer','Valve','capsule_sm_120(10).jpg',NULL,11,1),
+('video',927,'GTI Racing Trailer','Techland','capsule_sm_120(11).jpg',NULL,12,1),
+('video',904,'Half-Life 2 Trailer','Valve','capsule_sm_120(12).jpg',NULL,13,1),
+('video',905,'Half-Life 2: Episode One Trailer','Valve','capsule_sm_120(13).jpg',NULL,14,1),
+('video',916,'Half-Life 2: Episode Two Trailer','Valve','capsule_sm_120(14).jpg',NULL,15,1),
+('video',930,'Half-Life 2: Episode Two Trailer 2','Valve','capsule_sm_120(15).jpg',NULL,16,1),
+('video',942,'Heroes of Annihilated Empires Trailer','GSC Game World','capsule_sm_120(16).jpg',NULL,17,1),
+('video',912,'HL2:EP1 Launch Teaser 1','Valve','capsule_sm_120(17).jpg',NULL,18,1),
+('video',913,'HL2:EP1 Launch Teaser 2','Valve','capsule_sm_120(18).jpg',NULL,19,1),
+('video',914,'HL2:EP1 Launch Teaser 3','Valve','capsule_sm_120(19).jpg',NULL,20,1),
+('video',915,'HL2:EP1 Launch Teaser 4','Valve','capsule_sm_120(20).jpg',NULL,21,1),
+('video',932,'HL2:EP2 Gameplay Video 1','Valve','capsule_sm_120(21).jpg',NULL,22,1),
+('video',933,'HL2:EP2 Gameplay Video 2','Valve','capsule_sm_120(22).jpg',NULL,23,1),
+('video',934,'HL2:EP2 Gameplay Video 3','Valve','capsule_sm_120(23).jpg',NULL,24,1),
+('video',936,'HL2:EP2 Gameplay Video 4','Valve','capsule_sm_120(24).jpg',NULL,25,1),
+('video',937,'HL2:EP2 Gameplay Video 5','Valve','capsule_sm_120(25).jpg',NULL,26,1),
+('video',922,'Portal Trailer','Valve','capsule_sm_120(26).jpg',NULL,27,1),
+('video',943,'Prey Trailer','Humanhead Studios','blank.gif',NULL,28,1),
+('video',906,'Rag Doll Kung Fu Trailer','Mark Healey','capsule_sm_120(27).jpg',NULL,29,1),
+('video',941,'Red Orchestra Fall Update Trailer','Tripwire Interactive','capsule_sm_120(28).jpg',NULL,30,1),
+('video',924,'Red Orchestra Infantry Tutorial','Tripwire Interactive','capsule_sm_120(29).jpg',NULL,31,1),
+('video',926,'Red Orchestra Lyes Krovy Trailer','Tripwire Interactive','capsule_sm_120(30).jpg',NULL,32,1),
+('video',907,'Red Orchestra Trailer','Tripwire Interactive','capsule_sm_120(31).jpg',NULL,33,1),
+('video',925,'Red Orchestra Vehicle Tutorial','Tripwire Interactive','capsule_sm_120(32).jpg',NULL,34,1),
+('video',908,'Shadowgrounds Trailer','Frozenbyte','capsule_sm_120(33).jpg',NULL,35,1),
+('video',909,'SiN Episode 1: Emergence Trailer','Ritual Entertainment','capsule_sm_120(34).jpg',NULL,36,1),
+('video',928,'Source Forts Trailer','Source Forts Team','capsule_sm_120(35).jpg',NULL,37,1),
+('video',923,'Team Fortress 2 Trailer','Valve','capsule_sm_120(36).jpg',NULL,38,1),
+('video',931,'Team Fortress 2 Trailer 2','Valve','capsule_sm_120(37).jpg',NULL,39,1),
+('video',929,'Uplink Trailer','Introversion','capsule_sm_120(38).jpg',NULL,40,1),
+('video',939,'X3: Reunion Trailer','Egosoft','capsule_sm_120(39).jpg',NULL,41,1),
+('video',900,'Zombie Movie','2chums','capsule_sm_120(40).jpg',NULL,42,1),
+('mod',90021,'Action Half-Life','Action Half-Life Team','capsule_sm_120.jpg','hl1',1,1),
+('mod',90009,'Adrenaline Gamer','Adrenaline Gamer','capsule_sm_120(1).jpg','hl1',2,1),
+('mod',90001,'Alien Swarm: Infested','Black Cat Games','capsule_sm_120(2).jpg','hl2',3,1),
+('mod',90026,'Battle Grounds 2 (beta)','BG2 Team','capsule_sm_120(3).jpg','hl2',4,1),
+('mod',90006,'BrainBread','BrainBread Team','capsule_sm_120(4).jpg','hl1',5,1),
+('mod',90010,'Digital Paintball','Digital Paintball Team','blank.gif','hl1',6,1),
+('mod',90023,'Dystopia','Dystopia Team','capsule_sm_120(5).jpg','hl2',7,1),
+('mod',90003,'Earth''s Special Forces','Earth''s Special Forces Team','blank.gif','hl1',8,1),
+('mod',90016,'Firearms','Firearms Team','blank.gif','hl1',9,1),
+('mod',90014,'Frontline Force','Frontline Force Team','blank.gif','hl1',10,1),
+('mod',90024,'Garry''s Mod','Garry','capsule_sm_120(6).jpg','hl2',11,1),
+('mod',90013,'Half-Life 2: Capture the Flag','HL2:CTF Team','blank.gif','hl2',12,1),
+('mod',90025,'Hidden: Source','Hidden: Source Team','capsule_sm_120(7).jpg','hl2',13,1),
+('mod',90015,'Hostile Intent','Hostile Intent Team','blank.gif','hl1',14,1),
+('mod',90007,'International Online Soccer','I.O.S. Team','blank.gif','hl1',15,1),
+('mod',90000,'MINERVA','Adam Foster','blank.gif','hl2',16,1),
+('mod',90002,'Natural Selection','Unknown Worlds','blank.gif','hl1',17,1),
+('mod',90011,'Plan of Attack','Plan of Attack Team','blank.gif','hl2',18,1),
+('mod',90017,'Science and Industry','Science and Industry Team','blank.gif','hl1',19,1),
+('mod',90034,'Source Forts','Source Forts Team','capsule_sm_120(8).jpg','hl2',20,1),
+('mod',90005,'Sven Co-Op','Sven Co-Op Team','blank.gif','hl1',21,1),
+('mod',90008,'The Battle Grounds','The Battle Grounds Team','blank.gif','hl1',22,1),
+('mod',90004,'The Specialists','The Specialists Team','blank.gif','hl1',23,1),
+('mod',90018,'The Trenches','The Trenches Team','blank.gif','hl1',24,1),
+('mod',90020,'Vampire Slayer','Vampire Slayer','blank.gif','hl1',25,1),
+('mod',90012,'Zombie Panic','Zombie Panic Team','blank.gif','hl2',26,1);
+UPDATE store_free_items SET feature_slot='latest_video' WHERE content_type='video' AND appid=943;
+UPDATE store_free_items SET feature_slot='latest_mod' WHERE content_type='mod' AND appid=90034;
+UPDATE store_free_items SET published_on=CASE appid
+    WHEN 943 THEN '2006-11-30'
+    WHEN 4810 THEN '2006-11-16'
+    WHEN 4710 THEN '2006-11-10'
+    WHEN 942 THEN '2006-11-09'
+    WHEN 4310 THEN '2006-11-07'
+    WHEN 3850 THEN '2006-11-07'
+    WHEN 941 THEN '2006-10-31'
+    WHEN 940 THEN '2006-10-26'
+    WHEN 3840 THEN '2006-10-20'
+    WHEN 938 THEN '2006-10-12'
+    ELSE published_on
+END
+WHERE appid IN (943,4810,4710,942,4310,3850,941,940,3840,938);
 CREATE TABLE store_screenshots(
     id INT AUTO_INCREMENT PRIMARY KEY,
     appid INT,
@@ -2777,6 +2907,17 @@ HTML;
 
             /* theme-specific overrides                                    */
             $button_overrides = [
+                /* 2006_v2 archived compact header navigation ---------------- */
+                '2006_v2' => [
+                    ['url' => 'index.php',                    'text' => 'HOME'],
+                    ['url' => 'index.php?area=news',          'text' => 'NEWS'],
+                    ['url' => 'index.php?area=getsteamnow',   'text' => 'GET STEAM NOW'],
+                    ['url' => 'index.php?area=cybercafes',    'text' => 'CYBER CAFÉS'],
+                    ['url' => 'support.php',                  'text' => 'SUPPORT'],
+                    ['url' => 'index.php?area=forums',        'text' => 'FORUMS'],
+                    ['url' => 'index.php?area=status',        'text' => 'STATUS'],
+                ],
+
                 /* 2003_v1 → Support | Forums | Contact ------------------ */
                 '2003_v1' => [
                     ['url' => 'support.php',   'text' => 'Support'],

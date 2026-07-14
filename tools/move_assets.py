@@ -181,6 +181,31 @@ for root_dir, _, files in os.walk(src_base):
         sub_path = os.path.relpath(src_path, src_base)
         ASSETS[rel_src] = f'themes/2005_v2/images/{sub_path}'
 
+# 2006 v2 storefront: preserve the archived 2006 store asset hierarchy while
+# placing files where the template engine resolves storefront assets.
+store_2006_v2_src = os.path.join(ROOT, 'archived_steampowered', '2006', 'store')
+store_2006_v2_asset_extensions = {
+    '.css', '.js', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp',
+    '.swf', '.wmv'
+}
+for root_dir, _, files in os.walk(store_2006_v2_src):
+    for fname in files:
+        src_path = os.path.join(root_dir, fname)
+        rel_src = os.path.relpath(src_path, ROOT)
+        rel_store = os.path.relpath(src_path, store_2006_v2_src).replace(os.sep, '/')
+        ext = os.path.splitext(fname)[1].lower()
+        if ext not in store_2006_v2_asset_extensions:
+            continue
+        if ext == '.css':
+            dest_rel = f'themes/2006_v2/storefront/css/{fname}'
+        elif ext == '.js':
+            dest_rel = f'themes/2006_v2/storefront/js/{fname}'
+        elif rel_store.startswith('img/'):
+            dest_rel = 'themes/2006_v2/storefront/images/' + rel_store[4:]
+        else:
+            dest_rel = 'themes/2006_v2/storefront/images/' + rel_store
+        ASSETS[rel_src] = dest_rel
+
 # storefront assets used by the unified 04-05 storefront
 for folder in ['images', 'gfx', 'img']:
     src_base = os.path.join(ROOT, 'archived_steampowered', '2004', 'storefront', folder)
@@ -214,3 +239,20 @@ for root_dir, _, files in os.walk(sf_src):
             shutil.copy2(os.path.join(root_dir, fname), dest)
             print(f"Copied {rel_path} -> themes/{theme}/storefront/{rel_path}")
 
+# Keep generated 2006_v2 storefront templates aligned with the destination
+# hierarchy above. cms_process_all_assets resolves images/ relative to the
+# active storefront theme, so these paths remain portable across installations.
+template_root = os.path.join(ROOT, 'themes', '2006_v2', 'storefront', 'layout')
+for root_dir, _, files in os.walk(template_root):
+    for fname in files:
+        if not fname.endswith('.twig'):
+            continue
+        template_path = os.path.join(root_dir, fname)
+        with open(template_path, 'r', encoding='utf-8') as handle:
+            original = handle.read()
+        rewritten = re.sub(r'(?<=["\\\'])img/', 'images/', original)
+        rewritten = re.sub(r'url\((["\']?)img/', r'url(\1images/', rewritten)
+        if rewritten != original:
+            with open(template_path, 'w', encoding='utf-8', newline='') as handle:
+                handle.write(rewritten)
+            print(f"Rewrote storefront asset paths in {os.path.relpath(template_path, ROOT)}")

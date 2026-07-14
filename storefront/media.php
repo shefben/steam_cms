@@ -93,10 +93,16 @@ function HiLiteRow(row_id, color) {
 }
 </script>';
 
-$tpl = cms_theme_layout('media.twig', $theme);
+$tpl = cms_theme_layout('media.twig', $theme, 'storefront');
 cms_render_template($tpl, [
-    'content' => $content,
-    'links' => $links,
+  'content' => $content,
+  'media_items' => $media_items,
+  'name_sort_url' => $name_sort_url,
+  'producer_sort_url' => $producer_sort_url,
+  'price_sort_url' => $price_sort_url,
+  'sort_by' => $sort_by,
+  'sort_order' => $sort_order,
+  'links' => $links,
     'page' => $page,
     'theme_subdir' => 'storefront',
     'page_title' => 'All Media'

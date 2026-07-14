@@ -323,7 +323,8 @@ INSERT INTO store_sidebar_links(label,url,type,ord,visible) VALUES
  ('All Games','index.php?area=all&','link',4,1),
  ('Search','index.php?area=search&','link',5,1),
  ('','', 'spacer',6,1),
-('Media','index.php?area=media&','link',7,1);
+ ('Free Stuff','index.php?area=free&','link',7,1),
+ ('Media','index.php?area=media&','link',8,1);
 INSERT INTO store_pages(slug,title,title_image) VALUES
  ('all','All Games','title_blue.jpg'),
  ('browse','Browse Games','title_red.jpg'),

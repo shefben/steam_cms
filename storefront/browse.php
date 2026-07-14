@@ -10,6 +10,7 @@ $a    = $_GET['a'] ?? '';
 $categories = cms_get_cached_categories();
 $developers = cms_get_cached_developers(); 
 $apps = $db->query('SELECT * FROM store_apps ORDER BY name LIMIT 20')->fetchAll(PDO::FETCH_ASSOC);
+$owned_appids = cms_get_owned_appids(); // Persist ?s= ownership data before browse links are followed.
 $links = cms_store_sidebar_links();
 
 // Generate browse content

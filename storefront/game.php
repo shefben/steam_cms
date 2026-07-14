@@ -82,7 +82,7 @@ if ($is_demo) {
     $tpl_name = 'gamepage_with_metascore.twig'; // Metascore variant
 }
 
-$tpl = cms_theme_layout($tpl_name, $theme);
+$tpl = cms_theme_layout($tpl_name, $theme, 'storefront');
 
 $game = [
     'title' => $app['name'],

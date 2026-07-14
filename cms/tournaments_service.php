@@ -133,15 +133,19 @@ final class TournamentsService
              WHERE status = "approved"
                AND show_on_calendar = 1
                AND (
-                    (start_date BETWEEN :start AND :end)
-                    OR (end_date BETWEEN :start AND :end)
-                    OR (start_date <= :start AND end_date >= :start)
+                    (start_date BETWEEN :start_from AND :start_to)
+                    OR (end_date BETWEEN :end_from AND :end_to)
+                    OR (start_date <= :range_start AND end_date >= :range_end)
                )
              ORDER BY start_date, title'
         );
         $stmt->execute([
-            ':start' => $start->format('Y-m-d'),
-            ':end' => $end->format('Y-m-d'),
+            ':start_from' => $start->format('Y-m-d'),
+            ':start_to' => $end->format('Y-m-d'),
+            ':end_from' => $start->format('Y-m-d'),
+            ':end_to' => $end->format('Y-m-d'),
+            ':range_start' => $start->format('Y-m-d'),
+            ':range_end' => $start->format('Y-m-d'),
         ]);
 
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);

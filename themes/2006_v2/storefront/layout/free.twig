@@ -1,0 +1,94 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<title>{{ page_title }}</title>
+<link href="{{ BASE }}/themes/2006_v2/storefront/css/storefront.css" rel="stylesheet" type="text/css"/>
+<link href="{{ BASE }}/themes/2006_v2/storefront/css/styles_global.css" rel="stylesheet" type="text/css"/>
+<link href="{{ BASE }}/themes/2006_v2/storefront/css/styles_content.css" rel="stylesheet" type="text/css"/>
+<link href="{{ BASE }}/themes/2006_v2/storefront/css/styles_lists.css" rel="stylesheet" type="text/css"/>
+<script src="{{ BASE }}/themes/2006_v2/storefront/js/javascript.js" type="text/javascript"></script>
+</head>
+<body>
+{% set asset_root = BASE ~ '/archived_steampowered/2006/store/freestuff_' ~ active_tab ~ '_files' %}
+{% set mods_asset_root = BASE ~ '/archived_steampowered/2006/store/freestuff_mods_files' %}
+{{ header(true) }}
+<center>
+<div class="contentBG_2">
+<div class="headerBG_2">
+<div class="leftMenu_2">{{ store_sidebar() }}</div>
+<div class="leftCol_browse">
+<table border="0" cellpadding="0" cellspacing="0" width="462"><tr><td>
+<table background="{{ asset_root }}/header_free.jpg" cellpadding="0" cellspacing="0" width="100%">
+<tr><td align="right" height="89" width="100%"><h1>&nbsp;Free Stuff </h1></td></tr>
+<tr><td height="31" width="100%">
+{% set tab_labels = {'demos':'Demos', 'videos':'Videos', 'mods':'Game Mods'} %}
+{% for tab, label in tab_labels %}
+<div class="tab" onclick="location.href='{{ tab_urls[tab] }}';"><table border="0" cellpadding="0" cellspacing="0"><tr>
+<td width="20"><img alt="" src="{{ asset_root }}/tab_{% if active_tab == tab %}sel_{% endif %}l.gif"/></td>
+<td background="{{ asset_root }}/tab_{% if active_tab == tab %}sel_{% endif %}m.gif"><div class="tab_text"><a href="{{ tab_urls[tab] }}">{{ label }}</a></div></td>
+<td width="20"><img alt="" height="31" src="{{ asset_root }}/tab_{% if active_tab == tab %}sel_{% endif %}r.gif" width="20"/></td>
+</tr></table></div>
+{% endfor %}
+</td></tr>
+<tr><td height="10" width="100%"></td></tr>
+</table>
+</td></tr>
+<tr><td>
+<div class="list_games">
+<table cellpadding="0" cellspacing="1" width="100%">
+<tr>
+<td bgcolor="#282828" colspan="2" height="26" onclick="location.href='{{ sort_urls.Name }}'"><a class="list_colHeader" href="{{ sort_urls.Name }}">Name{% if sort_by == 'Name' %} <img alt="" border="0" height="10" src="{{ asset_root }}/up.gif"{% if sort_order == 'DESC' %} style="transform:rotate(180deg);"{% endif %} width="10"/>{% endif %}</a></td>
+{% if active_tab == 'mods' %}<td align="center" bgcolor="#282828" id="iconcol" nowrap="nowrap" onclick="location.href='{{ sort_urls.Type }}'" width="50"><a class="list_colHeader" href="{{ sort_urls.Type }}">Type{% if sort_by == 'Type' %} <img alt="" border="0" height="10" src="{{ asset_root }}/up.gif"{% if sort_order == 'DESC' %} style="transform:rotate(180deg);"{% endif %} width="10"/>{% endif %}</a></td>{% endif %}
+</tr>
+{% for item in items %}
+{% set row_color = loop.index0 is even ? '#353535' : '' %}
+<tr{% if row_color %} bgcolor="{{ row_color }}"{% endif %} id="row_{{ item.appid }}" onclick="location.href='index.php?area=game&amp;AppId={{ item.appid }}'" onmouseout="HiLiteRow('row_{{ item.appid }}', '{{ row_color }}');" onmouseover="HiLiteRow('row_{{ item.appid }}', '#5a5a5a');">
+<td height="20" width="120"><img alt="" height="45" src="{{ asset_root }}/{{ item.capsule_image|url_encode }}"{% if item.capsule_image == 'blank.gif' %} style="background-color:#292929;"{% endif %} width="120"/></td>
+<td><span class="list_gameTitle">{{ item.name }}</span><br/><span class="list_devTitle">{{ item.developer }}</span></td>
+{% if active_tab == 'mods' %}<td align="center" id="iconcol" width="26"><img alt="Requires {% if item.mod_engine == 'hl2' %}Half-Life 2{% else %}Half-Life{% endif %}" height="16" src="{{ mods_asset_root }}/ico_mod_{% if item.mod_engine == 'hl2' %}hl2{% else %}hl{% endif %}.gif" width="26"/></td>{% endif %}
+</tr>
+{% else %}
+<tr><td colspan="{% if active_tab == 'mods' %}3{% else %}2{% endif %}" style="padding:20px;text-align:center;"><span class="list_devTitle">No free {{ active_tab }} are currently available.</span></td></tr>
+{% endfor %}
+</table>
+</div>
+</td></tr></table>
+</div>
+<div class="rightCol_2">
+<div class="rightCol_2_top_steam">&nbsp;</div>
+{% if latest_video %}
+<h1> Latest Video </h1>
+<div class="rightCol_2_Hr"></div>
+<div class="rightCol_2_vid" style="height:160px;background:#000;text-align:center;">
+<a href="index.php?area=game&amp;AppId={{ latest_video.appid }}" style="display:block;height:160px;line-height:160px;color:#777;text-decoration:none;">Click to watch the trailer</a>
+</div>
+<a class="rightLink_vid" href="index.php?area=game&amp;AppId={{ latest_video.appid }}"><img align="absmiddle" alt="" border="0" height="17" src="{{ asset_root }}/ico_film.gif" width="28"/>&nbsp;{{ latest_video.name }}</a>
+<div class="rightCol_2_Hr_vid"></div>
+{% endif %}
+{% if latest_mod %}
+<h1> Latest Mod </h1>
+<div class="rightCol_2_Hr"></div>
+<div class="rightCol_2_vid"><a href="index.php?area=game&amp;AppId={{ latest_mod.appid }}"><img alt="{{ latest_mod.name }}" height="86" src="{{ asset_root }}/capsule_sm.jpg" width="231"/></a></div>
+<a class="rightLink_vid" href="index.php?area=game&amp;AppId={{ latest_mod.appid }}"><img align="absmiddle" alt="" border="0" height="17" src="{{ asset_root }}/ico_mouse.gif" width="28"/>&nbsp;{{ latest_mod.name }}</a>
+<div class="rightCol_2_Hr_vid"></div>
+{% endif %}
+<h1> New Free Stuff </h1>
+{% for item in latest_items %}
+<a class="rightLink" href="index.php?area=game&amp;AppId={{ item.appid }}"><img align="absmiddle" alt="" border="0" height="17" src="{{ BASE }}/archived_steampowered/2006/store/freestuff_{{ item.content_type == 'video' ? 'videos' : (item.content_type == 'demo' ? 'demos' : 'mods') }}_files/{% if item.content_type == 'video' %}ico_film.gif{% else %}ico_mouse.gif{% endif %}" width="28"/>&nbsp;{{ item.name|slice(0, 26) }}{% if item.name|length > 26 %}...{% endif %} <span class="rightLink_newDate">({{ item.published_on|date('M j, Y') }})</span></a>
+{% endfor %}
+<div class="rightCol_2_Hr_vid"></div>
+</div>
+<br clear="left"/>
+</div>
+</div>
+{{ footer() }}
+</center>
+<script type="text/javascript">
+function HiLiteRow(rowId, color) {
+  var row = document.getElementById(rowId);
+  if (row) { row.style.backgroundColor = color; }
+}
+</script>
+</body>
+</html>

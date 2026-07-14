@@ -1,0 +1,12 @@
+1. thoroughly analyze all of the admin pages and figure out why they take on average 12 seconds to load fully. then come back with atleast 5 optimizations which will bring that number down to a seconds or less (no more than 3 seconds to load the pages is acceptable).
+2. clicking the edit button on the admin/faq.php page does not open a modal with the data for the entry so iut can be modified, the console shows this when clicked: Uncaught (in promise) SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON.
+3. on admin/faq_categories.php change the edit link into a buttton. and when clicking the save button after editing, the page should hide the save button and title text box. and lastly, fix the edit button so it is the same style as the delete button.
+4.  fix the way images are displayed in all of the different CK editor wysiowyg boxes, it changes the path to the cms/admin path when it should be the correct path (starting at the root of the cms).
+5. when clicking edit on a entry from admin/cafe_directory.php it takes the data about 4-5 seconds to fill in the form fields.
+6. fix the way the paginate looks on admin/cafe_signups.php and admin/bug_reports.php so the page numbers are urls, not buttons.
+7. admin/cafe_representatives.php when clicking edit, it takes to long to fill in the form data.
+8. the 'workflow tools' button does nothing on  admin/tournaments.php.
+9. the edit and add custom page buttons do not open a modal on admin/custom_pages.php, also fix the 'add custom page' button to be the same style as the edit/delete buttons.
+10. change the large text box on page admin/error_page.php to a wysiwyg editor. and remove the back button and make the save button in the same style as the add/delete buttons from the custom_pages.php
+11. change the cancel button to the same style as the save button on cms/admin/page_selection.php but make it red.
+12. 

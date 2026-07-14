@@ -26,6 +26,7 @@ $page = cms_get_store_page('all');
 $name_sort_url = "index.php?area=all&sort_by=Name&sort_last=" . urlencode($sort_by) . "&sort_order=" . ($sort_by === 'Name' && $sort_order === 'ASC' ? 'DESC' : 'ASC') . "&";
 $dev_sort_url = "index.php?area=all&sort_by=Developer&sort_last=" . urlencode($sort_by) . "&sort_order=" . ($sort_by === 'Developer' && $sort_order === 'ASC' ? 'DESC' : 'ASC') . "&";
 $date_sort_url = "index.php?area=all&sort_by=ReleaseDate&sort_last=" . urlencode($sort_by) . "&sort_order=" . ($sort_by === 'ReleaseDate' && $sort_order === 'ASC' ? 'DESC' : 'ASC') . "&";
+$meta_sort_url = "index.php?area=all&sort_by=Metascore&sort_last=" . urlencode($sort_by) . "&sort_order=" . ($sort_by === 'Metascore' && $sort_order === 'ASC' ? 'DESC' : 'ASC') . "&";
 $price_sort_url = "index.php?area=all&sort_by=Price&sort_last=" . urlencode($sort_by) . "&sort_order=" . ($sort_by === 'Price' && $sort_order === 'ASC' ? 'DESC' : 'ASC') . "&";
 
 // Build the content HTML to match the archived structure exactly
@@ -108,9 +109,19 @@ function HiLiteRow(row_id, color) {
 
 $tpl = cms_theme_layout('default.twig', $theme, 'storefront');
 cms_render_template($tpl, [
-    'content' => $content,
-    'links' => $links,
-    'page' => $page,
-    'theme_subdir' => 'storefront'
+  'content' => $content,
+  'apps' => $apps,
+  'name_sort_url' => $name_sort_url,
+  'dev_sort_url' => $dev_sort_url,
+  'date_sort_url' => $date_sort_url,
+  'meta_sort_url' => $meta_sort_url,
+  'price_sort_url' => $price_sort_url,
+  'owned_appids' => $owned_appids,
+  'sort_by' => $sort_by,
+  'sort_order' => $sort_order,
+  'links' => $links,
+  'page' => $page,
+  'page_title' => $page['title'] ?: 'All Games',
+  'theme_subdir' => 'storefront'
 ]);
 ?>
