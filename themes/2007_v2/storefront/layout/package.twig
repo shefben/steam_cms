@@ -1,0 +1,209 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<title>Steam - {{ package.title }}</title>
+<link href="favicon.ico" rel="shortcut icon" type="image/x-icon"/>
+<link href="styles_game.css" rel="stylesheet" type="text/css"/>
+<link href="styles_global.css" rel="stylesheet" type="text/css"/>
+<link href="styles_content.css" rel="stylesheet" type="text/css"/>
+<link href="styles_lists.css" rel="stylesheet" type="text/css"/>
+<script language="JavaScript" src="minmax.js" type="text/javascript"></script>
+<script language="JavaScript" src="javascript.js" type="text/javascript"></script>
+</head>
+<body>
+<!-- header bar -->
+{{ header(true) }}
+<!-- end header bar -->
+<center>
+<div class="contentBG_3">
+<div class="headerBG_3">
+<!-- Left Menu -->
+<div class="leftMenu_2" style="display: inline;">{{ store_sidebar() }}</div>
+<!-- End Left Menu -->
+<!-- Left Collumn Content -->
+<div class="leftCol_3">
+<table cellpadding="0" cellspacing="0">
+<tr>
+{% if package_header_url %}
+<td width="710"><img src="{{ package_header_url }}" width="710"/></td>
+{% else %}
+<td width="710" height="100" background="img/default_package_hdr.jpg"><span class="individual_package_title">&nbsp;&nbsp;{{ package.title }}</span></td>
+{% endif %}
+</tr>
+</table>
+<table cellpadding="0" cellspacing="0" width="710">
+<tr>
+<td height="10"></td>
+</tr>
+<tr>
+<td width="710">
+<table cellpadding="0" cellspacing="1" width="710">
+<tr>
+<td colspan="3">&nbsp;<span class="detail_purchaseSuper">Items included:</span><br/></td>
+</tr>
+<tr>
+<td colspan="3" height="10"></td>
+</tr>
+<tr style="cursor: pointer;">
+{% for key, label in {'Name': 'Name', 'Metascore': 'Metascore&reg;', 'Price': 'Price'} %}
+<td{% if key == 'Price' %} align="right"{% endif %}{% if key == 'Name' %} height="26"{% endif %} bgcolor="#282828" onclick="location.href='{{ sort_links[key] }}'"><a class="list_colHeader" href="{{ sort_links[key] }}">{% if key != 'Price' %}&nbsp;{% endif %}{{ label|raw }}{% if sort_by == key %} <img alt="" border="0" height="10" src="img/up.gif" width="10"{% if sort_order == 'DESC' %} style="transform: rotate(180deg);"{% endif %}/>{% endif %}{% if key == 'Price' %} &nbsp;{% endif %}</a></td>
+{% endfor %}
+</tr>
+<tr>
+<td colspan="3" height="2"></td>
+</tr>
+{% for item in games %}
+{% set row_color = loop.index0 is even ? '#424242' : '#4c4c4c' %}
+{% set pd = item.price_display %}
+{% if pd matches '/\\d\\D*\\s+\\D*\\d/' %}{% set pd = pd|split(' ')|last %}{% endif %}
+<tr bgcolor="{{ row_color }}" id="row_{{ item.appid }}" onclick="location.href='index.php?area=game&amp;AppId={{ item.appid }}&amp;';" onmouseout="HiLiteRow('row_{{ item.appid }}', '{{ row_color }}');" onmouseover="HiLiteRow('row_{{ item.appid }}', '#5a5a5a');" style="cursor: pointer;">
+<td height="35" width="515"><span class="list_gameTitle">{{ item.name }}</span>{% if item.developer %}<br/><span class="list_devTitle">{{ item.developer }}</span>{% endif %}</td>
+<td align="center"><span class="list_metascore">{{ item.metascore ?: '--' }}</span></td>
+<td align="right"><span class="detail_purchaseSuperWhite">{{ pd ?: '--' }}&nbsp;</span></td>
+</tr>
+{% endfor %}
+</table>
+<table cellpadding="0" cellspacing="0" width="710">
+<tr>
+<td colspan="15" width="710"><hr class="generic_spacer"/></td>
+</tr>
+<tr>
+<td align="right" colspan="15">
+<table cellpadding="0" cellspacing="0">
+{% if package.individual_total %}
+<tr>
+<td align="right"><span class="detail_purchaseSuper">Individual price</span></td>
+<td align="right" width="100"><span class="detail_purchaseSuper">{{ package.individual_total }}&nbsp;</span></td>
+</tr>
+{% endif %}
+<tr>
+<td align="right"><span class="detail_purchaseSuper">Package price</span></td>
+<td align="right" width="100"><span class="detail_purchaseSuper">{{ package.price_display }}&nbsp;</span></td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td colspan="15" height="5"></td>
+</tr>
+{% if package.price_adjustments %}
+<tr>
+<td align="right" colspan="15" width="100%"><hr class="generic_spacer" style="width:50%;"/></td>
+</tr>
+<tr>
+<td align="right" colspan="15">
+<table cellpadding="0" cellspacing="0">
+{% for adj in package.price_adjustments %}
+<tr>
+<td><span class="detail_purchaseDiscount">{{ adj.label }}</span></td>
+<td align="right" width="100"><span class="detail_purchaseDiscount">{{ adj.amount|replace({'-': '- '}) }}&nbsp;</span></td>
+</tr>
+{% endfor %}
+</table>
+</td>
+</tr>
+{% endif %}
+<tr>
+<td align="right" colspan="15" width="100%"><hr class="generic_spacer" style="width: 50%;"/></td>
+</tr>
+<tr>
+<td align="right" colspan="15">
+<table cellpadding="0" cellspacing="0">
+<tr>
+<td align="right"><span class="detail_purchaseSuper">Cost to you</span></td>
+<td align="right" width="100"><span class="detail_purchaseSuper">{{ package.cost_to_you }}&nbsp;</span></td>
+</tr>
+{% if package.savings_value and package.you_save %}
+<tr id="savings_line">
+<td align="right" colspan="2"><br/><span class="detail_pkg_sav_green" style="font-weight: bold;">You save {{ package.you_save }}!</span></td>
+</tr>
+{% endif %}
+</table>
+</td>
+</tr>
+<tr>
+<td colspan="15" height="5"></td>
+</tr>
+<tr>
+<td colspan="15" height="10"></td>
+</tr>
+</table>
+<table cellpadding="0" cellspacing="0" width="710">
+<tr>
+<td width="710">
+<!-- preload images -->
+<div style="display: none;">
+<img alt="" src="img/btn_pkg_purchase_over.jpg"/>
+</div>
+<!-- NEW PURCHASE BUTTON -->
+<div class="purchaseArea_top"><img src="img/package/purchaseArea_top.gif"/></div>
+<div class="pkg_purchaseArea_main">
+<div class="purchaseArea_price">{{ package.cost_to_you }}</div>
+<div class="purchaseArea_content"><span class="purchaseArea_title">{{ package.title }}</span><br/>
+</div>
+<br clear="all"/>
+</div>
+<div class="pkg_purchaseArea_buttons">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align="right">
+<table border="0" cellpadding="0" cellspacing="0">
+<tr>
+<td>
+<table border="0" cellpadding="0" cellspacing="0" class="btn" onclick="location.href='steam://purchase/{{ package.subid }}';" onmouseout="this.className='btn'; window.status='';" onmouseover="this.className='btn_ovr'; window.status='steam://purchase/{{ package.subid }}';">
+<tr>
+<td width="12"><img height="25" src="img/package/btn_purchase_left.gif" width="12"/></td>
+<td background="img/package/btn_purchase_bg.gif">Purchase</td>
+<td width="21"><img height="25" src="img/package/btn_purchase_right.gif" width="21"/></td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</div>
+</td>
+</tr>
+</table><br/>
+</td>
+</tr>
+</table>
+<!-- related_subs -->
+{% if package.description or package.legal %}
+<div class="leftCol_2" style="width: 710px;"><div><h1>About the Package</h1><p>{{ package.description|raw }}</p>{% if package.legal %}<br/><span style="color: #909090;">{{ package.legal|raw }}</span>{% endif %}</div></div>
+{% endif %}
+</div>
+<!-- End Left Collumn Content -->
+</div>
+<br clear="left"/>
+</div>
+<!-- Footer Content -->
+<div class="footer">
+<table background="img/img_footer_bg.jpg" border="0" cellpadding="0" cellspacing="0" width="910px">
+<tr>
+<td background="img/img_footer_l.jpg" height="73" width="12">&nbsp;</td>
+<td align="center" width="110"><a href="http://www.valvesoftware.com"><img alt="link: Valve Software" border="0" height="26" src="img/logo_valve_footer.jpg" width="92"/></a></td>
+<td>
+<div class="legal">
+&copy; 2007 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br/>
+<a href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement.</a>
+</div>
+</td>
+<td background="img/img_footer_r.jpg" height="73" width="14">&nbsp;</td>
+</tr>
+</table>
+</div>
+<!-- End Footer Content -->
+<br/>
+</center>
+<script type="text/javascript">
+function HiLiteRow(rowId, color) {
+	var row = document.getElementById(rowId);
+	if (row) { row.style.backgroundColor = color; }
+}
+</script>
+</body>
+</html>

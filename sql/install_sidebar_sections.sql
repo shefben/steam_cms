@@ -44,6 +44,9 @@ CREATE TABLE sidebar_section_type_fields (
     field_label VARCHAR(255) NOT NULL,
     field_type VARCHAR(50) NOT NULL,
     field_order INT NOT NULL DEFAULT 0,
+    -- one row per field: cms_register_sidebar_section_type() re-registers
+    -- its fields with INSERT IGNORE on every request
+    UNIQUE KEY uniq_type_field (type_name, field_key),
     FOREIGN KEY (type_name) REFERENCES sidebar_section_types(type_name) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 

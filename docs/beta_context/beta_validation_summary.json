@@ -1,0 +1,28 @@
+{
+  "validation": "passed for inspected portion; one payload content gap explicitly preserved",
+  "cdx_records": 174,
+  "html200_captures": 18,
+  "distinct_html200_digests": 7,
+  "replayed_verified_digests": 6,
+  "missing_digest": "YQ22FSTE5OOVEE7MCQNXZPN5RHZYCTVZ",
+  "forms_inspected": 4,
+  "source_controls_inspected": 95,
+  "in_scope_reference_observations": 20,
+  "href_src_action_reference_observations": 17,
+  "legacy_background_reference_observations": 3,
+  "distinct_in_scope_reference_urls": 8,
+  "capture_evidence_basis_counts": {
+    "directly_replayed_and_digest_verified": 6,
+    "inferred_from_matching_CDX_payload_digest": 8,
+    "not_replayed_content_unverified": 4
+  },
+  "csv_row_counts": {
+    "beta_url_observations_by_capture.csv": 43,
+    "beta_form_observations_by_capture.csv": 11,
+    "beta_digest_capture_map.csv": 18,
+    "beta_html_url_observations.csv": 20,
+    "beta_form_parameters.csv": 95
+  },
+  "annex_markdown_bytes": 13502,
+  "annex_plaintext_bytes": 12390
+}

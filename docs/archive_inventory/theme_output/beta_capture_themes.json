@@ -1,0 +1,4084 @@
+{
+  "theme_payloads": {
+    "2002_v1": [
+      {
+        "payload_id": "P0",
+        "payload_digest": "ZCAWATEDINBUSWL7UEYH5FW4OHEDTQZ4",
+        "representative_capture": "20020118185329",
+        "representative_wayback_url": "https://web.archive.org/web/20020118185329/http://beta.valvesoftware.com:80/",
+        "source_page": "http://beta.valvesoftware.com:80/",
+        "captures_in_theme": [
+          {
+            "timestamp": "20020118185329",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "directly_replayed_and_digest_verified"
+          }
+        ],
+        "forms": [
+          {
+            "method": "POST",
+            "action_url": "http://beta.valvesoftware.com:80/survey.asp",
+            "fields": [
+              {
+                "name": "VTI-GROUP",
+                "control_types": [
+                  "hidden"
+                ],
+                "meanings_from_page": [
+                  "Hidden FrontPage field; value 0"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": [
+                  "0"
+                ]
+              },
+              {
+                "name": "game_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Preferred single-player/multiplayer game type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Single-Player",
+                  "Multi-Player",
+                  "Both"
+                ]
+              },
+              {
+                "name": "Hour_per_week",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Hours per week playing Half-Life: Counter-Strike"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 5",
+                  "5-9",
+                  "10-15",
+                  "Greater than 15"
+                ]
+              },
+              {
+                "name": "weekday_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical weekday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "weekday_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical weekday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sat_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Saturday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sat_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Saturday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sun_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Sunday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sun_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Sunday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "totalhours_week",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Total gaming hours per week"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 10",
+                  "10-30",
+                  "Greater than 30"
+                ]
+              },
+              {
+                "name": "play_where",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant plays online games at work or school"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Work",
+                  "School",
+                  "Both",
+                  "Neither"
+                ]
+              },
+              {
+                "name": "hlds_now",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant currently hosts a dedicated game server"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "future_hlds",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant would host a dedicated game server"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "CPU_Type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Processor type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Pentium II",
+                  "Pentium III",
+                  "Pentium 4",
+                  "Athlon",
+                  "Celeron",
+                  "Duron",
+                  "K6"
+                ]
+              },
+              {
+                "name": "CPU_speed",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Processor speed band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 300 Mhz",
+                  "301-500 MHz",
+                  "501-800 MHz",
+                  "801-1000MHz",
+                  "Greater than 1000MHz"
+                ]
+              },
+              {
+                "name": "RAM_amount",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "System memory band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 128MB",
+                  "128-255MB",
+                  "256-512MB",
+                  "Greater than 512MB"
+                ]
+              },
+              {
+                "name": "hdd_size",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Hard disk size band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 2G",
+                  "2-5G",
+                  "5-10G",
+                  "10-20G",
+                  "Greater than 20G"
+                ]
+              },
+              {
+                "name": "win_version",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Operating system"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Windows 95",
+                  "Windows 98",
+                  "Windows ME",
+                  "Windows NT",
+                  "Windows 2000",
+                  "Windows XP",
+                  "Other"
+                ]
+              },
+              {
+                "name": "videocard_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Video card"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Banshee",
+                  "GeForce",
+                  "GeForce2",
+                  "GeForce3",
+                  "Matrox G200",
+                  "Matrox Millennium G550",
+                  "Quadro",
+                  "Quadro2",
+                  "Radeon",
+                  "Rage",
+                  "Riva 128",
+                  "Savage",
+                  "TNT",
+                  "TNT2",
+                  "Trident",
+                  "Venus",
+                  "Voodoo",
+                  "Voodoo2",
+                  "Voodoo3",
+                  "Voodoo4",
+                  "Voodoo5",
+                  "Other",
+                  "None",
+                  "I Don't Know"
+                ]
+              },
+              {
+                "name": "Gamecube_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Nintendo GameCube"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "PS_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Sony PlayStation 2"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "Xbox_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Microsoft Xbox"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "GameboyADV_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Nintendo Game Boy Advance"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "bb_now",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant subscribes to home broadband"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "bb_supplier",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband supplier"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Adelphia Communications",
+                  "AOL/Time Warner",
+                  "AT&T Broadband",
+                  "BellSouth",
+                  "British Telecom",
+                  "Cable One",
+                  "Cablevision",
+                  "CenturyTel",
+                  "Charter Communication",
+                  "Choice One Communications",
+                  "Comcast",
+                  "Covad",
+                  "Cox Communication",
+                  "Deutsche Telekom",
+                  "DIRECPC",
+                  "EarthLink",
+                  "Excite@Home",
+                  "Insight Communications",
+                  "Mediacom",
+                  "Qwest Communications",
+                  "Rogers Communications",
+                  "SBC Communications",
+                  "Shaw Communications",
+                  "Speakeasy",
+                  "Verizon Communications",
+                  "Western Pacific Communications",
+                  "Other"
+                ]
+              },
+              {
+                "name": "BB_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband connection type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Cable Modem",
+                  "DSL",
+                  "Wireless",
+                  "Satellite"
+                ]
+              },
+              {
+                "name": "BB_speed",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband speed band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 384K",
+                  "384-511K",
+                  "512-999K",
+                  "1-3M",
+                  "Greater than 3M"
+                ]
+              },
+              {
+                "name": "BB_always_on",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the broadband connection is always on"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "news_site",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Games news website visited most often"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Avault",
+                  "BluesNews",
+                  "CGOnline",
+                  "Fatbabies",
+                  "Games Domain",
+                  "Gamespot",
+                  "Gamespy",
+                  "HomeLan Fed",
+                  "IGN",
+                  "FGN",
+                  "Old Man Murray",
+                  "Shacknews",
+                  "Stomped",
+                  "VoodooExtreme",
+                  "XGR",
+                  "Other"
+                ]
+              },
+              {
+                "name": "Player_name",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Applicant name"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "Player_state_country",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Applicant state or country, entered as free text"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "player_email_address",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Applicant email address"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "age_group",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Applicant age band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "13-18",
+                  "18-25",
+                  "25-35",
+                  "Over 35"
+                ]
+              },
+              {
+                "name": "B1",
+                "control_types": [
+                  "submit"
+                ],
+                "meanings_from_page": [
+                  "Submit control"
+                ],
+                "submission_rules": [
+                  "Included only for the activated submit control"
+                ],
+                "submission_classes": [
+                  "only_if_activated"
+                ],
+                "declared_values_or_options": [
+                  "Submit"
+                ]
+              },
+              {
+                "name": "B2",
+                "control_types": [
+                  "reset"
+                ],
+                "meanings_from_page": [
+                  "Reset control"
+                ],
+                "submission_rules": [
+                  "Reset/button controls are not successful controls"
+                ],
+                "submission_classes": [
+                  "never"
+                ],
+                "declared_values_or_options": [
+                  "Reset"
+                ]
+              }
+            ]
+          }
+        ],
+        "html_url_references": [
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/ceramic.gif",
+            "attribute": "background",
+            "matching_collected_cdx_captures": 0
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/valvelogo.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 4
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/survey.asp",
+            "attribute": "action",
+            "matching_collected_cdx_captures": 0
+          }
+        ]
+      },
+      {
+        "payload_id": "P2",
+        "payload_digest": "NQLX6BUY5MIJAE3PFUJNBYYHV73CMSTP",
+        "representative_capture": "20020108024250",
+        "representative_wayback_url": "https://web.archive.org/web/20020108024250/http://beta.valvesoftware.com:80/eula/confirmation.asp",
+        "source_page": "http://beta.valvesoftware.com:80/eula/confirmation.asp",
+        "captures_in_theme": [
+          {
+            "timestamp": "20020108024250",
+            "original": "http://beta.valvesoftware.com:80/eula/confirmation.asp",
+            "content_evidence_basis": "directly_replayed_and_digest_verified"
+          }
+        ],
+        "forms": [
+          {
+            "method": "POST",
+            "action_url": "http://beta.valvesoftware.com:80/eula/confirmation.asp",
+            "fields": [
+              {
+                "name": "VTI-GROUP",
+                "control_types": [
+                  "hidden"
+                ],
+                "meanings_from_page": [
+                  "Hidden FrontPage field; value 0"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": [
+                  "0"
+                ]
+              },
+              {
+                "name": "EULA",
+                "control_types": [
+                  "textarea"
+                ],
+                "meanings_from_page": [
+                  "Agreement text displayed in a named textarea"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "First_Name",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Participant first name"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "Last_Name",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Participant last name"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "Email_address",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Participant email address"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "state_province",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Participant state or province selection"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Alabama",
+                  "Alaska",
+                  "Arizona",
+                  "Arkansas",
+                  "California",
+                  "Colorado",
+                  "Connecticut",
+                  "Delaware",
+                  "District of Columbia",
+                  "Florida",
+                  "Georgia",
+                  "Hawaii",
+                  "Idaho",
+                  "Illinois",
+                  "Indiana",
+                  "Iowa",
+                  "Kansas",
+                  "Kentucky",
+                  "Louisiana",
+                  "Maine",
+                  "Maryland",
+                  "Massachusetts",
+                  "Michigan",
+                  "Minnesota",
+                  "Mississippi",
+                  "Missouri",
+                  "Montana",
+                  "Nebraska",
+                  "Nevada",
+                  "New Hampshire",
+                  "New Jersey",
+                  "New Mexico",
+                  "New York",
+                  "North Carolina",
+                  "North Dakota",
+                  "Ohio",
+                  "Oklahoma",
+                  "Oregon",
+                  "Pennsylvania",
+                  "Rhode Island",
+                  "South Carolina",
+                  "South Dakota",
+                  "Tennessee",
+                  "Texas",
+                  "Utah",
+                  "Vermont",
+                  "Virginia",
+                  "Washington",
+                  "West Virginia",
+                  "Wisconsin",
+                  "Wyoming",
+                  "Puerto Rico",
+                  "US Virgin Islands",
+                  "Alberta",
+                  "British Columbia",
+                  "Manitoba",
+                  "New Brunswick",
+                  "Newfoundland",
+                  "Northwest Territories",
+                  "Nova Scotia",
+                  "Nunavut",
+                  "Ontario",
+                  "Prince Edward Island",
+                  "Quebec",
+                  "Saskatchewan",
+                  "Yukon"
+                ]
+              },
+              {
+                "name": "agree_conf",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Checkbox confirming agreement"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "YES I AGREE"
+                ]
+              },
+              {
+                "name": "B1",
+                "control_types": [
+                  "submit"
+                ],
+                "meanings_from_page": [
+                  "Submit control"
+                ],
+                "submission_rules": [
+                  "Included only for the activated submit control"
+                ],
+                "submission_classes": [
+                  "only_if_activated"
+                ],
+                "declared_values_or_options": [
+                  "       I Agree        "
+                ]
+              }
+            ]
+          }
+        ],
+        "html_url_references": [
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/LOGO_Valve1.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/LOGO_Steam1.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/TYPE_GPLA1.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/eula/confirmation.asp",
+            "attribute": "action",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/DoNotAgree.jpg",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 1
+          }
+        ]
+      },
+      {
+        "payload_id": "P5",
+        "payload_digest": "GSDRVU5VBTAV2DRDQTR3BVLZQCQ5455V",
+        "representative_capture": "20020108022600",
+        "representative_wayback_url": "https://web.archive.org/web/20020108022600/http://beta.valvesoftware.com:80/eula/Thankyou.htm",
+        "source_page": "http://beta.valvesoftware.com:80/eula/Thankyou.htm",
+        "captures_in_theme": [
+          {
+            "timestamp": "20020108022600",
+            "original": "http://beta.valvesoftware.com:80/eula/Thankyou.htm",
+            "content_evidence_basis": "directly_replayed_and_digest_verified"
+          }
+        ],
+        "forms": [],
+        "html_url_references": [
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/LOGO_Valve1.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/LOGO_Steam1.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 2
+          }
+        ]
+      },
+      {
+        "payload_id": "P6",
+        "payload_digest": "7Z5QWZB6JCJAWGZ57FJD4U6IR77FTZCI",
+        "representative_capture": "20020113120156",
+        "representative_wayback_url": "https://web.archive.org/web/20020113120156/http://beta.valvesoftware.com:80/thankyou.htm",
+        "source_page": "http://beta.valvesoftware.com:80/thankyou.htm",
+        "captures_in_theme": [
+          {
+            "timestamp": "20020113120156",
+            "original": "http://beta.valvesoftware.com:80/thankyou.htm",
+            "content_evidence_basis": "directly_replayed_and_digest_verified"
+          },
+          {
+            "timestamp": "20020305215308",
+            "original": "http://beta.valvesoftware.com:80/thankyou.htm",
+            "content_evidence_basis": "inferred_from_matching_CDX_payload_digest"
+          }
+        ],
+        "forms": [],
+        "html_url_references": [
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/ceramic.gif",
+            "attribute": "background",
+            "matching_collected_cdx_captures": 0
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/valvelogo.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 4
+          }
+        ]
+      }
+    ],
+    "2002_v2": [
+      {
+        "payload_id": "P1",
+        "payload_digest": "MVBE2VDSHJOAYA6NKLL2QPC452NV5AY7",
+        "representative_capture": "20020601234910",
+        "representative_wayback_url": "https://web.archive.org/web/20020601234910/http://beta.valvesoftware.com:80/",
+        "source_page": "http://beta.valvesoftware.com:80/",
+        "captures_in_theme": [
+          {
+            "timestamp": "20020601234910",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "directly_replayed_and_digest_verified"
+          },
+          {
+            "timestamp": "20020723021218",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "inferred_from_matching_CDX_payload_digest"
+          },
+          {
+            "timestamp": "20020806022327",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "inferred_from_matching_CDX_payload_digest"
+          },
+          {
+            "timestamp": "20020921150113",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "inferred_from_matching_CDX_payload_digest"
+          },
+          {
+            "timestamp": "20020924090912",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "inferred_from_matching_CDX_payload_digest"
+          },
+          {
+            "timestamp": "20021125164410",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "inferred_from_matching_CDX_payload_digest"
+          },
+          {
+            "timestamp": "20021129074725",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "inferred_from_matching_CDX_payload_digest"
+          }
+        ],
+        "forms": [
+          {
+            "method": "POST",
+            "action_url": "http://beta.valvesoftware.com:80/survey.asp",
+            "fields": [
+              {
+                "name": "VTI-GROUP",
+                "control_types": [
+                  "hidden"
+                ],
+                "meanings_from_page": [
+                  "Hidden FrontPage field; value 0"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": [
+                  "0"
+                ]
+              },
+              {
+                "name": "game_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Preferred single-player/multiplayer game type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Single-Player",
+                  "Multi-Player",
+                  "Both"
+                ]
+              },
+              {
+                "name": "Hour_per_week",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Hours per week playing Half-Life: Counter-Strike"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 5",
+                  "5-9",
+                  "10-15",
+                  "Greater than 15"
+                ]
+              },
+              {
+                "name": "weekday_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical weekday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "weekday_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical weekday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sat_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Saturday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sat_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Saturday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sun_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Sunday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sun_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Sunday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "totalhours_week",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Total gaming hours per week"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 10",
+                  "10-30",
+                  "Greater than 30"
+                ]
+              },
+              {
+                "name": "play_where",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant plays online games at work or school"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Work",
+                  "School",
+                  "Both",
+                  "Neither"
+                ]
+              },
+              {
+                "name": "hlds_now",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant currently hosts a dedicated game server"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "future_hlds",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant would host a dedicated game server"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "CPU_Type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Processor type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Pentium II",
+                  "Pentium III",
+                  "Pentium 4",
+                  "Athlon",
+                  "Celeron",
+                  "Duron",
+                  "K6"
+                ]
+              },
+              {
+                "name": "CPU_speed",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Processor speed band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 300 Mhz",
+                  "301-500 MHz",
+                  "501-800 MHz",
+                  "801-1000MHz",
+                  "Greater than 1000MHz"
+                ]
+              },
+              {
+                "name": "RAM_amount",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "System memory band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 128MB",
+                  "128-255MB",
+                  "256-512MB",
+                  "Greater than 512MB"
+                ]
+              },
+              {
+                "name": "hdd_size",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Hard disk size band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 2G",
+                  "2-5G",
+                  "5-10G",
+                  "10-20G",
+                  "Greater than 20G"
+                ]
+              },
+              {
+                "name": "win_version",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Operating system"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Windows 95",
+                  "Windows 98",
+                  "Windows ME",
+                  "Windows NT",
+                  "Windows 2000",
+                  "Windows XP",
+                  "Other"
+                ]
+              },
+              {
+                "name": "videocard_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Video card"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Banshee",
+                  "GeForce",
+                  "GeForce2",
+                  "GeForce3",
+                  "Matrox G200",
+                  "Matrox Millennium G550",
+                  "Quadro",
+                  "Quadro2",
+                  "Radeon",
+                  "Rage",
+                  "Riva 128",
+                  "Savage",
+                  "TNT",
+                  "TNT2",
+                  "Trident",
+                  "Venus",
+                  "Voodoo",
+                  "Voodoo2",
+                  "Voodoo3",
+                  "Voodoo4",
+                  "Voodoo5",
+                  "Other",
+                  "None",
+                  "I Don't Know"
+                ]
+              },
+              {
+                "name": "Gamecube_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Nintendo GameCube"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "PS_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Sony PlayStation 2"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "Xbox_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Microsoft Xbox"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "GameboyADV_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Nintendo Game Boy Advance"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "bb_now",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant subscribes to home broadband"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "bb_supplier",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband supplier"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Adelphia Communications",
+                  "AOL/Time Warner",
+                  "AT&T Broadband",
+                  "BellSouth",
+                  "British Telecom",
+                  "Cable One",
+                  "Cablevision",
+                  "CenturyTel",
+                  "Charter Communication",
+                  "Choice One Communications",
+                  "Comcast",
+                  "Covad",
+                  "Cox Communication",
+                  "Deutsche Telekom",
+                  "DIRECPC",
+                  "EarthLink",
+                  "Excite@Home",
+                  "Insight Communications",
+                  "Mediacom",
+                  "Qwest Communications",
+                  "Rogers Communications",
+                  "SBC Communications",
+                  "Shaw Communications",
+                  "Speakeasy",
+                  "Verizon Communications",
+                  "Western Pacific Communications",
+                  "Other"
+                ]
+              },
+              {
+                "name": "BB_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband connection type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Cable Modem",
+                  "DSL",
+                  "Wireless",
+                  "Satellite"
+                ]
+              },
+              {
+                "name": "BB_speed",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband speed band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 384K",
+                  "384-511K",
+                  "512-999K",
+                  "1-3M",
+                  "Greater than 3M"
+                ]
+              },
+              {
+                "name": "BB_always_on",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the broadband connection is always on"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "news_site",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Games news website visited most often"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Avault",
+                  "BluesNews",
+                  "CGOnline",
+                  "Fatbabies",
+                  "Games Domain",
+                  "Gamespot",
+                  "Gamespy",
+                  "HomeLan Fed",
+                  "IGN",
+                  "FGN",
+                  "Old Man Murray",
+                  "Shacknews",
+                  "Stomped",
+                  "VoodooExtreme",
+                  "XGR",
+                  "Other"
+                ]
+              },
+              {
+                "name": "Player_name",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Applicant name"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "Country",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Applicant state, province or country selected from a list"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Please choose below",
+                  "Alabama",
+                  "Alaska",
+                  "Arizona",
+                  "Arkansas",
+                  "California",
+                  "Colorado",
+                  "Connecticut",
+                  "Delaware",
+                  "District of Columbia",
+                  "Florida",
+                  "Georgia",
+                  "Hawaii",
+                  "Idaho",
+                  "Illinois",
+                  "Indiana",
+                  "Iowa",
+                  "Kansas",
+                  "Kentucky",
+                  "Louisiana",
+                  "Maine",
+                  "Maryland",
+                  "Massachusetts",
+                  "Michigan",
+                  "Minnesota",
+                  "Mississippi",
+                  "Missouri",
+                  "Montana",
+                  "Nebraska",
+                  "Nevada",
+                  "New Hampshire",
+                  "New Jersey",
+                  "New Mexico",
+                  "New York",
+                  "North Carolina",
+                  "North Dakota",
+                  "Ohio",
+                  "Oklahoma",
+                  "Oregon",
+                  "Pennsylvania",
+                  "Rhode Island",
+                  "South Carolina",
+                  "South Dakota",
+                  "Tennessee",
+                  "Texas",
+                  "Utah",
+                  "Vermont",
+                  "Virginia",
+                  "Washington",
+                  "West Virginia",
+                  "Wisconsin",
+                  "Wyoming",
+                  "Puerto Rico",
+                  "US Virgin Islands",
+                  "Alberta",
+                  "British Columbia",
+                  "Manitoba",
+                  "New Brunswick",
+                  "Newfoundland",
+                  "Northwest Territories",
+                  "Nova Scotia",
+                  "Nunavut",
+                  "Ontario",
+                  "Prince Edward Island",
+                  "Quebec",
+                  "Saskatchewan",
+                  "Yukon",
+                  "Afghanistan",
+                  "Albania",
+                  "Algeria",
+                  "Andorra",
+                  "Angola",
+                  "Antigua",
+                  "Argentina",
+                  "Armenia",
+                  "Australia",
+                  "Austria",
+                  "Azerbaijan",
+                  "Bahamas",
+                  "Bahrain",
+                  "Bangladesh",
+                  "Barbados",
+                  "Belarus",
+                  "Belgium",
+                  "Belize",
+                  "Benin",
+                  "Bhutan",
+                  "Bolivia",
+                  "Bosnia",
+                  "Botswana",
+                  "Brazil",
+                  "Brunei",
+                  "Bulgaria",
+                  "Burkina Faso",
+                  "Burma (Myanmar)",
+                  "Burundi",
+                  "Cambodia",
+                  "Cameroon",
+                  "Cape Verde",
+                  "Chad",
+                  "Chile",
+                  "China",
+                  "Colombia",
+                  "Comoros",
+                  "Congo",
+                  "Costa Rica",
+                  "Côte d'Ivoire",
+                  "Croatia",
+                  "Cyprus",
+                  "Czech Republic",
+                  "Denmark",
+                  "Djibouti",
+                  "Dominica",
+                  "Dominican Republi",
+                  "Ecuador",
+                  "Egypt",
+                  "El Salvador",
+                  "Eritrea",
+                  "Estonia",
+                  "Ethiopia",
+                  "Fiji",
+                  "Finland",
+                  "France",
+                  "Gabon",
+                  "Gambia",
+                  "Germany",
+                  "Ghana",
+                  "Greece",
+                  "Grenada",
+                  "Guatemala",
+                  "Guinea",
+                  "Guinea-Bissau",
+                  "Guyana",
+                  "Haiti",
+                  "Herzegovina",
+                  "Honduras",
+                  "Hungary",
+                  "Iceland",
+                  "India",
+                  "Indonesia",
+                  "Ireland",
+                  "Israel",
+                  "Italy",
+                  "Jamaica",
+                  "Japan",
+                  "Jordan",
+                  "Kazakhstan",
+                  "Kenya",
+                  "Kiribati",
+                  "Kuwait",
+                  "Kyrgyzstan",
+                  "Laos",
+                  "Latvia",
+                  "Lebanon",
+                  "Lesotho",
+                  "Liberia",
+                  "Liechtenstein",
+                  "Lithuania",
+                  "Luxembourg",
+                  "Macedonia",
+                  "Madagascar",
+                  "Malawi",
+                  "Malaysia",
+                  "Maldives",
+                  "Mali",
+                  "Malta",
+                  "Marshall Islands",
+                  "Mauritania",
+                  "Mauritius",
+                  "Mexico",
+                  "Micronesia",
+                  "Moldova",
+                  "Monaco",
+                  "Mongolia",
+                  "Morocco",
+                  "Mozambique",
+                  "Myanmar",
+                  "Namibia",
+                  "Nauru",
+                  "Nepal",
+                  "Netherlands",
+                  "New Zealand",
+                  "Nicaragua",
+                  "Niger",
+                  "Norway",
+                  "Oman",
+                  "Pakistan",
+                  "Palau",
+                  "Panama",
+                  "Papua New Guinea",
+                  "Paraguay",
+                  "Peru",
+                  "Philippines",
+                  "Poland",
+                  "Portugal",
+                  "Qatar",
+                  "Other",
+                  "Romania",
+                  "Russia",
+                  "Rwanda",
+                  "St. Kitts and Nevis",
+                  "St. Lucia",
+                  "St. Vincent",
+                  "Samoa",
+                  "San Marino",
+                  "São Tomé and Príncipe",
+                  "Saudi Arabia",
+                  "Senegal",
+                  "Serbia",
+                  "Seychelles",
+                  "Sierra Leone",
+                  "Singapore",
+                  "Slovakia",
+                  "Slovenia",
+                  "Solomon Islands",
+                  "Somalia",
+                  "South Africa",
+                  "South Korea",
+                  "Spain",
+                  "Sri Lanka",
+                  "Suriname",
+                  "Swaziland",
+                  "Sweden",
+                  "Switzerland",
+                  "Taiwan",
+                  "Tanzania",
+                  "Tailand",
+                  "Togo",
+                  "Tonga",
+                  "Trinidad and Tobago",
+                  "Tunisia",
+                  "Turkey",
+                  "Turkmenistan",
+                  "Tuvalu",
+                  "Uganda",
+                  "Ukraine",
+                  "United Arab Emirates",
+                  "United Kingdom",
+                  "Uruguay",
+                  "Uzbekistan",
+                  "Vanuatu",
+                  "Vatican City",
+                  "Venezuela",
+                  "Vietnam",
+                  "Western Sahara",
+                  "Yemen",
+                  "Yugoslavia",
+                  "Zaire",
+                  "Zambia",
+                  "Zimbabwe"
+                ]
+              },
+              {
+                "name": "player_email_address",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Applicant email address"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "age_group",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Applicant age band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "13-18",
+                  "18-25",
+                  "25-35",
+                  "Over 35"
+                ]
+              },
+              {
+                "name": "B1",
+                "control_types": [
+                  "submit"
+                ],
+                "meanings_from_page": [
+                  "Submit control"
+                ],
+                "submission_rules": [
+                  "Included only for the activated submit control"
+                ],
+                "submission_classes": [
+                  "only_if_activated"
+                ],
+                "declared_values_or_options": [
+                  "Submit"
+                ]
+              },
+              {
+                "name": "B2",
+                "control_types": [
+                  "reset"
+                ],
+                "meanings_from_page": [
+                  "Reset control"
+                ],
+                "submission_rules": [
+                  "Reset/button controls are not successful controls"
+                ],
+                "submission_classes": [
+                  "never"
+                ],
+                "declared_values_or_options": [
+                  "Reset"
+                ]
+              }
+            ]
+          }
+        ],
+        "html_url_references": [
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/ceramic.gif",
+            "attribute": "background",
+            "matching_collected_cdx_captures": 0
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/valvelogo.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 4
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/survey.asp",
+            "attribute": "action",
+            "matching_collected_cdx_captures": 0
+          }
+        ]
+      },
+      {
+        "payload_id": "P4",
+        "payload_digest": "WV7YT2SZZGX4XBEWCWDNU7KW6HYU5ZLD",
+        "representative_capture": "20020528163601",
+        "representative_wayback_url": "https://web.archive.org/web/20020528163601/http://beta.valvesoftware.com:80/eula/confirmation.asp",
+        "source_page": "http://beta.valvesoftware.com:80/eula/confirmation.asp",
+        "captures_in_theme": [
+          {
+            "timestamp": "20020528163601",
+            "original": "http://beta.valvesoftware.com:80/eula/confirmation.asp",
+            "content_evidence_basis": "directly_replayed_and_digest_verified"
+          }
+        ],
+        "forms": [
+          {
+            "method": "POST",
+            "action_url": "http://beta.valvesoftware.com:80/eula/confirmation.asp",
+            "fields": [
+              {
+                "name": "VTI-GROUP",
+                "control_types": [
+                  "hidden"
+                ],
+                "meanings_from_page": [
+                  "Hidden FrontPage field; value 0"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": [
+                  "0"
+                ]
+              },
+              {
+                "name": "EULA",
+                "control_types": [
+                  "textarea"
+                ],
+                "meanings_from_page": [
+                  "Agreement text displayed in a named textarea"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "First_Name",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Participant first name"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "Last_Name",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Participant last name"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "Email_address",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Participant email address"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "state_province",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Participant state or province selection"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Choose State",
+                  "Alabama",
+                  "Alaska",
+                  "Arizona",
+                  "Arkansas",
+                  "California",
+                  "Colorado",
+                  "Connecticut",
+                  "Delaware",
+                  "District of Columbia",
+                  "Florida",
+                  "Georgia",
+                  "Hawaii",
+                  "Idaho",
+                  "Illinois",
+                  "Indiana",
+                  "Iowa",
+                  "Kansas",
+                  "Kentucky",
+                  "Louisiana",
+                  "Maine",
+                  "Maryland",
+                  "Massachusetts",
+                  "Michigan",
+                  "Minnesota",
+                  "Mississippi",
+                  "Missouri",
+                  "Montana",
+                  "Nebraska",
+                  "Nevada",
+                  "New Hampshire",
+                  "New Jersey",
+                  "New Mexico",
+                  "New York",
+                  "North Carolina",
+                  "North Dakota",
+                  "Ohio",
+                  "Oklahoma",
+                  "Oregon",
+                  "Pennsylvania",
+                  "Rhode Island",
+                  "South Carolina",
+                  "South Dakota",
+                  "Tennessee",
+                  "Texas",
+                  "Utah",
+                  "Vermont",
+                  "Virginia",
+                  "Washington",
+                  "West Virginia",
+                  "Wisconsin",
+                  "Wyoming",
+                  "Puerto Rico",
+                  "US Virgin Islands",
+                  "Alberta",
+                  "British Columbia",
+                  "Manitoba",
+                  "New Brunswick",
+                  "Newfoundland",
+                  "Northwest Territories",
+                  "Nova Scotia",
+                  "Nunavut",
+                  "Ontario",
+                  "Prince Edward Island",
+                  "Quebec",
+                  "Saskatchewan",
+                  "Yukon"
+                ]
+              },
+              {
+                "name": "Country",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Participant country for locations outside the United States or Canada"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Choose Country",
+                  "Afghanistan",
+                  "Albania",
+                  "Algeria",
+                  "Andorra",
+                  "Angola",
+                  "Antigua",
+                  "Argentina",
+                  "Armenia",
+                  "Australia",
+                  "Austria",
+                  "Azerbaijan",
+                  "Bahamas",
+                  "Bahrain",
+                  "Bangladesh",
+                  "Barbados",
+                  "Belarus",
+                  "Belgium",
+                  "Belize",
+                  "Benin",
+                  "Bhutan",
+                  "Bolivia",
+                  "Bosnia",
+                  "Botswana",
+                  "Brazil",
+                  "Brunei",
+                  "Bulgaria",
+                  "Burkina Faso",
+                  "Burma (Myanmar)",
+                  "Burundi",
+                  "Cambodia",
+                  "Cameroon",
+                  "Cape Verde",
+                  "Chad",
+                  "Chile",
+                  "China",
+                  "Colombia",
+                  "Comoros",
+                  "Congo",
+                  "Costa Rica",
+                  "Côte d'Ivoire",
+                  "Croatia",
+                  "Cyprus",
+                  "Czech Republic",
+                  "Denmark",
+                  "Djibouti",
+                  "Dominica",
+                  "Dominican Republi",
+                  "Ecuador",
+                  "Egypt",
+                  "El Salvador",
+                  "Eritrea",
+                  "Estonia",
+                  "Ethiopia",
+                  "Fiji",
+                  "Finland",
+                  "France",
+                  "Gabon",
+                  "Gambia",
+                  "Georgia",
+                  "Germany",
+                  "Ghana",
+                  "Greece",
+                  "Grenada",
+                  "Guatemala",
+                  "Guinea",
+                  "Guinea-Bissau",
+                  "Guyana",
+                  "Haiti",
+                  "Herzegovina",
+                  "Honduras",
+                  "Hungary",
+                  "Iceland",
+                  "India",
+                  "Indonesia",
+                  "Ireland",
+                  "Israel",
+                  "Italy",
+                  "Jamaica",
+                  "Japan",
+                  "Jordan",
+                  "Kazakhstan",
+                  "Kenya",
+                  "Kiribati",
+                  "Kuwait",
+                  "Kyrgyzstan",
+                  "Laos",
+                  "Latvia",
+                  "Lebanon",
+                  "Lesotho",
+                  "Liberia",
+                  "Liechtenstein",
+                  "Lithuania",
+                  "Luxembourg",
+                  "Macedonia",
+                  "Madagascar",
+                  "Malawi",
+                  "Malaysia",
+                  "Maldives",
+                  "Mali",
+                  "Malta",
+                  "Marshall Islands",
+                  "Mauritania",
+                  "Mauritius",
+                  "Mexico",
+                  "Micronesia",
+                  "Moldova",
+                  "Monaco",
+                  "Mongolia",
+                  "Morocco",
+                  "Mozambique",
+                  "Myanmar",
+                  "Namibia",
+                  "Nauru",
+                  "Nepal",
+                  "Netherlands",
+                  "New Zealand",
+                  "Nicaragua",
+                  "Niger",
+                  "Norway",
+                  "Oman",
+                  "Pakistan",
+                  "Palau",
+                  "Panama",
+                  "Papua New Guinea",
+                  "Paraguay",
+                  "Peru",
+                  "Philippines",
+                  "Poland",
+                  "Portugal",
+                  "Qatar",
+                  "Other",
+                  "Romania",
+                  "Russia",
+                  "Rwanda",
+                  "St. Kitts and Nevis",
+                  "St. Lucia",
+                  "St. Vincent",
+                  "Samoa",
+                  "San Marino",
+                  "São Tomé and Príncipe",
+                  "Saudi Arabia",
+                  "Senegal",
+                  "Serbia",
+                  "Seychelles",
+                  "Sierra Leone",
+                  "Singapore",
+                  "Slovakia",
+                  "Slovenia",
+                  "Solomon Islands",
+                  "Somalia",
+                  "South Africa",
+                  "South Korea",
+                  "Spain",
+                  "Sri Lanka",
+                  "Suriname",
+                  "Swaziland",
+                  "Sweden",
+                  "Switzerland",
+                  "Taiwan",
+                  "Tanzania",
+                  "Tailand",
+                  "Togo",
+                  "Tonga",
+                  "Trinidad and Tobago",
+                  "Tunisia",
+                  "Turkey",
+                  "Turkmenistan",
+                  "Tuvalu",
+                  "Uganda",
+                  "Ukraine",
+                  "United Arab Emirates",
+                  "United Kingdom",
+                  "Uruguay",
+                  "Uzbekistan",
+                  "Vanuatu",
+                  "Vatican City",
+                  "Venezuela",
+                  "Vietnam",
+                  "Western Sahara",
+                  "Yemen",
+                  "Yugoslavia",
+                  "Zaire",
+                  "Zambia",
+                  "Zimbabwe"
+                ]
+              },
+              {
+                "name": "agree_conf",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Checkbox confirming agreement"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "YES I AGREE"
+                ]
+              },
+              {
+                "name": "B1",
+                "control_types": [
+                  "submit"
+                ],
+                "meanings_from_page": [
+                  "Submit control"
+                ],
+                "submission_rules": [
+                  "Included only for the activated submit control"
+                ],
+                "submission_classes": [
+                  "only_if_activated"
+                ],
+                "declared_values_or_options": [
+                  "       I Agree        "
+                ]
+              }
+            ]
+          }
+        ],
+        "html_url_references": [
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/LOGO_Valve1.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/LOGO_Steam1.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/TYPE_GPLA1.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/eula/confirmation.asp",
+            "attribute": "action",
+            "matching_collected_cdx_captures": 2
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/DoNotAgree.jpg",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 1
+          }
+        ]
+      }
+    ],
+    "2003_v1": [
+      {
+        "payload_id": "P1",
+        "payload_digest": "MVBE2VDSHJOAYA6NKLL2QPC452NV5AY7",
+        "representative_capture": "20020601234910",
+        "representative_wayback_url": "https://web.archive.org/web/20020601234910/http://beta.valvesoftware.com:80/",
+        "source_page": "http://beta.valvesoftware.com:80/",
+        "captures_in_theme": [
+          {
+            "timestamp": "20030208132126",
+            "original": "http://beta.valvesoftware.com:80/",
+            "content_evidence_basis": "inferred_from_matching_CDX_payload_digest"
+          }
+        ],
+        "forms": [
+          {
+            "method": "POST",
+            "action_url": "http://beta.valvesoftware.com:80/survey.asp",
+            "fields": [
+              {
+                "name": "VTI-GROUP",
+                "control_types": [
+                  "hidden"
+                ],
+                "meanings_from_page": [
+                  "Hidden FrontPage field; value 0"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": [
+                  "0"
+                ]
+              },
+              {
+                "name": "game_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Preferred single-player/multiplayer game type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Single-Player",
+                  "Multi-Player",
+                  "Both"
+                ]
+              },
+              {
+                "name": "Hour_per_week",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Hours per week playing Half-Life: Counter-Strike"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 5",
+                  "5-9",
+                  "10-15",
+                  "Greater than 15"
+                ]
+              },
+              {
+                "name": "weekday_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical weekday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "weekday_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical weekday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sat_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Saturday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sat_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Saturday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sun_start",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Sunday gaming start time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "sun_stop",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Typical Sunday gaming finish time"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "12 am",
+                  "1 am",
+                  "2 am",
+                  "3 am",
+                  "4 am",
+                  "5 am",
+                  "6 am",
+                  "7 am",
+                  "8 am",
+                  "9 am",
+                  "10 am",
+                  "11 am",
+                  "12 pm",
+                  "1 pm",
+                  "2 pm",
+                  "3 pm",
+                  "4 pm",
+                  "5 pm",
+                  "6 pm",
+                  "7 pm",
+                  "8 pm",
+                  "9 pm",
+                  "10 pm",
+                  "11 pm"
+                ]
+              },
+              {
+                "name": "totalhours_week",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Total gaming hours per week"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 10",
+                  "10-30",
+                  "Greater than 30"
+                ]
+              },
+              {
+                "name": "play_where",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant plays online games at work or school"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Work",
+                  "School",
+                  "Both",
+                  "Neither"
+                ]
+              },
+              {
+                "name": "hlds_now",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant currently hosts a dedicated game server"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "future_hlds",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant would host a dedicated game server"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "CPU_Type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Processor type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Pentium II",
+                  "Pentium III",
+                  "Pentium 4",
+                  "Athlon",
+                  "Celeron",
+                  "Duron",
+                  "K6"
+                ]
+              },
+              {
+                "name": "CPU_speed",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Processor speed band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 300 Mhz",
+                  "301-500 MHz",
+                  "501-800 MHz",
+                  "801-1000MHz",
+                  "Greater than 1000MHz"
+                ]
+              },
+              {
+                "name": "RAM_amount",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "System memory band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 128MB",
+                  "128-255MB",
+                  "256-512MB",
+                  "Greater than 512MB"
+                ]
+              },
+              {
+                "name": "hdd_size",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Hard disk size band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 2G",
+                  "2-5G",
+                  "5-10G",
+                  "10-20G",
+                  "Greater than 20G"
+                ]
+              },
+              {
+                "name": "win_version",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Operating system"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Windows 95",
+                  "Windows 98",
+                  "Windows ME",
+                  "Windows NT",
+                  "Windows 2000",
+                  "Windows XP",
+                  "Other"
+                ]
+              },
+              {
+                "name": "videocard_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Video card"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Banshee",
+                  "GeForce",
+                  "GeForce2",
+                  "GeForce3",
+                  "Matrox G200",
+                  "Matrox Millennium G550",
+                  "Quadro",
+                  "Quadro2",
+                  "Radeon",
+                  "Rage",
+                  "Riva 128",
+                  "Savage",
+                  "TNT",
+                  "TNT2",
+                  "Trident",
+                  "Venus",
+                  "Voodoo",
+                  "Voodoo2",
+                  "Voodoo3",
+                  "Voodoo4",
+                  "Voodoo5",
+                  "Other",
+                  "None",
+                  "I Don't Know"
+                ]
+              },
+              {
+                "name": "Gamecube_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Nintendo GameCube"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "PS_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Sony PlayStation 2"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "Xbox_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Microsoft Xbox"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "GameboyADV_yes",
+                "control_types": [
+                  "checkbox"
+                ],
+                "meanings_from_page": [
+                  "Owns or plans to buy a Nintendo Game Boy Advance"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes"
+                ]
+              },
+              {
+                "name": "bb_now",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the applicant subscribes to home broadband"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "bb_supplier",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband supplier"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Adelphia Communications",
+                  "AOL/Time Warner",
+                  "AT&T Broadband",
+                  "BellSouth",
+                  "British Telecom",
+                  "Cable One",
+                  "Cablevision",
+                  "CenturyTel",
+                  "Charter Communication",
+                  "Choice One Communications",
+                  "Comcast",
+                  "Covad",
+                  "Cox Communication",
+                  "Deutsche Telekom",
+                  "DIRECPC",
+                  "EarthLink",
+                  "Excite@Home",
+                  "Insight Communications",
+                  "Mediacom",
+                  "Qwest Communications",
+                  "Rogers Communications",
+                  "SBC Communications",
+                  "Shaw Communications",
+                  "Speakeasy",
+                  "Verizon Communications",
+                  "Western Pacific Communications",
+                  "Other"
+                ]
+              },
+              {
+                "name": "BB_type",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband connection type"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Cable Modem",
+                  "DSL",
+                  "Wireless",
+                  "Satellite"
+                ]
+              },
+              {
+                "name": "BB_speed",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Broadband speed band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Less than 384K",
+                  "384-511K",
+                  "512-999K",
+                  "1-3M",
+                  "Greater than 3M"
+                ]
+              },
+              {
+                "name": "BB_always_on",
+                "control_types": [
+                  "radio"
+                ],
+                "meanings_from_page": [
+                  "Whether the broadband connection is always on"
+                ],
+                "submission_rules": [
+                  "Included only when checked; radio group contributes its checked choice"
+                ],
+                "submission_classes": [
+                  "only_if_checked"
+                ],
+                "declared_values_or_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "name": "news_site",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Games news website visited most often"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Avault",
+                  "BluesNews",
+                  "CGOnline",
+                  "Fatbabies",
+                  "Games Domain",
+                  "Gamespot",
+                  "Gamespy",
+                  "HomeLan Fed",
+                  "IGN",
+                  "FGN",
+                  "Old Man Murray",
+                  "Shacknews",
+                  "Stomped",
+                  "VoodooExtreme",
+                  "XGR",
+                  "Other"
+                ]
+              },
+              {
+                "name": "Player_name",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Applicant name"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "Country",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Applicant state, province or country selected from a list"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "Please choose below",
+                  "Alabama",
+                  "Alaska",
+                  "Arizona",
+                  "Arkansas",
+                  "California",
+                  "Colorado",
+                  "Connecticut",
+                  "Delaware",
+                  "District of Columbia",
+                  "Florida",
+                  "Georgia",
+                  "Hawaii",
+                  "Idaho",
+                  "Illinois",
+                  "Indiana",
+                  "Iowa",
+                  "Kansas",
+                  "Kentucky",
+                  "Louisiana",
+                  "Maine",
+                  "Maryland",
+                  "Massachusetts",
+                  "Michigan",
+                  "Minnesota",
+                  "Mississippi",
+                  "Missouri",
+                  "Montana",
+                  "Nebraska",
+                  "Nevada",
+                  "New Hampshire",
+                  "New Jersey",
+                  "New Mexico",
+                  "New York",
+                  "North Carolina",
+                  "North Dakota",
+                  "Ohio",
+                  "Oklahoma",
+                  "Oregon",
+                  "Pennsylvania",
+                  "Rhode Island",
+                  "South Carolina",
+                  "South Dakota",
+                  "Tennessee",
+                  "Texas",
+                  "Utah",
+                  "Vermont",
+                  "Virginia",
+                  "Washington",
+                  "West Virginia",
+                  "Wisconsin",
+                  "Wyoming",
+                  "Puerto Rico",
+                  "US Virgin Islands",
+                  "Alberta",
+                  "British Columbia",
+                  "Manitoba",
+                  "New Brunswick",
+                  "Newfoundland",
+                  "Northwest Territories",
+                  "Nova Scotia",
+                  "Nunavut",
+                  "Ontario",
+                  "Prince Edward Island",
+                  "Quebec",
+                  "Saskatchewan",
+                  "Yukon",
+                  "Afghanistan",
+                  "Albania",
+                  "Algeria",
+                  "Andorra",
+                  "Angola",
+                  "Antigua",
+                  "Argentina",
+                  "Armenia",
+                  "Australia",
+                  "Austria",
+                  "Azerbaijan",
+                  "Bahamas",
+                  "Bahrain",
+                  "Bangladesh",
+                  "Barbados",
+                  "Belarus",
+                  "Belgium",
+                  "Belize",
+                  "Benin",
+                  "Bhutan",
+                  "Bolivia",
+                  "Bosnia",
+                  "Botswana",
+                  "Brazil",
+                  "Brunei",
+                  "Bulgaria",
+                  "Burkina Faso",
+                  "Burma (Myanmar)",
+                  "Burundi",
+                  "Cambodia",
+                  "Cameroon",
+                  "Cape Verde",
+                  "Chad",
+                  "Chile",
+                  "China",
+                  "Colombia",
+                  "Comoros",
+                  "Congo",
+                  "Costa Rica",
+                  "Côte d'Ivoire",
+                  "Croatia",
+                  "Cyprus",
+                  "Czech Republic",
+                  "Denmark",
+                  "Djibouti",
+                  "Dominica",
+                  "Dominican Republi",
+                  "Ecuador",
+                  "Egypt",
+                  "El Salvador",
+                  "Eritrea",
+                  "Estonia",
+                  "Ethiopia",
+                  "Fiji",
+                  "Finland",
+                  "France",
+                  "Gabon",
+                  "Gambia",
+                  "Germany",
+                  "Ghana",
+                  "Greece",
+                  "Grenada",
+                  "Guatemala",
+                  "Guinea",
+                  "Guinea-Bissau",
+                  "Guyana",
+                  "Haiti",
+                  "Herzegovina",
+                  "Honduras",
+                  "Hungary",
+                  "Iceland",
+                  "India",
+                  "Indonesia",
+                  "Ireland",
+                  "Israel",
+                  "Italy",
+                  "Jamaica",
+                  "Japan",
+                  "Jordan",
+                  "Kazakhstan",
+                  "Kenya",
+                  "Kiribati",
+                  "Kuwait",
+                  "Kyrgyzstan",
+                  "Laos",
+                  "Latvia",
+                  "Lebanon",
+                  "Lesotho",
+                  "Liberia",
+                  "Liechtenstein",
+                  "Lithuania",
+                  "Luxembourg",
+                  "Macedonia",
+                  "Madagascar",
+                  "Malawi",
+                  "Malaysia",
+                  "Maldives",
+                  "Mali",
+                  "Malta",
+                  "Marshall Islands",
+                  "Mauritania",
+                  "Mauritius",
+                  "Mexico",
+                  "Micronesia",
+                  "Moldova",
+                  "Monaco",
+                  "Mongolia",
+                  "Morocco",
+                  "Mozambique",
+                  "Myanmar",
+                  "Namibia",
+                  "Nauru",
+                  "Nepal",
+                  "Netherlands",
+                  "New Zealand",
+                  "Nicaragua",
+                  "Niger",
+                  "Norway",
+                  "Oman",
+                  "Pakistan",
+                  "Palau",
+                  "Panama",
+                  "Papua New Guinea",
+                  "Paraguay",
+                  "Peru",
+                  "Philippines",
+                  "Poland",
+                  "Portugal",
+                  "Qatar",
+                  "Other",
+                  "Romania",
+                  "Russia",
+                  "Rwanda",
+                  "St. Kitts and Nevis",
+                  "St. Lucia",
+                  "St. Vincent",
+                  "Samoa",
+                  "San Marino",
+                  "São Tomé and Príncipe",
+                  "Saudi Arabia",
+                  "Senegal",
+                  "Serbia",
+                  "Seychelles",
+                  "Sierra Leone",
+                  "Singapore",
+                  "Slovakia",
+                  "Slovenia",
+                  "Solomon Islands",
+                  "Somalia",
+                  "South Africa",
+                  "South Korea",
+                  "Spain",
+                  "Sri Lanka",
+                  "Suriname",
+                  "Swaziland",
+                  "Sweden",
+                  "Switzerland",
+                  "Taiwan",
+                  "Tanzania",
+                  "Tailand",
+                  "Togo",
+                  "Tonga",
+                  "Trinidad and Tobago",
+                  "Tunisia",
+                  "Turkey",
+                  "Turkmenistan",
+                  "Tuvalu",
+                  "Uganda",
+                  "Ukraine",
+                  "United Arab Emirates",
+                  "United Kingdom",
+                  "Uruguay",
+                  "Uzbekistan",
+                  "Vanuatu",
+                  "Vatican City",
+                  "Venezuela",
+                  "Vietnam",
+                  "Western Sahara",
+                  "Yemen",
+                  "Yugoslavia",
+                  "Zaire",
+                  "Zambia",
+                  "Zimbabwe"
+                ]
+              },
+              {
+                "name": "player_email_address",
+                "control_types": [
+                  "text"
+                ],
+                "meanings_from_page": [
+                  "Applicant email address"
+                ],
+                "submission_rules": [
+                  "Named enabled control; readonly would not by itself prevent submission"
+                ],
+                "submission_classes": [
+                  "normally_successful"
+                ],
+                "declared_values_or_options": []
+              },
+              {
+                "name": "age_group",
+                "control_types": [
+                  "select"
+                ],
+                "meanings_from_page": [
+                  "Applicant age band"
+                ],
+                "submission_rules": [
+                  "Included for selected enabled option(s); option values are recorded separately"
+                ],
+                "submission_classes": [
+                  "selected_options"
+                ],
+                "declared_values_or_options": [
+                  "13-18",
+                  "18-25",
+                  "25-35",
+                  "Over 35"
+                ]
+              },
+              {
+                "name": "B1",
+                "control_types": [
+                  "submit"
+                ],
+                "meanings_from_page": [
+                  "Submit control"
+                ],
+                "submission_rules": [
+                  "Included only for the activated submit control"
+                ],
+                "submission_classes": [
+                  "only_if_activated"
+                ],
+                "declared_values_or_options": [
+                  "Submit"
+                ]
+              },
+              {
+                "name": "B2",
+                "control_types": [
+                  "reset"
+                ],
+                "meanings_from_page": [
+                  "Reset control"
+                ],
+                "submission_rules": [
+                  "Reset/button controls are not successful controls"
+                ],
+                "submission_classes": [
+                  "never"
+                ],
+                "declared_values_or_options": [
+                  "Reset"
+                ]
+              }
+            ]
+          }
+        ],
+        "html_url_references": [
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/ceramic.gif",
+            "attribute": "background",
+            "matching_collected_cdx_captures": 0
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/images/valvelogo.gif",
+            "attribute": "src",
+            "matching_collected_cdx_captures": 4
+          },
+          {
+            "absolute_url": "http://beta.valvesoftware.com:80/survey.asp",
+            "attribute": "action",
+            "matching_collected_cdx_captures": 0
+          }
+        ]
+      }
+    ],
+    "2003_v2": [],
+    "2004": [],
+    "2005_v1": [],
+    "2005_v2": [],
+    "2006_v1": [],
+    "2006_v2": [],
+    "2007_v1": [],
+    "2007_v2": [],
+    "2008": [],
+    "2009": [],
+    "2010": [],
+    "2011": [],
+    "2012": []
+  },
+  "uninspected_payload_captures": [
+    {
+      "theme": "2002_v2",
+      "timestamp": "20020610192354",
+      "original": "http://beta.valvesoftware.com:80/bug_report/",
+      "payload_digest": "YQ22FSTE5OOVEE7MCQNXZPN5RHZYCTVZ",
+      "reason": "Replay attempts returned HTTP 429 or 503; no payload bytes were retrieved"
+    },
+    {
+      "theme": "2002_v2",
+      "timestamp": "20020806022502",
+      "original": "http://beta.valvesoftware.com:80/bug_report/",
+      "payload_digest": "YQ22FSTE5OOVEE7MCQNXZPN5RHZYCTVZ",
+      "reason": "Replay attempts returned HTTP 429 or 503; no payload bytes were retrieved"
+    },
+    {
+      "theme": "2002_v2",
+      "timestamp": "20021001125500",
+      "original": "http://beta.valvesoftware.com:80/bug_report/",
+      "payload_digest": "YQ22FSTE5OOVEE7MCQNXZPN5RHZYCTVZ",
+      "reason": "Replay attempts returned HTTP 429 or 503; no payload bytes were retrieved"
+    },
+    {
+      "theme": "2002_v2",
+      "timestamp": "20021204151915",
+      "original": "http://beta.valvesoftware.com:80/bug_report/",
+      "payload_digest": "YQ22FSTE5OOVEE7MCQNXZPN5RHZYCTVZ",
+      "reason": "Replay attempts returned HTTP 429 or 503; no payload bytes were retrieved"
+    }
+  ],
+  "evidence_note": "HTML-declared controls/targets only; no POST request was submitted or observed. Matching-digest inference retains the date of each indexed source-page capture."
+}

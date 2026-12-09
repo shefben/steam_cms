@@ -1,0 +1,233 @@
+{#
+  Half-Life 2: Episode One gameplay stats (status/ep1/), 2006_v2 and later.
+  Archive: archived_steampowered/status_pages/2007_survey_stats/ep1 stats.html (Jul 2007).
+  Data: cms/stats/ep1_stats.php (see cms/stats/gameplay_lib.php). The Flash graphs are
+  drawn by stats_graph() (cms/utilities/steam_graph.php) at the archived size and id.
+#}
+{% extends '_shell.twig' %}
+
+{% block title %}Half-Life 2: Episode One Stats{% endblock %}
+
+{% block stylesheets %}
+	<link href="{{ stats_assets }}/ep1/styles_content.css" rel="stylesheet" type="text/css">
+{% endblock %}
+
+{% block footer_width %}706{% endblock %}
+
+{% block body %}
+<div class="contentBG_4">
+	
+	<div class="headerBG_ep1Stats">
+	
+	<div style="height:110px;">&nbsp;</div>
+
+		<!-- Main Content -->
+		<div class="leftCol_4">
+
+			<div style="display:none;">
+				<p><img src="{{ stats_images }}/ep1/ico_arrow_blue_l.gif"> <a href="{{ stats_url('home') }}">Stats Home</a></p>
+			</div>
+
+			<br>&nbsp;
+			<h1>GAMEPLAY STATS </h1>
+
+			<p>At Valve, we're always striving to make our products better. We've traditionally relied on things like written feedback from players to help decide which improvements to focus on. More recently, Steam has allowed us to collect more information than was previously possible. Episode One, for example, includes a reporting mechanism which tells us details about how people are playing the game. We're sharing the data we collect because we think people will find it interesting, and because we expect to spot emergent problems earlier, and ultimately build better products and experiences as a result. <a href="index.php?area=forums" target="_blank">Let us know</a> what you think.</p>      
+
+			<p class="copyHead">Data collected {% if gs.collected_first %}<!-- {{ gs.collected_first }} --> {% endif %}{{ gs.collected }}</p>			
+			
+			<div class="statsOverview">
+
+				<table width="638" border="0" cellspacing="0" cellpadding="2">
+				<tbody><tr>
+					<td width="20"><a href="{{ stats_url('ep1') }}?sessionInfo"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td width="192">Sessions played </td>
+					<td width="58" align="right">{{ gs.sessions }}</td>
+					<td width="20">&nbsp;</td>
+					<td width="50">&nbsp;</td>
+					<td width="20"><a href="{{ stats_url('ep1') }}?hdrInfo"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td width="168">HDR enabled </td>
+					<td width="54" align="right">{{ gs.hdr }}</td>
+					<td width="20"><a href="{{ stats_url('ep1') }}?hdrHelp"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0"></a></td>
+				</tr>
+				<tr>
+					<td><a href="{{ stats_url('ep1') }}?gamesInfo"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td>Games completed </td>
+					<td align="right">{{ gs.games_completed }}</td>
+					<td><a href="{{ stats_url('ep1') }}?gamesHelp"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td>&nbsp;</td>
+					<td><a href="{{ stats_url('ep1') }}?captionsInfo"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td>Captions enabled </td>
+					<td align="right">{{ gs.captions }}</td>
+					<td><a href="{{ stats_url('ep1') }}?captionsHelp"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0"></a></td>
+				</tr>
+				<tr>
+					<td><a href="{{ stats_url('ep1') }}?sessionTimeInfo"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td>Average session time </td>
+					<td align="right">{{ gs.session_time }}</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td><a href="{{ stats_url('ep1') }}?commentaryInfo"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td>Commentary enabled </td>
+					<td align="right">{{ gs.commentary }}</td>
+					<td><a href="{{ stats_url('ep1') }}?commentaryHelp"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0"></a></td>
+				</tr>
+				<tr>
+					<td><a href="{{ stats_url('ep1') }}?totalTimeInfo"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td>Average total playtime </td>
+					<td align="right">{{ gs.total_time }}</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td><a href="{{ stats_url('ep1') }}?completionTimeInfo"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td>Average completion time </td>
+					<td align="right">{{ gs.completion_time }}</td>
+					<td><a href="{{ stats_url('ep1') }}?completionTimeHelp"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0"></a></td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>				
+				</tbody></table>
+				<table width="638" border="0" cellspacing="0" cellpadding="2">
+				<tbody><tr>
+					<td colspan="9">&nbsp;</td>
+				</tr>
+				<tr>
+					<td colspan="9">
+
+						<!-- sessions played -->
+						<div id="sessionInfo" class="rightCol_4" style="display:none; ">
+							<h1><a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Sessions played ({{ gs.sessions }})</h1>
+							<p>A "session" is a single instance of play, from game launch to quit. This shows the total number of sessions since {{ gs.since }}.</p>
+						</div>
+
+						<!-- Games Completed -->
+						<div id="gamesInfo" class="rightCol_4" style="display:none; ">
+							<h1><a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Games Completed ({{ gs.games_completed }})</h1>
+							<p>This is the percentage of people who have completed the entire game since {{ gs.since }}. The data shows people who played for at least an hour and saw the credits at the end of the game. </p>
+						</div>
+
+						<div id="gamesHelp" class="rightCol_4" style="display:none; ">
+							<h2> <a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Games Completed ({{ gs.games_completed }})</h2>
+							<p>Our data indicates that while <span style="color: White;">{{ gs.final_map }}</span> of the players have reached the final map (as noted in the <a href="{{ stats_url('ep1') }}#HighestMapPlayed">Highest Map Played</a> graph below), only roughly half of those players have completed the game. This leads us to believe that either players are quitting before they see the credits, or there is a bug in how we collect this data.</p>
+						</div>
+
+						<!-- Average session time -->
+						<div id="sessionTimeInfo" class="rightCol_4" style="display:none; ">
+							<h1><a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Average session time ({{ gs.session_time }})</h1>
+							<p>The average length of time that a player played before quitting. This is calculated by dividing the total number of sessions played by the total recorded play time.</p>
+						</div>
+
+						<!-- Average total playtime -->
+						<div id="totalTimeInfo" class="rightCol_4" style="display:none; ">
+							<h1><a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Average total playtime ({{ gs.total_time }})</h1>
+							<p>The average time that players have spent playing Half-Life 2: Episode One, among players who have played at least one session.</p>
+						</div>
+
+						<!-- Average completion time -->
+						<div id="completionTimeInfo" class="rightCol_4" style="display:none; ">
+							<h1><a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Average completion time ({{ gs.completion_time }})</h1>
+							<p>The average time it took to play the entire game. The data shows only people who played for at least an hour and saw the credits at the end of the game.</p>
+						</div>
+
+						<div id="completionTimeHelp" class="rightCol_4" style="display:none; ">
+							<h2> <a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Average completion time ({{ gs.completion_time }})</h2>
+							<p>This time to complete the game is very close to our target time, and is approximately what we observed during internal pre-release playtests of Episode One.</p>
+						</div>
+
+						<!-- HDR enabled -->
+						<div id="hdrInfo" class="rightCol_4" style="display:none; ">
+							<h1><a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> HDR enabled ({{ gs.hdr }})</h1>
+							<p>The percentage of players who had HDR enabled, among players with at least one game session recorded.</p>
+						</div>
+
+						<div id="hdrHelp" class="rightCol_4" style="display:none; ">
+							<h2> <a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> HDR enabled ({{ gs.hdr }})</h2>
+							<p>This number coincides with the number of users who appear to be capable of running the Source engine with HDR turned on, according to the most recent <a href="{{ stats_url('survey') }}" target="_blank">Steam Hardware Survey</a>.</p>
+						</div>
+
+						<!-- Captions enabled -->
+						<div id="captionsInfo" class="rightCol_4" style="display:none; ">
+							<h1><a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Captions enabled ({{ gs.captions }})</h1>
+							<p>The percentage of players who had captions enabled on at least one map, among players with at least one game session recorded.</p>
+						</div>
+
+						<div id="captionsHelp" class="rightCol_4" style="display:none; ">
+							<h2> <a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Captions enabled ({{ gs.captions }})</h2>
+							<p>This number includes both subtitles and closed captions for the hearing impaired.</p>
+						</div>
+
+						<!-- Commentary enabled -->
+						<div id="commentaryInfo" class="rightCol_4" style="display:none; ">
+							<h1><a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_info_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Commentary enabled ({{ gs.commentary }})</h1>
+							<p>The percentage of players who had commentary enabled on at least one map, among players with at least one game session recorded.</p>
+						</div>
+
+						<div id="commentaryHelp" class="rightCol_4" style="display:none; ">
+							<h2> <a href="{{ stats_url('ep1') }}#"><img src="{{ stats_images }}/ep1/ico_help_16_black.gif" width="16" height="16" border="0" align="absmiddle"></a> Commentary enabled ({{ gs.commentary }})</h2>
+							<p>We're happy to see that players are trying out the developer commentary. If you haven't checked it out yet, start a new Episode One game and check box labeled "Developer commentary".</p>
+						</div>
+
+					</td>
+				</tr>
+				</tbody></table>
+
+			</div>
+
+			<p><img src="{{ stats_images }}/ep1/hr_stats.gif" width="636" height="10"></p>
+			<p><span class="copyHead">Completion Time </span>(percentage of players vs hours)</p>
+			<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=includes/completion_time.xml -->
+			{{ stats_graph(graphs.completion_time, 'playStats', 680, 190) }}
+
+			<p><span class="copyHead">Total Play Time </span>(percentage of players vs hours)</p>
+			<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=includes/total_play_time.xml -->
+			{{ stats_graph(graphs.total_play_time, 'playTotal', 680, 190) }}
+
+			<p><a name="HighestMapPlayed"></a><span class="copyHead">Highest Map Played</span> (percentage of players) </p>
+			<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=includes/highest_map_played.xml -->
+			{{ stats_graph(graphs.highest_map_played, 'playTime', 680, 250) }}
+
+			<p><span class="copyHead">Average number of deaths</span> (per map) </p>
+			<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=includes/deaths_per_map.xml -->
+			{{ stats_graph(graphs.deaths_per_map, 'avgDeaths', 680, 250) }}
+
+			<br>&nbsp;
+			<table width="680" border="0" cellspacing="0" cellpadding="0">
+			<tbody><tr>
+				<td width="340">
+
+					<p><span class="copyHead">DirectX Version </span>(percentage of players)</p>
+					<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=includes/dxlevels.xml -->
+					{{ stats_graph(graphs.dxlevels, 'directX', 340, 210) }}
+
+				</td>
+				<td>
+
+					<p><span class="copyHead">Difficulty level </span>(percentage of players)</p>
+					<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=includes/difficulty.xml -->
+					{{ stats_graph(graphs.difficulty, 'difficulty', 340, 210) }}
+
+				</td>
+			</tr>
+			</tbody></table>
+
+		</div>
+		<br clear="left">
+
+	</div>
+
+	<br clear="all">
+	<br>&nbsp;
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="text/javascript" src="{{ stats_assets }}/ep1/hideshow.js"></script>
+{% endblock %}

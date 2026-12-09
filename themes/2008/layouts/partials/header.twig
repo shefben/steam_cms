@@ -1,0 +1,26 @@
+{#
+  2008 v4 header bar, from archived_steampowered/2008/index.html.
+  Rendered by header(); links come from the theme_headers table.
+  URLs are root-absolute so the bar also works on pages outside the CMS
+  root (the cafe app in cafe/ and cafe/secure/).
+#}
+<div id="v4headerBar">
+<div id="steamLogo"><img border="0" height="54" src="{{ logo }}" width="105"/></div>
+<div id="steamText">
+<img border="0" height="35" src="{{ root }}/themes/2008/images/steamText.jpg" width="72"/>
+</div>
+<div id="v4headerLinks">
+<p>
+<span id="v4headerMenuItems">
+{% for b in buttons %}{% if not loop.first %}   |
+			{% endif %}<a class="{{ b.active ? 'v4headerLinkActive' : 'v4headerLink' }}" href="{{ b.url }}"{% if b.url starts with 'http' %} target="_blank"{% endif %}>{{ b.text }}</a>{% endfor %}
+
+</span>
+</p>
+</div>
+<div id="v4headerStatusItems">
+<p>
+<a class="v4loginLink" href="{{ root }}/index.php?area=login">Login</a>
+</p>
+</div>
+</div>

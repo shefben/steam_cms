@@ -273,7 +273,7 @@ A:hover.menu_item_pub {	color: #e6e6e6;}
 	color: #BBBDBF;
 	letter-spacing: 1px;
 	background-attachment: scroll;
-	background-image: url(/web/20061118195626im_/http://www.steampowered.com/v/img/img_rightHeader.gif);
+	background-image: url(../images/img_rightHeader.gif);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	clear:both;
@@ -294,7 +294,7 @@ A:hover.menu_item_pub {	color: #e6e6e6;}
 }
 .rightLink_news_area li {
 	list-style-position: outside;
-	list-style-image: url(/web/20061118195626im_/http://www.steampowered.com/v/img/ico/ico_arrow_grey.gif);
+	list-style-image: url(../images/ico/ico_arrow_grey.gif);
 	margin: 0px;
 	margin-left: 30px !important;
 	margin-left: 22px;
@@ -310,8 +310,8 @@ A:hover.menu_item_pub {	color: #e6e6e6;}
 	display:block;
 	margin: 0px;
 	padding: 0px 0px 0px 0px;
-	width:295px !important;
-	width:310px;
+	width:284px !important;
+	width:299px;
 	text-transform: none;
 	color: #6F9FC8;
 	text-decoration:none;

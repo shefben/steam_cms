@@ -10,7 +10,7 @@
 declare(strict_types=1);
 
 // Include CMS functions
-require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/db.php';
 
 // Helper function for currency formatting
 function slc_fmt($v, $mode = 'currency') {
@@ -62,7 +62,7 @@ foreach ($rows as $row) {
     // Build image path - check if it's absolute or relative
     $imgPath = $row['image_path'];
     if ($imgPath && strpos($imgPath, 'http') !== 0 && strpos($imgPath, '/') !== 0) {
-        $imgPath = '../storefront/images/capsules/' . $imgPath;
+        $imgPath = '../' . cms_resolve_capsule_image($imgPath);
     }
 
     $items[] = [

@@ -1,0 +1,187 @@
+{
+  "date_adjustments": {
+    "2001": "2001-01-01",
+    "2009-11-31": "2009-11-30 (November has 30 days)"
+  },
+  "themes": [
+    {
+      "theme": "2002_v1",
+      "ordinal": 1,
+      "start_date": "2001-01-01",
+      "end_date": "2002-03-15",
+      "start_timestamp": "20010101000000",
+      "end_timestamp": "20020315235959",
+      "collected_window_start": "2002-01-01",
+      "collected_window_end": "2002-03-15",
+      "date_coverage": "partially inside collected date window"
+    },
+    {
+      "theme": "2002_v2",
+      "ordinal": 2,
+      "start_date": "2002-03-16",
+      "end_date": "2002-12-31",
+      "start_timestamp": "20020316000000",
+      "end_timestamp": "20021231235959",
+      "collected_window_start": "2002-03-16",
+      "collected_window_end": "2002-12-31",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2003_v1",
+      "ordinal": 3,
+      "start_date": "2003-01-01",
+      "end_date": "2003-06-28",
+      "start_timestamp": "20030101000000",
+      "end_timestamp": "20030628235959",
+      "collected_window_start": "2003-01-01",
+      "collected_window_end": "2003-06-28",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2003_v2",
+      "ordinal": 4,
+      "start_date": "2003-06-29",
+      "end_date": "2004-03-25",
+      "start_timestamp": "20030629000000",
+      "end_timestamp": "20040325235959",
+      "collected_window_start": "2003-06-29",
+      "collected_window_end": "2004-03-25",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2004",
+      "ordinal": 5,
+      "start_date": "2004-03-26",
+      "end_date": "2004-10-20",
+      "start_timestamp": "20040326000000",
+      "end_timestamp": "20041020235959",
+      "collected_window_start": "2004-03-26",
+      "collected_window_end": "2004-10-20",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2005_v1",
+      "ordinal": 6,
+      "start_date": "2004-10-21",
+      "end_date": "2005-03-23",
+      "start_timestamp": "20041021000000",
+      "end_timestamp": "20050323235959",
+      "collected_window_start": "2004-10-21",
+      "collected_window_end": "2005-03-23",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2005_v2",
+      "ordinal": 7,
+      "start_date": "2005-03-24",
+      "end_date": "2006-01-10",
+      "start_timestamp": "20050324000000",
+      "end_timestamp": "20060110235959",
+      "collected_window_start": "2005-03-24",
+      "collected_window_end": "2006-01-10",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2006_v1",
+      "ordinal": 8,
+      "start_date": "2006-01-11",
+      "end_date": "2006-09-15",
+      "start_timestamp": "20060111000000",
+      "end_timestamp": "20060915235959",
+      "collected_window_start": "2006-01-11",
+      "collected_window_end": "2006-09-15",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2006_v2",
+      "ordinal": 9,
+      "start_date": "2006-09-16",
+      "end_date": "2006-12-15",
+      "start_timestamp": "20060916000000",
+      "end_timestamp": "20061215235959",
+      "collected_window_start": "2006-09-16",
+      "collected_window_end": "2006-12-15",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2007_v1",
+      "ordinal": 10,
+      "start_date": "2006-12-16",
+      "end_date": "2007-03-23",
+      "start_timestamp": "20061216000000",
+      "end_timestamp": "20070323235959",
+      "collected_window_start": "2006-12-16",
+      "collected_window_end": "2007-03-23",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2007_v2",
+      "ordinal": 11,
+      "start_date": "2007-03-24",
+      "end_date": "2008-03-09",
+      "start_timestamp": "20070324000000",
+      "end_timestamp": "20080309235959",
+      "collected_window_start": "2007-03-24",
+      "collected_window_end": "2008-03-09",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2008",
+      "ordinal": 12,
+      "start_date": "2008-03-10",
+      "end_date": "2009-11-30",
+      "start_timestamp": "20080310000000",
+      "end_timestamp": "20091130235959",
+      "collected_window_start": "2008-03-10",
+      "collected_window_end": "2009-11-30",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2009",
+      "ordinal": 13,
+      "start_date": "2009-12-01",
+      "end_date": "2010-04-26",
+      "start_timestamp": "20091201000000",
+      "end_timestamp": "20100426235959",
+      "collected_window_start": "2009-12-01",
+      "collected_window_end": "2010-04-26",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2010",
+      "ordinal": 14,
+      "start_date": "2010-04-27",
+      "end_date": "2010-07-27",
+      "start_timestamp": "20100427000000",
+      "end_timestamp": "20100727235959",
+      "collected_window_start": "2010-04-27",
+      "collected_window_end": "2010-07-27",
+      "date_coverage": "inside collected date window; inherited archive/host coverage limits still apply"
+    },
+    {
+      "theme": "2011",
+      "ordinal": 15,
+      "start_date": "2010-07-28",
+      "end_date": "2012-08-14",
+      "start_timestamp": "20100728000000",
+      "end_timestamp": "20120814235959",
+      "collected_window_start": "2010-07-28",
+      "collected_window_end": "2010-12-31",
+      "date_coverage": "partially inside collected date window"
+    },
+    {
+      "theme": "2012",
+      "ordinal": 16,
+      "start_date": "2012-08-15",
+      "end_date": "2014-09-22",
+      "start_timestamp": "20120815000000",
+      "end_timestamp": "20140922235959",
+      "collected_window_start": null,
+      "collected_window_end": null,
+      "date_coverage": "outside collected date window; no data collected for this theme"
+    }
+  ],
+  "inclusive_utc_dates": true,
+  "assignment_basis": "exact CDX capture timestamp",
+  "visual_theme_verified": false
+}

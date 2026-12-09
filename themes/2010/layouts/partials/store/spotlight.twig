@@ -1,0 +1,14 @@
+{# 2010 right-column Spotlight block. #}
+<div class="block">
+<div class="block_header"><div>Spotlight</div></div>
+<div class="block_content nopad">
+<div class="underlined_links" id="home_area_spotlight">
+<div class="spotlight_img">
+<a href="{{ item.url }}">
+<img alt="" border="0" src="{{ item.image ?: item.img_small }}">
+</img></a>
+</div>
+<div class="spotlight_body">{{ item.content|raw }}</div>
+</div>
+</div>
+</div>

@@ -39,39 +39,15 @@ function cms_save_news_settings($data){
     }
 }
 
-function cms_render_news($type,$count=null){
-    global $cms_news_cache;
-    $settings = cms_get_news_settings();
-    if($count===null) $count = $settings['articles_per_page'];
-
-    $theme = cms_get_current_theme();
-    $cdr_date_enabled = cms_get_setting('news_cdr_date_limit','0');
-    $cdr_date_val = $cdr_date_enabled === '1' ? cms_get_setting('CDRDATE','') : '';
-    $cache_key = $type.'|'.$count.'|'.$settings['source'].'|'.$theme.'|'.$cdr_date_enabled.'|'.$cdr_date_val;
-    
-    // Check memory cache first (fastest - no I/O)
-    if (isset($cms_news_cache[$cache_key])) {
-        return $cms_news_cache[$cache_key];
-    }
-
-    // PERFORMANCE OPTIMIZATION: Skip file watching overhead
-    // Previously checked modification times of news.php and db.php on every request
-    // which added 20-50ms I/O overhead. News content changes are rare; use TTL only.
-    $cache_manager = cms_cache_manager();
-
-    // Try to get from cache (TTL-based only, no file watching)
-    $cache_ttl = (int)cms_get_setting('news_cache_ttl', '1800');
-    $html = $cache_manager->get($cache_key, 'news', $cache_ttl);
-    if ($html !== null) {
-        $cms_news_cache[$cache_key] = $html;
-        return $html;
-    }
-
-    $db = cms_get_db();
-    // MySQL/MariaDB does not allow binding parameters for the LIMIT clause in
-    // some versions. Cast $count to an integer and inject it directly to avoid
-    // syntax errors when executing the query.
-    $limit = (int)$count;
+/**
+ * WHERE conditions for the news articles visible on $theme: published, not
+ * newer than the theme's era (CDRDATE when news_cdr_date_limit is on, else
+ * December 31st of the theme's year) and from the configured news source.
+ * Shared by the news pages and the new.xml feed.
+ */
+function cms_news_visible_where(string $theme, ?array $settings = null): array
+{
+    $settings ??= cms_get_news_settings();
     $publishCol = 'COALESCE(publish_at, publish_date)';
     $where = ["$publishCol<=UNIX_TIMESTAMP()", "(status IS NULL OR status='published' OR status='final')"];
     // By default, allow news from all years so newer themes without
@@ -111,6 +87,44 @@ function cms_render_news($type,$count=null){
     }elseif($settings['source']==='custom'){
         $where[] = 'is_official=0';
     }
+    return $where;
+}
+
+function cms_render_news($type,$count=null){
+    global $cms_news_cache;
+    $settings = cms_get_news_settings();
+    if($count===null) $count = $settings['articles_per_page'];
+
+    $theme = cms_get_current_theme();
+    $cdr_date_enabled = cms_get_setting('news_cdr_date_limit','0');
+    $cdr_date_val = $cdr_date_enabled === '1' ? cms_get_setting('CDRDATE','') : '';
+    $cache_key = $type.'|'.$count.'|'.$settings['source'].'|'.$theme.'|'.$cdr_date_enabled.'|'.$cdr_date_val;
+    
+    // Check memory cache first (fastest - no I/O)
+    if (isset($cms_news_cache[$cache_key])) {
+        return $cms_news_cache[$cache_key];
+    }
+
+    // PERFORMANCE OPTIMIZATION: Skip file watching overhead
+    // Previously checked modification times of news.php and db.php on every request
+    // which added 20-50ms I/O overhead. News content changes are rare; use TTL only.
+    $cache_manager = cms_cache_manager();
+
+    // Try to get from cache (TTL-based only, no file watching)
+    $cache_ttl = (int)cms_get_setting('news_cache_ttl', '1800');
+    $html = $cache_manager->get($cache_key, 'news', $cache_ttl);
+    if ($html !== null) {
+        $cms_news_cache[$cache_key] = $html;
+        return $html;
+    }
+
+    $db = cms_get_db();
+    // MySQL/MariaDB does not allow binding parameters for the LIMIT clause in
+    // some versions. Cast $count to an integer and inject it directly to avoid
+    // syntax errors when executing the query.
+    $limit = (int)$count;
+    $publishCol = 'COALESCE(publish_at, publish_date)';
+    $where = cms_news_visible_where($theme, $settings);
     $sql = "SELECT id,title,author,publish_date,content FROM news WHERE ".implode(' AND ',$where)." ORDER BY $publishCol DESC LIMIT $limit";
     $stmt = $db->prepare($sql);
     $stmt->execute();
@@ -140,6 +154,22 @@ function cms_render_news($type,$count=null){
                 // to allow markup like links and formatting to render correctly.
                 $out .= $content;
                 $out .= "<div><br>&nbsp;</div><br></p>";
+                break;
+            case 'news_page_2006':
+                // The news column of the 2006/2007 themes, as the archived
+                // index.php?area=news served it: the title is an <h1> wrapped
+                // in the link (not the other way round), the byline is
+                // "<date> - <author>" in an <h2>, then a rule and the article
+                // body exactly as stored.
+                $out .= "<a href='$link' style='text-decoration: none;'><h1 style='line-height: 15px;'>$title</h1></a>";
+                $out .= "<h2>$date - $author</h2>";
+                $out .= "<hr />";
+                // The body belongs in a <p>: .leftCol_news p is where the theme
+                // puts the article typography (Verdana 1.1em/1.4em, #C5CAB6 and
+                // the 10px/20px/15px margins), so an unwrapped body inherits
+                // the column default instead. The archived page wrapped it the
+                // same way, block tags in the article and all.
+                $out .= "<p>" . $content . "</p>";
                 break;
             case 'partial_article':
                 $limit = $settings['partial_words'];

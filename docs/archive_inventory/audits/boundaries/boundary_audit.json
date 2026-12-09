@@ -1,0 +1,1312 @@
+{
+  "status": "completed_no_missing_tuples",
+  "run_id": "20261202T154956Z_6fc066",
+  "started_utc": "2026-12-02T15:49:59.855469+00:00",
+  "updated_utc": "2026-12-02T15:52:50.058661+00:00",
+  "planned": 42,
+  "queried": 42,
+  "success": 42,
+  "failed": 0,
+  "not_queried": 0,
+  "missing": 0,
+  "request_attempts": 42,
+  "stop_reason": null,
+  "fields": [
+    "urlkey",
+    "timestamp",
+    "original",
+    "mimetype",
+    "statuscode",
+    "digest",
+    "length"
+  ],
+  "sources": [
+    {
+      "host": "steampowered.com",
+      "raw_rows": 517829,
+      "unique_raw_tuples": 494139,
+      "pages": 36,
+      "checkpoint_sha256": "a5072ab91313cf82164301e494f911df4550767dc3d6dfb4236fafe2cc6f3230",
+      "checkpoint_complete": true
+    },
+    {
+      "host": "storefront.steampowered.com",
+      "raw_rows": 148454,
+      "unique_raw_tuples": 145943,
+      "pages": 8,
+      "checkpoint_sha256": "c8e5f289e4a1815ac51694e6e1f4af6fe03c106c997c4003fa43d997419447a4",
+      "checkpoint_complete": true
+    }
+  ],
+  "method": "Each resumable page's last original URL queried exactly at its final capture second; all returned tuples compared with every downloaded raw tuple for that host.",
+  "verification_requirements": [
+    "HTTP 200 and valid CDX JSON",
+    "boundary tuple present",
+    "all returned rows at the requested second",
+    "no remaining response resume token"
+  ],
+  "limits": "One sequential worker, at least 3 seconds between request starts, at most 2 attempts per edge; Retry-After respected for HTTP 429; stop after 3 consecutive failed edges.",
+  "scope_limit": "Tests the specified pagination boundaries only. It does not prove completeness of all CDX holdings.",
+  "edges": [
+    {
+      "edge_id": "steampowered.com:page_000000",
+      "host": "steampowered.com",
+      "source_page": "page_000000.json.gz",
+      "source_page_number": 0,
+      "source_row_including_header": 10001,
+      "last_raw_tuple": [
+        "com,steampowered)/forums/showthread.php?pagenumber=27&perpage=1&s=&threadid=119546",
+        "20100623062321",
+        "http://www.steampowered.com:80/forums/showthread.php?s=&threadid=119546&perpage=1&pagenumber=27",
+        "text/html",
+        "404",
+        "HXDUNHPUTMOIE2EOEMU4II3EUE3FSHQ4",
+        "415"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fforums%2Fshowthread.php%3Fs%3D%26threadid%3D119546%26perpage%3D1%26pagenumber%3D27&matchType=exact&from=20100623062321&to=20100623062321&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 5.621,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000000_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000001",
+      "host": "steampowered.com",
+      "source_page": "page_000001.json.gz",
+      "source_page_number": 1,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/index.php?area=getsteamnow",
+        "20090525081711",
+        "http://www.steampowered.com:80/index.php?area=getsteamnow",
+        "text/html",
+        "301",
+        "3I42H3S6NNFQ2MSVX7XZKYAYSCX5QBYJ",
+        "263"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Findex.php%3Farea%3Dgetsteamnow&matchType=exact&from=20090525081711&to=20090525081711&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 2.726,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000001_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000002",
+      "host": "steampowered.com",
+      "source_page": "page_000002.json.gz",
+      "source_page_number": 2,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/platform/update_history/index.php?id=925&skin=0",
+        "20071010134940",
+        "http://www.steampowered.com:80/platform/update_history/index.php?skin=0&id=925",
+        "text/html",
+        "200",
+        "ZMRGBA5SPMFQ7XGT5IWAQ64Z5ZFGGIEW",
+        "715"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fplatform%2Fupdate_history%2Findex.php%3Fskin%3D0%26id%3D925&matchType=exact&from=20071010134940&to=20071010134940&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 4.264,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000002_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000003",
+      "host": "steampowered.com",
+      "source_page": "page_000003.json.gz",
+      "source_page_number": 3,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/robots.txt",
+        "20061124161618",
+        "http://www.steampowered.com/robots.txt",
+        "text/html",
+        "404",
+        "XNFFJ6VAXWKDEXG4RE4KTA2W6ENTMXMG",
+        "403"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%2Frobots.txt&matchType=exact&from=20061124161618&to=20061124161618&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 7.245,
+          "verified": true,
+          "returned_rows": 7,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000003_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000004",
+      "host": "steampowered.com",
+      "source_page": "page_000004.json.gz",
+      "source_page_number": 4,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/robots.txt",
+        "20070902064855",
+        "http://www.steampowered.com/robots.txt",
+        "text/html",
+        "404",
+        "XNFFJ6VAXWKDEXG4RE4KTA2W6ENTMXMG",
+        "407"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%2Frobots.txt&matchType=exact&from=20070902064855&to=20070902064855&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 2.826,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000004_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000005",
+      "host": "steampowered.com",
+      "source_page": "page_000005.json.gz",
+      "source_page_number": 5,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/robots.txt",
+        "20080322210948",
+        "http://steampowered.com/robots.txt",
+        "text/html",
+        "404",
+        "XNFFJ6VAXWKDEXG4RE4KTA2W6ENTMXMG",
+        "402"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%2Frobots.txt&matchType=exact&from=20080322210948&to=20080322210948&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.224,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000005_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000006",
+      "host": "steampowered.com",
+      "source_page": "page_000006.json.gz",
+      "source_page_number": 6,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/steam/messages/driver_update/index.php?deviceid=802&game=240&l=english&vendorid=4318",
+        "20080130150812",
+        "http://www.steampowered.com:80/Steam/Messages/driver_update/index.php?game=240&l=english&vendorid=4318&deviceid=802",
+        "text/html",
+        "200",
+        "JLQZT5JIN5W6UBNRPKBVRR5F6VCGQFDB",
+        "534"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2FSteam%2FMessages%2Fdriver_update%2Findex.php%3Fgame%3D240%26l%3Denglish%26vendorid%3D4318%26deviceid%3D802&matchType=exact&from=20080130150812&to=20080130150812&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.251,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000006_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000007",
+      "host": "steampowered.com",
+      "source_page": "page_000007.json.gz",
+      "source_page_number": 7,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?app=3420&area=redirect&cc=es&id=129&l=portuguese",
+        "20071126092249",
+        "http://steampowered.com:80/v/index.php?area=redirect&id=129&app=3420&l=portuguese&cc=ES",
+        "text/html",
+        "200",
+        "M3SWSBXYNK7BCZ6UJHQYSR6N7B7FS4RC",
+        "1207"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dredirect%26id%3D129%26app%3D3420%26l%3Dportuguese%26cc%3DES&matchType=exact&from=20071126092249&to=20071126092249&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 6.221,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000007_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000008",
+      "host": "steampowered.com",
+      "source_page": "page_000008.json.gz",
+      "source_page_number": 8,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?appid=12900&area=app&cc=br&cc=br",
+        "20080529081953",
+        "http://www.steampowered.com:80/v/index.php?area=app&AppId=12900&cc=BR&cc=BR",
+        "text/html",
+        "200",
+        "R2BV7QO5SXSEYCAK3WPEYTQZD3BN5GPT",
+        "4081"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dapp%26AppId%3D12900%26cc%3DBR%26cc%3DBR&matchType=exact&from=20080529081953&to=20080529081953&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.923,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000008_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000009",
+      "host": "steampowered.com",
+      "source_page": "page_000009.json.gz",
+      "source_page_number": 9,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?appid=220&area=game&cc=us&l=italian",
+        "20080208043055",
+        "http://www.steampowered.com:80/v/index.php?area=game&AppId=220&l=italian&cc=US",
+        "text/html",
+        "200",
+        "K6WOL4O2BPWCMELQDDNXWUDVPX7BBESF",
+        "7144"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dgame%26AppId%3D220%26l%3Ditalian%26cc%3DUS&matchType=exact&from=20080208043055&to=20080208043055&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 2.863,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000009_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000010",
+      "host": "steampowered.com",
+      "source_page": "page_000010.json.gz",
+      "source_page_number": 10,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?appid=3450&area=game&cc=us&l=french",
+        "20080606053054",
+        "http://www.steampowered.com:80/v/index.php?area=game&AppId=3450&l=french&cc=US",
+        "text/html",
+        "302",
+        "3I42H3S6NNFQ2MSVX7XZKYAYSCX5QBYJ",
+        "308"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dgame%26AppId%3D3450%26l%3Dfrench%26cc%3DUS&matchType=exact&from=20080606053054&to=20080606053054&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 2.922,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000010_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000011",
+      "host": "steampowered.com",
+      "source_page": "page_000011.json.gz",
+      "source_page_number": 11,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?appid=4570&area=agegate&cc=br&l=portuguese",
+        "20071111085150",
+        "http://steampowered.com:80/v/index.php?area=agegate&AppId=4570&l=portuguese&cc=BR",
+        "text/html",
+        "200",
+        "I5N55UH3TX3XE7DU7SQKVBGI6Q5BRESA",
+        "3185"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dagegate%26AppId%3D4570%26l%3Dportuguese%26cc%3DBR&matchType=exact&from=20071111085150&to=20071111085150&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 4.896,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000011_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000012",
+      "host": "steampowered.com",
+      "source_page": "page_000012.json.gz",
+      "source_page_number": 12,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?appid=7110&area=game&cc=ca",
+        "20080405092403",
+        "http://www.steampowered.com:80/v/index.php?area=game&AppId=7110&cc=CA",
+        "text/html",
+        "200",
+        "CK7C4PJZPYYDCDEGAH37ATM34FESWYVX",
+        "6191"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dgame%26AppId%3D7110%26cc%3DCA&matchType=exact&from=20080405092403&to=20080405092403&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 6.856,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000012_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000013",
+      "host": "steampowered.com",
+      "source_page": "page_000013.json.gz",
+      "source_page_number": 13,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?appid=900565&area=game&cc=br&l=portuguese",
+        "20071218233612",
+        "http://www.steampowered.com:80/v/index.php?area=game&AppId=900565&l=portuguese&cc=BR",
+        "text/html",
+        "200",
+        "KN267HEYQQCN722T3PIKKDXSM52PYMDL",
+        "5532"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dgame%26AppId%3D900565%26l%3Dportuguese%26cc%3DBR&matchType=exact&from=20071218233612&to=20071218233612&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.974,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000013_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000014",
+      "host": "steampowered.com",
+      "source_page": "page_000014.json.gz",
+      "source_page_number": 14,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?archive=yes&area=news&cc=es&id=1043&l=portuguese",
+        "20071112190229",
+        "http://steampowered.com:80/v/index.php?area=news&archive=yes&id=1043&l=portuguese&cc=ES",
+        "text/html",
+        "200",
+        "MCLVALKVTHHRRBKCR2UH23V62EV4SMT2",
+        "6873"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dnews%26archive%3Dyes%26id%3D1043%26l%3Dportuguese%26cc%3DES&matchType=exact&from=20071112190229&to=20071112190229&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 8.087,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000014_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000015",
+      "host": "steampowered.com",
+      "source_page": "page_000015.json.gz",
+      "source_page_number": 15,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?archive=yes&area=news&cc=us&id=363&l=portuguese",
+        "20071015111930",
+        "http://steampowered.com:80/v/index.php?area=news&archive=yes&id=363&l=portuguese&cc=US",
+        "text/html",
+        "200",
+        "Q2ZDO7RXD5LKBFII32VVL6SI3BKXAIZ6",
+        "6704"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dnews%26archive%3Dyes%26id%3D363%26l%3Dportuguese%26cc%3DUS&matchType=exact&from=20071015111930&to=20071015111930&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 7.766,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000015_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000016",
+      "host": "steampowered.com",
+      "source_page": "page_000016.json.gz",
+      "source_page_number": 16,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=all&cc=br&l=portuguese",
+        "20080611092638",
+        "http://www.steampowered.com:80/v/index.php?area=all&l=portuguese&cc=BR",
+        "text/html",
+        "302",
+        "3I42H3S6NNFQ2MSVX7XZKYAYSCX5QBYJ",
+        "308"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dall%26l%3Dportuguese%26cc%3DBR&matchType=exact&from=20080611092638&to=20080611092638&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.39,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000016_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000017",
+      "host": "steampowered.com",
+      "source_page": "page_000017.json.gz",
+      "source_page_number": 17,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=all&cc=pe&genre=9&l=portuguese",
+        "20071015095459",
+        "http://steampowered.com:80/v/index.php?area=all&genre=9&l=portuguese&cc=PE",
+        "text/html",
+        "200",
+        "PSM4KASELLIYQKZUUSSQ3ROXCWPNQZRR",
+        "3519"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dall%26genre%3D9%26l%3Dportuguese%26cc%3DPE&matchType=exact&from=20071015095459&to=20071015095459&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.183,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000017_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000018",
+      "host": "steampowered.com",
+      "source_page": "page_000018.json.gz",
+      "source_page_number": 18,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=archives&cc=ro&date=8&l=french",
+        "20071208121148",
+        "http://www.steampowered.com:80/v/index.php?area=archives&date=8&l=french&cc=RO",
+        "text/html",
+        "200",
+        "JNZ7MA35AI5I7Y6QNZJW7ZRQZAQQHFFN",
+        "2739"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Darchives%26date%3D8%26l%3Dfrench%26cc%3DRO&matchType=exact&from=20071208121148&to=20071208121148&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.086,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000018_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000019",
+      "host": "steampowered.com",
+      "source_page": "page_000019.json.gz",
+      "source_page_number": 19,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=find&browse=1&cc=ve&developer=synergy+team&l=spanish",
+        "20080524184106",
+        "http://www.steampowered.com:80/v/index.php?area=find&browse=1&developer=Synergy+Team&l=spanish&cc=VE",
+        "text/html",
+        "200",
+        "BDWWBFGWYTMZPIQWHBE25NEYZVVIEKOQ",
+        "3349"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dfind%26browse%3D1%26developer%3DSynergy%2BTeam%26l%3Dspanish%26cc%3DVE&matchType=exact&from=20080524184106&to=20080524184106&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.319,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000019_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000020",
+      "host": "steampowered.com",
+      "source_page": "page_000020.json.gz",
+      "source_page_number": 20,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=find&cc=us&developer=dylan+fitterer&l=russian",
+        "20080806090943",
+        "http://www.steampowered.com:80/v/index.php?area=find&developer=Dylan+Fitterer&l=russian&cc=US",
+        "text/html",
+        "200",
+        "GHTBFCGWZHECWNG6G2LUWRVIQGRIMVMP",
+        "3752"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dfind%26developer%3DDylan%2BFitterer%26l%3Drussian%26cc%3DUS&matchType=exact&from=20080806090943&to=20080806090943&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.48,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000020_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000021",
+      "host": "steampowered.com",
+      "source_page": "page_000021.json.gz",
+      "source_page_number": 21,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=forums&cc=fr&l=french",
+        "20071201094407",
+        "http://www.steampowered.com:80/v/index.php?area=forums&l=french&cc=FR",
+        "text/html",
+        "200",
+        "XSJHFXYINWYV4MWLOPDJSV3YJ4GSRXQR",
+        "2786"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dforums%26l%3Dfrench%26cc%3DFR&matchType=exact&from=20071201094407&to=20071201094407&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.36,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000021_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000022",
+      "host": "steampowered.com",
+      "source_page": "page_000022.json.gz",
+      "source_page_number": 22,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=g...amnow&cc=ro",
+        "20080205013032",
+        "http://steampowered.com:80/v/index.php?area=g...amnow&cc=RO",
+        "text/html",
+        "200",
+        "IWRXUOUW6IOWO7PTWK2V6SDS7XXZAGDY",
+        "2041"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dg...amnow%26cc%3DRO&matchType=exact&from=20080205013032&to=20080205013032&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 4.659,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000022_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000023",
+      "host": "steampowered.com",
+      "source_page": "page_000023.json.gz",
+      "source_page_number": 23,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=genre&cc=es&genre=28",
+        "20080720043311",
+        "http://steampowered.com:80/v/index.php?area=genre&genre=28&cc=ES",
+        "text/html",
+        "200",
+        "WCZYNR3AQTG2L25FYINSYNFNL77K6IX2",
+        "4287"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dgenre%26genre%3D28%26cc%3DES&matchType=exact&from=20080720043311&to=20080720043311&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.235,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000023_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000024",
+      "host": "steampowered.com",
+      "source_page": "page_000024.json.gz",
+      "source_page_number": 24,
+      "source_row_including_header": 5001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=genre&cc=us&client=1&genre=1",
+        "20080726034757",
+        "http://www.steampowered.com:80/v/index.php?area=genre&genre=1&cc=US&client=1",
+        "text/html",
+        "200",
+        "6IHQ5RR6GVQNIYFTQAMNVTJRCWXADOND",
+        "5053"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dgenre%26genre%3D1%26cc%3DUS%26client%3D1&matchType=exact&from=20080726034757&to=20080726034757&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.176,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000024_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000025",
+      "host": "steampowered.com",
+      "source_page": "page_000025.json.gz",
+      "source_page_number": 25,
+      "source_row_including_header": 10001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=hl2gold_contest",
+        "20071215104703",
+        "http://steampowered.com:80/v/index.php?area=HL2GOLD_contest",
+        "text/html",
+        "200",
+        "W64QOGHSCMRLICPO2LCF234RIPHH36V7",
+        "2041"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fsteampowered.com%3A80%2Fv%2Findex.php%3Farea%3DHL2GOLD_contest&matchType=exact&from=20071215104703&to=20071215104703&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.272,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000025_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000026",
+      "host": "steampowered.com",
+      "source_page": "page_000026.json.gz",
+      "source_page_number": 26,
+      "source_row_including_header": 10001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=news&cc=de&id=1455&l=german",
+        "20080308123316",
+        "http://www.steampowered.com:80/v/index.php?area=news&id=1455&l=german&cc=DE",
+        "text/html",
+        "200",
+        "DZGIHHLFPMQGC25LWSIZHRDPUDHWYDFI",
+        "7188"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dnews%26id%3D1455%26l%3Dgerman%26cc%3DDE&matchType=exact&from=20080308123316&to=20080308123316&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 4.751,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000026_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000027",
+      "host": "steampowered.com",
+      "source_page": "page_000027.json.gz",
+      "source_page_number": 27,
+      "source_row_including_header": 10001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=news&cc=us&id=1087&l=spanish",
+        "20071201111912",
+        "http://www.steampowered.com:80/v/index.php?area=news&id=1087&l=spanish&cc=US",
+        "text/html",
+        "200",
+        "WT7LYUWAB3VMZCAC364TW24Y54YL4XZE",
+        "7086"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dnews%26id%3D1087%26l%3Dspanish%26cc%3DUS&matchType=exact&from=20071201111912&to=20071201111912&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.562,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000027_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000028",
+      "host": "steampowered.com",
+      "source_page": "page_000028.json.gz",
+      "source_page_number": 28,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=package&cc=us&sort_by=name&sort_last=name&sort_order=asc&subid=222",
+        "20070303163952",
+        "http://www.steampowered.com:80/v/index.php?area=package&SubId=222&sort_by=Name&sort_last=Name&sort_order=ASC&cc=US",
+        "text/html",
+        "200",
+        "TLICSL42PAQSAZEOQAHLE4XITDTPMQF6",
+        "3237"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dpackage%26SubId%3D222%26sort_by%3DName%26sort_last%3DName%26sort_order%3DASC%26cc%3DUS&matchType=exact&from=20070303163952&to=20070303163952&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.952,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000028_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000029",
+      "host": "steampowered.com",
+      "source_page": "page_000029.json.gz",
+      "source_page_number": 29,
+      "source_row_including_header": 10001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=posts&cc=us&client=1&id=1308",
+        "20080828082333",
+        "http://www.steampowered.com:80/v/index.php?area=posts&id=1308&cc=US&client=1",
+        "text/html",
+        "200",
+        "EQBVNBLXFKWK4DFNSTXGPAQ6GCCOPMWO",
+        "8937"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dposts%26id%3D1308%26cc%3DUS%26client%3D1&matchType=exact&from=20080828082333&to=20080828082333&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.303,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000029_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000030",
+      "host": "steampowered.com",
+      "source_page": "page_000030.json.gz",
+      "source_page_number": 30,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=posts&cc=us&client=1&id=668&l=spanish",
+        "20080725194023",
+        "http://www.steampowered.com:80/v/index.php?area=posts&id=668&l=spanish&cc=US&client=1",
+        "text/html",
+        "200",
+        "PWVCWXNFQGXPC7U6ZBXTVSCEYJG5I2SZ",
+        "8451"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dposts%26id%3D668%26l%3Dspanish%26cc%3DUS%26client%3D1&matchType=exact&from=20080725194023&to=20080725194023&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.273,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000030_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000031",
+      "host": "steampowered.com",
+      "source_page": "page_000031.json.gz",
+      "source_page_number": 31,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=posts&id=1707",
+        "20080805031826",
+        "http://www.steampowered.com:80/v/index.php?area=posts&id=1707",
+        "text/html",
+        "200",
+        "KDX6J4IQOCL2W7BUHJW7HM472KYMOPGS",
+        "8802"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dposts%26id%3D1707&matchType=exact&from=20080805031826&to=20080805031826&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.421,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000031_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000032",
+      "host": "steampowered.com",
+      "source_page": "page_000032.json.gz",
+      "source_page_number": 32,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=screenshots&cc=gb&id=3057&size=800",
+        "20080902211905",
+        "http://www.steampowered.com:80/v/index.php?area=screenshots&size=800&id=3057&cc=GB",
+        "text/html",
+        "200",
+        "733SQ3CDM7D4AIWKXBOI7JBIGP6D2Y3W",
+        "1169"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dscreenshots%26size%3D800%26id%3D3057%26cc%3DGB&matchType=exact&from=20080902211905&to=20080902211905&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.087,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000032_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000033",
+      "host": "steampowered.com",
+      "source_page": "page_000033.json.gz",
+      "source_page_number": 33,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=screenshots&cc=us&id=822&l=spanish&size=",
+        "20080201045329",
+        "http://www.steampowered.com:80/v/index.php?area=screenshots&size=&id=822&l=spanish&cc=US",
+        "text/html",
+        "200",
+        "LWM5OR6T4Q4RH7JGA36TDPMCJV5D6AWA",
+        "1240"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dscreenshots%26size%3D%26id%3D822%26l%3Dspanish%26cc%3DUS&matchType=exact&from=20080201045329&to=20080201045329&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 2.917,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000033_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "steampowered.com:page_000034",
+      "host": "steampowered.com",
+      "source_page": "page_000034.json.gz",
+      "source_page_number": 34,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered)/v/index.php?area=search&cc=--&developer=garry&sort_by=price&sort_last=price&sort_order=desc",
+        "20061112165325",
+        "http://www.steampowered.com/v/index.php?area=search&sort_by=Price&sort_last=Price&sort_order=DESC&developer=Garry&cc=--",
+        "text/html",
+        "200",
+        "RYRYL2WOL7KBXZWZ5HCEQ25OB73FYWT7",
+        "3945"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fwww.steampowered.com%2Fv%2Findex.php%3Farea%3Dsearch%26sort_by%3DPrice%26sort_last%3DPrice%26sort_order%3DDESC%26developer%3DGarry%26cc%3D--&matchType=exact&from=20061112165325&to=20061112165325&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.498,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/steampowered.com/edge_000034_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "storefront.steampowered.com:page_000000",
+      "host": "storefront.steampowered.com",
+      "source_page": "page_000000.json.gz",
+      "source_page_number": 0,
+      "source_row_including_header": 10001,
+      "last_raw_tuple": [
+        "com,steampowered,storefront)/v/gfx/apps/2450/ss_6f1500437749c198670f274f480b139a078e1e5a.1920x1080.jpg",
+        "20101205102551",
+        "http://storefront.steampowered.com/v/gfx/apps/2450/ss_6f1500437749c198670f274f480b139a078e1e5a.1920x1080.jpg",
+        "image/jpeg",
+        "200",
+        "OM7MHKQQ3VEHMIZQES4KDAIQZ5PMAOUG",
+        "250159"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fstorefront.steampowered.com%2Fv%2Fgfx%2Fapps%2F2450%2Fss_6f1500437749c198670f274f480b139a078e1e5a.1920x1080.jpg&matchType=exact&from=20101205102551&to=20101205102551&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 4.061,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/storefront.steampowered.com/edge_000000_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "storefront.steampowered.com:page_000001",
+      "host": "storefront.steampowered.com",
+      "source_page": "page_000001.json.gz",
+      "source_page_number": 1,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered,storefront)/v/index.php?appid=4470&area=thumbnails&cc=fr&client=1&l=french&size=1024",
+        "20080825194848",
+        "http://storefront.steampowered.com:80/v/index.php?area=thumbnails&AppId=4470&size=1024&l=french&cc=FR&client=1",
+        "text/html",
+        "200",
+        "TP3PRL6O4PJEFKE24HLHRB3L37T63GGW",
+        "1159"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fstorefront.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dthumbnails%26AppId%3D4470%26size%3D1024%26l%3Dfrench%26cc%3DFR%26client%3D1&matchType=exact&from=20080825194848&to=20080825194848&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.123,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/storefront.steampowered.com/edge_000001_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "storefront.steampowered.com:page_000002",
+      "host": "storefront.steampowered.com",
+      "source_page": "page_000002.json.gz",
+      "source_page_number": 2,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered,storefront)/v/index.php?area=pub&cc=us&l=french&pubid=majesco",
+        "20080903111007",
+        "http://storefront.steampowered.com:80/v/index.php?area=pub&PubId=majesco&l=french&cc=US",
+        "text/html",
+        "200",
+        "ZYAXR2KTN7FDALEUSOXLGN6MOCZSNTU4",
+        "3904"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fstorefront.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dpub%26PubId%3Dmajesco%26l%3Dfrench%26cc%3DUS&matchType=exact&from=20080903111007&to=20080903111007&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 4.161,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/storefront.steampowered.com/edge_000002_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "storefront.steampowered.com:page_000003",
+      "host": "storefront.steampowered.com",
+      "source_page": "page_000003.json.gz",
+      "source_page_number": 3,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered,storefront)/v/index.php?area=screenshots&cc=nl&client=1&id=4373&size=800",
+        "20081104220141",
+        "http://storefront.steampowered.com:80/v/index.php?area=screenshots&id=4373&cc=NL&client=1&size=800",
+        "text/html",
+        "200",
+        "QZ25XTHZYHCN4OB7PK2HQEFNO5LI3ETW",
+        "1454"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fstorefront.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dscreenshots%26id%3D4373%26cc%3DNL%26client%3D1%26size%3D800&matchType=exact&from=20081104220141&to=20081104220141&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 4.848,
+          "verified": true,
+          "returned_rows": 2,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/storefront.steampowered.com/edge_000003_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "storefront.steampowered.com:page_000004",
+      "host": "storefront.steampowered.com",
+      "source_page": "page_000004.json.gz",
+      "source_page_number": 4,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered,storefront)/v/index.php?area=screenshots&cc=us&client=1&id=4387&l=spanish&size=800",
+        "20080904082758",
+        "http://storefront.steampowered.com:80/v/index.php?area=screenshots&size=800&id=4387&l=spanish&cc=US&client=1",
+        "text/html",
+        "200",
+        "M6XESFOHDSHTEYO7FIO7JYJX76GV5ZCO",
+        "1272"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fstorefront.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dscreenshots%26size%3D800%26id%3D4387%26l%3Dspanish%26cc%3DUS%26client%3D1&matchType=exact&from=20080904082758&to=20080904082758&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 2.984,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/storefront.steampowered.com/edge_000004_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "storefront.steampowered.com:page_000005",
+      "host": "storefront.steampowered.com",
+      "source_page": "page_000005.json.gz",
+      "source_page_number": 5,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered,storefront)/v/index.php?area=search&browse=1&cc=il&developer=double+fine",
+        "20070525010644",
+        "http://storefront.steampowered.com:80/v/index.php?area=search&browse=1&developer=Double+Fine&cc=IL",
+        "text/html",
+        "200",
+        "SDMXPLRUZUYXCIRWXDAEZ7SG726HFJYV",
+        "5063"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fstorefront.steampowered.com%3A80%2Fv%2Findex.php%3Farea%3Dsearch%26browse%3D1%26developer%3DDouble%2BFine%26cc%3DIL&matchType=exact&from=20070525010644&to=20070525010644&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.627,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/storefront.steampowered.com/edge_000005_attempt_1.metadata.json"
+        }
+      ]
+    },
+    {
+      "edge_id": "storefront.steampowered.com:page_000006",
+      "host": "storefront.steampowered.com",
+      "source_page": "page_000006.json.gz",
+      "source_page_number": 6,
+      "source_row_including_header": 20001,
+      "last_raw_tuple": [
+        "com,steampowered,storefront)/v2/index.php?area=free&cc=us&l=spanish&tab=videos",
+        "20080419020614",
+        "http://storefront.steampowered.com:80/v2/index.php?area=free&tab=videos&l=spanish&cc=US",
+        "text/html",
+        "200",
+        "ATYRIWY2HCNP6A32C3COFNKGEOCE667U",
+        "9358"
+      ],
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=http%3A%2F%2Fstorefront.steampowered.com%3A80%2Fv2%2Findex.php%3Farea%3Dfree%26tab%3Dvideos%26l%3Dspanish%26cc%3DUS&matchType=exact&from=20080419020614&to=20080419020614&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "status": "verified",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "seconds": 3.94,
+          "verified": true,
+          "returned_rows": 1,
+          "missing_rows": 0,
+          "errors": [],
+          "metadata_file": "20261202T154956Z_6fc066/storefront.steampowered.com/edge_000006_attempt_1.metadata.json"
+        }
+      ]
+    }
+  ]
+}

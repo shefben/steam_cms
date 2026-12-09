@@ -203,3 +203,42 @@ function cms_save_theme_settings(string $theme, array $post): void
     }
 }
 
+
+/**
+ * Theme for a STMServer blob date (CDRDATE setting, m/d/Y).
+ * Same date ranges as get_theme_for_date() in emulator/utilities/database/cmsdb.py.
+ * Returns null if the date is missing or unreadable.
+ */
+function cms_theme_for_cdr_date(string $cdr_date): ?string
+{
+    $date = DateTime::createFromFormat('!m/d/Y', $cdr_date);
+    if (!$date) {
+        return null;
+    }
+    $d = $date->format('Y-m-d');
+    // First day each theme starts being used, oldest first.
+    $starts = [
+        '2002-03-16' => '2002_v2',
+        '2003-01-01' => '2003_v1',
+        '2003-06-29' => '2003_v2',
+        '2004-03-26' => '2004',
+        '2004-10-21' => '2005_v1',
+        '2005-03-24' => '2005_v2',
+        '2006-01-11' => '2006_v1',
+        '2006-09-16' => '2006_v2',
+        '2006-12-16' => '2007_v1',
+        '2007-03-24' => '2007_v2',
+        '2008-03-10' => '2008',
+        '2009-12-01' => '2009',
+        '2010-04-27' => '2010',
+        '2010-07-28' => '2011',
+        '2012-08-15' => '2012',
+    ];
+    $theme = '2002_v1';
+    foreach ($starts as $start => $name) {
+        if ($d >= $start) {
+            $theme = $name;
+        }
+    }
+    return $theme;
+}

@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "summary_status": "completed_no_missing_tuples",
+  "by_host": {
+    "steampowered.com": {
+      "verified_edges": 35,
+      "returned_rows": 41
+    },
+    "storefront.steampowered.com": {
+      "verified_edges": 7,
+      "returned_rows": 8
+    }
+  },
+  "verified_edges": 42,
+  "request_attempts": 42,
+  "returned_rows_compared": 49,
+  "missing_tuples": 0,
+  "failed_edges": 0,
+  "minimum_recorded_request_start_interval_seconds": 3.000089,
+  "raw_response_files_verified": 42,
+  "summary_bytes": 55096,
+  "all_audit_files_bytes": 166165
+}

@@ -1,0 +1,3595 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-02T16:00:17.309184+00:00",
+  "date_window": {
+    "from": "20020101000000",
+    "to": "20101231235959"
+  },
+  "months": [
+    "2002-01",
+    "2002-02",
+    "2002-03",
+    "2002-04",
+    "2002-05",
+    "2002-06",
+    "2002-07",
+    "2002-08",
+    "2002-09",
+    "2002-10",
+    "2002-11",
+    "2002-12",
+    "2003-01",
+    "2003-02",
+    "2003-03",
+    "2003-04",
+    "2003-05",
+    "2003-06",
+    "2003-07",
+    "2003-08",
+    "2003-09",
+    "2003-10",
+    "2003-11",
+    "2003-12",
+    "2004-01",
+    "2004-02",
+    "2004-03",
+    "2004-04",
+    "2004-05",
+    "2004-06",
+    "2004-07",
+    "2004-08",
+    "2004-09",
+    "2004-10",
+    "2004-11",
+    "2004-12",
+    "2005-01",
+    "2005-02",
+    "2005-03",
+    "2005-04",
+    "2005-05",
+    "2005-06",
+    "2005-07",
+    "2005-08",
+    "2005-09",
+    "2005-10",
+    "2005-11",
+    "2005-12",
+    "2006-01",
+    "2006-02",
+    "2006-03",
+    "2006-04",
+    "2006-05",
+    "2006-06",
+    "2006-07",
+    "2006-08",
+    "2006-09",
+    "2006-10",
+    "2006-11",
+    "2006-12",
+    "2007-01",
+    "2007-02",
+    "2007-03",
+    "2007-04",
+    "2007-05",
+    "2007-06",
+    "2007-07",
+    "2007-08",
+    "2007-09",
+    "2007-10",
+    "2007-11",
+    "2007-12",
+    "2008-01",
+    "2008-02",
+    "2008-03",
+    "2008-04",
+    "2008-05",
+    "2008-06",
+    "2008-07",
+    "2008-08",
+    "2008-09",
+    "2008-10",
+    "2008-11",
+    "2008-12",
+    "2009-01",
+    "2009-02",
+    "2009-03",
+    "2009-04",
+    "2009-05",
+    "2009-06",
+    "2009-07",
+    "2009-08",
+    "2009-09",
+    "2009-10",
+    "2009-11",
+    "2009-12",
+    "2010-01",
+    "2010-02",
+    "2010-03",
+    "2010-04",
+    "2010-05",
+    "2010-06",
+    "2010-07",
+    "2010-08",
+    "2010-09",
+    "2010-10",
+    "2010-11",
+    "2010-12"
+  ],
+  "hosts": [
+    "beta.valvesoftware.com",
+    "steampowered.com",
+    "storefront.steampowered.com",
+    "store.steampowered.com"
+  ],
+  "overall_coverage": "partial or unverified downloaded CDX snapshot",
+  "totals": {
+    "data_rows": 712209,
+    "accepted_rows_before_deduplication": 712205,
+    "unique_capture_rows": 683611,
+    "duplicate_rows": 28594,
+    "excluded_rows": 4,
+    "monthly_routes": 53762,
+    "unique_host_paths": 17389,
+    "unique_capture_tuples": 683611,
+    "parameter_name_groups": 7546,
+    "parameter_value_form_groups": 98845,
+    "downloaded_pages": 66
+  },
+  "source_coverage": [
+    {
+      "host": "beta.valvesoftware.com",
+      "coverage_status": "complete through available CDX responses",
+      "checkpoint_complete": true,
+      "checkpoint_date_bounds": {
+        "from": "20020101000000",
+        "to": "20101231235959"
+      },
+      "checkpoint_completion_basis": "No resume key in final valid response",
+      "checkpoint_started_utc": "2026-12-02T15:04:36.586252+00:00",
+      "checkpoint_updated_utc": "2026-12-02T15:05:18.894855+00:00",
+      "checkpoint_historical_error_count": 1,
+      "problems": [],
+      "snapshot_page_count": 1,
+      "counts": {
+        "data_rows": 174,
+        "accepted_rows_before_deduplication": 174,
+        "unique_capture_rows": 129,
+        "duplicate_rows": 45
+      },
+      "pages": [
+        {
+          "filename": "page_000000.json.gz",
+          "valid": true,
+          "rows": 174,
+          "sha256": "05b6b93a5484deb2065c6aa2e3a110169ea7325efadf60160b245738f78a1174",
+          "resume_out": null,
+          "malformed_rows": 0
+        }
+      ]
+    },
+    {
+      "host": "steampowered.com",
+      "coverage_status": "complete through available CDX responses",
+      "checkpoint_complete": true,
+      "checkpoint_date_bounds": {
+        "from": "20020101000000",
+        "to": "20101231235959"
+      },
+      "checkpoint_completion_basis": "No resume key in final valid response",
+      "checkpoint_started_utc": "2026-12-02T15:04:36.586838+00:00",
+      "checkpoint_updated_utc": "2026-12-02T15:41:00.770398+00:00",
+      "checkpoint_historical_error_count": 21,
+      "problems": [],
+      "snapshot_page_count": 36,
+      "counts": {
+        "data_rows": 517829,
+        "accepted_rows_before_deduplication": 517825,
+        "unique_capture_rows": 494135,
+        "duplicate_rows": 23690,
+        "excluded_rows": 4
+      },
+      "pages": [
+        {
+          "filename": "page_000000.json.gz",
+          "valid": true,
+          "rows": 10000,
+          "sha256": "a5660e8e20fbcaf6088304881e2f49210993a9c3e0882357c46a5c87b51957c8",
+          "resume_out": "eJwlykEKgCAQQNGrtBKCKMfKaCGdxXLKFuYwKl4_osXfPP4RQ5cy2kCxIqNrhzNyCWlIPtbsGa3rydNG9sKnhB3ZqEUQ8gcGRDLiv25nANZ50o2SIKVW45eCF-J9IGU",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000001.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "c03c05ffb700bed47f0c1e17a6060f8564269f30f1ac79320bf00bede0459341",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dTPzEtJrdAryCiwTyxKTbRNTy0By-fllysYGRhYGpgamRpYGJobGgIAlXoUDg",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000002.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "78c948e8f8e201cfd27549550914caedde37d0619b3ed4d9bf3bce8c4eb854af",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQvyEksScsvytUvLUhJLEmNz8gsLskvqtTPzEtJrdAryCiwz0yxtTQyVSvOzsyzNVAwMjAwNzQAQmMTSxMDAMRGGyo",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000003.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "24a77e78eac9775dfb24d9af45a7d624e1224a75703781d4c95e8bf512336957",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQvyk_KLynWK6koUTAyMDAzNDQyMTQDQgsAWgQN4g",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000004.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "97f069492befd7023fdc63988f0ccb6a829ab17bf579b04cd2f336dbb25aedb7",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQvyk_KLynWK6koUTAyMDA3sDQwMjAzsTA1BQBaQA3r",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000005.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "3d46203eed474404bdcf13a12ce8981b42473ace84fa20773cc8e915917ff809",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQvyk_KLynWK6koUTAyMLAwMDYyMjI0sDSxAABaDA3k",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000006.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "fae9b889d86c1d95a61d06aa5ab6f0e31bf5469cb68ff7be5f60962124310250",
+          "resume_out": "eJwdyU0KwyAQBtCrdCUUSh1NCm6kRymS-TAD8QdNbI_fkOXjLSU9-o6Qavmige_6kk7oPUR0zU0G2ueoHHZoyYzfs671zRiyQNg7siqGBG9nUptHjpv0VQ1kLu38eTLuZokcmYnMi5yxfwFKJ9s",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000007.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "ac7264e158ad255d8390e2e08d6559465172a13849783e833b2b81e7bde50262",
+          "resume_out": "eJwNyU0KwyAQBtCrdCUUQqJTSXAx5CyiH4kQ4-BP2-O3b_tCyVPr8FnKBxXxubyXdEd8Zzll9yL8sqSVr_D871QRugqB0VSKbMipi6XUPo6BhgdpvRlDq3ZE1v0ADSYetw",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000008.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "545f6f58c5a437e77b95e5e3ae64158d51565bd7d42b9d0eb4e2d971e5acd170",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLCjITLE1NLI0MFBLLEpNtAUKqCUn2yYVQUgFIwMDCwNToLyFoaWpMQAjVRi4",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000009.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "82589186bb24aa9c00e81de1f22a2d133923c981f10a5849ff1dd416e2c70038",
+          "resume_out": "eJwNw1sKgCAQAMCr9CUEkYsl9COdZdGlFnwsao_j18D4kqbWCZOUhyqFUd-ac6B3llN2FOHgjAGFldAdmEh5766mouOOkTEPBmAD818XsPYDiX8aYg",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000010.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "2bd9c7a76b44edba2b625681573c0663611b58b31644f2e28bf8066ab3364652",
+          "resume_out": "eJwNwlsKgCAQAMCr9CUEkUtq9COdZdEthdRFex2_mHElDe0kTFwequR7ecuYPb0jB16ROXqrtAGBldDumEg4Z68mDrtVyi50E8AC888oMPoDguYaMA",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000011.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "e2c1b3fbf4b6b9bed42dd522028a437355af6e80b7d5053bc41e2ae61a9912c3",
+          "resume_out": "eJwNwVsKgCAQBdCt9CUEUVMk9iOtZdKLBZmD2WP5dY5LsTkLOEp6kOHr7u62w-NtZZWZRTZvR21IcQZbDghcoJyzS1a7lZTLFS6cqAYi0_9o0r2mD2DkHSo",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000012.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "aed23f2e7996c49313cb7880d8521d2008deceed597299b9518f8c2799316c2a",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLCjITLE1NzQ0UEssSk20TU_MTVVLTrZNTlQwMjCwMDAxMDWwNDIxMAYAi-UWwg",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000013.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "2e0aa68a711fdc208cdb369ceeccffcd9e1ae6c3c73028ca21cefe8295c2d849",
+          "resume_out": "eJwFwUkKgDAMAMCveCoIYhdxOwTfEtugBWtDF_X5ztgYulwIA8eXErlWPtLfjr6eT96Q2TtYlRqnUWAihAMDCWthT-ICjqnUo1Kmxig1a6MXMwyTNj8vYhxl",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000014.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "e7c0c11f7b0f3c405b23a5ac47f4c0fa153d7d933745e9fb87566c9ed6c7da79",
+          "resume_out": "eJwNx0sKgCAUBdCtNBKCKJ8F0eDRWkQvJeQHrazd15kdE31XTmifYkWGbYd7cMHi6dOeVp3N7m7wiyJ0huaAWoQx_N9ZJjmN4uAU83ltFwoaJeVMRIoWqdTyAT4zH28",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000015.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "6017285380785afd06ff6cbefda46902b2cca5de7b9492ceafe640170d73027f",
+          "resume_out": "eJwFwVsKgCAQBdCt9CUEUU5S0cfQWkQvJVSKkz123zkuHo1csEeKDzJ83d1dOD3eNm1psdlt4QZ_EGUzLJ94RDnHRVTwbEajdk4xX2UtEFS91hNpGohoNvoHJFIfTQ",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000016.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "dc1bacebe5962ef0f345edca630936b7a5435205e0ae61e43a89b08721342df2",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLEpNtE3MyVFLTrZNKlLLsS3ILyopTS9NLU5VMDIwsDAwMzQ0sDQyM7YAAMV3GGI",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000017.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "482fb113dbbd9cc8c3d7334044c1c63e660e3aa3caa4cce0dde05f5a56d842ad",
+          "resume_out": "eJwFwUsKgCAUBdCtNBKCSI0kHEhrEb1Y4Ofhp1p-57iSltZhE5UXFX7mD7-zx7fSRaetsMbGyJwzBBaQK4xm0VCpfYSBhmkT4pBCKqHVrvQPn1QbEg",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000018.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "9c21bdd341730b3dca2dd68c806d1addbb897e1d161928533079713dfff4358f",
+          "resume_out": "eJwFwVsKgCAQAMCr9CUEka4E-SOdZVk3FPLBKtbxm6Gatz4Yc6svC4dVT51K4G9vsV0ojB6FYprcFZGXqgIO9k49_hYuFBdrzAnWOLAAh_sBo68a3g",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000019.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "ed35fe6aab35be02ebaf7ccddf7e300619d1b968a22566aba243738590fb7c89",
+          "resume_out": "eJwVzEEKgzAQBdCrdBUoFk3EipvBs8TktwqaDDMS6-21y7d5IW8v3eE3zgcE8dmUZkkRv5pnHr3A0-e2mSQfCnImBCowEQVrZgjpmSDfs_ofZiVlnxadH621g323nRs6Z_sLmw4joQ",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000020.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "9ec4467a7a688d32c0ce2c19fb80cf005558dfcb63442b252eaa45b1718f6279",
+          "resume_out": "eJwNy0EKgCAQQNGrtBKiKKmIWkhnGXQiwVRm1Or2yV-9xdfh7jkh3DE8SGjasYzWG3yHeMUDCEGd1UJrlVkYLOhCRFLmc-C706ZULxJOUWa24JtJyq22yl3uy_wDpn8hZA",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000021.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "8865252188a4196e0fcde5b3cc76d6df9d7f3167dfce651d468646c1deb64f6c",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLEpNtE3LLyrNLVZLTrZNK1LLARKpeckZCkYGBuaGRgaGBpYmJgbmAK1YF-M",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000022.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "804ad27e3a90d63524073b73dd32d65adf93c141227adcac475a1203cc8bb59b",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLEpNtE3X09NLzM3LL1dLTrYtylcwMjCwMDAyMDUwNDYwNgIAA_QVEw",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000023.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "8f649684d41833bbb6c8da7478680548760d98ed5267ddf7e0151e7a728ebf18",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLEpNtE1PzStKVUtOtk0tVgOzbY0sFIwMDCwMzIGkibGxoSEAhx0W6w",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000024.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "eba999bab20ba4f380a8e3f3ee966ffde9db530c0fb7cdbcdd1450faf9f06812",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLEpNtE1PzStKVUtOti0tVkvOyUzNK7E1VAML2hoqGBkYWBiYG5kZGJuYm5oDAGMOGek",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000025.json.gz",
+          "valid": true,
+          "rows": 10000,
+          "sha256": "689d88c15e9678851ff53156f60ba1c2263598eaba26cbcbe3875aeb280446c4",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLEpNtM3IMUrPz0mJT87PK0ktLlEwMjAwNzQyNDU0MDE3MAYAGi8WCA",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000026.json.gz",
+          "valid": true,
+          "rows": 10000,
+          "sha256": "7dcbfdd2f03e337c29ee157431182fd64893ce4de16f387c8878c38f89449ad8",
+          "resume_out": "eJwFwVsKgCAQAMCr9CUEkatm-LN0FnGXEvKBRnb8ZkJJS3_Yp1oGN6ZZvjJm4m-tVz18Y4-ZRxchILGIhGqzVtx4cks-TxrAgQGntDFq_wEy_Bj4",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000027.json.gz",
+          "valid": true,
+          "rows": 10000,
+          "sha256": "d18e83129912657550bfbd9f100462af9f620165e84dea541119cca9dd4073cb",
+          "resume_out": "eJwNwUEKgCAQAMCvdBKCSNeLdVh6i-iCQuriVvb8mgmtLHKRL9wGdYqzfnSukd6VEx--k8dKQ1QIeIvKEcFsTp0o7GuWNFljHFgDvx3sB1UsGYs",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000028.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "30759077363f610ba57759649889ec7ce182664750b1604a8d6e5ad56a4cb070",
+          "resume_out": "eJxNx80KwjAMAOBX8VQQZKspm3gIPopkadjG7FqS1p-39-DF7_ZxTierQqnkl6jEY__s1z3KuytLuZEKYSHeaBbHjM2cZa336YM7JfnlQVb_mjWKIhk7a9MaEQAO4P3FBx_OY7gO8AXsGCi0",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000029.json.gz",
+          "valid": true,
+          "rows": 10000,
+          "sha256": "29ed5f027a8a890a8688441518650b3f52ba8b87aa786b94dc71fd91e506fc8e",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLEpNtC3ILy4pVktOti0FkjmZqXkltoZqmSm2hsYGFgpGBgYWBhZGIGxsbAwAXQcZZA",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000030.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "7482477c80f0ebe106babe666e83cc6ebec1a002c4984e0f35c4d3dd5bfa5b4d",
+          "resume_out": "eJwNxEsKgCAQANCrtBKCKLWyWgydRXRAIXVo7HP8eovnSuq4ok1UHjzRt8M9xOzx7SnQbk-0QIUrC-fg-j8i5gpKRA_GrOIAJpsjh0ZLucpFz2qbpB4_bvgc_Q",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000031.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "126c26559f5368a58a0f74759e6fbaaaa3adad89fe604a6ac333fcba17272868",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpN0dQv08_MS0mt0CvIKLBPLEpNtC3ILy4pVstMsTU0NzBXMDIwsABCUwNjQwsjMwDYHBQ_",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000032.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "6b34c4c7857b711a45a9e59ceeca4eb9cae2dcd674ac925da1a32ea51207b909",
+          "resume_out": "eJwFwUsKgCAQANCrtBKCyNGQdCGdxXRIF35wpKLT956veaGBLrf6YMcw85unEvBdW2yH6-gs-Y5YKNZBzHt7nSwFu4HaGaUPrQaYJIAGA1IKYUD9DdkbWw",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000033.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "50374f1c315b4c399509301b84ebbbdfe3b7b41a110dc6bf0adc625fef8e1376",
+          "resume_out": "eJwFwVsKgCAQAMCr9CUEkdtWYB9LZxFdUMgHbi86fTOupEFOtqmWhxv7Xt86Zs_vWEPdbWNL4hpzllBOUc7RJSp6MojqIKk2RwlK4sfUIYABhAmWdcbtB-CEHnE",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000034.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "fcffe5d400b1ed99872bce79ff05f22a5936f0a0fd861a703d60ff74d792a53d",
+          "resume_out": "eJxNysEKgkAQBuBX6bQQaLobelt6lJhmflLQZphdLN--oIvHDz7WtSkVtJq-4ZBzt3XzS_C52GQ3clAuIOcpMOe2DYINixo8P8l9D0W93h97Np8Zfy1U6tHq8uuCwqfU92OMMcVxuKbhC03lLFQ",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000035.json.gz",
+          "valid": true,
+          "rows": 17829,
+          "sha256": "20d1af8f6fe8c71051cfbdf34fbb16559fbba9b25d5823fabaa3db54e99e8809",
+          "resume_out": null,
+          "malformed_rows": 0
+        }
+      ]
+    },
+    {
+      "host": "storefront.steampowered.com",
+      "coverage_status": "complete through available CDX responses",
+      "checkpoint_complete": true,
+      "checkpoint_date_bounds": {
+        "from": "20020101000000",
+        "to": "20101231235959"
+      },
+      "checkpoint_completion_basis": "No resume key in final valid response",
+      "checkpoint_started_utc": "2026-12-02T15:05:18.895913+00:00",
+      "checkpoint_updated_utc": "2026-12-02T15:13:11.598182+00:00",
+      "checkpoint_historical_error_count": 4,
+      "problems": [],
+      "snapshot_page_count": 8,
+      "counts": {
+        "data_rows": 148454,
+        "accepted_rows_before_deduplication": 148454,
+        "unique_capture_rows": 145943,
+        "duplicate_rows": 2511
+      },
+      "pages": [
+        {
+          "filename": "page_000000.json.gz",
+          "valid": true,
+          "rows": 10000,
+          "sha256": "41a8eb0b6fd012bc0d5bf35b896b7d7112a634d6528dd07d991bca4ed5927615",
+          "resume_out": "eJwNx9EKwjAMBdBf8VWQ9SZLlvZrpM50IMyWdug-X8_bWet-G4fnvdWvd3_-U7uXXt_HNXzCVs6QWxuBRRHGuC-FFJDZTNJKKS6GwiZFIh40pwyLTq55osQ4CRHTq20XBoEYSmBV-gHGoiHv",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000001.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "03b3f9fda21c73e850a2e47d95914bb1515db1c5a095003539c9890dd213b56e",
+          "resume_out": "eJwNx0sKwyAQANCrdCUUSjOKpXYhPYsZJyj4GUbTlp4-ebuHvd7GpFC5f0konulCm_Q2r8tnyS3S786J34E5R2_tE1QQCn6mva4t5DIUot9EYcnUpteqnKOGSY38J6_B2IsBcODMQ7-ss-4Au2YnTg",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000002.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "a9f135643c71578ba966e770e02d31efae4e8c33a0dad968d8fb344cd22daafe",
+          "resume_out": "eJwNyDsOgCAMANCrOJGYGC06qAPxLFhqwAglxd_xdXwPOTblJBszPyTkfrDQJpzOuru7kBy9bfZ5sULW5GtViOYq6jCbUEKv_grORLtTQa56gAlmGLTWAOMHbvIgdA",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000003.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "8ca04897524e2679eb9cd5877466ca6c53c2164b700bbb24d3f7ecc0f33c8cf6",
+          "resume_out": "eJwNx1EKwjAMANCr-FUQhku6gvsJnqWkGStsSWmKE0-v7--xnZMPyWezS7qUf6zL1k3HfX7PVYt8Hm1vr9wlk3MXUd9teGAmPQIfVXQQhlooLc8leP0KrQC3CLAiQooRMOEP8KQi9g",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000004.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "c96f1f68d3a6c9fef738300231f1eaeba6e41b1c96f70cdea4d4375b030e2da7",
+          "resume_out": "eJwNx1EKwjAMANCr-FUQxMU5WfwInqW0kQa2pDRVx07vfh68ZOvFO8e12o8b5yPW-N1M-3n4DqKZt2st9RUbR_LUmNWLdQ8p0edwEdZOtyCZpjvOYSGvUcVLcNmZEOA0AiA8YQIc5wf-AYhTJuk",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000005.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "50e4375a30acce317d22d106a4f19b0eb50146e065795a3c7400d7483b7a5ccf",
+          "resume_out": "eJwNx8sKgCAQBdBfaSVEUVP0WEnfYnojwRwZe31-nd2xfNT5hDkSPxC4PyzYhONZtnfro8PbpD0tRmB0hhG7q1X4ydCdslb7oBxuBE4Q7fhaA6rNRxQ90UxjP1JH0zB8C3IkjQ",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000006.json.gz",
+          "valid": true,
+          "rows": 20000,
+          "sha256": "bf6fa483bb03ec1cf6f48cef7264ad2a73e19f3f9ca0e131fd0d8b575908a5c7",
+          "resume_out": "eJwNx0EKgzAQBdCrdBUoSB2DiF2EnmVMvhjQTJiJ1uO3b_eiHJ018FHlC0X6RxSrSmnP_vJ9Lgn3q271wwoOqwIuxnCa24NVLtk213gJV04Qe3iimcbhTZ6mYfwBZSIgUQ",
+          "malformed_rows": 0
+        },
+        {
+          "filename": "page_000007.json.gz",
+          "valid": true,
+          "rows": 18454,
+          "sha256": "20b33f8da50742874429ff0c6c136fddadcebc4e72feaf33222bb0ec2d1905d6",
+          "resume_out": null,
+          "malformed_rows": 0
+        }
+      ]
+    },
+    {
+      "host": "store.steampowered.com",
+      "coverage_status": "partial downloaded CDX snapshot — selected partitions only",
+      "checkpoint_complete": false,
+      "checkpoint_date_bounds": {
+        "from": "20020101000000",
+        "to": "20101231235959"
+      },
+      "checkpoint_completion_basis": "Selected partitions only; whole-host CDX queries repeatedly timed out; not complete.",
+      "checkpoint_started_utc": "2026-12-02T15:05:43.620873+00:00",
+      "checkpoint_updated_utc": "2026-12-02T16:00:16.687432+00:00",
+      "checkpoint_historical_error_count": 31,
+      "problems": [],
+      "snapshot_page_count": 21,
+      "counts": {
+        "data_rows": 45752,
+        "accepted_rows_before_deduplication": 45752,
+        "unique_capture_rows": 43404,
+        "duplicate_rows": 2348
+      },
+      "pages": [
+        {
+          "filename": "page_000000.json.gz",
+          "valid": true,
+          "rows": 998,
+          "sha256": "ddb3cfc33872b25cfbbccc0e02d6ae1294ed9065b0e987c1466669cc1e623cbf",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "root_exact",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000001.json.gz",
+          "valid": true,
+          "rows": 422,
+          "sha256": "039a4c57ce88e4392407702343a2ddd43519535334dc7b4787ffb5b6dc5ce73d",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "about_exact",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000002.json.gz",
+          "valid": true,
+          "rows": 157,
+          "sha256": "708161eb7f5c5313e8507972a6d3eee71ddf2b1656476b04af8dff5ec9632d86",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "app220_exact",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000003.json.gz",
+          "valid": true,
+          "rows": 256,
+          "sha256": "ee646e5e677e68aea83d2897b3f30dca7f73c0072c6c3d6608a6162a06baf680",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "cart",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000004.json.gz",
+          "valid": true,
+          "rows": 155,
+          "sha256": "f0e405ee90f15982af16ca03a49d9007fc89f529fcfa50102e52b44b38f7f918",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "checkout",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000005.json.gz",
+          "valid": true,
+          "rows": 37,
+          "sha256": "501d0d4adf235c45d3ae1c651fef3f74a1a916e960b12dfe42d9e21fb2bbc176",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "favicon",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000006.json.gz",
+          "valid": true,
+          "rows": 474,
+          "sha256": "5a4cf552936344ac085b62ff01a3105b08138afc951d8b018c995c1fcd7ad299",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "hwsurvey",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000007.json.gz",
+          "valid": true,
+          "rows": 26,
+          "sha256": "161ceebc39e7c3bed63a0746332a403313707e2d6409143356e5cbb21c99e92a",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "login_exact",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000008.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "e0c9c5305702a829c4959efa07340f882281139e5cfb6c4cda07d43046bdea84",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpNAXLyi1I19fNSy4v1DS0tLRSMDAwsDYyMzAyNjIA0AKNoDtk",
+          "malformed_rows": 0,
+          "partition_id": "news",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000009.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "94d5b9308491e58078e4e8e52c76898f722cc1ff0d3b289629e72a0f6c536d85",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpNAXLyi1I19fNSy4v1jcwsTRSMDAwsDSwMjAxNDC0MDAGjEQ7S",
+          "malformed_rows": 0,
+          "partition_id": "news",
+          "partition_page": 1
+        },
+        {
+          "filename": "page_000010.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "67f527833d13b4f1b68a083e378da76b402f81839aea7ad5085cf84b9d7f3a49",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpNAXLyi1I19fNSy4v1jU2MTRSMDAwNDEyNjAyBPAMTAKIzDsI",
+          "malformed_rows": 0,
+          "partition_id": "news",
+          "partition_page": 2
+        },
+        {
+          "filename": "page_000011.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "99b9b87722a53c84f8b5f55c9b85c2e4434794d4014d3e39667a5ca0938528f1",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpNAXLyi1I19fNSy4v1TYxNDexzbAvyi0pK00tTi1MVjAwMDQwsDS0MzU2MTYwBrpAUCw",
+          "malformed_rows": 0,
+          "partition_id": "news",
+          "partition_page": 3
+        },
+        {
+          "filename": "page_000012.json.gz",
+          "valid": true,
+          "rows": 1872,
+          "sha256": "92b758f60abc45ef2ce8d4a95cf03ea800ae4412c158dbb284e055a09fdb67b4",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "publisher",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000013.json.gz",
+          "valid": true,
+          "rows": 333,
+          "sha256": "8f45a026a4f89a651a3d3c5f813be7691f74ff77234564400545699fcba12c64",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "robots",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000014.json.gz",
+          "valid": true,
+          "rows": 427,
+          "sha256": "73eb1039c3594a7494340fc28c6f5c685dc3aff709446f5bbf8cc331c25ba4b4",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "stats",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000015.json.gz",
+          "valid": true,
+          "rows": 98,
+          "sha256": "ff2318c57ff3f407d0e79ff33bd44d0fe0636e15296b97104c08be98a9c97b53",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "steam",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000016.json.gz",
+          "valid": true,
+          "rows": 5000,
+          "sha256": "c9adbf6a40d331c4a195a9f91c11b94b65c60df5af3e5766ba78f2b6820fa586",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpNAXLyi1I19YtLk_RNjAwUjAwMLA2MDS0NDQ0sjM0BgBMOKA",
+          "malformed_rows": 0,
+          "partition_id": "sub",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000017.json.gz",
+          "valid": true,
+          "rows": 4966,
+          "sha256": "7005dc4ee5ee707ca85a04cfa930fb27e43f43a3270ac5f66fd6c19ad42bf2f8",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "sub",
+          "partition_page": 1
+        },
+        {
+          "filename": "page_000018.json.gz",
+          "valid": true,
+          "rows": 10000,
+          "sha256": "1234755d5d3f8995844183af7d8413b3572d151c3d0033672d6454df62d3b182",
+          "resume_out": "eJxLzs_VKS5JTcwtyC9PLUpNAXLyi1I19csyU1Lz9S0NDE0MLSCUpYKRgaGBgbmBpaGFgamBEQBHShD0",
+          "malformed_rows": 0,
+          "partition_id": "v",
+          "partition_page": 0
+        },
+        {
+          "filename": "page_000019.json.gz",
+          "valid": true,
+          "rows": 489,
+          "sha256": "e063a4d822b6c085bf2fe6e21fe479fdb0cda9bd4d347ae3b654ca6e3a7045ed",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "v",
+          "partition_page": 1
+        },
+        {
+          "filename": "page_000020.json.gz",
+          "valid": true,
+          "rows": 42,
+          "sha256": "866b4cae91b7621a40bce3c98b8f90cc5deb2d21a25c568217c870db0911ba51",
+          "resume_out": null,
+          "malformed_rows": 0,
+          "partition_id": "app_numeric_page0",
+          "partition_page": 0
+        }
+      ],
+      "collection_mode": "selected_partitions",
+      "partitions": [
+        {
+          "id": "root_exact",
+          "path": "/",
+          "match_type": "exact",
+          "status": "complete",
+          "complete": true,
+          "scope": "Exact root URL only; does not include all root query variants.",
+          "row_count": 998,
+          "page_count": 1,
+          "next_resume_key": null
+        },
+        {
+          "id": "about",
+          "path": "/about/",
+          "match_type": "prefix",
+          "status": "incomplete_request_failure",
+          "complete": false,
+          "row_count": 0,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 0,
+          "manifest_source": "store_fallback/partitions/about/manifest.json"
+        },
+        {
+          "id": "about_exact",
+          "path": "/about/",
+          "match_type": "exact",
+          "status": "complete",
+          "complete": true,
+          "row_count": 422,
+          "next_resume_key": null,
+          "scope": "Exact CDX canonical URL-key lookup for http://store.steampowered.com/about/ only; no query-pattern matching or descendant paths. No nonempty query strings were returned. This is not a catalogue or host-wide inventory; canonicalized original spelling variants are preserved verbatim.",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/about_exact/manifest.json"
+        },
+        {
+          "id": "app220_exact",
+          "path": "/app/220/",
+          "match_type": "exact",
+          "status": "complete",
+          "complete": true,
+          "row_count": 157,
+          "next_resume_key": null,
+          "scope": "Exact CDX canonical URL-key lookup for http://store.steampowered.com/app/220/ only; no query-pattern matching or descendant paths. No nonempty query strings were returned. This is not a catalogue or host-wide inventory; canonicalized original spelling variants are preserved verbatim.",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/app220_exact/manifest.json"
+        },
+        {
+          "id": "cart",
+          "path": "/cart/",
+          "match_type": "prefix",
+          "status": "complete",
+          "complete": true,
+          "row_count": 256,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/cart/manifest.json"
+        },
+        {
+          "id": "checkout",
+          "path": "/checkout/",
+          "match_type": "prefix",
+          "status": "complete",
+          "complete": true,
+          "row_count": 155,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/checkout/manifest.json"
+        },
+        {
+          "id": "developer",
+          "path": "/developer/",
+          "match_type": "prefix",
+          "status": "incomplete_request_failure",
+          "complete": false,
+          "row_count": 0,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 0,
+          "manifest_source": "store_fallback/partitions/developer/manifest.json"
+        },
+        {
+          "id": "favicon",
+          "path": "/favicon.ico",
+          "match_type": "exact",
+          "status": "complete",
+          "complete": true,
+          "row_count": 37,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/favicon/manifest.json"
+        },
+        {
+          "id": "genre",
+          "path": "/genre/",
+          "match_type": "prefix",
+          "status": "incomplete_request_failure",
+          "complete": false,
+          "row_count": 0,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 0,
+          "manifest_source": "store_fallback/partitions/genre/manifest.json"
+        },
+        {
+          "id": "hwsurvey",
+          "path": "/hwsurvey/",
+          "match_type": "prefix",
+          "status": "complete",
+          "complete": true,
+          "row_count": 474,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/hwsurvey/manifest.json"
+        },
+        {
+          "id": "login",
+          "path": "/login/",
+          "match_type": "prefix",
+          "status": "incomplete_request_failure",
+          "complete": false,
+          "row_count": 0,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 0,
+          "manifest_source": "store_fallback/partitions/login/manifest.json"
+        },
+        {
+          "id": "login_exact",
+          "path": "/login/",
+          "match_type": "exact",
+          "status": "complete",
+          "complete": true,
+          "row_count": 26,
+          "next_resume_key": null,
+          "scope": "Exact CDX canonical URL-key lookup for http://store.steampowered.com/login/ only; no query-pattern matching or descendant paths. No nonempty query strings were returned. This is not a catalogue or host-wide inventory; canonicalized original spelling variants are preserved verbatim.",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/login_exact/manifest.json"
+        },
+        {
+          "id": "news",
+          "path": "/news/",
+          "match_type": "prefix",
+          "status": "failed",
+          "complete": false,
+          "row_count": 20000,
+          "next_resume_key": "eJxLzs_VKS5JTcwtyC9PLUpNAXLyi1I19fNSy4v1TYxNDexzbAvyi0pK00tTi1MVjAwMDQwsDS0MzU2MTYwBrpAUCw",
+          "scope": "Selected CDX canonical-key prefix for store.steampowered.com/news/ only, not the whole host. All returned original authority spellings, including leading-www aliases, are preserved verbatim for root scope review.",
+          "page_count": 4,
+          "manifest_source": "store_fallback/partitions/news/manifest.json"
+        },
+        {
+          "id": "public",
+          "path": "/public/",
+          "match_type": "prefix",
+          "status": "failed",
+          "complete": false,
+          "row_count": 0,
+          "next_resume_key": null,
+          "scope": "Selected CDX canonical-key prefix for store.steampowered.com/public/ only, not the whole host. CDX terminal-slash canonicalization can include names beyond a slash-delimited directory; originals are preserved verbatim.",
+          "page_count": 0,
+          "manifest_source": "store_fallback/partitions/public/manifest.json"
+        },
+        {
+          "id": "publisher",
+          "path": "/publisher/",
+          "match_type": "prefix",
+          "status": "complete",
+          "complete": true,
+          "row_count": 1872,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/publisher/manifest.json"
+        },
+        {
+          "id": "robots",
+          "path": "/robots.txt",
+          "match_type": "exact",
+          "status": "complete",
+          "complete": true,
+          "row_count": 333,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/robots/manifest.json"
+        },
+        {
+          "id": "search",
+          "path": "/search/",
+          "match_type": "prefix",
+          "status": "incomplete_request_failure",
+          "complete": false,
+          "row_count": 0,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 0,
+          "manifest_source": "store_fallback/partitions/search/manifest.json"
+        },
+        {
+          "id": "stats",
+          "path": "/stats/",
+          "match_type": "prefix",
+          "status": "complete",
+          "complete": true,
+          "row_count": 427,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/stats/manifest.json"
+        },
+        {
+          "id": "steam",
+          "path": "/steam/",
+          "match_type": "prefix",
+          "status": "complete",
+          "complete": true,
+          "row_count": 98,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 1,
+          "manifest_source": "store_fallback/partitions/steam/manifest.json"
+        },
+        {
+          "id": "sub",
+          "path": "/sub/",
+          "match_type": "prefix",
+          "status": "complete",
+          "complete": true,
+          "row_count": 9966,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 2,
+          "manifest_source": "store_fallback/partitions/sub/manifest.json"
+        },
+        {
+          "id": "v",
+          "path": "/v/",
+          "match_type": "prefix",
+          "status": "complete",
+          "complete": true,
+          "row_count": 10489,
+          "next_resume_key": null,
+          "scope": "selected partition only; not the whole host",
+          "page_count": 2,
+          "manifest_source": "store_fallback/partitions/v/manifest.json"
+        },
+        {
+          "id": "app_numeric_page0",
+          "path": "/app/",
+          "match_type": "prefix with numeric page 0/pageSize 10",
+          "status": "bounded numeric-page sample",
+          "complete": false,
+          "row_count": 42,
+          "page_count": 1,
+          "next_resume_key": null,
+          "scope": "Only index page 0 was requested. Neither the app prefix nor the whole host is exhausted."
+        }
+      ]
+    }
+  ],
+  "documentation_sources": [
+    {
+      "title": "Internet Archive Wayback CDX Server API documentation",
+      "url": "https://github.com/internetarchive/wayback/blob/master/wayback-cdx-server/README.md"
+    },
+    {
+      "title": "Internet Archive Help: Using The Wayback Machine",
+      "url": "https://archivesupport.zendesk.com/hc/en-us/articles/360004651732-Using-The-Wayback-Machine"
+    }
+  ],
+  "inferred_parameter_glossary": [
+    {
+      "names": "area",
+      "interpretation": "section or page selector"
+    },
+    {
+      "names": "AppId / app / game",
+      "interpretation": "application or game ID"
+    },
+    {
+      "names": "SubId",
+      "interpretation": "package ID"
+    },
+    {
+      "names": "PubId / publisher / developer",
+      "interpretation": "publisher or developer selection"
+    },
+    {
+      "names": "cc",
+      "interpretation": "country or region selection"
+    },
+    {
+      "names": "l / lang",
+      "interpretation": "language selection"
+    },
+    {
+      "names": "client",
+      "interpretation": "client-context flag; behavior unverified"
+    },
+    {
+      "names": "size",
+      "interpretation": "media size selector"
+    },
+    {
+      "names": "id",
+      "interpretation": "record ID; meaning depends on area, route, and surrounding values"
+    },
+    {
+      "names": "archive / date",
+      "interpretation": "news archive or date selectors"
+    },
+    {
+      "names": "sort_by / sort_last / sort_order",
+      "interpretation": "sorting controls"
+    },
+    {
+      "names": "vendorid / deviceid",
+      "interpretation": "driver or hardware IDs"
+    },
+    {
+      "names": "threadid / postid / forumid / userid / perpage / pagenumber",
+      "interpretation": "forum-related IDs or pagination controls"
+    },
+    {
+      "names": "s",
+      "interpretation": "ambiguous; varies by route; no universal session meaning is assigned"
+    }
+  ],
+  "month_counts": {
+    "2002-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 13,
+          "unique_capture_tuples": 20
+        },
+        "steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 13,
+      "unique_capture_tuples": 20
+    },
+    "2002-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 0,
+      "unique_capture_tuples": 0
+    },
+    "2002-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 6,
+          "unique_capture_tuples": 10
+        },
+        "steampowered.com": {
+          "monthly_routes": 18,
+          "unique_capture_tuples": 24
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 24,
+      "unique_capture_tuples": 34
+    },
+    "2002-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        },
+        "steampowered.com": {
+          "monthly_routes": 21,
+          "unique_capture_tuples": 36
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 23,
+      "unique_capture_tuples": 38
+    },
+    "2002-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        },
+        "steampowered.com": {
+          "monthly_routes": 5,
+          "unique_capture_tuples": 7
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 7,
+      "unique_capture_tuples": 9
+    },
+    "2002-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 8,
+          "unique_capture_tuples": 11
+        },
+        "steampowered.com": {
+          "monthly_routes": 32,
+          "unique_capture_tuples": 60
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 40,
+      "unique_capture_tuples": 71
+    },
+    "2002-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        },
+        "steampowered.com": {
+          "monthly_routes": 7,
+          "unique_capture_tuples": 11
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 9,
+      "unique_capture_tuples": 13
+    },
+    "2002-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 3,
+          "unique_capture_tuples": 4
+        },
+        "steampowered.com": {
+          "monthly_routes": 29,
+          "unique_capture_tuples": 54
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 32,
+      "unique_capture_tuples": 58
+    },
+    "2002-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 3,
+          "unique_capture_tuples": 6
+        },
+        "steampowered.com": {
+          "monthly_routes": 16,
+          "unique_capture_tuples": 32
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 19,
+      "unique_capture_tuples": 38
+    },
+    "2002-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        },
+        "steampowered.com": {
+          "monthly_routes": 31,
+          "unique_capture_tuples": 59
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 33,
+      "unique_capture_tuples": 61
+    },
+    "2002-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 4
+        },
+        "steampowered.com": {
+          "monthly_routes": 6,
+          "unique_capture_tuples": 16
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 8,
+      "unique_capture_tuples": 20
+    },
+    "2002-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 4,
+          "unique_capture_tuples": 6
+        },
+        "steampowered.com": {
+          "monthly_routes": 34,
+          "unique_capture_tuples": 67
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 38,
+      "unique_capture_tuples": 73
+    },
+    "2003-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 5,
+          "unique_capture_tuples": 5
+        },
+        "steampowered.com": {
+          "monthly_routes": 43,
+          "unique_capture_tuples": 69
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 48,
+      "unique_capture_tuples": 74
+    },
+    "2003-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        },
+        "steampowered.com": {
+          "monthly_routes": 48,
+          "unique_capture_tuples": 145
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 50,
+      "unique_capture_tuples": 147
+    },
+    "2003-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 5,
+          "unique_capture_tuples": 15
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 5,
+      "unique_capture_tuples": 15
+    },
+    "2003-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 27,
+          "unique_capture_tuples": 109
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 27,
+      "unique_capture_tuples": 109
+    },
+    "2003-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 12,
+          "unique_capture_tuples": 32
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 12,
+      "unique_capture_tuples": 32
+    },
+    "2003-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 35,
+          "unique_capture_tuples": 125
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 35,
+      "unique_capture_tuples": 125
+    },
+    "2003-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 20,
+          "unique_capture_tuples": 83
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 20,
+      "unique_capture_tuples": 83
+    },
+    "2003-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 48,
+          "unique_capture_tuples": 239
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 48,
+      "unique_capture_tuples": 239
+    },
+    "2003-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 45,
+          "unique_capture_tuples": 143
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 45,
+      "unique_capture_tuples": 143
+    },
+    "2003-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 138,
+          "unique_capture_tuples": 486
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 138,
+      "unique_capture_tuples": 486
+    },
+    "2003-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 29,
+          "unique_capture_tuples": 138
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 29,
+      "unique_capture_tuples": 138
+    },
+    "2003-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 89,
+          "unique_capture_tuples": 392
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 89,
+      "unique_capture_tuples": 392
+    },
+    "2004-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 39,
+          "unique_capture_tuples": 305
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 39,
+      "unique_capture_tuples": 305
+    },
+    "2004-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 72,
+          "unique_capture_tuples": 245
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 72,
+      "unique_capture_tuples": 245
+    },
+    "2004-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 34,
+          "unique_capture_tuples": 240
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 34,
+      "unique_capture_tuples": 240
+    },
+    "2004-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 121,
+          "unique_capture_tuples": 500
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 121,
+      "unique_capture_tuples": 500
+    },
+    "2004-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 76,
+          "unique_capture_tuples": 259
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 76,
+      "unique_capture_tuples": 259
+    },
+    "2004-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 13
+        },
+        "steampowered.com": {
+          "monthly_routes": 522,
+          "unique_capture_tuples": 1350
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 523,
+      "unique_capture_tuples": 1363
+    },
+    "2004-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 8
+        },
+        "steampowered.com": {
+          "monthly_routes": 113,
+          "unique_capture_tuples": 880
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 114,
+      "unique_capture_tuples": 888
+    },
+    "2004-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 559,
+          "unique_capture_tuples": 1927
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 559,
+      "unique_capture_tuples": 1927
+    },
+    "2004-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 77,
+          "unique_capture_tuples": 1230
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 31,
+          "unique_capture_tuples": 48
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 108,
+      "unique_capture_tuples": 1278
+    },
+    "2004-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 158,
+          "unique_capture_tuples": 1419
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 158,
+      "unique_capture_tuples": 1419
+    },
+    "2004-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 7
+        },
+        "steampowered.com": {
+          "monthly_routes": 155,
+          "unique_capture_tuples": 1933
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 3,
+          "unique_capture_tuples": 5
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 159,
+      "unique_capture_tuples": 1945
+    },
+    "2004-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 4
+        },
+        "steampowered.com": {
+          "monthly_routes": 275,
+          "unique_capture_tuples": 4446
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 3,
+          "unique_capture_tuples": 4
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 279,
+      "unique_capture_tuples": 4454
+    },
+    "2005-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 74,
+          "unique_capture_tuples": 1067
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 3,
+          "unique_capture_tuples": 4
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 77,
+      "unique_capture_tuples": 1071
+    },
+    "2005-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 169,
+          "unique_capture_tuples": 1934
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 169,
+      "unique_capture_tuples": 1934
+    },
+    "2005-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 164,
+          "unique_capture_tuples": 2171
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 164,
+      "unique_capture_tuples": 2171
+    },
+    "2005-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 5
+        },
+        "steampowered.com": {
+          "monthly_routes": 182,
+          "unique_capture_tuples": 3674
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 183,
+      "unique_capture_tuples": 3679
+    },
+    "2005-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 115,
+          "unique_capture_tuples": 1450
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 4,
+          "unique_capture_tuples": 5
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 119,
+      "unique_capture_tuples": 1455
+    },
+    "2005-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 70,
+          "unique_capture_tuples": 1110
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 1
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 71,
+      "unique_capture_tuples": 1111
+    },
+    "2005-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 58,
+          "unique_capture_tuples": 1213
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 58,
+      "unique_capture_tuples": 1213
+    },
+    "2005-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 69,
+          "unique_capture_tuples": 2044
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 3,
+          "unique_capture_tuples": 6
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 72,
+      "unique_capture_tuples": 2050
+    },
+    "2005-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 67,
+          "unique_capture_tuples": 2499
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 67,
+      "unique_capture_tuples": 2499
+    },
+    "2005-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 128,
+          "unique_capture_tuples": 1252
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 7,
+          "unique_capture_tuples": 50
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 135,
+      "unique_capture_tuples": 1302
+    },
+    "2005-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 68,
+          "unique_capture_tuples": 1378
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 6,
+          "unique_capture_tuples": 94
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 74,
+      "unique_capture_tuples": 1472
+    },
+    "2005-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 291,
+          "unique_capture_tuples": 2210
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 17,
+          "unique_capture_tuples": 210
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 308,
+      "unique_capture_tuples": 2420
+    },
+    "2006-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 165
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 10,
+          "unique_capture_tuples": 82
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 11,
+      "unique_capture_tuples": 247
+    },
+    "2006-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 89
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 44,
+          "unique_capture_tuples": 242
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 45,
+      "unique_capture_tuples": 331
+    },
+    "2006-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 65
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 9,
+          "unique_capture_tuples": 1805
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 10,
+      "unique_capture_tuples": 1870
+    },
+    "2006-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 85
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 74,
+          "unique_capture_tuples": 427
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 75,
+      "unique_capture_tuples": 512
+    },
+    "2006-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 74
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 37,
+          "unique_capture_tuples": 159
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 38,
+      "unique_capture_tuples": 233
+    },
+    "2006-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 28
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 45,
+          "unique_capture_tuples": 151
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 46,
+      "unique_capture_tuples": 179
+    },
+    "2006-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 40
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 64,
+          "unique_capture_tuples": 387
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 65,
+      "unique_capture_tuples": 427
+    },
+    "2006-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 61,
+          "unique_capture_tuples": 253
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 149,
+          "unique_capture_tuples": 665
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 210,
+      "unique_capture_tuples": 918
+    },
+    "2006-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 89,
+          "unique_capture_tuples": 328
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 54,
+          "unique_capture_tuples": 319
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 143,
+      "unique_capture_tuples": 647
+    },
+    "2006-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 33,
+          "unique_capture_tuples": 192
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 111,
+          "unique_capture_tuples": 303
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 144,
+      "unique_capture_tuples": 495
+    },
+    "2006-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 285,
+          "unique_capture_tuples": 4911
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 335,
+          "unique_capture_tuples": 2028
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 620,
+      "unique_capture_tuples": 6939
+    },
+    "2006-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 333,
+          "unique_capture_tuples": 5323
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 360,
+          "unique_capture_tuples": 1186
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 693,
+      "unique_capture_tuples": 6509
+    },
+    "2007-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 13
+        },
+        "steampowered.com": {
+          "monthly_routes": 438,
+          "unique_capture_tuples": 3162
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 478,
+          "unique_capture_tuples": 2379
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 917,
+      "unique_capture_tuples": 5554
+    },
+    "2007-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 523,
+          "unique_capture_tuples": 2764
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 460,
+          "unique_capture_tuples": 1196
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 983,
+      "unique_capture_tuples": 3960
+    },
+    "2007-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 1227,
+          "unique_capture_tuples": 5489
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 1427,
+          "unique_capture_tuples": 4555
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 2654,
+      "unique_capture_tuples": 10044
+    },
+    "2007-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 123,
+          "unique_capture_tuples": 1558
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 329,
+          "unique_capture_tuples": 953
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 452,
+      "unique_capture_tuples": 2511
+    },
+    "2007-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 126,
+          "unique_capture_tuples": 1851
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 72,
+          "unique_capture_tuples": 6631
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        }
+      },
+      "monthly_routes": 200,
+      "unique_capture_tuples": 8484
+    },
+    "2007-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 320,
+          "unique_capture_tuples": 1329
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 87,
+          "unique_capture_tuples": 1417
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        }
+      },
+      "monthly_routes": 409,
+      "unique_capture_tuples": 2748
+    },
+    "2007-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 749,
+          "unique_capture_tuples": 4537
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 169,
+          "unique_capture_tuples": 8590
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        }
+      },
+      "monthly_routes": 920,
+      "unique_capture_tuples": 13129
+    },
+    "2007-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 399,
+          "unique_capture_tuples": 7569
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 114,
+          "unique_capture_tuples": 8131
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 2
+        }
+      },
+      "monthly_routes": 515,
+      "unique_capture_tuples": 15702
+    },
+    "2007-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 133,
+          "unique_capture_tuples": 3235
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 60,
+          "unique_capture_tuples": 2545
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 4
+        }
+      },
+      "monthly_routes": 195,
+      "unique_capture_tuples": 5784
+    },
+    "2007-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 620,
+          "unique_capture_tuples": 25191
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 932,
+          "unique_capture_tuples": 4925
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 4
+        }
+      },
+      "monthly_routes": 1554,
+      "unique_capture_tuples": 30120
+    },
+    "2007-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 297,
+          "unique_capture_tuples": 56640
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 66,
+          "unique_capture_tuples": 2698
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 3
+        }
+      },
+      "monthly_routes": 365,
+      "unique_capture_tuples": 59341
+    },
+    "2007-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 442,
+          "unique_capture_tuples": 22844
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 79,
+          "unique_capture_tuples": 1586
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 10
+        }
+      },
+      "monthly_routes": 523,
+      "unique_capture_tuples": 24440
+    },
+    "2008-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 290,
+          "unique_capture_tuples": 13618
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 65,
+          "unique_capture_tuples": 1211
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 9
+        }
+      },
+      "monthly_routes": 357,
+      "unique_capture_tuples": 14838
+    },
+    "2008-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 487,
+          "unique_capture_tuples": 20396
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 90,
+          "unique_capture_tuples": 1855
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 8
+        }
+      },
+      "monthly_routes": 579,
+      "unique_capture_tuples": 22259
+    },
+    "2008-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 541,
+          "unique_capture_tuples": 20558
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 99,
+          "unique_capture_tuples": 1947
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 2,
+          "unique_capture_tuples": 8
+        }
+      },
+      "monthly_routes": 642,
+      "unique_capture_tuples": 22513
+    },
+    "2008-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 528,
+          "unique_capture_tuples": 20866
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 109,
+          "unique_capture_tuples": 1566
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 637,
+      "unique_capture_tuples": 22432
+    },
+    "2008-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 3
+        },
+        "steampowered.com": {
+          "monthly_routes": 430,
+          "unique_capture_tuples": 17512
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 97,
+          "unique_capture_tuples": 1919
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1,
+          "unique_capture_tuples": 2
+        }
+      },
+      "monthly_routes": 529,
+      "unique_capture_tuples": 19436
+    },
+    "2008-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 334,
+          "unique_capture_tuples": 15962
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 66,
+          "unique_capture_tuples": 3041
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 400,
+      "unique_capture_tuples": 19003
+    },
+    "2008-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 105,
+          "unique_capture_tuples": 63415
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 36,
+          "unique_capture_tuples": 26015
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 141,
+      "unique_capture_tuples": 89430
+    },
+    "2008-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 158,
+          "unique_capture_tuples": 81837
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 44,
+          "unique_capture_tuples": 31903
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        }
+      },
+      "monthly_routes": 202,
+      "unique_capture_tuples": 113740
+    },
+    "2008-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 400,
+          "unique_capture_tuples": 32036
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 157,
+          "unique_capture_tuples": 17528
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 964,
+          "unique_capture_tuples": 1268
+        }
+      },
+      "monthly_routes": 1521,
+      "unique_capture_tuples": 50832
+    },
+    "2008-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 389,
+          "unique_capture_tuples": 7689
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 84,
+          "unique_capture_tuples": 1938
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 230,
+          "unique_capture_tuples": 558
+        }
+      },
+      "monthly_routes": 703,
+      "unique_capture_tuples": 10185
+    },
+    "2008-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 544,
+          "unique_capture_tuples": 2246
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 141,
+          "unique_capture_tuples": 1348
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 160,
+          "unique_capture_tuples": 210
+        }
+      },
+      "monthly_routes": 845,
+      "unique_capture_tuples": 3804
+    },
+    "2008-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 140,
+          "unique_capture_tuples": 479
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 41,
+          "unique_capture_tuples": 98
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 585,
+          "unique_capture_tuples": 867
+        }
+      },
+      "monthly_routes": 766,
+      "unique_capture_tuples": 1444
+    },
+    "2009-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 95,
+          "unique_capture_tuples": 204
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 22,
+          "unique_capture_tuples": 43
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 363,
+          "unique_capture_tuples": 421
+        }
+      },
+      "monthly_routes": 480,
+      "unique_capture_tuples": 668
+    },
+    "2009-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 333,
+          "unique_capture_tuples": 1077
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 74,
+          "unique_capture_tuples": 182
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 991,
+          "unique_capture_tuples": 1367
+        }
+      },
+      "monthly_routes": 1398,
+      "unique_capture_tuples": 2626
+    },
+    "2009-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 172,
+          "unique_capture_tuples": 674
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 68,
+          "unique_capture_tuples": 197
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1104,
+          "unique_capture_tuples": 1309
+        }
+      },
+      "monthly_routes": 1344,
+      "unique_capture_tuples": 2180
+    },
+    "2009-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 132,
+          "unique_capture_tuples": 374
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 28,
+          "unique_capture_tuples": 64
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 504,
+          "unique_capture_tuples": 647
+        }
+      },
+      "monthly_routes": 664,
+      "unique_capture_tuples": 1085
+    },
+    "2009-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 161,
+          "unique_capture_tuples": 375
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 30,
+          "unique_capture_tuples": 59
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 778,
+          "unique_capture_tuples": 882
+        }
+      },
+      "monthly_routes": 969,
+      "unique_capture_tuples": 1316
+    },
+    "2009-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 126,
+          "unique_capture_tuples": 369
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 29,
+          "unique_capture_tuples": 61
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 930,
+          "unique_capture_tuples": 1059
+        }
+      },
+      "monthly_routes": 1085,
+      "unique_capture_tuples": 1489
+    },
+    "2009-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 185,
+          "unique_capture_tuples": 775
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 20,
+          "unique_capture_tuples": 51
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 661,
+          "unique_capture_tuples": 838
+        }
+      },
+      "monthly_routes": 866,
+      "unique_capture_tuples": 1664
+    },
+    "2009-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 146,
+          "unique_capture_tuples": 453
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 18,
+          "unique_capture_tuples": 39
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 617,
+          "unique_capture_tuples": 802
+        }
+      },
+      "monthly_routes": 781,
+      "unique_capture_tuples": 1294
+    },
+    "2009-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 99,
+          "unique_capture_tuples": 494
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 39,
+          "unique_capture_tuples": 65
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1005,
+          "unique_capture_tuples": 1196
+        }
+      },
+      "monthly_routes": 1143,
+      "unique_capture_tuples": 1755
+    },
+    "2009-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 210,
+          "unique_capture_tuples": 351
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 19,
+          "unique_capture_tuples": 42
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 653,
+          "unique_capture_tuples": 743
+        }
+      },
+      "monthly_routes": 882,
+      "unique_capture_tuples": 1136
+    },
+    "2009-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 156,
+          "unique_capture_tuples": 264
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 27,
+          "unique_capture_tuples": 37
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 753,
+          "unique_capture_tuples": 836
+        }
+      },
+      "monthly_routes": 936,
+      "unique_capture_tuples": 1137
+    },
+    "2009-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 130,
+          "unique_capture_tuples": 936
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 27,
+          "unique_capture_tuples": 70
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1575,
+          "unique_capture_tuples": 1833
+        }
+      },
+      "monthly_routes": 1732,
+      "unique_capture_tuples": 2839
+    },
+    "2010-01": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 132,
+          "unique_capture_tuples": 386
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 34,
+          "unique_capture_tuples": 66
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1607,
+          "unique_capture_tuples": 1961
+        }
+      },
+      "monthly_routes": 1773,
+      "unique_capture_tuples": 2413
+    },
+    "2010-02": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 128,
+          "unique_capture_tuples": 521
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 18,
+          "unique_capture_tuples": 38
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1227,
+          "unique_capture_tuples": 1579
+        }
+      },
+      "monthly_routes": 1373,
+      "unique_capture_tuples": 2138
+    },
+    "2010-03": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 135,
+          "unique_capture_tuples": 425
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 18,
+          "unique_capture_tuples": 40
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1349,
+          "unique_capture_tuples": 1746
+        }
+      },
+      "monthly_routes": 1502,
+      "unique_capture_tuples": 2211
+    },
+    "2010-04": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 152,
+          "unique_capture_tuples": 510
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 18,
+          "unique_capture_tuples": 52
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1946,
+          "unique_capture_tuples": 2404
+        }
+      },
+      "monthly_routes": 2116,
+      "unique_capture_tuples": 2966
+    },
+    "2010-05": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 172,
+          "unique_capture_tuples": 440
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 23,
+          "unique_capture_tuples": 43
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1957,
+          "unique_capture_tuples": 4064
+        }
+      },
+      "monthly_routes": 2152,
+      "unique_capture_tuples": 4547
+    },
+    "2010-06": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 190,
+          "unique_capture_tuples": 501
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 22,
+          "unique_capture_tuples": 58
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1835,
+          "unique_capture_tuples": 2881
+        }
+      },
+      "monthly_routes": 2047,
+      "unique_capture_tuples": 3440
+    },
+    "2010-07": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 135,
+          "unique_capture_tuples": 387
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 17,
+          "unique_capture_tuples": 41
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1862,
+          "unique_capture_tuples": 3665
+        }
+      },
+      "monthly_routes": 2014,
+      "unique_capture_tuples": 4093
+    },
+    "2010-08": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 126,
+          "unique_capture_tuples": 346
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 31,
+          "unique_capture_tuples": 70
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 1611,
+          "unique_capture_tuples": 3100
+        }
+      },
+      "monthly_routes": 1768,
+      "unique_capture_tuples": 3516
+    },
+    "2010-09": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 49,
+          "unique_capture_tuples": 137
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 19,
+          "unique_capture_tuples": 36
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 713,
+          "unique_capture_tuples": 1702
+        }
+      },
+      "monthly_routes": 781,
+      "unique_capture_tuples": 1875
+    },
+    "2010-10": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 64,
+          "unique_capture_tuples": 286
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 28,
+          "unique_capture_tuples": 69
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 435,
+          "unique_capture_tuples": 1134
+        }
+      },
+      "monthly_routes": 527,
+      "unique_capture_tuples": 1489
+    },
+    "2010-11": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 110,
+          "unique_capture_tuples": 207
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 46,
+          "unique_capture_tuples": 58
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 481,
+          "unique_capture_tuples": 1490
+        }
+      },
+      "monthly_routes": 637,
+      "unique_capture_tuples": 1755
+    },
+    "2010-12": {
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "monthly_routes": 0,
+          "unique_capture_tuples": 0
+        },
+        "steampowered.com": {
+          "monthly_routes": 141,
+          "unique_capture_tuples": 229
+        },
+        "storefront.steampowered.com": {
+          "monthly_routes": 257,
+          "unique_capture_tuples": 306
+        },
+        "store.steampowered.com": {
+          "monthly_routes": 754,
+          "unique_capture_tuples": 2786
+        }
+      },
+      "monthly_routes": 1152,
+      "unique_capture_tuples": 3321
+    }
+  },
+  "issues": [
+    {
+      "kind": "excluded",
+      "reason": "host_outside_scope",
+      "count": 4
+    }
+  ],
+  "normalization": {
+    "host_alias": {
+      "www.beta.valvesoftware.com": "beta.valvesoftware.com",
+      "www.steampowered.com": "steampowered.com",
+      "www.storefront.steampowered.com": "storefront.steampowered.com",
+      "www.store.steampowered.com": "store.steampowered.com"
+    },
+    "host_case": "lowercase",
+    "host_terminal_dns_dot": "one terminal DNS dot removed before alias mapping; original authority retained",
+    "schemes": "grouped per host/path; canonical schematic uses the representative capture's scheme",
+    "default_ports_removed": {
+      "http": 80,
+      "https": 443
+    },
+    "path": "empty path normalized to '/'; case, percent escaping, repeated slashes, and other trailing slashes preserved",
+    "query": "raw original URL only; split on '&', first '=' only; spelling and '+' retained",
+    "empty_segments": "counted separately, not invented as named parameters",
+    "empty_name": "preserved when present in a nonempty segment such as '=value'",
+    "repeated_parameters": "preserved in occurrence and repeated-capture counts",
+    "value_forms": "key-only and assigned blank are distinct",
+    "value_samples": "all up to 250 for listed decoded case-insensitive routing/locale names; all up to 10 for other names; larger sets show lexical first five and last five",
+    "extended_value_names": [
+      "action",
+      "area",
+      "cc",
+      "client",
+      "cmd",
+      "country",
+      "do",
+      "l",
+      "lang",
+      "language",
+      "size",
+      "skin",
+      "sort_by",
+      "sort_last",
+      "sort_order",
+      "tab",
+      "view"
+    ],
+    "deduplication": "identical complete CDX field/value tuples; no timestamp/original/status/MIME collapse",
+    "representative": "prefer 2xx, then 3xx, then 4xx/5xx, then other status; earliest within best class"
+  },
+  "limitations": [
+    "Observed public archive inventory, not every URL that ever existed.",
+    "Capture timestamps are not operational availability dates.",
+    "No captures for a month does not establish that a route or host was absent.",
+    "Merged query-name unions are schematic and may combine names never observed together.",
+    "CDX alone does not establish POST request fields, request methods, form behavior, or endpoint functionality.",
+    "No HTTP status, MIME type, digest, query, or asset filtering is applied.",
+    "Complete means exhaustion of the collected available CDX response pagination, subject to source/API limits, restrictions, and indexing gaps.",
+    "Proof links identify indexed captures; replay accessibility and payload semantics are not verified by this utility.",
+    "Parameter values are raw encoded spellings; decoded-equivalent names and values are not merged.",
+    "Raw names such as 'amp;id' are retained as observed archive spelling, not evidence that the server accepted such a parameter."
+  ],
+  "supplemental_annex": {
+    "filename": "beta_html_form_annex.txt",
+    "sha256": "9667ac1a8ed9e8b0ccc2b8b53c50fe5231d83450d4ff5f106824d7d089363369",
+    "separate_from_query_inventory": true
+  },
+  "outputs": {
+    "Steam_URL_Path_Inventory_2002-2010.txt": {
+      "bytes": 39795233,
+      "sha256": "ed7cad356bc72c26cf7f83c1d6217b951a1895d6133cff589120ff8fd25e3b00"
+    },
+    "merged_routes.jsonl.gz": {
+      "bytes": 2837081,
+      "sha256": "35f840e065b4d214b3d0ed0f9523a013971640bfa908f34b89aa5797f7a289ad"
+    },
+    "exclusions_and_issues.jsonl.gz": {
+      "bytes": 488,
+      "sha256": "c405a5fe4b4149351da78fac7d87a97b78af6b3715f3c06ae978705c27b78ae5"
+    }
+  }
+}

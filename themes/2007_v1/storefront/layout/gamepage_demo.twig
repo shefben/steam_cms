@@ -1,0 +1,17 @@
+{% extends "game_layout.twig" %}
+{% block purchase_area %}
+<div><br/><a class="detail_purchase" href="steam://install/{{ game.appid }}">
+<table background="img/btn_purchase.jpg" border="0" cellpadding="0" cellspacing="0" height="62" onmouseout="this.style.background='url(img/btn_purchase.jpg)'" onmouseover="this.style.background='url(img/btn_install_over.jpg)'" style="cursor:pointer; " width="460">
+<tr>
+<td align="center" width="40"><img border="0" height="24" src="img/ico/ico_install.gif" width="24"/></td>
+<td align="left"><span class="detail_purchaseSuper">click to install </span><br/>
+<span class="detail_installTitle">{{ game.title }}</span></td>
+<td align="right">&nbsp;</td>
+</tr>
+</table>
+</a>
+</div>
+{% endblock %}
+{% block this_game %}
+{% include "game_this_game.twig" %}
+{% endblock %}

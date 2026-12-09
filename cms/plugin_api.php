@@ -556,6 +556,87 @@ function cms_register_plugin_migration(string $plugin_name, string $version, str
 }
 
 /**
+ * Is this execution context allowed to run schema DDL?
+ *
+ * PERFORMANCE: plugins call cms_execute_plugin_migrations()/cms_create_plugin_tables()
+ * at include time, which used to fire CREATE TABLE / migration SQL on every single
+ * front-end page view. A failing statement (bad FK, bad default) then cost 300-1000ms
+ * of InnoDB DDL per request, forever, because nothing recorded the failure.
+ *
+ * Schema work now only runs where it belongs: the installer, CLI tooling, and the
+ * admin plugin screens, which opt in with define('CMS_ALLOW_PLUGIN_DDL', true).
+ */
+function cms_plugin_ddl_allowed(): bool
+{
+    if (defined('CMS_ALLOW_PLUGIN_DDL')) {
+        return (bool) CMS_ALLOW_PLUGIN_DDL;
+    }
+    return PHP_SAPI === 'cli';
+}
+
+/**
+ * Path of the persistent plugin schema state file.
+ */
+function cms_plugin_schema_state_file(): string
+{
+    return __DIR__ . '/cache/plugin_schema.json';
+}
+
+/**
+ * Load the persistent record of which plugin table schemas have been applied.
+ *
+ * Shape: ['tables' => ['<plugin>.<table>' => ['fingerprint' => sha1, 'status' => ok|error, 'message' => ?, 'at' => ts]]]
+ *
+ * @return array<string,mixed>
+ */
+function &cms_plugin_schema_state(): array
+{
+    static $state = null;
+    if ($state === null) {
+        $state = ['tables' => []];
+        $file = cms_plugin_schema_state_file();
+        if (is_file($file)) {
+            $decoded = json_decode((string) file_get_contents($file), true);
+            if (is_array($decoded)) {
+                $state = $decoded + ['tables' => []];
+            }
+        }
+    }
+    return $state;
+}
+
+/**
+ * Persist the plugin schema state to disk.
+ */
+function cms_plugin_schema_state_save(): void
+{
+    $state = cms_plugin_schema_state();
+    $file  = cms_plugin_schema_state_file();
+    if (!is_dir(dirname($file))) {
+        mkdir(dirname($file), 0777, true);
+    }
+    file_put_contents($file, json_encode($state, JSON_PRETTY_PRINT), LOCK_EX);
+}
+
+/**
+ * Forget the applied-schema record so the next DDL-enabled run retries everything.
+ */
+function cms_plugin_schema_state_reset(?string $plugin_name = null): void
+{
+    $state = &cms_plugin_schema_state();
+    if ($plugin_name === null) {
+        $state['tables'] = [];
+    } else {
+        foreach (array_keys($state['tables']) as $key) {
+            if (str_starts_with($key, $plugin_name . '.')) {
+                unset($state['tables'][$key]);
+            }
+        }
+    }
+    cms_plugin_schema_state_save();
+}
+
+/**
  * Execute pending plugin migrations.
  *
  * @param string|null $plugin_name Optional: run migrations for specific plugin only
@@ -564,10 +645,13 @@ function cms_register_plugin_migration(string $plugin_name, string $version, str
 function cms_execute_plugin_migrations(?string $plugin_name = null): array
 {
     global $cms_plugins;
+    if (!cms_plugin_ddl_allowed()) {
+        return [];
+    }
     $db = cms_get_db();
     $results = [];
     cms_ensure_plugin_migrations_table();
-    
+
     // Get already executed migrations
     $executed = [];
     $stmt = $db->query("SELECT plugin_name, version FROM plugin_migrations");
@@ -684,18 +768,58 @@ function cms_create_plugin_tables(?string $plugin_name = null): array
         ? [$plugin_name => $cms_plugins['table_schemas'][$plugin_name] ?? []]
         : $cms_plugins['table_schemas'];
     
+    $state   = &cms_plugin_schema_state();
+    $allowed = cms_plugin_ddl_allowed();
+    $dirty   = false;
+
     foreach ($schemas as $plugin => $tables) {
         foreach ($tables as $table_name => $schema) {
+            $sql   = cms_build_table_sql($table_name, $schema);
+            $key   = $plugin . '.' . $table_name;
+            $print = sha1($sql);
+            $prev  = $state['tables'][$key] ?? null;
+
+            // Already settled for this exact schema - never touch the DB again.
+            // Failures are remembered too, otherwise a broken schema re-bills
+            // every request with hundreds of milliseconds of failed DDL.
+            if ($prev && ($prev['fingerprint'] ?? '') === $print) {
+                $results[] = [
+                    'plugin'  => $plugin,
+                    'table'   => $table_name,
+                    'status'  => $prev['status'] === 'ok' ? 'success' : 'error',
+                    'cached'  => true,
+                    'message' => $prev['message'] ?? null,
+                ];
+                continue;
+            }
+
+            if (!$allowed) {
+                $results[] = [
+                    'plugin'  => $plugin,
+                    'table'   => $table_name,
+                    'status'  => 'deferred',
+                    'message' => 'Schema DDL is not permitted in this context; run it from the admin plugin screen or install.php.',
+                ];
+                continue;
+            }
+
             try {
-                $sql = cms_build_table_sql($table_name, $schema);
                 $db->exec($sql);
-                
+                $state['tables'][$key] = ['fingerprint' => $print, 'status' => 'ok', 'at' => time()];
+                $dirty = true;
                 $results[] = [
                     'plugin' => $plugin,
                     'table' => $table_name,
                     'status' => 'success'
                 ];
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
+                $state['tables'][$key] = [
+                    'fingerprint' => $print,
+                    'status'      => 'error',
+                    'message'     => $e->getMessage(),
+                    'at'          => time(),
+                ];
+                $dirty = true;
                 $results[] = [
                     'plugin' => $plugin,
                     'table' => $table_name,
@@ -705,7 +829,11 @@ function cms_create_plugin_tables(?string $plugin_name = null): array
             }
         }
     }
-    
+
+    if ($dirty) {
+        cms_plugin_schema_state_save();
+    }
+
     return $results;
 }
 
@@ -716,6 +844,45 @@ function cms_create_plugin_tables(?string $plugin_name = null): array
  * @param array $schema Schema definition
  * @return string SQL statement
  */
+/**
+ * Render a column default as valid SQL.
+ *
+ * Strings used to be quoted unconditionally, which turned CURRENT_TIMESTAMP into
+ * the literal 'CURRENT_TIMESTAMP' and made MariaDB reject the whole CREATE TABLE
+ * with "1067 Invalid default value".
+ *
+ * @param mixed $value
+ */
+function cms_sql_default_literal($value): string
+{
+    if ($value === null) {
+        return 'NULL';
+    }
+    if (is_bool($value)) {
+        return $value ? '1' : '0';
+    }
+    if (is_int($value) || is_float($value)) {
+        return (string) $value;
+    }
+
+    $raw = trim((string) $value);
+
+    // SQL keywords and function defaults must not be quoted.
+    $keywords = ['CURRENT_TIMESTAMP', 'CURRENT_DATE', 'CURRENT_TIME', 'NOW()', 'NULL', 'UUID()'];
+    $upper = strtoupper($raw);
+    if (in_array($upper, $keywords, true) || preg_match('/^CURRENT_TIMESTAMP\s*\(\s*\d*\s*\)$/', $upper)) {
+        return $upper === 'NOW()' ? 'CURRENT_TIMESTAMP' : $upper;
+    }
+    if (preg_match('/^-?\d+(\.\d+)?$/', $raw)) {
+        return $raw;
+    }
+    if (str_starts_with($raw, '(') && str_ends_with($raw, ')')) {
+        return $raw; // expression default
+    }
+
+    return "'" . str_replace("'", "''", $raw) . "'";
+}
+
 function cms_build_table_sql(string $table_name, array $schema): string
 {
     $columns = [];
@@ -729,14 +896,20 @@ function cms_build_table_sql(string $table_name, array $schema): string
             $column_sql .= "({$col_def['length']})";
         }
         
-        if (!empty($col_def['null']) && $col_def['null'] === false) {
+        // NOTE: this used to read !empty($col_def['null']) && $col_def['null'] === false,
+        // which can never be true, so NOT NULL was never emitted.
+        if (isset($col_def['null']) && $col_def['null'] === false) {
             $column_sql .= " NOT NULL";
         }
-        
+
         if (isset($col_def['default'])) {
-            $column_sql .= " DEFAULT " . (is_string($col_def['default']) ? "'{$col_def['default']}'" : $col_def['default']);
+            $column_sql .= " DEFAULT " . cms_sql_default_literal($col_def['default']);
         }
-        
+
+        if (!empty($col_def['on_update'])) {
+            $column_sql .= " ON UPDATE " . cms_sql_default_literal($col_def['on_update']);
+        }
+
         if (!empty($col_def['auto_increment'])) {
             $column_sql .= " AUTO_INCREMENT";
         }

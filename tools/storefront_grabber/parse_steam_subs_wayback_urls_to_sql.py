@@ -32,6 +32,19 @@ try:
 except Exception:
     BeautifulSoup = None
 
+# BeautifulSoup is handed one <br>-delimited fragment at a time, and a fragment
+# that is bare text with a slash in it - a language list, a resolution,
+# "Valve/Turtle Rock" - trips the heuristic that guesses whether the caller
+# passed a path by mistake. The input is always markup here, so the guess is
+# always wrong and only buries the real warnings.
+if BeautifulSoup is not None:
+    try:
+        import warnings
+        from bs4 import MarkupResemblesLocatorWarning  # type: ignore
+        warnings.filterwarnings('ignore', category=MarkupResemblesLocatorWarning)
+    except Exception:
+        pass
+
 from collections import deque
 import threading
 
@@ -56,6 +69,14 @@ def _acquire_rate_slot():
                 _request_times.append(now)
                 return
         time.sleep(0.6)
+
+class _SkipImageDownload(Exception):
+    """Raised to leave the header-image block early under --no-images.
+
+    The download sits inside a broad try/except that logs anything it catches
+    as a failure, so a skip needs its own type to avoid being reported as one.
+    """
+
 
 def download_image(url: str, local_path: str, max_retries: int = 3, wayback_ts: Optional[str] = None, fail_log_file: Optional[str] = None) -> bool:
     """Download image to local_path with retries.
@@ -172,9 +193,44 @@ def download_image(url: str, local_path: str, max_retries: int = 3, wayback_ts: 
 
 # ----------------- helpers -----------------
 MONTHS = {
-    'january': '01','february': '02','march': '03','april': '04',
-    'may': '05','june': '06','july': '07','august': '08',
-    'september': '09','october': '10','november': '11','december': '12'
+    'january': '01', 'jan': '01',
+    'february': '02', 'feb': '02',
+    'march': '03', 'mar': '03',
+    'april': '04', 'apr': '04',
+    'may': '05',
+    'june': '06', 'jun': '06',
+    'july': '07', 'jul': '07',
+    'august': '08', 'aug': '08',
+    'september': '09', 'sep': '09', 'sept': '09',
+    'october': '10', 'oct': '10',
+    'november': '11', 'nov': '11',
+    'december': '12', 'dec': '12',
+    # Italian
+    'gennaio': '01', 'gen': '01', 'febbraio': '02', 'marzo': '03',
+    'aprile': '04', 'maggio': '05', 'mag': '05', 'giugno': '06', 'giu': '06',
+    'luglio': '07', 'lug': '07', 'agosto': '08', 'ago': '08',
+    'settembre': '09', 'set': '09', 'ottobre': '10', 'ott': '10',
+    'novembre': '11', 'dicembre': '12', 'dic': '12',
+    # German
+    'januar': '01', 'februar': '02', 'märz': '03', 'mrz': '03',
+    'mai': '05', 'juni': '06', 'juli': '07', 'oktober': '10',
+    'dezember': '12', 'dez': '12',
+    # French
+    'janvier': '01', 'février': '02', 'févr': '02', 'mars': '03',
+    'avril': '04', 'avr': '04', 'juin': '06', 'juillet': '07',
+    'août': '08', 'septembre': '09', 'octobre': '10',
+    'décembre': '12', 'déc': '12',
+    # Spanish
+    'enero': '01', 'ene': '01', 'febrero': '02', 'abril': '04', 'abr': '04',
+    'mayo': '05', 'junio': '06', 'julio': '07', 'septiembre': '09',
+    'octubre': '10', 'noviembre': '11', 'diciembre': '12',
+    # Portuguese
+    'janeiro': '01', 'fevereiro': '02', 'março': '03', 'maio': '05',
+    'junho': '06', 'julho': '07', 'setembro': '09', 'outubro': '10',
+    'out': '10', 'novembro': '11', 'dezembro': '12',
+    # Dutch
+    'januari': '01', 'februari': '02', 'maart': '03', 'mei': '05',
+    'augustus': '08',
 }
 
 def sql_escape(s: str) -> str:
@@ -182,7 +238,27 @@ def sql_escape(s: str) -> str:
     return s.replace("\\", "\\\\").replace("'", "''")
 
 def norm_ws(s: str) -> str:
+    # The legacy pages pad every label and icon with &nbsp;, and a capture
+    # that was saved as UTF-8 but is read back as latin-1 turns each one into
+    # 'A-circumflex' + U+00A0. Treating both as whitespace is what keeps a
+    # link title "visit the website" instead of "A' visit the website".
+    s = s.replace('Â ', ' ').replace(' ', ' ')
     return re.sub(r'\s+', ' ', s).strip()
+
+
+def sql_str(value: Optional[str]) -> str:
+    """Quoted SQL literal, or NULL for an empty value."""
+    return f"'{sql_escape(value)}'" if value else 'NULL'
+
+
+def is_template_placeholder(value: str) -> bool:
+    """True for an unfilled template slot such as %metacritic_url%.
+
+    The legacy pages ship the template verbatim wherever a field is unset, so
+    a trailer page's metascore link reads "%metacritic_url%". Storing that is
+    worse than storing nothing.
+    """
+    return bool(re.search(r'%[a-z_][a-z0-9_]*%', value or '', flags=re.I))
 
 APPID_PATH_RE = re.compile(r'/app/(\d+)(?:/|$)')
 # near APPID_PATH_RE:
@@ -206,28 +282,60 @@ def filename_id(name: str) -> Optional[str]:
     return m.group(1) if m else None
 
 def parse_release_date(raw: str) -> Optional[str]:
+    """Normalise a store 'Release Date:' value to YYYY-MM-DD, or None.
+
+    Accepts every shape the archived pages use: the US month-first form on the
+    English pages ('Nov 1, 2000'), the day-first form on the localised ones
+    ('25 Nov 2008', '25.11.2008'), a bare month and year, a bare year, and a
+    value that is already ISO. Anything else - 'Coming Soon', 'Q4 2009' - is
+    left as None rather than guessed at.
+    """
     if not raw:
         return None
-    s = raw.strip()
-    m = re.match(r'([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})', s)
-    if m:
-        mon = MONTHS.get(m.group(1).lower())
-        day = int(m.group(2))
-        year = m.group(3)
-        if mon:
-            return f"{year}-{mon}-{day:02d}"
-    m = re.match(r'([A-Za-z]+)\s+(\d{4})', s)
-    if m:
-        mon = MONTHS.get(m.group(1).lower())
-        year = m.group(2)
-        if mon:
-            return f"{year}-{mon}-01"
-    m = re.match(r'(\d{4})$', s)
-    if m:
-        return f"{s}-01-01"
-    m = re.match(r'(\d{4})-(\d{2})-(\d{2})$', s)
-    if m:
+    s = norm_ws(raw)
+    if not s:
+        return None
+
+    # Already ISO.
+    if re.match(r'^\d{4}-\d{2}-\d{2}$', s):
         return s
+
+    # Month name first: "Nov 1, 2000", "November 1 2000", "Nov. 1st, 2000".
+    m = re.match(r'^([^\W\d_]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b', s, flags=re.U)
+    if m:
+        mon = MONTHS.get(m.group(1).lower())
+        if mon:
+            return f"{m.group(3)}-{mon}-{int(m.group(2)):02d}"
+
+    # Day first: "25 Nov 2008", "25 novembre 2008", "25 de mayo de 2008".
+    m = re.match(r'^(\d{1,2})(?:st|nd|rd|th)?\.?\s+(?:de\s+)?([^\W\d_]+)\.?,?\s+(?:de\s+)?(\d{4})\b', s, flags=re.U)
+    if m:
+        mon = MONTHS.get(m.group(2).lower())
+        if mon:
+            return f"{m.group(3)}-{mon}-{int(m.group(1)):02d}"
+
+    # All-numeric. Steam's numeric locales write the day first, but only commit
+    # when one of the two fields cannot be a month.
+    m = re.match(r'^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$', s)
+    if m:
+        a, b, year = int(m.group(1)), int(m.group(2)), m.group(3)
+        if a > 12 >= b:
+            return f"{year}-{b:02d}-{a:02d}"
+        if b > 12 >= a:
+            return f"{year}-{a:02d}-{b:02d}"
+        return None
+
+    # Month and year only.
+    m = re.match(r'^([^\W\d_]+)\.?,?\s+(\d{4})\b', s, flags=re.U)
+    if m:
+        mon = MONTHS.get(m.group(1).lower())
+        if mon:
+            return f"{m.group(2)}-{mon}-01"
+
+    # Year only.
+    if re.match(r'^\d{4}$', s):
+        return f"{s}-01-01"
+
     return None
 
 def classify_link(url: str, text: str) -> str:
@@ -262,6 +370,564 @@ def safe_get_text(el) -> str:
     if el is None:
         return ''
     return norm_ws(html.unescape(el.get_text(separator=' ')))
+
+
+# ----------------- game details block -----------------
+#
+# The 2008/2009 product page keeps the right-hand details column in
+# <div id="game_area_details"> as a single <p> of "<b>Label:</b> value<br>"
+# rows:
+#
+#     <b>Title:</b> Counter-Strike<br>
+#     <b>Genre:</b> <a href=".../genre/Action/">Action</a><br>
+#     <b>Developer:</b> <a href=".../search/?developer=Valve">Valve</a><br>
+#     <b>Publisher:</b> <a href=".../publisher/Valve/">Valve</a><br>
+#     <b>Release Date:</b> Nov 1, 2000<br>
+#     <b>Languages:</b> English, French, German
+#
+# Two things used to defeat this. The old code looked for the label in a <b>
+# and then walked forward to the <a> tags, stopping at "the first <a> that has
+# a <br> before it" - but every row ends in a <br>, so that test was true for
+# the very first anchor it reached and the loop broke before collecting
+# anything. Developer and publisher came out empty on all 1080 pages.
+#
+# The labels are also not a reliable key: Wayback holds captures of the store
+# served in the visitor's language, where the same rows read "Sviluppatore:"
+# and "Data di rilascio:". The hrefs are stable across locales - a developer
+# link always points at /search/?developer= or /developer/<name>/, a publisher
+# link at /search/?publisher= or /publisher/<name>/, a genre link at
+# /genre/<name>/ - so rows are classified by href first, and only rows with no
+# usable link fall back to the label text and then to the row's shape.
+
+DEV_HREF_RE = re.compile(r'(?:[?&]developer=|/developer/)', re.I)
+PUB_HREF_RE = re.compile(r'(?:[?&]publisher=|/publisher/)', re.I)
+GENRE_HREF_RE = re.compile(r'/genre/', re.I)
+
+DETAIL_LABELS = {
+    'title': re.compile(r'^(?:title|titolo|titel|titre|título|titulo)$', re.I),
+    'genre': re.compile(r'^(?:genres?|genere|género|genero|gênero|genère)$', re.I),
+    'developer': re.compile(r'^(?:developers?|sviluppatore|entwickler|développeur|desarrollador|desenvolvedor|ontwikkelaar)$', re.I),
+    'publisher': re.compile(r'^(?:publishers?|produttore|editore|herausgeber|éditeur|editeur|distribuidor|distribuidora|uitgever)$', re.I),
+    'release': re.compile(r'^(?:release\s*date|data\s*di\s*rilascio|erscheinungsdatum|veröffentlichung|date\s*de\s*(?:parution|sortie)|fecha\s*de\s*lanzamiento|data\s*de\s*lançamento|releasedatum)$', re.I),
+    'languages': re.compile(r'^(?:languages?|lingue|sprachen|langues|idiomas|idiomes|talen)$', re.I),
+}
+
+# Rating badge, e.g. .../public/images/ratings/esrb_m.gif
+RATING_IMG_RE = re.compile(r'/images/ratings/([A-Za-z0-9_+\-]+)\.(?:gif|png|jpe?g)', re.I)
+
+ESRB_CODES = {
+    'esrb_ec': 'EC', 'esrb_e': 'E', 'esrb_e10': 'E10+', 'esrb_e10plus': 'E10+',
+    'esrb_t': 'T', 'esrb_m': 'M', 'esrb_ao': 'AO', 'esrb_rp': 'RP',
+}
+
+
+def split_names(value: str) -> List[str]:
+    return [norm_ws(x) for x in re.split(r'\s*[,;|]\s*', value or '') if norm_ws(x)]
+
+
+def rating_from_slug(slug: str) -> Optional[str]:
+    """Turn a rating badge filename stem into a stored rating string."""
+    s = (slug or '').lower()
+    if s in ESRB_CODES:
+        return ESRB_CODES[s]
+    m = re.match(r'^(esrb|pegi|usk|oflc|cero|grb|bbfc)[_\-]?(.+)$', s)
+    if not m:
+        return None
+    board, code = m.group(1), m.group(2)
+    code = code.replace('plus', '+').replace('_', ' ').replace('-', ' ').strip().upper()
+    if not code:
+        return None
+    return code if board == 'esrb' else f"{board.upper()} {code}"
+
+
+def node_text(node) -> str:
+    if hasattr(node, 'get_text'):
+        return norm_ws(html.unescape(node.get_text(separator=' ')))
+    return norm_ws(html.unescape(str(node)))
+
+
+def split_detail_rows(container) -> List:
+    """Split a labelled block into one parsed fragment per <br>-delimited row.
+
+    This splits the markup rather than walking .contents because the captures
+    mix <br> and <br />, and html.parser treats the latter as an open tag on
+    some of them: on the live 2006 mod pages every row after the first ends up
+    nested *inside* that first <br>, so a .contents walk finds exactly one row
+    and silently drops the developer, release date and languages.
+    """
+    if container is None or BeautifulSoup is None:
+        return []
+    inner = ''.join(str(c) for c in getattr(container, 'contents', []))
+    rows = []
+    for chunk in re.split(r'<br\s*/?>', inner, flags=re.I):
+        if not chunk.strip():
+            continue
+        frag = BeautifulSoup(chunk, 'html.parser')
+        if norm_ws(frag.get_text(' ')):
+            rows.append(frag)
+    return rows
+
+
+def row_fields(frag, label_tags=('b', 'strong')) -> Tuple[str, str, List]:
+    """(label, value, anchors) for one row fragment."""
+    tag = frag.find(list(label_tags))
+    label = re.sub(r'[:：]\s*$', '', safe_get_text(tag)).strip() if tag is not None else ''
+    value = safe_get_text(frag)
+    if label:
+        value = re.sub(r'^\s*' + re.escape(label) + r'\s*[:：]?\s*', '', value)
+    return label, norm_ws(value), frag.find_all('a')
+
+
+def parse_game_details_block(details, title: str = '') -> Dict:
+    """Extract developer, publisher, release date, genres, languages, specs."""
+    result: Dict = {
+        'developer': [], 'publisher': [],
+        'developer_urls': [], 'publisher_urls': [],
+        'release_date': None, 'languages': [], 'genres': [], 'options': [],
+    }
+    if details is None:
+        return result
+
+    label_p = None
+    for p in details.find_all('p'):
+        if p.find('b'):
+            label_p = p
+            break
+
+    # Rows whose label we did not recognise, in page order. On a localised
+    # capture the language list is the last such row, which is how it is
+    # recovered without having to know the word for "Languages".
+    unknown_rows: List[str] = []
+
+    if label_p is not None:
+        for idx, row in enumerate(split_detail_rows(label_p)):
+            label, value, anchors = row_fields(row)
+
+            claimed = False
+            for a in anchors:
+                href = html.unescape(a.get('href') or '')
+                text = node_text(a)
+                if DEV_HREF_RE.search(href):
+                    if text:
+                        result['developer'].append(text)
+                        result['developer_urls'].append(href)
+                    claimed = True
+                elif PUB_HREF_RE.search(href):
+                    if text:
+                        result['publisher'].append(text)
+                        result['publisher_urls'].append(href)
+                    claimed = True
+                elif GENRE_HREF_RE.search(href):
+                    if text:
+                        result['genres'].append(text)
+                    claimed = True
+            if claimed:
+                continue
+
+            if DETAIL_LABELS['developer'].match(label):
+                result['developer'].extend(split_names(value))
+            elif DETAIL_LABELS['publisher'].match(label):
+                result['publisher'].extend(split_names(value))
+            elif DETAIL_LABELS['genre'].match(label):
+                result['genres'].extend(split_names(value))
+            elif DETAIL_LABELS['release'].match(label):
+                result['release_date'] = parse_release_date(value) or result['release_date']
+            elif DETAIL_LABELS['languages'].match(label):
+                result['languages'].extend(split_names(value))
+            elif DETAIL_LABELS['title'].match(label):
+                continue
+            elif idx == 0 or (title and value == title):
+                # Unlabelled or localised title row.
+                continue
+            elif result['release_date'] is None and parse_release_date(value):
+                result['release_date'] = parse_release_date(value)
+            elif value:
+                unknown_rows.append(value)
+
+    if not result['languages'] and unknown_rows:
+        result['languages'] = split_names(unknown_rows[-1])
+
+    for spec in details.select('.game_area_details_specs'):
+        t = safe_get_text(spec)
+        if t:
+            result['options'].append(t)
+
+    for key in ('developer', 'publisher', 'developer_urls', 'publisher_urls',
+                'languages', 'genres', 'options'):
+        result[key] = dedupe_preserve(result[key])
+    return result
+
+
+def extract_game_rating(details, html_text: str) -> Optional[str]:
+    """Read the rating from the badge image filename.
+
+    The board is shown as <img src=".../images/ratings/esrb_m.gif"> in the
+    details column. Matching the filename pattern instead of testing a
+    hard-coded list of six ESRB strings also picks up the codes that were
+    missing from that list (EC, E10+) and the non-ESRB boards on localised
+    captures (PEGI, USK, OFLC).
+    """
+    if details is not None:
+        for img in details.find_all('img', src=True):
+            m = RATING_IMG_RE.search(html.unescape(img['src']))
+            if m:
+                rating = rating_from_slug(m.group(1))
+                if rating:
+                    return rating
+    m = RATING_IMG_RE.search(html_text)
+    if m:
+        return rating_from_slug(m.group(1))
+    return None
+
+
+# ----------------- legacy (2005-2007) product page -----------------
+#
+# The index.php?area=game&AppId=N pages are laid out completely differently
+# from the 2008/2009 /app/N storefront, and parse_with_bs4() only ever knew
+# the latter. On a legacy page it found the header image and the screenshot
+# thumbnails and nothing else: no description, no developer, no release date,
+# no website or forum link, no trailer, no specs, no packages. Everything
+# below fills that in.
+#
+# Two sub-variants exist. The live site wrapped each sidebar section in a
+# collapsible <div id="game_details_content"> / <div id="media_links_content">
+# with the heading in a sibling <div id="gameDetails">; other captures use a
+# plain <h1> Game Details </h1> followed directly by the <p> of rows. The
+# heading text is also what distinguishes a product type: a trailer or video
+# page says "Media Details" and lists Producer, Resolution and Length, while
+# a game, demo or mod page says "Game Details" and lists Developer.
+
+# Sidebar link type, keyed on the icon filename. The icon is reliable where
+# the link text ("visit the website") is localised on non-English captures.
+LEGACY_LINK_ICONS = {
+    'ico_film': 'video',
+    'ico_web': 'website',
+    'ico_chat': 'forum',
+    'ico_manual': 'manual',
+    'ico_stats': 'stats',
+    'ico_addmedia': 'media',
+    'ico_gomod': 'mod_website',
+    'ico_arrow_grey': 'critic',
+    'ico_news': 'news',
+    'ico_history': 'updates',
+}
+
+# Spec boxes on a media page carry the video metadata rather than an option.
+LEGACY_SPEC_ICONS = {'ico_res': 'resolution', 'ico_len': 'length'}
+
+LEGACY_PRODUCER_LABEL = re.compile(
+    r'^(?:producer|produttore|produzent|producteur|productor|produtor)$', re.I)
+
+LEGACY_DETAIL_HEADING = re.compile(r'^\s*(game|media)\s*details\s*$', re.I)
+
+
+def icon_slug(src: str) -> str:
+    """Icon filename without directory or extension, e.g. 'ico_film'."""
+    from urllib.parse import urlsplit
+    base = os.path.basename(urlsplit(html.unescape(src or '')).path)
+    return os.path.splitext(base)[0].lower()
+
+
+def labelled_paragraph(container):
+    """The <p> of "<strong>Label :</strong> value<br/>" rows, if there is one."""
+    if container is None:
+        return None
+    if getattr(container, 'name', None) == 'p' and container.find(['strong', 'b']):
+        return container
+    for p in container.find_all('p'):
+        if p.find(['strong', 'b']):
+            return p
+    return None
+
+
+def labelled_rows(p) -> List[Tuple[str, str, List]]:
+    """Split a labelled <p> into (label, value, anchors) per <br>-delimited row."""
+    return [row_fields(row) for row in split_detail_rows(p)]
+
+
+def legacy_detail_section(soup) -> Tuple[object, str]:
+    """Return (details container, 'game' or 'media') for a legacy page."""
+    container = soup.find(id=re.compile(r'^game_details_content$', re.I))
+    if container is not None:
+        kind = 'game'
+        head = soup.find(id=re.compile(r'^gameDetails$', re.I))
+        if head is not None and re.search(r'media\s*details', safe_get_text(head), re.I):
+            kind = 'media'
+        return container, kind
+
+    for h in soup.find_all(['h1', 'h2']):
+        m = LEGACY_DETAIL_HEADING.match(safe_get_text(h))
+        if m:
+            return h.find_next('p'), ('media' if m.group(1).lower() == 'media' else 'game')
+    return None, 'game'
+
+
+def parse_legacy_specs(soup, kind: str) -> Tuple[List[str], Dict[str, str]]:
+    """Read the .rightCol_2_specBox boxes.
+
+    On a game, demo or mod page each box is a capability - "Multi-player",
+    "Half-Life 2 Mod", "Valve Anti-Cheat Enabled", "Game demo". On a trailer
+    page the same boxes hold the video metadata instead, as
+    "<strong>Resolution : </strong>1280 x 720".
+    """
+    options: List[str] = []
+    meta: Dict[str, str] = {}
+    for box in soup.select('.rightCol_2_specBox'):
+        text = safe_get_text(box)
+        if not text:
+            continue
+        img = box.find('img', src=True)
+        slot = LEGACY_SPEC_ICONS.get(icon_slug(img['src'])) if img else None
+        if slot is None and kind == 'media':
+            # Icon missing or unknown: fall back to the label.
+            m = re.match(r'^\s*(resolution|length)\s*[:：]\s*(.+)$', text, re.I)
+            if m:
+                slot = m.group(1).lower()
+        if slot:
+            m = re.match(r'^.*?[:：]\s*(.+)$', text)
+            meta[slot] = norm_ws(m.group(1)) if m else text
+            continue
+        options.append(re.sub(r'\s*[:：]\s*$', '', text))
+    return dedupe_preserve(options), meta
+
+
+def parse_legacy_links(soup) -> List[Dict]:
+    """Read the "Media + Links" sidebar.
+
+    Each entry is an <a class="rightLink"> (or rightLink_vid for the video
+    highlight) whose icon gives the kind, whose text gives the title, and
+    which - for a trailer - points back into the store as
+    index.php?area=game&AppId=N. That AppId is what ties a product to its
+    trailer, and is collected here for the post-process pass to turn into a
+    game_trailers row.
+    """
+    scope = soup.select_one('.rightCol_2') or soup
+    out: List[Dict] = []
+    for a in scope.select('a.rightLink, a.rightLink_vid'):
+        href = html.unescape(a.get('href') or '').strip()
+        if not href or href.startswith('#') or href.lower().startswith('javascript:'):
+            continue
+        if is_template_placeholder(href):
+            continue
+
+        img = a.find('img', src=True)
+        slug = icon_slug(img['src']) if img else ''
+        link_type = LEGACY_LINK_ICONS.get(slug, '')
+
+        date_el = a.select_one('.rightLink_newDate')
+        date_text = safe_get_text(date_el)
+        title = safe_get_text(a)
+        if date_text:
+            # The release date rides along inside the anchor text.
+            title = norm_ws(title.replace(date_text, ' '))
+
+        m = re.search(r'[?&]AppId=(\d+)', href, flags=re.I)
+        appid = m.group(1) if m else None
+
+        if not link_type:
+            link_type = 'video' if appid else classify_link(href, title)
+
+        out.append({
+            'type': link_type,
+            'title': title,
+            'url': href,
+            'appid': appid,
+            'released': parse_release_date(date_text.strip('() ')) if date_text else None,
+            'highlight': 'rightLink_vid' in (a.get('class') or []),
+        })
+
+    # Same url twice (highlight plus the Media + Links list) is one link.
+    seen = set()
+    deduped = []
+    for link in out:
+        key = (link['type'], link['url'])
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(link)
+    return deduped
+
+
+def parse_legacy_about(soup) -> str:
+    """Inner HTML of the "About the Game" block, heading included."""
+    left = soup.select_one('.leftCol_2') or soup
+    for h in left.find_all(['h1', 'h2']):
+        if not re.search(r'about\s+(?:the\s+game|this\s+video)', safe_get_text(h), re.I):
+            continue
+        parts = [str(h)]
+        for sib in h.next_siblings:
+            parts.append(str(sib))
+        return re.sub(r'\s+$', '', ''.join(parts).strip())
+    return ''
+
+
+def parse_legacy_mod_url(soup) -> str:
+    """The project website a mod or third-party page links out to.
+
+    These pages replace the purchase button with a "click to visit the
+    website" table whose window.open() handler holds the URL.
+    """
+    left = soup.select_one('.leftCol_2') or soup
+    for node in left.find_all(attrs={'onclick': True}):
+        if node.find(class_='detail_installTitle') is None:
+            continue
+        m = re.search(r"window\.open\(\s*['\"](https?://[^'\"]+)", html.unescape(node['onclick']))
+        if m:
+            return m.group(1)
+    return ''
+
+
+def parse_legacy_video(html_text: str) -> Tuple[str, Optional[str]]:
+    """(video asset path, appid the clip belongs to) from the SWFObject call.
+
+    The flash player is handed fileID=gfx/apps/<appid>/, so on a game page the
+    embedded highlight reel names the trailer's own AppId - a second, more
+    reliable way to tie a product to its trailer than the sidebar link.
+    """
+    m = re.search(r'vid_ctn\.swf\?fileID=([^"&\']+)', html_text, flags=re.I)
+    if not m:
+        return '', None
+    path = norm_ws(html.unescape(m.group(1)))
+    mm = re.search(r'gfx/apps/(\d+)/', path, flags=re.I)
+    return path, (mm.group(1) if mm else None)
+
+
+def parse_legacy_packages(soup) -> List[Dict]:
+    """Purchase buttons: a.detail_purchase, one per package.
+
+    The popup handler carries the SubId - popup('index.php?area=redirect&
+    id=42&app=300&') for SubId 42 - which the sibling "Package Details" link
+    confirms. The "add to my media" button on a trailer page uses the same
+    markup but means something else, so it is skipped.
+    """
+    out: List[Dict] = []
+    for a in soup.select('a.detail_purchase'):
+        if a.select_one('.detail_mediaTitle') is not None:
+            continue
+        onclick = html.unescape(a.get('onclick') or '')
+        if re.search(r'[?&]media=', onclick, flags=re.I):
+            continue
+        name = safe_get_text(a.select_one('.detail_purchaseTitle'))
+        price = safe_get_text(a.select_one('.detail_purchaseCost'))
+        if not name and not price:
+            continue
+        m = re.search(r'[?&]id=(\d+)', onclick)
+        out.append({
+            'sub_id': m.group(1) if m else None,
+            'name': name,
+            'price': price,
+            'discount': None,
+        })
+    return out
+
+
+def parse_legacy_metascore(soup) -> Tuple[Optional[int], str]:
+    el = soup.select_one('.rightCol_2_top_mc')
+    score = None
+    url = ''
+    if el is not None:
+        text = safe_get_text(el)
+        if text.isdigit():
+            score = int(text)
+        m = re.search(r"window\.open\(\s*'([^']+)'", html.unescape(el.get('onclick') or ''))
+        if m and 'metacritic' in m.group(1).lower():
+            url = m.group(1)
+    if not url:
+        a = soup.select_one('a[href*="metacritic.com"]')
+        if a is not None:
+            url = html.unescape(a.get('href') or '')
+    if is_template_placeholder(url):
+        url = ''
+    return score, url
+
+
+def parse_legacy_page(soup, html_text: str, page_title: str,
+                      own_appid: Optional[str] = None) -> Dict:
+    """Everything a legacy area=game product page carries."""
+    container, kind = legacy_detail_section(soup)
+    rows = labelled_rows(labelled_paragraph(container))
+
+    details = {
+        'developer': [], 'publisher': [],
+        'developer_urls': [], 'publisher_urls': [],
+        'release_date': None, 'languages': [], 'genres': [], 'options': [],
+    }
+    media = {
+        'media_title': '', 'producer': '', 'producer_url': '',
+        'media_release_date': None, 'media_languages': [],
+        'resolution': '', 'length': '', 'video_asset_path': '',
+    }
+    detail_title = ''
+
+    for label, value, anchors in rows:
+        url = html.unescape(anchors[0].get('href') or '') if anchors else ''
+        if DETAIL_LABELS['title'].match(label):
+            detail_title = value
+        elif DETAIL_LABELS['developer'].match(label):
+            details['developer'].extend(split_names(value))
+            if url:
+                details['developer_urls'].append(url)
+        elif DETAIL_LABELS['publisher'].match(label):
+            details['publisher'].extend(split_names(value))
+            if url:
+                details['publisher_urls'].append(url)
+        elif LEGACY_PRODUCER_LABEL.match(label):
+            media['producer'] = value
+            media['producer_url'] = url
+        elif DETAIL_LABELS['genre'].match(label):
+            details['genres'].extend(split_names(value))
+        elif DETAIL_LABELS['release'].match(label):
+            details['release_date'] = parse_release_date(value) or details['release_date']
+        elif DETAIL_LABELS['languages'].match(label):
+            details['languages'].extend(split_names(value))
+        elif not label and value and parse_release_date(value) and details['release_date'] is None:
+            details['release_date'] = parse_release_date(value)
+
+    options, spec_meta = parse_legacy_specs(soup, kind)
+    details['options'] = options
+    media['resolution'] = spec_meta.get('resolution', '')
+    media['length'] = spec_meta.get('length', '')
+
+    for key in ('developer', 'publisher', 'developer_urls', 'publisher_urls',
+                'languages', 'genres'):
+        details[key] = dedupe_preserve(details[key])
+
+    links = parse_legacy_links(soup)
+    video_path, video_appid = parse_legacy_video(html_text)
+    metascore, metascore_url = parse_legacy_metascore(soup)
+
+    media['media_title'] = detail_title or page_title
+    media['media_release_date'] = details['release_date']
+    media['media_languages'] = list(details['languages'])
+    media['video_asset_path'] = video_path
+
+    # Trailers this product links to. Both the sidebar film links and the
+    # appid baked into the embedded player's fileID count; a trailer page whose
+    # own player points at itself is not its own trailer, so own_appid - the
+    # page's real AppId, taken from the footer form rather than the first
+    # AppId= anywhere in the markup - is excluded.
+    if not own_appid:
+        m_own = re.search(r'name=["\']AppId["\']\s+value=["\'](\d+)["\']', html_text, flags=re.I)
+        if m_own:
+            own_appid = m_own.group(1)
+    trailer_appids = [l['appid'] for l in links
+                      if l['type'] == 'video' and l['appid'] and l['appid'] != own_appid]
+    if video_appid and video_appid != own_appid:
+        trailer_appids.append(video_appid)
+
+    return {
+        'legacy_kind': kind,
+        'legacy_title': detail_title,
+        'legacy_details': details,
+        'legacy_media': media,
+        'legacy_links': links,
+        'legacy_about': parse_legacy_about(soup),
+        'legacy_mod_url': parse_legacy_mod_url(soup),
+        'legacy_packages': parse_legacy_packages(soup),
+        'legacy_trailer_appids': dedupe_preserve([a for a in trailer_appids if a]),
+        'legacy_metascore': metascore,
+        'legacy_metascore_url': metascore_url,
+    }
 
 
 # ----------------- core parsing -----------------
@@ -392,70 +1058,22 @@ def parse_with_bs4(html_text: str) -> Dict:
         metascore_url = ml['href']
 
     # ---- Genres, Dev/Publisher (+ URLs), Release date, Languages, Categories/specs
-    details = soup.select_one('#game_area_details')
-    genres, devs, pubs, dev_urls, pub_urls, languages, options = [], [], [], [], [], [], []
+    #
+    # Demo and trailer pages emit the id twice: once for the "This Game" box
+    # that links back to the full game, and again for the real Game Details
+    # column. select_one() returns the "This Game" box, which holds no rows at
+    # all, so take the candidate that actually carries the labelled <p>.
+    details_candidates = soup.select('#game_area_details')
+    details = None
+    for cand in details_candidates:
+        if any(p.find('b') for p in cand.find_all('p')):
+            details = cand
+            break
+    if details is None and details_candidates:
+        details = details_candidates[0]
 
-    if details:
-        text_block = norm_ws(details.get_text(' '))
-
-        # Genres
-        for g in details.select('b:-soup-contains("Genre") + a, b:-soup-contains("Genres") + a'):
-            gt = safe_get_text(g)
-            if gt: genres.append(gt)
-        for b in details.find_all('b'):
-            if re.search(r'^\s*Genres?\s*:\s*$', safe_get_text(b), re.I):
-                for a in b.find_all_next('a'):
-                    if a.find_previous_sibling('br'):
-                        break
-                    t = safe_get_text(a)
-                    if t: genres.append(t)
-
-        # Developer(s)
-        for b in details.find_all('b'):
-            if re.search(r'^\s*Developer\s*:\s*$', safe_get_text(b), re.I):
-                for a in b.find_all_next('a'):
-                    if a.find_previous_sibling('br'):
-                        break
-                    t = safe_get_text(a); h = a.get('href') or ''
-                    if t: devs.append(t)
-                    if h: dev_urls.append(h)
-
-        # Publisher(s)
-        for b in details.find_all('b'):
-            if re.search(r'^\s*Publisher\s*:\s*$', safe_get_text(b), re.I):
-                for a in b.find_all_next('a'):
-                    if a.find_previous_sibling('br'):
-                        break
-                    t = safe_get_text(a); h = a.get('href') or ''
-                    if t: pubs.append(t)
-                    if h: pub_urls.append(h)
-
-        # Release date
-        release_date = None
-        m = re.search(r'\bRelease Date:\s*([A-Za-z0-9, ]+)', text_block, flags=re.I)
-        if m:
-            release_date = parse_release_date(m.group(1).strip())
-        # Languages
-        m = re.search(r'\bLanguages:\s*([A-Za-z0-9,\-\(\) ]+)', text_block, flags=re.I)
-        if m:
-            languages = [norm_ws(x) for x in m.group(1).split(',') if norm_ws(x)]
-
-        # Specs (Single-player, Multi-player, Co-op, etc.)
-        for spec in details.select('.game_area_details_specs'):
-            t = safe_get_text(spec)
-            if t: options.append(t)
-
-    game_details = {
-        'developer': dedupe_preserve(devs),
-        'publisher': dedupe_preserve(pubs),
-        'developer_urls': dedupe_preserve(dev_urls),
-        'publisher_urls': dedupe_preserve(pub_urls),
-        'release_date': release_date if 'release_date' in locals() else None,
-        'languages': dedupe_preserve(languages),
-        'options': dedupe_preserve(options),
-        'genres': dedupe_preserve(genres),
-        'packages': []
-    }
+    game_details = parse_game_details_block(details, title)
+    game_details['packages'] = []
 
     # ---- Packages/prices (both old and newer markup)
     purchase_area = soup.select_one('#game_area_purchase, .game_area_purchase')
@@ -510,15 +1128,8 @@ def parse_with_bs4(html_text: str) -> Dict:
     if mod_a and re.search(r'\bvisit the website\b', safe_get_text(mod_a), re.I):
         mod_url = mod_a['href']
 
-    # ---- ESRB via filename (same as before)
-    esrb_rating = None
-    for pattern, rating in {
-        r'esrb_e\.': 'E', r'esrb_e10\+?\.': 'E10+', r'esrb_t\.': 'T',
-        r'esrb_m\.': 'M', r'esrb_ao\.': 'AO', r'esrb_rp\.': 'RP'
-    }.items():
-        if re.search(pattern, html_text, re.I):
-            esrb_rating = rating
-            break
+    # ---- Rating via the badge image filename
+    esrb_rating = extract_game_rating(details, html_text)
 
     # Modern media/trailer: either "This Game" block or "About this video" header
     is_media_modern = bool(parent_appid) or about_is_video
@@ -601,7 +1212,63 @@ def parse_with_regex_only(html_text: str) -> Dict:
             media_links.append((classify_link(url, text), url))
 
     # Game details (approx)
-    game_details = {'developer': [], 'publisher': [], 'release_date': None, 'languages': [], 'options': []}
+    game_details = {'developer': [], 'publisher': [], 'developer_urls': [],
+                    'publisher_urls': [], 'release_date': None, 'languages': [],
+                    'genres': [], 'options': []}
+
+    # Modern (2008/2009) layout. Same rows as the bs4 path - split the labelled
+    # <p> on <br> and classify each row by the href it links to - so this
+    # fallback is not limited to the older game_details_content markup.
+    gd_modern = re.search(
+        r'id=["\']game_area_details["\'][\s\S]*?<p>([\s\S]*?)</p>',
+        html_text, flags=re.I)
+    if gd_modern:
+        for row in re.split(r'<br\s*/?>', gd_modern.group(1), flags=re.I):
+            label = ''
+            m_lbl = re.search(r'<b>([^<]*)</b>', row, flags=re.I)
+            if m_lbl:
+                label = re.sub(r'[:：]\s*$', '', norm_ws(html.unescape(m_lbl.group(1)))).strip()
+            anchors = re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>([\s\S]*?)</a>', row, flags=re.I)
+            claimed = False
+            for href, inner in anchors:
+                href = html.unescape(href)
+                text = norm_ws(html.unescape(re.sub(r'<[^>]+>', ' ', inner)))
+                if DEV_HREF_RE.search(href):
+                    if text:
+                        game_details['developer'].append(text)
+                        game_details['developer_urls'].append(href)
+                    claimed = True
+                elif PUB_HREF_RE.search(href):
+                    if text:
+                        game_details['publisher'].append(text)
+                        game_details['publisher_urls'].append(href)
+                    claimed = True
+                elif GENRE_HREF_RE.search(href):
+                    if text:
+                        game_details['genres'].append(text)
+                    claimed = True
+            if claimed:
+                continue
+            value = norm_ws(html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<b>[\s\S]*?</b>', ' ', row, flags=re.I))))
+            if DETAIL_LABELS['developer'].match(label):
+                game_details['developer'].extend(split_names(value))
+            elif DETAIL_LABELS['publisher'].match(label):
+                game_details['publisher'].extend(split_names(value))
+            elif DETAIL_LABELS['genre'].match(label):
+                game_details['genres'].extend(split_names(value))
+            elif DETAIL_LABELS['release'].match(label):
+                game_details['release_date'] = parse_release_date(value) or game_details['release_date']
+            elif DETAIL_LABELS['languages'].match(label):
+                game_details['languages'].extend(split_names(value))
+        for key in ('developer', 'publisher', 'developer_urls', 'publisher_urls',
+                    'languages', 'genres'):
+            game_details[key] = dedupe_preserve(game_details[key])
+        for spec in re.findall(r'class=["\']game_area_details_specs["\'][^>]*>([\s\S]*?)</div>', html_text, flags=re.I):
+            t = norm_ws(html.unescape(re.sub(r'<[^>]+>', ' ', spec)))
+            if t:
+                game_details['options'].append(t)
+        game_details['options'] = dedupe_preserve(game_details['options'])
+
     gd = re.search(r'id=["\']game_details_content["\'][\s\S]*?</div>\s*<script', html_text, flags=re.I)
     if gd:
         gdt = norm_ws(html.unescape(re.sub('<[^<]+?>', ' ', gd.group(0))))
@@ -900,14 +1567,41 @@ def render_trailer_sql(entry: Dict) -> str:
 
     # Trailer languages
     if languages:
-        out.append("INSERT IGNORE INTO trailer_languages (trailer_app_id, language_id) VALUES ")
-        vals = [f"({trailer_id}, (SELECT id FROM languages WHERE name = '{sql_escape(lang)}'))" for lang in languages]
+        out.append("INSERT IGNORE INTO trailer_languages (trailer_app_id, language_id, audio_support) VALUES ")
+        vals = [f"({trailer_id}, (SELECT id FROM languages WHERE name = '{sql_escape(lang)}'), '{_app_grabber().language_audio_support(lang)}')"
+                for lang in languages]
         out.append(",\n".join(vals) + ";\n")
 
-    # Media links (store under the trailer app id so they?re queryable)
-    if media_links:
-        out.append("INSERT IGNORE INTO media_links (app_id, link_type, url) VALUES ")
-        vals = [f"({trailer_id}, '{sql_escape(lt)}', '{sql_escape(url)}')" for (lt, url) in media_links]
+    # Trailer languages, keyed to the trailer rather than a game.
+    # The trailer's own sidebar links - project website, forum, and the
+    # producer's site - go in trailer_links. They cannot go in media_links,
+    # whose app_id references games(app_id): a trailer has no games row, so
+    # every one of those inserts was being dropped on the foreign key.
+    link_rows: List[Tuple[str, str, str]] = []
+    for link in (entry.get('legacy_links') or []):
+        if link.get('type') in ('video', 'critic', 'news', 'updates', 'media'):
+            continue
+        if link.get('url'):
+            link_rows.append((link['type'], link['url'], link.get('title') or ''))
+    if not link_rows:
+        link_rows = [(lt, url, '') for (lt, url) in media_links
+                     if lt not in ('video', 'critic', 'news', 'updates', 'media')]
+    producer_url = md.get('producer_url') or ''
+    if producer_url:
+        link_rows.append(('producer_website', producer_url, producer))
+
+    seen_links = set()
+    deduped_links = []
+    for lt, url, link_title in link_rows:
+        if (lt, url) in seen_links:
+            continue
+        seen_links.add((lt, url))
+        deduped_links.append((lt, url, link_title))
+
+    if deduped_links:
+        out.append("INSERT IGNORE INTO trailer_links (trailer_app_id, link_type, url, title) VALUES ")
+        vals = [f"({trailer_id}, '{sql_escape(lt)}', '{sql_escape(url)}', {sql_str(t)})"
+                for (lt, url, t) in deduped_links]
         out.append(",\n".join(vals) + ";\n")
 
     return "\n".join(out) + "\n"
@@ -946,11 +1640,14 @@ def render_sql_block(entry: Dict) -> str:
                 f"({parent_appid}, '{sql_escape(media_type)}', '{sql_escape(desc_html)}', {capsule_sql});"
             )
 
-            # Persist any media links list (with titles) under the parent app
+            # Persist any media links list (with titles) under the parent app.
+            # The column is media_links.title, not link_title, and link_type is
+            # NOT NULL - so every one of these inserts used to fail outright.
             media_links_title = entry.get('media_links_title') or []
             if media_links_title:
-                out.append("INSERT IGNORE INTO media_links (app_id, link_title, url) VALUES ")
-                vals = [f"({parent_appid}, '{sql_escape(m['title'])}', '{sql_escape(m['url'])}')"
+                out.append("INSERT IGNORE INTO media_links (app_id, link_type, url, title) VALUES ")
+                vals = [f"({parent_appid}, '{sql_escape(m.get('type') or classify_link(m['url'], m.get('title') or ''))}', "
+                        f"'{sql_escape(m['url'])}', {sql_str(m.get('title'))})"
                         for m in media_links_title if m.get('url')]
                 out.append(",\n".join(vals) + ";\n")
 
@@ -984,29 +1681,17 @@ def render_sql_block(entry: Dict) -> str:
     out.append(f"-- {sql_escape(title)} (App ID: {appid})")
     out.append(render_games_insert(entry_for_games_insert))
 
-    # Developers/Publishers
-    for d in devs:
-        out.append(f"INSERT IGNORE INTO developers (name) VALUES ('{sql_escape(d)}');")
-    for p in pubs:
-        out.append(f"INSERT IGNORE INTO publishers (name) VALUES ('{sql_escape(p)}');")
+    # Developers/publishers are not written here. The lookup rows need an id
+    # and the full set of names is only known once every page has been
+    # parsed, so each reference is emitted as a token and postprocess_ids()
+    # turns it into a number once the crawl is done. The rows it inserts also
+    # carry the store URL, which used to be written to developer_urls /
+    # publisher_urls - tables the schema does not define, and with one row per
+    # name x url combination rather than per pair.
 
-    # Optional: store dev/publisher URLs (if you have auxiliary tables)
-    for d in devs:
-        for u in dev_urls:
-            out.append(
-                "INSERT IGNORE INTO developer_urls (developer_id, url) VALUES "
-                f"((SELECT id FROM developers WHERE name = '{sql_escape(d)}'), '{sql_escape(u)}');"
-            )
-    for p in pubs:
-        for u in pub_urls:
-            out.append(
-                "INSERT IGNORE INTO publisher_urls (publisher_id, url) VALUES "
-                f"((SELECT id FROM publishers WHERE name = '{sql_escape(p)}'), '{sql_escape(u)}');"
-            )
-
-    # game_details (include ESRB rating if available)
-    dev_id = f"(SELECT id FROM developers WHERE name = '{sql_escape(devs[0])}')" if devs else "NULL"
-    pub_id = f"(SELECT id FROM publishers WHERE name = '{sql_escape(pubs[0])}')" if pubs else "NULL"
+    # game_details (include rating if available)
+    dev_id = name_token('DEV', devs[0], dev_urls[0] if dev_urls else '') if devs else "NULL"
+    pub_id = name_token('PUB', pubs[0], pub_urls[0] if pub_urls else '') if pubs else "NULL"
     rd = f"'{release_date}'" if release_date else "NULL"
     rating = f"'{sql_escape(esrb_rating)}'" if esrb_rating else "NULL"
     out.append(
@@ -1024,8 +1709,9 @@ def render_sql_block(entry: Dict) -> str:
 
     # Languages
     if languages:
-        out.append("INSERT IGNORE INTO game_languages (app_id, language_id) VALUES ")
-        vals = [f"({appid}, (SELECT id FROM languages WHERE name = '{sql_escape(lang)}'))" for lang in languages]
+        out.append("INSERT IGNORE INTO game_languages (app_id, language_id, audio_support) VALUES ")
+        vals = [f"({appid}, (SELECT id FROM languages WHERE name = '{sql_escape(lang)}'), '{_app_grabber().language_audio_support(lang)}')"
+                for lang in languages]
         out.append(",\n".join(vals) + ";\n")
 
     # System requirements HTML (store as a single 'full_html' row)
@@ -1042,17 +1728,44 @@ def render_sql_block(entry: Dict) -> str:
             f"({appid}, '{sql_escape(purchase_note_html)}');"
         )
 
-    # Media + Links with titles
-    if media_links_title:
-        out.append("INSERT IGNORE INTO media_links (app_id, link_title, url) VALUES ")
-        vals = [f"({appid}, '{sql_escape(m['title'])}', '{sql_escape(m['url'])}')" for m in media_links_title if m.get('url')]
-        out.append(",\n".join(vals) + ";\n")
+    # Media + Links: the website, forum, manual and trailer links from the
+    # sidebar. media_links.link_type is NOT NULL and the title column is
+    # called title, so the old (app_id, link_title, url) insert could never
+    # have been applied.
+    link_rows = []
+    for m in media_links_title:
+        if not m.get('url'):
+            continue
+        link_rows.append((
+            m.get('type') or classify_link(m['url'], m.get('title') or ''),
+            m['url'],
+            m.get('title') or '',
+        ))
     mod_url = entry.get('mod_url') or ''
-    if mod_url:
-        out.append(
-            "INSERT IGNORE INTO media_links (app_id, link_title, url) VALUES "
-            f"({appid}, 'Mod website', '{sql_escape(mod_url)}');"
-        )
+    if mod_url and mod_url not in {u for (_t, u, _ti) in link_rows}:
+        # On a mod page the install button and the sidebar "visit the website"
+        # entry are usually the same URL; only record it again if it is not.
+        link_rows.append(('mod_website', mod_url, 'Mod website'))
+
+    seen_links = set()
+    if link_rows:
+        vals = []
+        for lt, url, link_title in link_rows:
+            if (lt, url) in seen_links:
+                continue
+            seen_links.add((lt, url))
+            vals.append(f"({appid}, '{sql_escape(lt)}', '{sql_escape(url)}', {sql_str(link_title)})")
+        if vals:
+            out.append("INSERT IGNORE INTO media_links (app_id, link_type, url, title) VALUES ")
+            out.append(",\n".join(vals) + ";\n")
+
+    # Trailers this page links to. game_trailers.trailer_app_id references
+    # trailers(trailer_app_id), and the trailer's own page may not have been
+    # crawled yet - or at all - so the pair is written as a token and resolved
+    # by the post-process pass once every trailers row in the file is known.
+    for trailer_appid in (entry.get('linked_trailer_appids') or []):
+        if str(trailer_appid).isdigit() and str(trailer_appid) != str(appid):
+            out.append(trailer_link_token(str(appid), str(trailer_appid)))
 
     # Screenshots: filenames + derived image_ids
     if screenshots_info:
@@ -1098,6 +1811,248 @@ def render_sql_block(entry: Dict) -> str:
 
 
 
+# ----------------- developer / publisher id post-process -----------------
+#
+# game_details.developer_id and publisher_id are foreign keys into developers
+# and publishers, so the dump has to carry a number. Writing a correlated
+# (SELECT id FROM developers WHERE name = '...') per row means every row pays
+# for a lookup at import time and silently stores NULL when the name does not
+# match exactly.
+#
+# The crawl instead writes a token carrying the name (and the store URL) hex
+# encoded, so no amount of quoting or non-ASCII in a studio name can break the
+# surrounding SQL. postprocess_ids() then runs over the finished file: it
+# collects every distinct name, numbers them in sorted order so re-running the
+# same corpus yields the same ids, writes the two lookup tables into the file
+# header, and replaces each token with its id.
+
+NAME_TOKEN_RE = re.compile(r'@@(DEV|PUB):([0-9a-fA-F]*):([0-9a-fA-F]*)@@')
+
+# A product page links to its trailers by AppId, but game_trailers.trailer_app_id
+# references trailers(trailer_app_id) and the trailer's own page is a separate
+# URL that may be crawled later in the run, later in a resumed run, or never.
+# Each link is therefore written as a one-line token and resolved at the end,
+# when every trailers row in the file is known.
+TRAILER_TOKEN_RE = re.compile(r'^@@TRAILERLINK:(\d+):(\d+)@@$', re.M)
+
+TRAILER_ROW_RE = re.compile(
+    r'INSERT IGNORE INTO trailers \([^)]*\)\s*\nVALUES \((\d+),', re.I)
+
+LOOKUP_MARKER = "-- Data extraction begins"
+
+# How many VALUES rows to put in one lookup INSERT.
+LOOKUP_BATCH = 200
+
+
+def name_token(kind: str, name: str, url: str = '') -> str:
+    """Placeholder for a developer/publisher id, resolved after the crawl."""
+    return '@@%s:%s:%s@@' % (
+        kind,
+        name.encode('utf-8').hex(),
+        (url or '').encode('utf-8').hex(),
+    )
+
+
+def trailer_link_token(app_id: str, trailer_app_id: str) -> str:
+    """Placeholder for one game_trailers row, resolved after the crawl."""
+    return '@@TRAILERLINK:%s:%s@@' % (app_id, trailer_app_id)
+
+
+def _lookup_insert(table: str, rows: List[Tuple[int, str, str]]) -> List[str]:
+    out: List[str] = []
+    for start in range(0, len(rows), LOOKUP_BATCH):
+        chunk = rows[start:start + LOOKUP_BATCH]
+        vals = []
+        for rid, name, url in chunk:
+            url_sql = f"'{sql_escape(url)}'" if url else 'NULL'
+            vals.append(f"({rid}, '{sql_escape(name)}', {url_sql})")
+        out.append(
+            f"INSERT IGNORE INTO {table} (id, name, website) VALUES\n"
+            + ",\n".join(vals) + ";\n"
+        )
+    return out
+
+
+def postprocess_ids(sql_path: str) -> Tuple[int, int]:
+    """Resolve the developer/publisher name tokens in a generated .sql file.
+
+    Returns (developer count, publisher count). Safe to run twice: a file with
+    no tokens left is returned unchanged.
+    """
+    with io.open(sql_path, 'r', encoding='latin-1', errors='ignore') as f:
+        text = f.read()
+
+    # kind -> name -> url (first non-empty URL seen for that name wins)
+    found: Dict[str, Dict[str, str]] = {'DEV': {}, 'PUB': {}}
+    for m in NAME_TOKEN_RE.finditer(text):
+        kind = m.group(1)
+        try:
+            name = bytes.fromhex(m.group(2)).decode('utf-8', 'replace')
+            url = bytes.fromhex(m.group(3)).decode('utf-8', 'replace')
+        except ValueError:
+            continue
+        name = norm_ws(name)
+        if not name:
+            continue
+        if name not in found[kind] or (url and not found[kind][name]):
+            found[kind][name] = url
+
+    if not found['DEV'] and not found['PUB']:
+        return (0, 0)
+
+    ids: Dict[str, Dict[str, int]] = {'DEV': {}, 'PUB': {}}
+    rows: Dict[str, List[Tuple[int, str, str]]] = {'DEV': [], 'PUB': []}
+    for kind in ('DEV', 'PUB'):
+        for i, name in enumerate(sorted(found[kind], key=lambda s: s.lower()), start=1):
+            ids[kind][name] = i
+            rows[kind].append((i, name, found[kind][name]))
+
+    def resolve(m) -> str:
+        kind = m.group(1)
+        try:
+            name = norm_ws(bytes.fromhex(m.group(2)).decode('utf-8', 'replace'))
+        except ValueError:
+            return 'NULL'
+        return str(ids[kind].get(name, 'NULL'))
+
+    text = NAME_TOKEN_RE.sub(resolve, text)
+
+    block = ["-- Developer and publisher lookup tables.",
+             "-- Ids are assigned by the post-process pass, sorted by name, and are what",
+             "-- game_details.developer_id / publisher_id reference.",
+             ""]
+    block += _lookup_insert('developers', rows['DEV'])
+    block += _lookup_insert('publishers', rows['PUB'])
+    block_text = "\n".join(block) + "\n"
+
+    if LOOKUP_MARKER in text:
+        text = text.replace(LOOKUP_MARKER, block_text + LOOKUP_MARKER, 1)
+    else:
+        text = block_text + text
+
+    tmp = sql_path + '.tmp'
+    with io.open(tmp, 'w', encoding='latin-1', errors='ignore') as f:
+        f.write(text)
+    os.replace(tmp, sql_path)
+    return (len(rows['DEV']), len(rows['PUB']))
+
+
+def postprocess_trailer_links(sql_path: str) -> Tuple[int, int]:
+    """Turn the trailer-link tokens into game_trailers rows.
+
+    Returns (rows written, links dropped). A link is dropped when the trailer
+    it names has no trailers row anywhere in the file - its page was outside
+    the URL list, or the capture failed - because game_trailers.trailer_app_id
+    is a foreign key and the row would be rejected at import. Those links are
+    not lost: the sidebar entry they came from is already recorded in
+    media_links with link_type 'video'.
+    """
+    with io.open(sql_path, 'r', encoding='latin-1', errors='ignore') as f:
+        text = f.read()
+
+    pairs = TRAILER_TOKEN_RE.findall(text)
+    if not pairs:
+        return (0, 0)
+
+    known_trailers = {m.group(1) for m in TRAILER_ROW_RE.finditer(text)}
+
+    resolved = []
+    dropped = 0
+    seen = set()
+    for app_id, trailer_app_id in pairs:
+        if trailer_app_id not in known_trailers:
+            dropped += 1
+            continue
+        if (app_id, trailer_app_id) in seen:
+            continue
+        seen.add((app_id, trailer_app_id))
+        resolved.append((app_id, trailer_app_id))
+
+    # Drop the token lines wherever they sat, then append the real rows at the
+    # end of the file so every trailers row they reference already exists.
+    text = TRAILER_TOKEN_RE.sub('', text)
+    text = re.sub(r'\n{3,}', '\n\n', text)
+
+    if resolved:
+        block = ["",
+                 "-- Game-to-trailer links, resolved after the crawl.",
+                 "-- Emitted last because game_trailers references trailers(trailer_app_id).",
+                 ""]
+        for start in range(0, len(resolved), LOOKUP_BATCH):
+            chunk = resolved[start:start + LOOKUP_BATCH]
+            block.append(
+                "INSERT IGNORE INTO game_trailers (app_id, trailer_app_id) VALUES\n"
+                + ",\n".join(f"({a}, {t})" for a, t in chunk) + ";\n"
+            )
+        text = text.rstrip("\n") + "\n" + "\n".join(block)
+
+    tmp = sql_path + '.tmp'
+    with io.open(tmp, 'w', encoding='latin-1', errors='ignore') as f:
+        f.write(text)
+    os.replace(tmp, sql_path)
+    return (len(resolved), dropped)
+
+
+def count_unlinked_trailers(sql_path: str) -> int:
+    """Trailers in the file that no product page links to.
+
+    A trailer reached only from the Videos index has no game pointing at it,
+    so it ends up with a trailers row and no game_trailers row. Worth
+    reporting: it usually means the game's own page was not in the URL list.
+    """
+    with io.open(sql_path, 'r', encoding='latin-1', errors='ignore') as f:
+        text = f.read()
+    trailers = {m.group(1) for m in TRAILER_ROW_RE.finditer(text)}
+    linked = set()
+    for m in re.finditer(r'INSERT IGNORE INTO game_trailers \(app_id, trailer_app_id\) VALUES\n(.*?);',
+                         text, flags=re.S):
+        linked.update(t for _a, t in re.findall(r'\((\d+), (\d+)\)', m.group(1)))
+    return len(trailers - linked)
+
+
+def _app_grabber():
+    """The /app/ grabber, imported for the passes both dumps need.
+
+    This file writes the same game tables as its sibling, so the language and
+    genre normalization and the orphan-row sweep have to run over this dump
+    too. Importing rather than copying them keeps one alias table: a second
+    copy would drift, and a language folded one way here and another way there
+    produces two rows in `languages` for the same language.
+    """
+    global _APP_GRABBER
+    try:
+        return _APP_GRABBER
+    except NameError:
+        pass
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        'parse_steam_wayback_urls_to_sql.py')
+    spec = importlib.util.spec_from_file_location('storefront_app_grabber', path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load {path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _APP_GRABBER = mod
+    return mod
+
+
+def postprocess_sql(sql_path: str) -> Dict[str, int]:
+    """Run every post-crawl resolution pass over a generated .sql file."""
+    dev_n, pub_n = postprocess_ids(sql_path)
+    links_n, dropped_n = postprocess_trailer_links(sql_path)
+    stats = {
+        'developers': dev_n,
+        'publishers': pub_n,
+        'trailer_links': links_n,
+        'trailer_links_dropped': dropped_n,
+        'trailers_unlinked': count_unlinked_trailers(sql_path),
+    }
+    app = _app_grabber()
+    stats.update(app.postprocess_lookup_names(sql_path))
+    stats['orphan_rows_dropped'] = app.postprocess_orphan_rows(sql_path)
+    return stats
+
+
 # ----------------- fetching -----------------
 _DEFAULT_SESSION = None
 _DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Python/3.9 WaybackParser"
@@ -1127,6 +2082,16 @@ def fetch_url(url: str, timeout: float = 20.0, max_retries: int = 5, backoff: fl
                 continue
         except Exception as e:
             err = e
+            # Wayback sometimes labels a body Content-Encoding: gzip when it is
+            # not gzipped, and requests raises before handing anything back.
+            # Retrying hits the same deterministic failure every time, so read
+            # the body undecoded instead. Shared with the /app/ grabber.
+            app = _app_grabber()
+            if app._is_content_decoding_error(e):
+                body = app._fetch_raw_body(sess, url, timeout)
+                if body:
+                    return body
+                break
             time.sleep(backoff * (i + 1))
     sys.stderr.write(f"[WARN] Failed to fetch {url}: {err or 'HTTP ' + str(getattr(r,'status_code', 'n/a'))}\n")
     return None
@@ -1317,17 +2282,18 @@ def render_subscription_sql(entry: Dict) -> str:
         f"'{sql_escape(cost_to_you)}', '{sql_escape(you_save)}');"
     )
 
-    # Link included apps
-    inc = entry.get('included_apps') or []
-    if inc:
+    # Link included apps. Build the rows first: a package whose entries carry no
+    # numeric app id produces none, and emitting the INSERT header before that is
+    # known leaves a bare "... VALUES" with the next statement running straight
+    # into it, which makes the whole dump refuse to load.
+    vals = []
+    for it in entry.get('included_apps') or []:
+        aid = it.get('app_id') or ''
+        if str(aid).isdigit():
+            vals.append(f"({sid}, {aid}, '{sql_escape(it.get('name') or '')}', '{sql_escape(it.get('price') or '')}', '{sql_escape(it.get('rating') or '')}')")
+    if vals:
         out.append("INSERT IGNORE INTO sub_apps (sub_id, app_id, app_name, item_price, item_rating) VALUES ")
-        vals = []
-        for it in inc:
-            aid = it.get('app_id') or 'NULL'
-            if str(aid).isdigit():
-                vals.append(f"({sid}, {aid}, '{sql_escape(it.get('name') or '')}', '{sql_escape(it.get('price') or '')}', '{sql_escape(it.get('rating') or '')}')")
-        if vals:
-            out.append(",\n".join(vals) + ";\n")
+        out.append(",\n".join(vals) + ";\n")
 
     # Package Details: devs/pubs/genres/languages/specs
     for d in devs:
@@ -1468,6 +2434,19 @@ def main() -> int:
                         help="Directory to store subscription header images")
     parser.add_argument("--overwrite-images", dest="overwrite_images", action="store_true",
                         help="Force re-download of header images even if file exists")
+    parser.add_argument("--no-images", dest="images", action="store_false",
+                        help="Parse and write SQL only - skip downloading the "
+                             "subscription header images. The SQL stores "
+                             "filenames either way, so the dump is identical.")
+    # Both SOURCE lines are relative to the directory mysql is run from, and the
+    # dump lands here in tools/storefront_grabber/, so the defaults walk back up
+    # to sql/ rather than naming a bare file that is not next to the dump.
+    parser.add_argument("--games_schema_file", default="../../sql/steam_games_2007_schema.sql",
+                        help="Game-side schema referenced first in the header SOURCE lines "
+                             "(it owns the shared developers/publishers/genres/languages tables)")
+    parser.add_argument("--schema_file", default="../../sql/steam_subs_2009_schema.sql",
+                        help="Subscription schema referenced in the header SOURCE lines")
+    parser.set_defaults(images=True)
     args = parser.parse_args()
 
     # -------------- setup --------------
@@ -1491,7 +2470,22 @@ def main() -> int:
     seen_images      = _load_seen(SEEN_IMAGES_FILE)
 
     # -------------- run --------------
+    # Append, because seen_parsed_subs makes a re-run incremental. The header
+    # therefore goes in once, when the file is still empty: without it the dump
+    # names no schema and mysql has nothing to create sub_apps and friends from.
+    need_header = (not os.path.isfile(output_path)) or os.path.getsize(output_path) == 0
     f_out = open(output_path, "a", encoding="latin-1", errors="replace")
+    if need_header:
+        f_out.write("\n".join([
+            "-- Steam Subscriptions (packages) 2009 Data",
+            "-- Extracted from Wayback Machine archives",
+            f"-- Generated: {now_str}",
+            "",
+            f"SOURCE {args.games_schema_file};",
+            f"SOURCE {args.schema_file};",
+            "",
+            "",
+        ]))
     written = 0
 
     with open(input_path, "r", encoding="latin-1", errors="replace") as f_in:
@@ -1547,7 +2541,11 @@ def main() -> int:
                 continue
 
             # -------- Download header background image for the subscription page --------
+            # The SQL only stores the filename, so skipping this leaves the
+            # dump identical and just empties the images directory.
             try:
+                if not args.images:
+                    raise _SkipImageDownload()
                 soup = BeautifulSoup(html_text, "html.parser")
                 hdr_img = soup.select_one("#col_package_header img")
                 if hdr_img and hdr_img.get("src"):
@@ -1575,6 +2573,8 @@ def main() -> int:
                             _append_line(FAILED_IMAGES_FILE, f"[{ts}] URL={img_url}\tSUBID={sid}\tREASON={e}")
                 else:
                     sys.stderr.write(f"[{now_str}] NOTE: No header image found for {url}\n")
+            except _SkipImageDownload:
+                pass
             except Exception as e:
                 ts = time.strftime("%m/%d/%Y %H:%M:%S")
                 sys.stderr.write(f"[{ts}] WARNING: header image parse error for {url}: {e}\n")
@@ -1607,6 +2607,20 @@ def main() -> int:
                 _append_line(SEEN_PARSED_FILE, subid_hint)
 
     f_out.close()
+
+    # Run every post-crawl resolution pass, not just the developer/publisher
+    # tokens: the trailer-link and orphan-row passes matter just as much here,
+    # because a package's included_apps can reference an appid whose own page
+    # was never captured and INSERT IGNORE downgrades that FK error to a
+    # warning instead of failing the load.
+    stats = postprocess_sql(output_path)
+    if any(stats.values()):
+        sys.stderr.write(
+            f"[{now_str}] Post-process: "
+            + ", ".join(f"{k}={v}" for k, v in stats.items() if v)
+            + "\n"
+        )
+
     sys.stderr.write(f"[{now_str}] DONE. Wrote {written} subscription records to {output_path}\n")
     return 0
 

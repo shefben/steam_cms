@@ -1,0 +1,72 @@
+{% extends "game_layout.twig" %}
+{% block brand_area %}
+{% if game.header_url %}<div class="detail_brandArea"><img src="{{ game.header_url }}"/></div>{% endif %}
+{% endblock %}
+{% block purchase_area %}
+<div><br/><a class="detail_purchase" href="steam://run/{{ game.appid }}">
+<table background="img/btn_purchase.jpg" border="0" cellpadding="0" cellspacing="0" height="62" onmouseout="this.style.background='url(img/btn_purchase.jpg)'" onmouseover="this.style.background='url(img/btn_media_over.jpg)'" style="cursor:pointer; " width="460">
+<tr>
+<td align="center" width="40"><img border="0" height="24" src="img/ico/ico_addMedia.gif" width="24"/></td>
+<td align="left"><span class="detail_purchaseSuper">click to add to my media </span><br/>
+<span class="detail_mediaTitle">{{ game.title }}</span></td>
+<td align="right">&nbsp;</td>
+</tr>
+</table>
+</a>
+</div>
+{% endblock %}
+{% block about %}{% endblock %}
+{% block rcol_header %}
+<div class="rightCol_2_top_media" style="display: block"></div>
+{% endblock %}
+{% block video_highlight %}
+<div class="usr_edit_right_header" id="flash_movie" onclick="toggle_section( 'flash_movie' );" style="cursor: pointer;">
+<div id="flash_movie_label" style="float:left; "> Video Preview </div>
+<div class="usr_edit_right_control"><img border="0" height="14" id="flash_movie_header" width="14"/></div>
+</div>
+<div id="flash_movie_content">
+<div class="rightCol_2_Hr"></div>
+<div class="rightCol_2_vid" id="videoContainer">
+<p>If you wish to watch the trailer for this game, you will need to <a href="http://www.adobe.com/go/getflashplayer" target="_blank">Download</a>&nbsp;&nbsp;the Flash plugin.</p>
+</div>
+<script type="text/javascript">
+var so = new SWFObject("vid_ctn.swf?fileID=gfx/apps/{{ game.appid }}/&title=Click to watch the low-res trailer ", "movie", "230", "160", "8", "#000000");
+so.write("videoContainer");
+</script>
+</div>
+<script>
+check_section( 'flash_movie', 'open' );
+</script>
+{% endblock %}
+{% block this_game %}
+{% include "game_this_game.twig" %}
+{% endblock %}
+{% block details_label %}Media Details{% endblock %}
+{% block details_people %}
+{% if game.developers %}<strong>Producer :</strong> {% for d in game.developers %}{% if d.website and 'steampowered.com' not in d.website %}<a href="{{ d.website }}" target="_blank">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}<br/>{% endif %}
+{% endblock %}
+{% block details_specs %}
+{% if game.video.resolution ?? null %}
+<div><div class="rightCol_2_specBox">
+<table cellpadding="0" cellspacing="0">
+<tr>
+<td><img align="absmiddle" height="16" src="img/ico/ico_res.gif" width="26"/>&nbsp;&nbsp;</td>
+<td><strong>Resolution : </strong>{{ game.video.resolution }}</td>
+</tr>
+</table>
+</div>
+</div>
+{% endif %}
+{% if game.video.length ?? null %}
+<div><div class="rightCol_2_specBox">
+<table cellpadding="0" cellspacing="0">
+<tr>
+<td><img align="absmiddle" height="16" src="img/ico/ico_len.gif" width="26"/>&nbsp;&nbsp;</td>
+<td><strong>Length : </strong>{{ game.video.length }}</td>
+</tr>
+</table>
+</div>
+</div>
+{% endif %}
+{% endblock %}
+{% block sysreq %}{% endblock %}

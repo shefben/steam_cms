@@ -1,0 +1,213 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<title>Steam - {{ game.title }}</title>
+<link href="styles_global.css" rel="stylesheet" type="text/css"/>
+<link href="styles_content.css" rel="stylesheet" type="text/css"/>
+<script src="swfobject.js" type="text/javascript"></script>
+<script language="JavaScript" src="minmax.js"></script>
+<script language="JavaScript" src="javascript.js"></script>
+<script language="JavaScript" src="cookies.js"></script>
+<script language="JavaScript" src="collapse.js"></script>
+<script language="JavaScript" src="height_fixer.js"></script>
+<script language="JavaScript">
+<!--
+function screenshot_popup( url, width, height )
+{
+	if ( screen.width >= 1280 && screen.height >= 1024 )
+		popup( url+'&size=1024', 1024, 803, 0, 0 );
+	else
+		popup( url+'&size=800', 800, 635, 0, 0 );
+}
+-->
+</script>
+</head>
+<body>
+{# ---- values every late-2006 product page derives from the archive record ---- #}
+{% set today = "now"|date("Y-m-d") %}
+{% set coming = (game.release_state is defined and game.release_state and game.release_state != 'released') or (game.release_date and game.release_date > today) %}
+{% set own = game.own_package %}
+{% set norm = {'™':'', '®':'', ' ':'', ':':'', '-':''} %}
+{% set own_is_self = own and (own.title == '' or own.title|lower|replace(norm) == game.title|lower|replace(norm) or (own.items|length == 1 and own.items[0].appid == game.appid)) %}
+{% set own_is_free = own ? (own.price_value is not null and own.price_value == 0) : (game.price_value is not null and game.price_value == 0) %}
+{% set pkgs = (own_is_self or own_is_free) ? game.other_packages : game.packages %}
+{% set era_features = ['single-player', 'multi-player', 'valve anti-cheat enabled', 'hdr available', 'includes source sdk', 'game demo', 'half-life mod', 'mods (require hl1)', 'mods (require hl2)', 'captions available', 'commentary available'] %}
+{% set features = game.features|filter(f => f.name|lower in era_features) %}
+{% set trailers = game.trailers %}
+{% set media_trailers = trailers|slice(1) %}
+<div style="display: none;">
+<img alt="" src="img/btn_install_over.jpg"/>
+<img alt="" src="img/btn_media_over.jpg"/>
+<img alt="" src="img/btn_purchase_over.jpg"/>
+<img alt="" src="img/btn_purchase_pkg_over.jpg"/>
+<img alt="" src="img/btn_right_wd_over.jpg"/>
+<img alt="" src="img/btn_preLoad_ovr.jpg"/>
+</div>
+<!-- header bar -->
+{{ header(true) }}
+<!-- end header bar -->
+<center>
+<div class="contentBG_2">
+<div class="headerBG_2">
+<!-- Left Menu -->
+<div class="leftMenu_2">{{ store_sidebar() }}</div>
+<!-- End Left Menu -->
+<!-- Left Collumn Content -->
+<div class="leftCol_2">
+{% block brand_area %}
+{% if game.header_url %}<div class="detail_brandArea"><img src="{{ game.header_url }}"/></div>{% endif %}
+{% if screenshots %}
+<div class="detail_screenArea"><table cellpadding="0" cellspacing="2" width="100%"><tr>{% for shot in screenshots|slice(0, 5) %}<td align="center" width="20%"><img border="0" onclick="screenshot_popup('{{ BASE }}/storefront/images.php?appid={{ game.appid }}&amp;id={{ shot.id }}', 800, 635, 0, 0);" src="{{ shot.thumb }}" style="cursor: pointer;"/></td>{% endfor %}</tr></table></div>
+{% endif %}
+{% endblock %}
+<!-- browse thumbnails -->
+{% block purchase_area %}{% endblock %}
+<!-- Reviews -->
+{% block about %}
+{% if game.description or game.legal %}
+<div><h1>About the Game</h1>
+<p>{{ game.description|raw }}{% if game.legal %}<br/><span style="color: #909090;">{{ game.legal|raw }}</span>{% endif %}</p></div>
+{% endif %}
+{% endblock %}
+<br clear="all"/>
+</div>
+<!-- End Left Collumn Content -->
+<!-- Right Collumn Content -->
+<div class="rightCol_2">
+<!-- rColHeader -->
+{% block rcol_header %}
+{% if game.metascore %}
+<div class="rightCol_2_top_mc" onclick="window.open( '{{ game.metascore_url }}', '_blank' );" style="cursor: pointer; display: block;">{{ game.metascore }}</div>
+{% elseif coming %}
+<div class="rightCol_2_top_soon" style="display: block;"><span style="text-transform: uppercase;">Coming soon</span>{% if game.release_date %}<br/><span class="rightCol_2_top_date">{{ game.release_date|date('F j, Y') }}</span>{% endif %}</div>
+{% endif %}
+{% if game.metascore and game.metascore_url %}
+<div><a class="rightLink" href="{{ game.metascore_url }}" style="display: block;" target="_blank"><img border="0" height="11" src="img/ico/ico_arrow_grey.gif" width="28"/>&nbsp;&nbsp;Read Critic Reviews</a></div>
+{% endif %}
+{% endblock %}
+<!-- mcnote -->
+{% if game.show_preload %}
+<div>
+<center><div class="btn_preLoad" onclick="location.href='steam://preload/{{ game.appid }}';" onmouseout="this.style.background='url(img/btn_preLoad.jpg)'" onmouseover="this.style.background='url(img/btn_preLoad_ovr.jpg)'" style="background-image:url(img/btn_preLoad.jpg); cursor:pointer;"><a href="steam://preload/{{ game.appid }}" style="font-weight: bold;">PRE-LOAD NOW</a></div></center>
+<div><p>Pre-load now, purchase when ready, play as soon as the game is available.</p></div>
+</div>
+{% endif %}
+<br clear="all"/>
+<div class="rightCol_2_Hr"></div>
+{% block video_highlight %}
+{% if trailers and game.show_trailer %}
+{% set hl = trailers|first %}
+<div class="usr_edit_right_header" id="flash_movie" onclick="toggle_section( 'flash_movie' );" style="cursor: pointer;">
+<div id="flash_movie_label" style="float:left; "> Video Highlight </div>
+<div class="usr_edit_right_control"><img border="0" height="14" id="flash_movie_header" width="14"/></div>
+</div>
+<div id="flash_movie_content">
+<div class="rightCol_2_Hr"></div>
+<div class="rightCol_2_vid" id="videoContainer">
+<p>If you wish to watch the trailer for this game, you will need to <a href="http://www.adobe.com/go/getflashplayer" target="_blank">Download</a>&nbsp;&nbsp;the Flash plugin.</p>
+</div>
+<script type="text/javascript">
+var so = new SWFObject("vid_ctn.swf?fileID=gfx/apps/{{ hl.appid }}/&title=Click to watch the low-res trailer ", "movie", "230", "160", "8", "#000000");
+so.write("videoContainer");
+</script>
+<a class="rightLink_vid" href="index.php?area=game&amp;AppId={{ hl.appid }}&amp;"><img align="absmiddle" border="0" height="17" src="img/ico/ico_film.gif" width="28"/>&nbsp;&nbsp;{{ hl.title }}{% if hl.release_date %} <span class="rightLink_newDate">({{ hl.release_date|date('M j, Y') }})</span>{% endif %}</a>
+<div class="rightCol_2_Hr_vid"></div>
+<br class="not_in_ie"/>
+</div>
+<script>
+check_section( 'flash_movie', 'open' );
+</script>
+{% endif %}
+{% endblock %}
+{% block media_links %}
+<div class="usr_edit_right_header" id="MediaAndLinks" onclick="toggle_section( 'media_links' );" style="cursor: pointer;">
+<div style="float:left; "> Media + Links </div>
+<div class="usr_edit_right_control"><img border="0" height="14" id="media_links_header" width="14"/></div>
+</div>
+<div id="media_links_content">
+{% if media_trailers %}<div>{% for t in media_trailers %}<a class="rightLink" href="index.php?area=game&amp;AppId={{ t.appid }}&amp;"><img align="absmiddle" border="0" height="17" src="img/ico/ico_film.gif" width="28"/>&nbsp;&nbsp;{{ t.title }}{% if t.release_date %} <span class="rightLink_newDate">({{ t.release_date|date('M j, Y') }})</span>{% endif %}</a> {% endfor %}</div>{% endif %}
+{% if game.links.website is defined %}<div><a class="rightLink" href="{{ game.links.website.url }}" target="_blank"><img align="absmiddle" border="0" height="17" src="img/ico/ico_web.gif" width="28"/>&nbsp;&nbsp;visit the website </a></div>{% endif %}
+{% if game.links.forum is defined %}<div><a class="rightLink" href="{{ game.links.forum.url }}" target="_blank"><img align="absmiddle" border="0" height="17" src="img/ico/ico_chat.gif" width="28"/>&nbsp;&nbsp;visit the forums </a></div>{% endif %}
+{% if game.links.manual is defined %}<div><a class="rightLink" href="{{ game.links.manual.url }}" target="_blank"><img align="absmiddle" border="0" height="17" src="img/ico/ico_manual.gif" width="28"/>&nbsp;&nbsp;view the manual </a></div>{% endif %}
+<br clear="all"/>
+</div>
+<script>
+check_section( 'media_links', 'open' );
+</script>
+{% endblock %}
+{% block this_game %}{% endblock %}
+{% block details %}
+<div class="usr_edit_right_header" id="gameDetails" onclick="toggle_section( 'game_details' );" style="cursor: pointer;">
+<div style="float:left; "> {% block details_label %}Game Details{% endblock %} </div>
+<div class="usr_edit_right_control"><img border="0" height="14" id="game_details_header" width="14"/></div>
+</div>
+<div id="game_details_content">
+<p>
+<strong>Title :</strong> {{ game.title }}<br/>
+{% block details_people %}
+{% if game.developers %}<strong>Developer :</strong> {% for d in game.developers %}{% if d.website and 'steampowered.com' not in d.website %}<a href="{{ d.website }}" target="_blank">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}<br/>{% endif %}
+{% if game.publishers %}<strong>Publisher :</strong> {% for p in game.publishers %}{% if p.website and 'steampowered.com' not in p.website %}<a href="{{ p.website }}" target="_blank">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}<br/>{% endif %}
+{% endblock %}
+{% if game.release_date %}<strong>Release Date :</strong> {{ game.release_date|date('F j, Y') }}<br/>{% endif %}
+{% if game.languages_text %}<strong>Languages :</strong> {{ game.languages_text }}<br/>{% endif %}
+</p>
+{% block details_specs %}
+{% if features %}
+<div>{% for f in features %}<div class="rightCol_2_specBox"><img align="absmiddle" height="{{ f.icon in ['ico_singlePlayer', 'ico_multiPlayer'] ? 17 : (f.icon == 'ico_vac' ? 15 : 16) }}" src="img/ico/{{ f.icon }}.gif" width="26"/>&nbsp;&nbsp;<strong>{{ f.name }}</strong></div>
+{% endfor %}</div>
+{% endif %}
+{% if game.rating_image %}<div class="rightCol_2_specBox"><img alt="ESRB Rating: {{ game.rating }}" src="{{ game.rating_image }}"/></div>{% endif %}
+{% endblock %}
+<br clear="all"/>
+</div>
+<script>
+check_section( 'game_details', 'open' );
+</script>
+{% endblock %}
+{% block sysreq %}
+{% set req_min = game.sysreq.minimum.text ?? '' %}
+{% set req_rec = game.sysreq.recommended.text ?? '' %}
+{% if req_min or req_rec %}
+<div><div class="usr_edit_right_header" id="sysReqs" onclick="toggle_section( 'sys_req' );" style="cursor: pointer;">
+<div style="float:left; "> System Requirements </div>
+<div class="usr_edit_right_control"><img border="0" height="14" id="sys_req_header" width="14"/></div>
+</div>
+<div id="sys_req_content">
+{% if req_min %}<p><strong>Minimum:</strong> {{ req_min }}<br/></p>{% endif %}
+{% if req_rec %}<p><strong>Recommended:</strong> {{ req_rec }}<br/></p>{% endif %}
+</div>
+<script>
+check_section( 'sys_req', 'open' );
+</script>
+</div>
+{% endif %}
+{% endblock %}
+<a name="awards"></a>
+</div>
+<!-- End Right Collumn Content -->
+<br clear="left"/>
+</div>
+<br clear="all"/>
+</div>
+<!-- Footer Content -->
+<div class="footer">
+<table background="img/img_footer_bg.jpg" border="0" cellpadding="0" cellspacing="0" width="910px">
+<tr>
+<td background="img/img_footer_l.jpg" height="73" width="12">&nbsp;</td>
+<td align="center" width="110"><a href="http://www.valvesoftware.com"><img alt="link: Valve Software" border="0" height="26" src="img/logo_valve_footer.jpg" width="92"/></a></td>
+<td>
+<div class="legal">
+&copy; {% block footer_year %}2007{% endblock %} Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br/>
+<a href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement.</a>
+</div>
+</td>
+<td background="img/img_footer_r.jpg" height="73" width="14">&nbsp;</td>
+</tr>
+</table>
+</div>
+<!-- End Footer Content -->
+<br/>
+</center>
+</body>
+</html>

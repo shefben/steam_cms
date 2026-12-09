@@ -11,7 +11,7 @@
 declare(strict_types=1);
 
 // Include CMS functions
-require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/db.php';
 
 // Get theme from URL parameter or use default
 $theme = $_GET['theme'] ?? cms_get_setting('theme', '2008');
@@ -58,7 +58,7 @@ foreach ($rows as $i => $row) {
     // Build image path - check if it's absolute or relative
     $imgPath = $row['image_path'];
     if ($imgPath && strpos($imgPath, 'http') !== 0 && strpos($imgPath, '/') !== 0) {
-        $imgPath = '../storefront/images/capsules/' . $imgPath;
+        $imgPath = '../' . cms_resolve_capsule_image($imgPath);
     }
 
     // Format price

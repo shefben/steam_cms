@@ -1,0 +1,56 @@
+{% extends "game_layout.twig" %}
+{% block top_area %}<style type="text/css">
+<!--
+.trailerLink {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	color: #FFFFFF;
+	padding-bottom: 4px;
+	margin: 2px;
+	padding-top: 4px;
+	padding-right: 0px;
+	padding-left: 3px;
+	line-height: 14px;
+	text-align: center;
+	text-decoration: underline;
+}
+A:link.trailerLink {
+	color: #FFFFFF; text-decoration:underline;
+}
+-->
+</style>
+<table border="0" cellpadding="0" cellspacing="0" width="600" bgcolor="#000000">
+<tr valign="middle">
+<td height="220" align="center">{% if game.header_url %}<img src="{{ game.header_url }}" border="0">{% endif %}</td>
+</tr>
+{% if parent_game %}
+<tr>
+<td bgcolor="#800000" onclick=" location.href='index.php?area=game&amp;AppId={{ parent_game.appid }}&amp;' " onmouseout="this.style.background='#800000'" onmouseover="this.style.background='#999999'" style="cursor:pointer" valign="top"><div class="trailerLink"><img align="absmiddle" height="18" src="img/apps/ico_mouse_noBdr.gif" width="18"> Click here for more about this game</div>
+</td>
+</tr>
+{% endif %}
+</table>
+{% endblock %}
+{% block purchase_rows %}
+<tr>
+	<td width="100%" colspan="6"><div class="line_spacer"></div></td>
+</tr>
+<tr>
+	<td width="100%" colspan="6"><span class="purchase_header"></span></td>
+</tr>
+<tr>
+	<td width="100%" valign="top">
+		<span class="package_title">{{ game.title }}</span><br>
+	</td>
+	<td nowrap valign="middle" colspan="5">
+		<table cellpadding="0" cellspacing="0" width="110">
+		<tr>
+			<td height="20" width="5" background="img/tab_left_red.gif" nowrap></td>
+			<td width="100%" bgcolor="#800000" nowrap align="center"><a href="steam://run/{{ game.appid }}" class="purchase_button">Add to my media</a></td>
+			<td height="20" width="5" background="img/tab_right_red.gif" nowrap></td>
+		</tr>
+		</table>
+	</td>
+</tr>
+{% endblock %}
+{% block bottom_area %}{% endblock %}

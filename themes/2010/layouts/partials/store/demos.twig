@@ -1,0 +1,37 @@
+{# 2010 Demos strip: small capsules three a page. #}
+<div class="block">
+<div class="block_header">
+<div class="right"><a href="index.php?area=free&amp;tab=demos">See All</a></div>
+<div>Demos</div>
+</div>
+<div class="block_content nopad">
+<div class="small_cap_pager onerow">
+<div class="small_cap_scroll" id="sm_cap_demos_scroll">
+{% for page in items|batch(3) %}
+<div class="small_cap_page onerow">
+{% for d in page %}
+<a class="small_cap" href="{{ d.url }}" id="demos_cap_{{ d.appid }}">
+<img border="0" class="small_cap_img" height="69" src="{{ d.image ?: d.img_small }}" width="184">
+<h4>{{ d.name }}</h4>
+</img></a>
+{% endfor %}
+<div style="clear: both;"></div>
+</div>
+{% endfor %}
+</div>
+</div>
+</div>
+<div class="block_footer">
+<div class="right small_cap_scroll_btn" id="sm_cap_demos_scroll_next"{{ items|length <= 3 ? ' style="display: none;"' }}>
+<a href="javascript:ScrollStaticSmallCaps( 'sm_cap_demos_scroll', 1, 3, {{ items|length }} )">
+Next 3 <img src="./images/v5/ico_navArrow_right.gif"/>
+</a>
+</div>
+<div class="left small_cap_scroll_btn" id="sm_cap_demos_scroll_prev" style="display: none;">
+<a href="javascript:ScrollStaticSmallCaps( 'sm_cap_demos_scroll', -1, 3, {{ items|length }} )">
+<img src="./images/v5/ico_navArrow_left.gif"/> Prev 3				</a>
+</div>
+<div>
+<span id="sm_cap_demos_scroll_page_start">1</span> - <span id="sm_cap_demos_scroll_page_end">{{ min(3, items|length) }}</span> of {{ items|length }}			</div>
+</div>
+</div>

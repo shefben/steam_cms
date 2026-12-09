@@ -1,0 +1,4 @@
+{# 2009 right-column Steam News headlines. #}
+{% for n in items %}
+<li><a href="index.php?area=news&amp;id={{ n.id }}">{{ n.title|raw }}</a></li>
+{% endfor %}

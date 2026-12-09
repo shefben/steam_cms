@@ -1,0 +1,56 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+{#
+  2009 (v4) page frame for ordinary pages and custom pages, from
+  archived_steampowered/2009/subscriber_agreement.html: v4 header bar, cart
+  row, one wide centre column (col_about / #container) and the footer.
+  The page itself is `content`.
+#}
+<html>
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<title>{{ page_title is defined and page_title ? page_title ~ ' - ' }}Steam</title>
+<link href="styles_global.css" rel="stylesheet" type="text/css"/>
+<link href="styles_subscriberagreement.css" rel="stylesheet" type="text/css"/>
+<link href="header.css" rel="stylesheet" type="text/css"/>
+<script src="prototype.js" type="text/javascript"></script>
+<script src="main.js" type="text/javascript"></script>
+<script src="header.js" type="text/javascript"></script>
+<link href="rss.xml" rel="alternate" title="Steam RSS News Feed" type="application/rss+xml"/>
+{% block head %}{% endblock %}
+</head>
+<body>
+<!-- Main Background -->
+<div id="all">
+<!-- Header -->
+{{ header() }}
+<div id="cart_status_row">
+<center>
+<div id="cart_status_center">
+<div id="cart_status_data">
+{{ cart_status() }}
+</div>
+</div>
+</center>
+</div>
+<!-- End Header -->
+<center>
+<div id="col_parent">
+<!-- Center Column -->
+<div id="col_about">
+<div class="content" id="container">
+{% block page_content %}
+{{ content|default('')|raw }}
+{% endblock %}
+</div>
+</div>
+<!-- End Center Column -->
+<br clear="all">
+</div>
+</center>
+<!-- Footer -->
+{{ footer() }}
+<!-- End Footer -->
+</div>
+<!-- End Main Background -->
+</body>
+</html>

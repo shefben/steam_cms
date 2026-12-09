@@ -1,5 +1,8 @@
 RewriteEngine on
+# Missing update-history / banner pages: index.php shows the period
+# "page is missing" notice. The target is relative to this folder so it works
+# wherever the CMS is mounted (/ or /2004_cms/).
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_URI} !\.[^/]+$
-RewriteRule ^(.*)$ /platform/index.php?path=$1 [NC,L,QSA,BCTLS]
+RewriteRule ^(.*)$ index.php?path=$1 [NC,L,QSA,BCTLS]

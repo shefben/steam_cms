@@ -1,0 +1,234 @@
+{#
+  2004 in-client store (storefront.steampowered.com, archived_steampowered/2004/storefront).
+
+  The 2004 store had no product page of its own: an app's "page" was
+  games.php?gId=<appid> - the INDIVIDUAL GAMES tab with a < BACK tab, the game's
+  own capsule ("Here's how you can purchase X on Steam:") followed by a capsule
+  for every package that contains it. Third-party mods lived on 3rdparty.php as
+  capsule3 boxes with a CLICK to VISIT WEBSITE button. Requirements, developer,
+  release dates and scores were never printed on these pages.
+#}
+{% set store = BASE ~ '/storefront/' %}
+{% set is_mod = game.kind == 'mod' %}
+{% set site_url = game.website_url ?: (game.links.website.url ?? '') %}
+{% set desc = game.description ?: game.short_description %}
+{# 2004 art: gi1_/gi2_/gn_<n>.gif use the store's own game ids for the pre-Source titles #}
+{% set art_ids = {'220': '220', '240': '240', '280': '280', '300': '300', '70': '5', '10': '7', '80': '8', '100': '10', '30': '9', '20': '11', '40': '12', '50': '13', '60': '14', '92': '17'} %}
+{% set name_art = ['5', '7', '8', '9', '10', '11', '220', '240', '280', '300'] %}
+{% set mod_art = {'90002': '1', '90004': '2', '90005': '4', '90010': '5', '90016': '6', '90003': '7', '90008': '8', '90009': '9', '90015': '10', '90007': '11', '90020': '12', '90021': '13', '90014': '15', '90017': '16', '90022': '18'} %}
+{% set art = art_ids[game.appid ~ ''] ?? null %}
+{% set tart = mod_art[game.appid ~ ''] ?? null %}
+{% set shot = (screenshots|default([]))|first %}
+{% set is_free = not (game.price_value > 0) and (game.packages|filter(p => p.price_value > 0)|length) == 0 %}
+<html>
+
+<head>
+	<title>Browse Games</title>
+	<link rel="stylesheet" type="text/css" href="storefront.css">
+	<script language=JavaScript>
+	<!--
+
+	//Disable right mouse click Script
+	//By Maximus (maximus@nsimail.com) w/ mods by DynamicDrive
+	//For full source code, visit http://www.dynamicdrive.com
+
+	var message="Function Disabled!";
+
+	///////////////////////////////////
+	function clickIE4(){
+		if (event.button==2){
+			return false;
+		}
+	}
+
+	function clickNS4(e){
+		if (document.layers||document.getElementById&&!document.all){
+			if (e.which==2||e.which==3){
+				return false;
+			}
+		}
+	}
+
+	if (document.layers){
+		document.captureEvents(Event.MOUSEDOWN);
+		document.onmousedown=clickNS4;
+	}
+	else if (document.all&&!document.getElementById){
+		document.onmousedown=clickIE4;
+	}
+
+	document.oncontextmenu=new Function("return false")
+	// -->
+	</script>
+</head>
+
+<body>
+
+<table bgcolor="black" width="100%" cellspacing="0">
+<tr><td>&nbsp;</td></tr>
+<tr>
+	<td width="20" style="border-bottom: 2px Solid #889180;" nowrap>&nbsp;</td>
+	<td
+	onMouseOver="this.style.color='#BDBE52'"
+	onMouseOut="this.style.color='white'"
+	onClick="window.open('{{ store }}{{ is_mod ? '3rdparty.php' : 'games.php' }}?s=&i=&a=&l=english', '_top');"
+	style="cursor: hand;"
+	nowrap class="tab_active_sm"
+>&lt; &nbsp;&nbsp;BACK</td>
+
+	<td width="100%" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+	<td nowrap class="tab_enabled"
+		onMouseOver="this.style.color='#BDBE52'"
+		onMouseOut="this.style.color='white'"
+		onClick="window.open('{{ store }}packs.php?s=&i=&a=&l=english', '_top');"
+		style="cursor: hand;"
+		>GAME PACKAGES</td>
+	<td nowrap width="10" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+{% if is_mod %}
+	<td nowrap class="tab_enabled"
+		onMouseOver="this.style.color='#BDBE52'"
+		onMouseOut="this.style.color='white'"
+		onClick="window.open('{{ store }}games.php?s=&i=&a=&l=english', '_top');"
+		style="cursor: hand;"
+		>INDIVIDUAL GAMES</td>
+	<td nowrap width="10" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+	<td nowrap class="tab_active">THIRD-PARTY GAMES</td>
+{% else %}
+	<td nowrap class="tab_active">INDIVIDUAL GAMES</td>
+	<td nowrap width="10" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+	<td nowrap class="tab_enabled"
+		onMouseOver="this.style.color='#BDBE52'"
+		onMouseOut="this.style.color='white'"
+		onClick="window.open('{{ store }}3rdparty.php?s=&i=&a=&l=english', '_top');"
+		style="cursor: hand;"
+		>THIRD-PARTY GAMES</td>
+{% endif %}
+	<td nowrap width="20" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+</tr>
+</table>
+
+{% if is_mod %}
+<br>
+<!-- begin capsule -->
+<div class="capsule3">
+	<div class="captop3"><div>&nbsp; &nbsp;{{ game.title|upper }}</div></div>
+	<div class="capcontent">
+
+	<table width="96%">
+	<tr>
+		<td valign="bottom" height="100%">{% if tart %}<img src="images/t1_{{ tart }}.gif" width="188">{% elseif game.capsule_url %}<img src="{{ game.capsule_url }}" width="188">{% endif %}</td>
+		<td nowrap>&nbsp;</td>
+		<td width="100%">{{ desc|raw }}</td>
+		<td nowrap>&nbsp;</td>
+		<td>
+
+			<table height="100%" cellspacing="0" cellpadding="0">
+			<tr height="100%">
+				<td><div>{% if tart %}<img src="images/t2_{{ tart }}.gif" width="188">{% elseif shot %}<img src="{{ shot.thumb }}">{% endif %}</div><div></div></td>
+			</tr>
+{% if site_url %}
+			<tr>
+				<td align="right">
+
+				<table cellspacing="0">
+				<tr>
+					<td height="10"><spacer></td>
+				</tr>
+				<tr
+					onMouseOver="this.style.color='#BDBE52'"
+					onMouseOut="this.style.color='white'"
+					onClick="window.open('{{ site_url|e('js') }}', '_blank');"
+					style="cursor: hand;"
+				><td nowrap class="purchase3">CLICK to VISIT WEBSITE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td nowrap class="purchase4">&nbsp;</td>
+				</tr>
+				</table>
+
+				</td>
+			</tr>
+{% endif %}
+			</table>
+
+		</td>
+	</tr>
+	</table>
+
+	</div><!-- end capcontent -->
+	<div class="capbot3"><div></div></div>
+</div>
+<!-- end capsule -->
+{% else %}
+<!-- begin individual game capsule -->
+<div class='capsule2'>
+{% if art and art in name_art %}
+	<div style="text-align:left;"><img src="images/gn_{{ art }}.gif"></div>
+{% else %}
+	<div class="captop2"><div>{{ game.title|upper }}</div></div>
+{% endif %}
+	<div>
+
+	<table width="100%">
+	<tr>
+		<td valign="bottom" height="100%">{% if art %}<img src="images/gi1_{{ art }}.gif">{% elseif game.capsule_url %}<img src="{{ game.capsule_url }}">{% endif %}</td>
+		<td nowrap>&nbsp;</td>
+		<td width="100%">{{ desc|raw }}</td>
+		<td height="100%">
+			<table height="100%" cellspacing="0" cellpadding="0">
+			<tr height="100%">
+				<td><div>{% if art %}{% if art != '17' %}<img src="images/gi2_{{ art }}.gif">{% endif %}{% elseif shot %}<img src="{{ shot.thumb }}">{% endif %}</div><div></div></td>
+			</tr>
+{% if is_free %}
+			<tr>
+				<td>
+
+				<table cellspacing="0" width="100%">
+				<tr>
+					<td height="10"><spacer></td>
+				</tr>
+				<tr
+					onMouseOver="this.style.color='#BDBE52'"
+					onMouseOut="this.style.color='white'"
+					onClick="window.open('steam://run/{{ game.appid }}', '_top');"
+					style="cursor: hand;"
+				>
+					<td nowrap class="purchase" width='194'>DOWNLOAD &amp; INSTALL NOW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+					<td nowrap class="purchase2">&nbsp;</td>
+				</tr>
+				</table>
+
+				</td>
+			</tr>
+{% endif %}
+			</table>
+		</td>
+	</tr>
+{% if game.packages and not is_free %}
+	<tr>
+		<td colspan="4">
+			<br><hr class="gamerule">
+			<h3 style="text-align:left;"><img width="16" height="16" align="absmiddle" src="images/gfx/asterisk.gif">&nbsp;Here's how you can purchase {{ game.title }} on Steam:</h3>
+		</td>
+	</tr>
+{% endif %}
+	</table>
+
+	</div>
+</div>
+<!-- end individual game capsule -->
+{% if not is_free %}
+{% for p in game.packages %}
+{% include '_package_capsule.twig' with {
+    cap_title: p.title ?: game.title,
+    cap_subid: p.subid ?: game.appid,
+    cap_items: p.items ? p.items|map(i => i.name) : [game.title],
+    cap_note: '',
+    cap_price: p.price_display ?: (p.price ? '$' ~ p.price : ''),
+    cap_final: p.price_display ?: (p.price ? '$' ~ p.price : ''),
+    cap_adjustments: [],
+    cap_desc_width: '30%'
+} %}
+{% endfor %}
+{% endif %}
+{% endif %}
+
+</body>
+</html>

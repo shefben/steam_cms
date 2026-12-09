@@ -1,0 +1,450 @@
+{% extends '_shell.twig' %}
+{#
+  Content Server Statistics (?area=content_stats).
+  Three archived layouts, picked by era:
+    2006_v1 - 2007_v2 (stats_era < 20080): steampowered.com/v/index.php?area=content_stats, Nov 2006
+        (archived_steampowered/status_pages/2007_survey_stats/content_stats.html)
+    2008 - 2009 (20080 - 20099): store.steampowered.com/stats/content/, Jul 2009
+        (archived_steampowered/status_pages/2009_contentserver_stats/)
+    2010+ (>= 20100): store v5 stats/content, Jul 2010
+        (archived_steampowered/status_pages/2010_contentserver_stats/)
+  Data: cms/stats/content_stats.php.
+#}
+{% set era09 = stats_era >= 20080 and stats_era < 20100 %}
+{% set era10 = stats_era >= 20100 %}
+{% set accent = era10 ? '#8BB9E0' : '#c98d33' %}
+{% set css = stats_assets ~ '/content' %}
+
+{% block title %}{{ stats_era >= 20080 ? 'Steam: Game and Player Statistics' : 'Steam: Content Server Statistics' }}{% endblock %}
+
+{% block stylesheets %}
+{% if era10 %}
+<link href="styles_storev5.css" rel="stylesheet" type="text/css"/>
+<link href="{{ css }}/styles_stats.css" rel="stylesheet" type="text/css"/>
+{% elseif era09 %}
+<link href="{{ css }}/styles_content_2009.css" rel="stylesheet" type="text/css"/>
+{# the 2008/2009 v4 header bar is styled by the active theme's css/header.css #}
+<link href="header.css" rel="stylesheet" type="text/css"/>
+{% else %}
+<link href="{{ css }}/styles_content.css" rel="stylesheet" type="text/css"/>
+{% endif %}
+<script language="JavaScript" type="text/javascript" src="{{ css }}/pop.js"></script>
+{% endblock %}
+
+{% block style %}
+div.statsTop {
+	width:auto;
+	text-align:center;
+}
+.statsTop table {
+	margin-left:15px;
+	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-size:16px;
+	font-weight:normal;
+	color:#787878;
+}
+.statsTop td {
+	padding-top:2px;
+	padding-bottom:3px;
+	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-size:11px;
+}
+.statsTopHi {
+	color:{{ accent }};
+	font-weight:bold;
+}
+.statsTopSmall {
+	font-size:11px;
+}
+TABLE.statusGraph {
+	cell-spacing:0px;
+	cell-padding:0px;
+	height:4px;
+	margin:4px 0px 0px 0px;
+}
+TD.CurrentLoad {
+	background:{{ era10 ? '#8BB9E0' : '#C98D33' }};
+	height:4px;
+}
+TD.AvailableBytesPerSecond {
+	background:#5B5B5B;
+}
+a#detailLink{
+	color:{{ accent }};
+	font-size:13px;
+}
+.capsule {
+	width:611px;
+	margin-bottom:8px;
+	padding-top:14px;
+}
+.capsule a,.capsule a:visited, .capsule a:hover {
+	color:{{ accent }};
+}
+a.filter_link, a:visited.filter_link {
+	color:#5B5B5B;
+}
+.capsuleRegionName {
+	font-size:14px;
+	font-weight:bold;
+	padding-bottom:4px;
+	padding-top:5px;
+	font-family:Verdana, Arial, Helvetica, sans-serif;
+}
+.capsule_table td {
+	font-size:11px;
+	font-family:Verdana, Arial, Helvetica, sans-serif;
+}
+{% if stats_era >= 20080 %}
+a.filter_link, a.filter_link:visited {
+	color:#5B5B5B;
+}
+.leftCol_4 > P {
+	color:#C5CAB6;
+	font-family:Verdana,Arial,Helvetica,sans-serif;
+	font-size:1.1em;
+	font-weight:normal;
+	line-height:1.4em;
+	margin:10px 20px 15px 25px;
+	padding:0;
+	text-align:left;
+	text-decoration:none;
+}
+
+.statsOverview table td a {
+	font-size: 12px;
+}
+{% endif %}
+{% if era10 %}
+#main { text-align:left; }
+{% endif %}
+{% endblock %}
+
+{% block head %}
+<script language="javascript" type="text/javascript">
+function toggleDetailStats()
+{
+	thediv = document.getElementById("detailStats");
+	if(thediv.style.display == "block")
+	{
+		thediv.style.display = "none";
+	}
+	else
+	{
+		thediv.style.display = "block";
+	}
+}
+{% if stats_era >= 20080 %}
+function addEvent(el, ev, fn, useCapture)
+{
+	if(el.addEventListener)
+	{
+		el.addEventListener(ev, fn, useCapture);
+	}
+	else if(el.attachEvent)
+	{
+		var ret = el.attachEvent("on"+ev, fn);
+		return ret;
+	}
+	else
+	{
+		el["on"+ev] = fn;
+	}
+}
+function checkToggleState()
+{
+	qs = location.search.substring(1, location.search.length);
+	if ( qs.indexOf( 'details=1' ) != -1 )
+	{
+		toggleDetailStats();
+	}
+}
+addEvent(window, "load", checkToggleState, false);
+{% endif %}
+</script>
+{% endblock %}
+
+{# ---- shared pieces ------------------------------------------------------ #}
+{% macro server_row(s, filtered_url, name_w, bar_cell_w, bar_w, grey_idle) %}
+<tr>
+<td width="{{ name_w }}" align="right">{% if s.website %}<a href="{{ s.website }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}{% if s.filtered %} <font color="#5B5B5B">[<a class="filter_link" href="javascript:popUp('{{ filtered_url }}')">filtered</a>]</font>{% endif %}&nbsp;&nbsp;</td>
+<td width="{{ bar_cell_w }}" align="left"><table class="statusGraph" width="{{ bar_w }}" cellspacing="0">
+<tr>
+<td class="{{ grey_idle and s.idle ? 'AvailableBytesPerSecond' : 'CurrentLoad' }}" width="{{ s.load_percent }}%"></td>
+<td class="AvailableBytesPerSecond" width="{{ s.avail_percent }}%"></td>
+</tr></table>
+</td>
+</tr>
+{% endmacro %}
+
+{% block body %}
+{% import _self as cs %}
+{% if era10 %}
+{# ---------------- 2010+ : store v5 layout ---------------- #}
+<div id="main">
+	<div id="main_content">
+		<!-- Main Content -->
+		<h2 class="pageheader">Content Server Stats <span class="statsTopSmall secondary_text">Updated: {{ updated }}</span></h2>
+		<br/>
+		<div class="block">
+			<div class="block_header"><div>Content Server Bandwidth <span id="community_activity_note">(most recent 48 hours)</span></div></div>
+			<div class="block_content block_content_inner" style="background-color: #333333;">
+				<div style="width: 670px; margin: 0px auto;">
+					<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=http://store.steampowered.com/stats/csbandwidth.xml -->
+					{{ stats_graph(graphs.bandwidth, 'flash_ctn', 670, 310) }}
+					<div class="statsTop">
+						<table style="margin-left:24px;" border="0" cellspacing="0" cellpadding="5">
+							<tr>
+								<td align="left">&nbsp;</td>
+								<td align="right">current</td>
+								<td align="right">peak</td>
+								<td>&nbsp;</td>
+							</tr>
+							<tr>
+								<td align="left">Used Bandwidth:</td>
+								<td align="right" width="100"><span class="statsTopHi">{{ used_current|number_format }}</span></td>
+								<td align="right" width="100"><span class="statsTopHi">{{ used_peak|number_format }}</span></td>
+								<td>&nbsp;Mbit</td>
+							</tr>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="leftcol">
+			<p align="center" style="width:auto; text-align:center; display: none;">
+				<a id="detailLink" href="javascript:void(0)" onmouseover="window.status='Show Detailed Statistics';return true" onmouseout="window.status='';return true" onclick="toggleDetailStats()">View individual server statistics</a>
+			</p>
+			<div id="detailStats" class="block" style=" ">
+				<div class="block_header"><div>Detailed Statistics</div></div>
+				<div class="block_content">
+{% for region, list in regions %}
+					<div class="capsule">
+					<table border="0" align="center" class="capsule_table" width="600" cellspacing="0" cellpadding="5">
+					<tr><td colspan="2" align="center"><span class="capsuleRegionName">{{ region }}</span></td></tr>
+{% for s in list %}{{ cs.server_row(s, filtered_url, 210, 390, 375, false) }}{% endfor %}
+					</table></div>
+{% endfor %}
+				</div>
+			</div>
+		</div>
+		<div class="rightcol">
+			<div class="block">
+				<div class="block_header"><div>Steam Hardware Survey</div></div>
+				<div class="block_content block_content_inner">
+					<a class="linkbar" href="{{ stats_url('survey') }}">Steam Hardware Survey</a>
+				</div>
+			</div>
+			<div class="block">
+				<div class="block_header"><div>Steam &amp; Game Stats</div></div>
+				<div class="block_content block_content_inner">
+					<a class="linkbar" href="{{ stats_url('home') }}">Steam &amp; Game Stats</a>
+				</div>
+			</div>
+			<div class="block">
+				<div class="block_header"><div>Gameplay Stats</div></div>
+				<div class="block_content block_content_inner">
+					<a class="linkbar" href="http://www.dayofdefeat.com/stats/">Day of Defeat Gameplay Stats </a>
+{% if stats_url('ep1') %}					<a class="linkbar" href="{{ stats_url('ep1') }}">Half-Life 2: Episode One Gameplay Stats </a>
+{% endif %}{% if stats_url('ep2') %}					<a class="linkbar" href="{{ stats_url('ep2') }}">Half-Life 2: Episode Two Gameplay Stats </a>
+{% endif %}{% if stats_url('tf2') %}					<a class="linkbar" href="{{ stats_url('tf2') }}">Team Fortress 2 Gameplay Stats </a>
+{% endif %}					<a class="linkbar" href="http://steamcommunity.com/stats/L4D/achievements/">Left 4 Dead Gameplay Stats </a>
+					<a class="linkbar" href="http://steamcommunity.com/stats/">Steam Achievement Stats </a>
+				</div>
+			</div>
+		</div>
+		<br clear="all"/>
+	</div>
+</div>
+{% elseif era09 %}
+{# ---------------- 2008 - 2009 : store stats/content/ ---------------- #}
+<div class="contentBG_4">
+<div class="headerBG_4">
+	<!-- Main Content -->
+	<div class="leftCol_4">
+		<br/>
+		<h1>CONTENT SERVER STATS </h1>
+
+		<div class="statsTop">
+			<table border="0" cellspacing="0" cellpadding="0" width="638">
+			<tr>
+				<td colspan="4" align="center"><span class="statsTopSmall">Updated: {{ updated }}</span></td>
+			</tr>
+			</table>
+		</div>
+
+		<p><span class="copyHead">Content Server Bandwidth</span> (most recent 48 hours)</p>
+
+		<table width="680" border="0" cellspacing="0" cellpadding="0">
+		<tr>
+			<td>
+				<!-- graph (steam_graph.php), originally public/swf/graph.swf?dataURL=http://store.steampowered.com/stats/csbandwidth.xml -->
+				{{ stats_graph(graphs.bandwidth, 'stats', 670, 310) }}
+			</td>
+		</tr>
+		</table>
+
+		<div class="statsTop">
+			<table style="margin-left:24px;" border="0" cellspacing="0" cellpadding="5">
+				<tr>
+					<td align="left">&nbsp;</td>
+					<td align="right">current</td>
+					<td align="right">peak</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td align="left">Used Bandwidth:</td>
+					<td align="right" width="100"><span class="statsTopHi">{{ used_current|number_format }}</span></td>
+					<td align="right" width="100"><span class="statsTopHi">{{ used_peak|number_format }}</span></td>
+					<td>&nbsp;Mbit</td>
+				</tr>
+			</table>
+		</div>
+
+		<p><img src="{{ stats_images }}/content/hr_stats.gif" width="636" height="10"/></p>
+
+		<div class="statsOverview">
+			<table width="638" border="0" cellspacing="0" cellpadding="2">
+			<tr>
+				<td width="302"><img src="{{ stats_images }}/content/ico_arrow_blue_old.gif"/>&nbsp;<a href="{{ stats_url('content') }}">Content Server Stats</a></td>
+				<td width="328"><img src="{{ stats_images }}/content/ico_arrow_blue_old.gif"/>&nbsp;<a href="http://www.dayofdefeat.com/stats/">Day of Defeat Gameplay Stats </a></td>
+			</tr>
+			<tr>
+				<td><img src="{{ stats_images }}/content/ico_arrow_blue_old.gif"/>&nbsp;<a href="{{ stats_url('survey') }}">Steam Hardware Survey</a></td>
+				<td>{% if stats_url('ep1') %}<img src="{{ stats_images }}/content/ico_arrow_blue_old.gif"/>&nbsp;<a href="{{ stats_url('ep1') }}">Half-Life 2: Episode One Gameplay Stats </a>{% else %}&nbsp;{% endif %}</td>
+			</tr>
+			<tr>
+				<td>{% if stats_url('ep2') %}<img src="{{ stats_images }}/content/ico_arrow_blue_old.gif"/>&nbsp;<a href="{{ stats_url('ep2') }}">Half-Life 2: Episode Two Gameplay Stats </a>{% else %}&nbsp;{% endif %}</td>
+				<td>{% if stats_url('tf2') %}<img src="{{ stats_images }}/content/ico_arrow_blue_old.gif"/>&nbsp;<a href="{{ stats_url('tf2') }}">Team Fortress 2 Gameplay Stats </a>{% else %}&nbsp;{% endif %}</td>
+			</tr>
+			<tr>
+				<td><img src="{{ stats_images }}/content/ico_arrow_blue_old.gif"/>&nbsp;<a href="http://steamcommunity.com/stats/L4D/achievements/">Left 4 Dead Gameplay Stats </a></td>
+				<td>&nbsp;</td>
+			</tr>
+			</table>
+		</div>
+
+		<p align="center" style="width:auto; text-align:center;">
+			<a id="detailLink" href="javascript:void(0)" onmouseover="window.status='Show Detailed Statistics';return true" onmouseout="window.status='';return true" onclick="toggleDetailStats()">View individual server statistics</a>
+		</p>
+		<div id="detailStats" style="display:none; width:630px; margin-left:40px;">
+{% for region, list in regions %}
+			<div class="capsule">
+			<table border="0" align="center" class="capsule_table" width="630" cellspacing="0" cellpadding="5">
+			<tr><td colspan="2" align="center"><span class="capsuleRegionName">{{ region }}</span></td></tr>
+{% for s in list %}{{ cs.server_row(s, filtered_url, 210, 420, 405, false) }}{% endfor %}
+			</table></div>
+{% endfor %}
+			<p><img src="{{ stats_images }}/content/hr_stats.gif" width="636" height="10"/></p>
+		</div>
+
+		<br/>
+	</div>
+</div>
+<br clear="all"/>
+</div>
+<div class="footerBG_4"><br/><br/><br/></div>
+<br/>
+{% else %}
+{# ---------------- 2006_v1 - 2007_v2 : v/index.php?area=content_stats ---------------- #}
+<div class="contentBG_4">
+<div class="headerBG_4">
+<!-- Main Content -->
+<div class="leftCol_4">
+<p>&nbsp;</p>
+      <h1>CONTENT SERVER STATS</h1>
+      <p><img src="{{ stats_images }}/content/hr_stats_clr.gif" width="636" height="10"/></p>
+
+<div class="statsTop">
+	<table border="0" cellspacing="0" cellpadding="0" width="638">
+	<tr>
+		<td colspan="4" align="center"><span class="statsTopSmall">Updated: {{ updated }}</span></td>
+	</tr>
+	</table>
+</div>
+
+	  <p><span class="copyHead">Content Server Bandwidth </span>(most recent 48 hours)</p>
+
+	  <table width="680" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+          <td>
+		<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=stats/cs_bandwidth.xml -->
+		{{ stats_graph(graphs.bandwidth, 'stats', 670, 310) }}
+			</td>
+          </tr>
+      </table>
+
+<div class="statsTop">
+	<table border="0" cellspacing="0" cellpadding="0" width="612">
+	<tr>
+		<td width="100%" align="left"><table border="0" cellspacing="0" cellpadding="5">
+		<tr>
+			<td align="left">&nbsp;</td>
+			<td align="right" width="85">current</td>
+			<td align="right" width="85">peak</td>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td align="left">Used Bandwidth:</td>
+			<td align="right"><span class="statsTopHi">{{ used_current|number_format }}</span></td>
+			<td align="right"><span class="statsTopHi">{{ used_peak|number_format }}</span></td>
+			<td align="left">&nbsp;&nbsp;&nbsp;Mbit</td>
+		</tr>
+		<tr>
+			<td align="left">Available Bandwidth:</td>
+			<td align="right"><span class="statsTopHi">{{ available_current|number_format }}</span></td>
+			<td align="right"><span class="statsTopHi">{{ available_peak|number_format }}</span></td>
+			<td align="left">&nbsp;&nbsp;&nbsp;Mbit</td>
+		</tr>
+		</table></td>
+	</tr>
+	</table>
+</div>
+
+		<p align="center" style="width:auto; text-align:center;"><a id="detailLink" href="javascript:void(0)" onmouseover="window.status='Show Detailed Statistics';return true" onmouseout="window.status='';return true" onclick="toggleDetailStats()">View individual server statistics</a></p>
+		<div id="detailStats" style="display:none; width:630px; margin-left:40px;">
+{% for region, list in regions %}
+		<div class="capsule" name="{{ region }}">
+<table border="0" align="center" class="capsule_table" width="630" cellspacing="0" cellpadding="5">
+<tr><td colspan="2" align="center"><span class="capsuleRegionName">{{ region }}</span></td></tr>
+{% for s in list %}{{ cs.server_row(s, filtered_url, 210, 420, 405, true) }}{% endfor %}
+</table>
+</div>
+{% endfor %}
+		</div>
+
+	<p><img src="{{ stats_images }}/content/hr_stats.gif" width="636" height="10"/></p>
+
+      <div class="statsOverview">
+    <table width="638" border="0" cellspacing="0" cellpadding="2">
+      <tr>
+        <td width="302"><img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('home') }}">Player and Server Statistics</a></td>
+        <td width="328"><img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="http://www.dayofdefeat.com/stats/">Day of Defeat Gameplay Stats </a></td>
+        </tr>
+      <tr>
+        <td><img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('survey') }}">Steam Hardware Survey</a></td>
+        <td>{% if stats_url('ep1') %}<img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('ep1') }}">Half-Life 2: Episode One Gameplay Stats </a>{% else %}&nbsp;{% endif %}</td>
+        </tr>
+      <tr>
+        <td>{% if stats_url('csmarket') %}<img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('csmarket') }}">Counter-Strike Weapons Market</a>{% else %}&nbsp;{% endif %}</td>
+        <td>&nbsp;</td>
+        </tr>
+      <tr>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        </tr>
+    </table>
+
+      </div>
+
+<br/>
+
+</div>
+
+
+<br clear="left"/>
+</div>
+<br clear="all"/>
+</div>
+{% endif %}
+{% endblock %}

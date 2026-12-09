@@ -1,0 +1,1045 @@
+{
+  "title": "Steam URL inventory organized by user-defined theme date ranges",
+  "source_date_window_utc": [
+    "2002-01-01",
+    "2010-12-31"
+  ],
+  "coverage": "Archive snapshot; store host remains partial; no collection outside source dates",
+  "files": [
+    {
+      "path": "archive_inventory/audit_boundaries.py",
+      "bytes": 14473,
+      "sha256": "fc0658dd7846cf3fcb7eff599d2b8f62f1efa5be49264ff4c0f844322e1745e1"
+    },
+    {
+      "path": "archive_inventory/audit_report.py",
+      "bytes": 20972,
+      "sha256": "4288a7238a2c7d8c0f8b73309fa9d18cf6886773836aa74e29108a80bb2d0dcd"
+    },
+    {
+      "path": "archive_inventory/audit_theme_report.py",
+      "bytes": 24735,
+      "sha256": "cc4a04be0809b49055c6509becdb82abd31211bc60dcedb8779e6268d0462ed9"
+    },
+    {
+      "path": "archive_inventory/audits/beta_host_prefix_comparison.json",
+      "bytes": 552,
+      "sha256": "d4a1ca671e19fe88210e7d18b375680fc9da82fe6f44c62f44f84e29901a5a1f"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000000_attempt_1.metadata.json",
+      "bytes": 1989,
+      "sha256": "186b5a650ed68c0f6625a5818ec485f7a6a23e83a7faaa8392eb0767c534a803"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000000_attempt_1.response.json.gz",
+      "bytes": 287,
+      "sha256": "526b38c2cb2259e9c8acb22625c88c96711b6c94a193c7b3a480d43cfc75b72d"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000001_attempt_1.metadata.json",
+      "bytes": 1886,
+      "sha256": "96c2978369e141ef389dc99b61e1a11c3ff65576ef31e1f00ed2e78be353c54a"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000001_attempt_1.response.json.gz",
+      "bytes": 248,
+      "sha256": "819ed2c4924bf6e4120a212dbc72c5fe23556676911902953cf578b2c095f9c7"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000002_attempt_1.metadata.json",
+      "bytes": 1944,
+      "sha256": "8ed63312ddb07a5ec2d7428c0262b4f7d2e08812402d38b4523419ef0e01f5cc"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000002_attempt_1.response.json.gz",
+      "bytes": 276,
+      "sha256": "aafa3593cb4b593d007cdd026443cce7c443fac5b02fe224066bfefbc27cd31d"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000003_attempt_1.metadata.json",
+      "bytes": 1839,
+      "sha256": "1b070cb75e36ccc2b0fd0b084af2a9546557eeee0aae1f7d0e73809648476d74"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000003_attempt_1.response.json.gz",
+      "bytes": 242,
+      "sha256": "b01bc7967343058bb3a55b251f5137ee243e8acfea0ea94a0411e34047e3732b"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000004_attempt_1.metadata.json",
+      "bytes": 1836,
+      "sha256": "3ceb641e094e837589f8c66b01b66724a39a71491d90aea2ef6c4afc63fbf470"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000004_attempt_1.response.json.gz",
+      "bytes": 232,
+      "sha256": "2e72753895cde12bf774054747eeb819d86cd921ca348d7802377b6a69fca7c0"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000005_attempt_1.metadata.json",
+      "bytes": 1828,
+      "sha256": "2662cc03ab8c2f1537b9a493eacf11e67552ec7413e836178d0073ff9e79be89"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000005_attempt_1.response.json.gz",
+      "bytes": 229,
+      "sha256": "4a7b8fbbd91911e8942b436dfb43318062c6163b93525877a93510d1d742e10a"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000006_attempt_1.metadata.json",
+      "bytes": 2038,
+      "sha256": "bcdf3c36871936b32674a5a502ea6bec89f1ed9e3030cf6ba98566a827cd31e6"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000006_attempt_1.response.json.gz",
+      "bytes": 305,
+      "sha256": "5f2336a39702e650d1fab416fb9d94dc2bea98f83190ec933c2fbeb5a2fb4042"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000007_attempt_1.metadata.json",
+      "bytes": 1982,
+      "sha256": "e54507ca94868763be2cdec0d8aa549aa37374f7790af4c2959edaf4a6f40220"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000007_attempt_1.response.json.gz",
+      "bytes": 288,
+      "sha256": "14636b09749ec910b0bbd3f7ac6302d445f6f0d4f08913fd0718f09177f324e4"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000008_attempt_1.metadata.json",
+      "bytes": 1948,
+      "sha256": "ab484aee3776a492c4e6a671aa275b5bc43341012999d988c29f6a11020e14c5"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000008_attempt_1.response.json.gz",
+      "bytes": 278,
+      "sha256": "97c7613d269929b3dc8ffe559139a7bb19bbcf7d6e088e9cb13633f49939172d"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000009_attempt_1.metadata.json",
+      "bytes": 1954,
+      "sha256": "e9bc941a2e69f40acd1c83c67200ebae86789f456d93ce5c739d17fe585ddc33"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000009_attempt_1.response.json.gz",
+      "bytes": 283,
+      "sha256": "7bb215b4e908053afeab1c1b32813c872faa4032a67b1101b1a8e21e1e4c74dd"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000010_attempt_1.metadata.json",
+      "bytes": 1956,
+      "sha256": "7120b9f69107d4ae800ce197b326ab7dc963c98b30a4033ae7f312c028dd488d"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000010_attempt_1.response.json.gz",
+      "bytes": 283,
+      "sha256": "7dc340846ce35a0dd988326c1121e62273abf2852c144d0bbd9d3efac28007f6"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000011_attempt_1.metadata.json",
+      "bytes": 1962,
+      "sha256": "b0b28951ff8b0bd870e11899437c05028efb3a0825b3a6308e2e4448b39bc70f"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000011_attempt_1.response.json.gz",
+      "bytes": 283,
+      "sha256": "a47a01767799be0a8f4c7be483b355c9326b468eaf968f90cbda1a573d93ef49"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000012_attempt_1.metadata.json",
+      "bytes": 1932,
+      "sha256": "20424427a98ceb29bbd89a1d233735a094d251b70999e76b62b2e4f551668e94"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000012_attempt_1.response.json.gz",
+      "bytes": 277,
+      "sha256": "39e152693d19b2746ec9abc4cd8bd89de3698c441eb7238316e6c77e3f5b3a25"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000013_attempt_1.metadata.json",
+      "bytes": 1970,
+      "sha256": "c72cd66178e798bde17744bd43c6648caffb42c1c50d8607079afb15a3ce6d3f"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000013_attempt_1.response.json.gz",
+      "bytes": 288,
+      "sha256": "307669c1f81341a7d27b356c69e0ec91eadd380c6c1837245fdd2b42f02e8077"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000014_attempt_1.metadata.json",
+      "bytes": 1984,
+      "sha256": "c552b27c031d95c55a5320388781421e66ebf4c61de5d7d941b2bb745620be13"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000014_attempt_1.response.json.gz",
+      "bytes": 285,
+      "sha256": "02fde4fb4d9aad66561cabdb6b44b8b461a2d691030eee197e2cb93d8a5b79c8"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000015_attempt_1.metadata.json",
+      "bytes": 1980,
+      "sha256": "16b2956e40bb5eaf259a7c56ea59eb88cb1c73a5abb063572052ff02fb0e795b"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000015_attempt_1.response.json.gz",
+      "bytes": 287,
+      "sha256": "521f558f54950791b4b2855658e52fee5de7767889cd4b49e36c9b5eaac41956"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000016_attempt_1.metadata.json",
+      "bytes": 1931,
+      "sha256": "2d6b57b99e7918df719f25a0eee1c221ada768fdfad35182b0c6a36d7eee9212"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000016_attempt_1.response.json.gz",
+      "bytes": 272,
+      "sha256": "2f1e0bc72f26a4a562f45dc86a33f41f1632e25dbf72f734f607c25348c0ea02"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000017_attempt_1.metadata.json",
+      "bytes": 1948,
+      "sha256": "566fa1ddc3e8cffd0bcadb406758a609e1760567934891aca18e33572abb4260"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000017_attempt_1.response.json.gz",
+      "bytes": 275,
+      "sha256": "a746967fb6ec196a559b9f1de779b8bbeb26ea523b92430d811a231df1b31a65"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000018_attempt_1.metadata.json",
+      "bytes": 1956,
+      "sha256": "af03b7092f8f8870c8549cf4abea57cca64943f7f1577409dc87e59a96c870f6"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000018_attempt_1.response.json.gz",
+      "bytes": 277,
+      "sha256": "f56c435685602e23d597eda49d8ea57acae9fcf826ee52a40fbe4ef53d184b20"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000019_attempt_1.metadata.json",
+      "bytes": 2012,
+      "sha256": "b8a43e4ec2ecaa92483b67b34710029dac0bc9cc575170c6711cf81a0a6550e7"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000019_attempt_1.response.json.gz",
+      "bytes": 302,
+      "sha256": "38006b0e4e606469949e2042e29c16fad29eeaada78154d2994c6b16d2e7a3df"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000020_attempt_1.metadata.json",
+      "bytes": 1989,
+      "sha256": "bfb60a45d2fa7adbd3ae783cee3e186dbff2c0a515c17659edb5999d563d5472"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000020_attempt_1.response.json.gz",
+      "bytes": 295,
+      "sha256": "e5ab753f9fed9ed3f274a8ab6da8a8c469576ac55644ec6c1f949d731c24c876"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000021_attempt_1.metadata.json",
+      "bytes": 1929,
+      "sha256": "99359225b3f4bc299506a4313382922612e6c2eb7c9b9e6e9196a9012d4c2a45"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000021_attempt_1.response.json.gz",
+      "bytes": 272,
+      "sha256": "e59856c9aa2fd2072bc564641868ce9f2b1b6b57f6e5ffb83e3669ab22dbc4ca"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000022_attempt_1.metadata.json",
+      "bytes": 1904,
+      "sha256": "11c842a923bd738c55f11729a2185ddbb92210b8c66ceabb24eaef086abe05aa"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000022_attempt_1.response.json.gz",
+      "bytes": 259,
+      "sha256": "7baa776176aefcfac63707ec9afc5d8174c81858d0b507f9d01413174360a7b7"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000023_attempt_1.metadata.json",
+      "bytes": 1920,
+      "sha256": "bef217baa08a2ff631d738d01953f4abbf143d34c88a2f77bf481b756066b73a"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000023_attempt_1.response.json.gz",
+      "bytes": 264,
+      "sha256": "bcba6965406d98217990bf39cd51770e1a0198970851bc180b7cc3dd2d26f8b1"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000024_attempt_1.metadata.json",
+      "bytes": 1952,
+      "sha256": "701e0699511d3d683266f11f9497b5d8ff069247eb2795e214670f67780f34a1"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000024_attempt_1.response.json.gz",
+      "bytes": 279,
+      "sha256": "1ccabea2dddb8c33ed7f679eac0a1d043911a1962988f15cb1fc55c31cc9a02e"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000025_attempt_1.metadata.json",
+      "bytes": 1892,
+      "sha256": "23201e2b8c986c975bf19976bfe5ca89748f6181918ff19e2267c1a3f273c9b8"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000025_attempt_1.response.json.gz",
+      "bytes": 258,
+      "sha256": "60f6904ed361cc0b2ccd32a564f4b908108ff924262a6a063b26269f16f37054"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000026_attempt_1.metadata.json",
+      "bytes": 1952,
+      "sha256": "49461041ecb6ec8c9a48f3c5a878d4c9b6cfc3ce230a37334f8aee34beb20de2"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000026_attempt_1.response.json.gz",
+      "bytes": 277,
+      "sha256": "a40737a595b763b0965bffbe246455be32b6a8992fb2c2fbc44689b48eb0bfaa"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000027_attempt_1.metadata.json",
+      "bytes": 1950,
+      "sha256": "0851d52d7b0d1eab6b3e6232888e3a606f0916c1c40cad226b0820df2cf3ceac"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000027_attempt_1.response.json.gz",
+      "bytes": 275,
+      "sha256": "a77bf6d265c908ec3a6b1220d92fb048f6627f6ef98905a4467e14b43465e095"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000028_attempt_1.metadata.json",
+      "bytes": 2045,
+      "sha256": "b3f2bb3025ba15bbcf2893d9cb4b3f65ea9857febe279ebce6b62d3de1ffb697"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000028_attempt_1.response.json.gz",
+      "bytes": 312,
+      "sha256": "c3b8ef557d33bda22ee744f57658365769e33338045939dab38f5c5102515157"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000029_attempt_1.metadata.json",
+      "bytes": 1951,
+      "sha256": "2a0b0acf2f6327058302ebbf6eaf81ff7a20274f7af277b7b2e50670c4a98809"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000029_attempt_1.response.json.gz",
+      "bytes": 279,
+      "sha256": "7749d07fd2be0e8bedf405e31e0857503252ef04ab400fcbe51d0b74ac564fd6"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000030_attempt_1.metadata.json",
+      "bytes": 1976,
+      "sha256": "92a5720df50396bad6bf2ba38be546e6878d0d7c09153dafd5a592d27998ba63"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000030_attempt_1.response.json.gz",
+      "bytes": 286,
+      "sha256": "3cd13f0eadd9329a04924e9cc4d1e2e07590ec4996d0c892aabf2f7a3a84db9a"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000031_attempt_1.metadata.json",
+      "bytes": 1906,
+      "sha256": "43d3aeb832753694638028606c2ce7eb10998cf7f3a2806b037a0351d32978c6"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000031_attempt_1.response.json.gz",
+      "bytes": 256,
+      "sha256": "79b3d0fa48c39bf746924998800474c3b760fb6ed3af01f83db92ec707732444"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000032_attempt_1.metadata.json",
+      "bytes": 1964,
+      "sha256": "a9907cb3c5ab0afa09df887f0e49bd682e8a5109a9bf34813a1d374d4e56e8d0"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000032_attempt_1.response.json.gz",
+      "bytes": 284,
+      "sha256": "1f21e1fe4575c37555a22fe3d31208790210a62a02739638f8af0130da00d8b8"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000033_attempt_1.metadata.json",
+      "bytes": 1982,
+      "sha256": "811a2220b73e9cf401f03c170be44e7b32bc5e3c05536dd06707a12455965685"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000033_attempt_1.response.json.gz",
+      "bytes": 290,
+      "sha256": "04ce11a40bf7ff36c846eded4f4b1d4540eb9e29e18e386c3cf5cf167ae75a7c"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000034_attempt_1.metadata.json",
+      "bytes": 2050,
+      "sha256": "8cba51c1f9a8a099d41a00dab364bb96eaa6a06c4250070d5ec7c3209493da6e"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/steampowered.com/edge_000034_attempt_1.response.json.gz",
+      "bytes": 313,
+      "sha256": "bc1f8c26096a7ca537b1f1171f9f7f6c47e71ddde41c441d61344ac023418f81"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000000_attempt_1.metadata.json",
+      "bytes": 2016,
+      "sha256": "56175f3a1bfab7e5dd1e61d74e376f0b6886e3aa6ce3c0447724ec04fe8a44d1"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000000_attempt_1.response.json.gz",
+      "bytes": 296,
+      "sha256": "65da0c986139ecae1d985945839593e092fc0fdf7315deae178b94410674d765"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000001_attempt_1.metadata.json",
+      "bytes": 2058,
+      "sha256": "588a11a6775d0368c350fe17d91226eb2d511f1c3aadab6acfd4d923ea236916"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000001_attempt_1.response.json.gz",
+      "bytes": 314,
+      "sha256": "38c6c0222a37ac031498273202827d2f949bb4dc7f2f3142c2c463926c18d3da"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000002_attempt_1.metadata.json",
+      "bytes": 1994,
+      "sha256": "f710b4f109d341af2e3aeba50b5a5687dc38340b3929b7f52cd22bd66ddc3137"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000002_attempt_1.response.json.gz",
+      "bytes": 294,
+      "sha256": "6e4b93ff51a177eff1ecf847e9b1e76b3b6745444e294bd3ce053b89f621856f"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000003_attempt_1.metadata.json",
+      "bytes": 2026,
+      "sha256": "5d017687aaa22f14d4296234ff99c05f551f779ed7c8591a56f7c1e7b2c1c0e6"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000003_attempt_1.response.json.gz",
+      "bytes": 303,
+      "sha256": "681bf2d2d45f85ed0a79a8ef5e079a3067b691e13b625a111f09ba07c8beb131"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000004_attempt_1.metadata.json",
+      "bytes": 2054,
+      "sha256": "ca65c476f9a64d961719b1ae6c297a14777dac54d1b5f17d3f321336e376694f"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000004_attempt_1.response.json.gz",
+      "bytes": 307,
+      "sha256": "14a71b9fb873ad61eaeb4d963a9e2d987bee277e7f704e792a27f063f10dda51"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000005_attempt_1.metadata.json",
+      "bytes": 2022,
+      "sha256": "1bc3c9dcfda5ba24a52658c1354c8d57a8054777d71f0e98fa821cb5a631a8f5"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000005_attempt_1.response.json.gz",
+      "bytes": 302,
+      "sha256": "ee563c36e76d8dacbf114efb5aada1b020abe54a2d15a973fb57583af34a022c"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000006_attempt_1.metadata.json",
+      "bytes": 1995,
+      "sha256": "73c13569ab20fe409e6994932abba2ee6d8978a21fda04dca0db667474b8ad40"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/20261202T154956Z_6fc066/storefront.steampowered.com/edge_000006_attempt_1.response.json.gz",
+      "bytes": 290,
+      "sha256": "ab5edd75d7778ce66c86c597bd7ca182d801525567d9ab17689cc4fe5ced87cf"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/boundary_artifact_verification.json",
+      "bytes": 565,
+      "sha256": "26bc91868a828f2d55cf193dfd1319dfc30964ac4a8b270a1d740a58434b1cb4"
+    },
+    {
+      "path": "archive_inventory/audits/boundaries/boundary_audit.json",
+      "bytes": 55096,
+      "sha256": "3b5a5c09922c36db4e40e356892facb048b3721057ae6fce34c3e9f21d8c9d61"
+    },
+    {
+      "path": "archive_inventory/audits/main_update.json",
+      "bytes": 2130,
+      "sha256": "e7e02f4eeb80ab304d9fb3556d28b8bb2d098dc4623820ba7ef7f45efb9a133f"
+    },
+    {
+      "path": "archive_inventory/audits/slice_audits.json",
+      "bytes": 1802,
+      "sha256": "37274463abd3c26f6d8fe0155b22879ad084674356bb1e409409e785aea3fe93"
+    },
+    {
+      "path": "archive_inventory/audits/storefront_assets.json",
+      "bytes": 2450,
+      "sha256": "a3f79bef2f616d8a66b5ca823dd130f938fc714a97ea1f367ac4c41bc0c797a2"
+    },
+    {
+      "path": "archive_inventory/audits/storefront_tail.json",
+      "bytes": 252,
+      "sha256": "467f67980539b7d547b267a6515fdcff9e561625df37125400c19f4828c2ff92"
+    },
+    {
+      "path": "archive_inventory/build_report.py",
+      "bytes": 62330,
+      "sha256": "57f50f32532b11791dd2f3bae1d8065de15bb6098a55998b66e2d9916a7033ae"
+    },
+    {
+      "path": "archive_inventory/build_theme_report.py",
+      "bytes": 32525,
+      "sha256": "301a9aa8596f23de341ba6f006f5d13790fb6bfb7309e9d34c641b653a1957bd"
+    },
+    {
+      "path": "archive_inventory/collect_cdx.py",
+      "bytes": 8054,
+      "sha256": "36f08ff60d70d65b49811088c46a7b5a4ac36908466c475d47fe18582c0a23aa"
+    },
+    {
+      "path": "archive_inventory/merge_store_partitions.py",
+      "bytes": 6775,
+      "sha256": "adf3e9aa9b41cb475bb14d6441d91eece3ab424ead3ebbb053c2920475dfae54"
+    },
+    {
+      "path": "archive_inventory/output/audit_report.json",
+      "bytes": 2034,
+      "sha256": "5935ade8ccd67c15c242a9b599aefacce2c4be438853f4a1c8ca54a5faeb5769"
+    },
+    {
+      "path": "archive_inventory/output/exclusions_and_issues.jsonl.gz",
+      "bytes": 488,
+      "sha256": "c405a5fe4b4149351da78fac7d87a97b78af6b3715f3c06ae978705c27b78ae5"
+    },
+    {
+      "path": "archive_inventory/output/summary.json",
+      "bytes": 108038,
+      "sha256": "3360db4a0a3968494246b6468c5a5a05bcd1da9b500cfabda813dbe27d686fed"
+    },
+    {
+      "path": "archive_inventory/package_theme_inventory.py",
+      "bytes": 9348,
+      "sha256": "38f2d69c43a7b833f1f817ad35d7f434566cbe41f9936e95c006911600596289"
+    },
+    {
+      "path": "archive_inventory/raw/beta.valvesoftware.com/page_000000.json.gz",
+      "bytes": 3588,
+      "sha256": "6e219c35c91563a5addc854482da5c1313532fbfc19832fe1216175ce45bcbc5"
+    },
+    {
+      "path": "archive_inventory/raw/beta.valvesoftware.com/state.json",
+      "bytes": 2342,
+      "sha256": "a92e805f3f08581e4d3ab1dcf12d4d1e623b15e5616d2a5f88e3a9e7c39dae9f"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000000.json.gz",
+      "bytes": 221141,
+      "sha256": "5d9210261a739896113d9a3e40aead4adc93c91a92c42bf925465be3ce38aa71"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000001.json.gz",
+      "bytes": 418507,
+      "sha256": "5b3d60e926e0374abf41db4eccfbcb16e630e4e5b371c04d38bf2fe6097df18d"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000002.json.gz",
+      "bytes": 331143,
+      "sha256": "aa66c294f252c0324b499891607f2e5d43b5c36a57e2b59ddaed41f6f98be1ed"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000003.json.gz",
+      "bytes": 139995,
+      "sha256": "371104185e828003c7e2325db934590ecb1fe0769a2c4acbd3219f4931c1f695"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000004.json.gz",
+      "bytes": 67786,
+      "sha256": "6b13ea7f50439c07052f9b8c08f2dd249d717a3d5d21babcd85ebeb2b350697f"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000005.json.gz",
+      "bytes": 78386,
+      "sha256": "16756d80b9405b0a71e67600113e03191717ac6de30a91055bb84722216c32e5"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000006.json.gz",
+      "bytes": 261197,
+      "sha256": "32dd54d647f8a188b0b581f3e40da88a8417f6eb6037ace797690652770f4856"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000007.json.gz",
+      "bytes": 569206,
+      "sha256": "4b9fcc3b38e6311f7f7b1afd3067c2ff9e057b6dd09e2dd4717aea4364bb463b"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000008.json.gz",
+      "bytes": 714766,
+      "sha256": "bf5f0405421b670f7219af472bdcf0e06b913dd6ffde7a75ff209a2a562c1a4d"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000009.json.gz",
+      "bytes": 673547,
+      "sha256": "6e15a8dc7f4bdf987d6cefcbff77fc04d5cb285eb80605512d7170a00fb879c1"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000010.json.gz",
+      "bytes": 727964,
+      "sha256": "f595d7c1690386925a5b8c8a71e8fbe67b6417944cfd7f9ff393b491b2bfaee6"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000011.json.gz",
+      "bytes": 725187,
+      "sha256": "99a984bb8fd3fd5527e3eb5e5efb1d6a04f143371eda4b8951344708e95fbc70"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000012.json.gz",
+      "bytes": 724003,
+      "sha256": "a1b4a5039228ead0daf384c54058675b19ecb89c1136c2936f21546f5041ab55"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000013.json.gz",
+      "bytes": 704972,
+      "sha256": "530133bff5638897a5e382296cf4c9a5702ae0e1846507c3db5af895cc395d97"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000014.json.gz",
+      "bytes": 745549,
+      "sha256": "943e05742aaeba7229009bb5af566a697a5885ee2bcf42f5e509a2d08713069d"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000015.json.gz",
+      "bytes": 198584,
+      "sha256": "ab92d36e67c7f044a4ffc84bda43a33651b101762e8322f16c68cac119f408fe"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000016.json.gz",
+      "bytes": 180663,
+      "sha256": "3de4e6fa3bc749e2d80fc26361525c7067764bb5f52616208143b268f0124da1"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000017.json.gz",
+      "bytes": 189856,
+      "sha256": "0f2ee3ad7c5f5fc213582b95d99bbc5adf62c5395a0fc4102147e8e99b2eb1af"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000018.json.gz",
+      "bytes": 185269,
+      "sha256": "14f36aa1fd351f0f3a606c88ccb62e96a3ad14852e328ed441b8f77ed5f36ce3"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000019.json.gz",
+      "bytes": 193430,
+      "sha256": "09ef3d2a5c5662bb0065c9b9eaa1e9aebe6a1a835d63d4277063be18ae43d581"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000020.json.gz",
+      "bytes": 183117,
+      "sha256": "bb105a44304c838ff652185203e9412e8c2e7e8e68884fed81b2abfaaa23f211"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000021.json.gz",
+      "bytes": 176171,
+      "sha256": "88264361dc2ac49577081168521a267f5c30f6e1aed95edf3b828df26ac115fc"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000022.json.gz",
+      "bytes": 181921,
+      "sha256": "514bc8064ad5d581b27eb57952474163a9178d9b7f90775eda23b1142ffd3118"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000023.json.gz",
+      "bytes": 172722,
+      "sha256": "677fc93c0ec51561fce179a25317e19cc8434fbdffce0d69888762c9c9e15f4a"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000024.json.gz",
+      "bytes": 174183,
+      "sha256": "9a017917c2c6c611b5ea547612c867a8e9d276eb45cffddd5fc85ec49c8abb34"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000025.json.gz",
+      "bytes": 350379,
+      "sha256": "b092a42c987d691a9a1975c5becd72b52ada3e7c607433332af991c6aa96c967"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000026.json.gz",
+      "bytes": 360320,
+      "sha256": "319577c6f55b9ca6f78310e2b15916680f9d432f0b0b36ae2f1111a26d663e00"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000027.json.gz",
+      "bytes": 379983,
+      "sha256": "b409d5688a4d683cd816d50e4dd2fb336853dea89648f77d303b57bd015d2422"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000028.json.gz",
+      "bytes": 557090,
+      "sha256": "f73a43cd4704bab52904a243f57d6ef02cc0b05557884a19798caa07c84134ba"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000029.json.gz",
+      "bytes": 332832,
+      "sha256": "f6f8a466d6288adba3761e5ebe19d6baddc45e58c8095ca14644112b07f096f1"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000030.json.gz",
+      "bytes": 714517,
+      "sha256": "877666f93882ef17c2b5e9e6f3d15346917149d21141178df0e55dcd6d176a63"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000031.json.gz",
+      "bytes": 686044,
+      "sha256": "ceaa9728e055cb67203d4e48817a986d19aa83a5fe5cf83234dd54860486c12c"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000032.json.gz",
+      "bytes": 754025,
+      "sha256": "38ec6015985ebd4e42933506fc7f93512edf6430f98b4c7194ea726d9487dbea"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000033.json.gz",
+      "bytes": 745901,
+      "sha256": "f779571c2fb64176e1e69b2a83de873241356e0e7458cdb5566e6b587635681f"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000034.json.gz",
+      "bytes": 802960,
+      "sha256": "8636e388f4a8af7bc79fe9f936b1a072fc56400a922a891f2b556da08d53ee49"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/page_000035.json.gz",
+      "bytes": 644228,
+      "sha256": "acbf48aa1276b1a74efa0d429b4406af0afcd2118327174abe403ecddd736ba7"
+    },
+    {
+      "path": "archive_inventory/raw/steampowered.com/state.json",
+      "bytes": 84211,
+      "sha256": "a5072ab91313cf82164301e494f911df4550767dc3d6dfb4236fafe2cc6f3230"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000000.json.gz",
+      "bytes": 32650,
+      "sha256": "e3f3f2a3b1eb5783a93798f99c77d8359b348cd4f1657bf41a458f2e7f9a119b"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000001.json.gz",
+      "bytes": 8992,
+      "sha256": "67e0da8d1c39f1e785a4afcfb7d8abda33018baf5c42c61430a3f25a04ff2371"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000002.json.gz",
+      "bytes": 5367,
+      "sha256": "fe508fd981b37438a52efa8eab11516c3ba38892b46f3355954ee1245c6b620f"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000003.json.gz",
+      "bytes": 9146,
+      "sha256": "84c5d92cfc19921eafcffd61f1a41dc20da951a521446b3340c1f353c6e14c4e"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000004.json.gz",
+      "bytes": 3214,
+      "sha256": "4de6dce139c0ae15986eec896b52fb6f2498ca12bf7c2cc66e5434c4e3b55015"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000005.json.gz",
+      "bytes": 580,
+      "sha256": "e57aa9d89f068f4d4c20fe3d6b1e54a931e02046e540fb0c67300f5f34df292c"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000006.json.gz",
+      "bytes": 15572,
+      "sha256": "3c3ccb005580ecd48fe7f202862ea0120098dd0dfe625242e4998a8c4c063916"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000007.json.gz",
+      "bytes": 561,
+      "sha256": "277defe5334fd77898673eb5ff7095a6b0cecaa99f77d30df36990bcaa9c1fe2"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000008.json.gz",
+      "bytes": 179326,
+      "sha256": "dc1843a3acdabbc34ee70744d0dd8b43a6b74fb26cad26fe934cb1fb49030ddb"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000009.json.gz",
+      "bytes": 187358,
+      "sha256": "6a498ffe9fa0d8c0f929ce98b74c9656ceacae2ea0700553e8daceddcbad7e74"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000010.json.gz",
+      "bytes": 176324,
+      "sha256": "661e7347c22c5b935eace9f0aa80b26ecb1032305c6e752a47d54b532eeca84f"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000011.json.gz",
+      "bytes": 178416,
+      "sha256": "7b6f746d282438edb203afae783899859b615081cbec0eb7f16ab49142b8daf6"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000012.json.gz",
+      "bytes": 68321,
+      "sha256": "3043a8d8a9de1542298c31adab2888a071164b907c05d9e4cb7a2367d6cc556a"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000013.json.gz",
+      "bytes": 6553,
+      "sha256": "b0377ca58f96b564a045c0fa2230cdd96d2bc950fa560951b4e44ba3b46ffd3f"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000014.json.gz",
+      "bytes": 15565,
+      "sha256": "9c4ca680723855ba14c5267df9c43ca470d60bbb2b8c964560619b8e7fd9ff91"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000015.json.gz",
+      "bytes": 4228,
+      "sha256": "39345bb65b778e693e3f13a69540fb75c67cb45eb7b8d58ec3aeb56a2dcc9c9c"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000016.json.gz",
+      "bytes": 139938,
+      "sha256": "8cd325ac87e1ddfdeaa2b5a52857fe1e66537b3544d0b16e1fdbb56636b5364e"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000017.json.gz",
+      "bytes": 147303,
+      "sha256": "43c2ddec25dd6d32f9711230bfd6f3442e3f6dee390a46ce9ed54297a628d900"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000018.json.gz",
+      "bytes": 388336,
+      "sha256": "2d201fda0dc44c7eb8cfd234bbb38905adf6cc19a43e55ac74e42080dde5eb0b"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000019.json.gz",
+      "bytes": 16645,
+      "sha256": "9b9e616be4574c13fe4769d226d43a7acad201abdb170888c0483138faf8e560"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/page_000020.json.gz",
+      "bytes": 687,
+      "sha256": "308416c9a107f482c8ee5561e9ade137656225a6dd29317e5e32eb03fe8e7cab"
+    },
+    {
+      "path": "archive_inventory/raw/store.steampowered.com/state.json",
+      "bytes": 62641,
+      "sha256": "d3e9ae0f38d54c7fd51c4b0b74d56226dc993cc09441f391d0b9dd4eb8f41e6a"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/page_000000.json.gz",
+      "bytes": 128688,
+      "sha256": "0749e54374236d07994d6e31cabb03fe5a80bb60d6762fa7a6c9218b85a1f899"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/page_000001.json.gz",
+      "bytes": 711990,
+      "sha256": "59edcc6b3b9e0e177df3bfb8c7b2faaafd12d650346e9a40c2b42de5473b70a6"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/page_000002.json.gz",
+      "bytes": 713370,
+      "sha256": "141bf6c19cc92a125ed0bb2e11cb640376d2d7b858824aaebe22bc69fc0a19a9"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/page_000003.json.gz",
+      "bytes": 698110,
+      "sha256": "52a81e07b40362935cf93d64295815844b874cd271e4929aa383371defb72e44"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/page_000004.json.gz",
+      "bytes": 702485,
+      "sha256": "d7bf1f0636a8d85012bd2e8f4bd9bef53bbccc6591ac580be7b4fcac7884dea0"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/page_000005.json.gz",
+      "bytes": 721227,
+      "sha256": "8b5198ca541caf98ac5db82f7bff444bc32a0180d07d889fca85bcabbf12c986"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/page_000006.json.gz",
+      "bytes": 737706,
+      "sha256": "b30c1df8724129f3ccfe43d6333608b7b47baff3ccc09c83eae4911b1e2b64be"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/page_000007.json.gz",
+      "bytes": 730199,
+      "sha256": "4a244cf39c38d4a6defaf3ade95624c497c2d159923a7da3642e2eae1d2be440"
+    },
+    {
+      "path": "archive_inventory/raw/storefront.steampowered.com/state.json",
+      "bytes": 19773,
+      "sha256": "c8e5f289e4a1815ac51694e6e1f4af6fe03c106c997c4003fa43d997419447a4"
+    },
+    {
+      "path": "archive_inventory/theme_audit/beta_crosswalk_audit.json",
+      "bytes": 784,
+      "sha256": "b9aee5a172ea64ede1e8f8cfab007007cf718e6905ac3f7c4ec0f5a95866dac5"
+    },
+    {
+      "path": "archive_inventory/theme_audit/independent_expected_counts.json",
+      "bytes": 10416,
+      "sha256": "dfc61bcf3a7abd69ac6c7cf03f54f5121c2b8f872728da6ea68835f93e666d87"
+    },
+    {
+      "path": "archive_inventory/theme_output/README_THEME_PACKAGE.txt",
+      "bytes": 3760,
+      "sha256": "44295c30f21cef0acf3d23bf2b5cd9847a0fd870b10c94ccca57922742219446"
+    },
+    {
+      "path": "archive_inventory/theme_output/Steam_URL_Path_Inventory_By_Theme.txt",
+      "bytes": 20932875,
+      "sha256": "245935c600e57a445e7d385f8089959a8675411faff65006f6fe338c103ac567"
+    },
+    {
+      "path": "archive_inventory/theme_output/beta_capture_themes.json",
+      "bytes": 132497,
+      "sha256": "6b59028a9a5d2ac1e600f2011d4b73473e914ef85f493cbb19d033fb5e98a089"
+    },
+    {
+      "path": "archive_inventory/theme_output/exclusions_and_issues.jsonl.gz",
+      "bytes": 488,
+      "sha256": "c405a5fe4b4149351da78fac7d87a97b78af6b3715f3c06ae978705c27b78ae5"
+    },
+    {
+      "path": "archive_inventory/theme_output/theme_audit.json",
+      "bytes": 10241,
+      "sha256": "5eef7f29f8c92d7f8c1c8c8e4bac6b1f4d6ad5e13d3be45c0ac6cc3f7a9194bd"
+    },
+    {
+      "path": "archive_inventory/theme_output/theme_ranges.json",
+      "bytes": 6600,
+      "sha256": "27ff9e0c2f61efb081dfde659ccdb51c422656edf0cab3371e8233fb1e1949b7"
+    },
+    {
+      "path": "archive_inventory/theme_output/theme_routes.jsonl.gz",
+      "bytes": 1430807,
+      "sha256": "578736e23f8c05086e08ed0ec16b410e81f5ef803bfd592bea93f7165d0860e9"
+    },
+    {
+      "path": "archive_inventory/theme_output/theme_summary.json",
+      "bytes": 61729,
+      "sha256": "3d46f76943654a657176fa763592dffaf454db6129e3d1f6fa3027ef7c87fc1d"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2002_v1.txt",
+      "bytes": 28152,
+      "sha256": "81d576920eefd292a31853413bea00e5d0e8f99e752b864649e087d6ee0b12b1"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2002_v2.txt",
+      "bytes": 88476,
+      "sha256": "7795d9fac54421db85b6e476940df3228a6da633fd273de229f06772af20f612"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2003_v1.txt",
+      "bytes": 86011,
+      "sha256": "7038cf918a27658d6572990fc49923fad0cea416924a5abc4611f68f5a5afab9"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2003_v2.txt",
+      "bytes": 201632,
+      "sha256": "c72d16bf365596e4eda9d4e2a245ee3572a9268c44b70c80d70834a88c962082"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2004.txt",
+      "bytes": 576851,
+      "sha256": "a2d81666601151b1471f519d2b65ba37efe2ccb0add683e76054e11be4ab75eb"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2005_v1.txt",
+      "bytes": 350520,
+      "sha256": "c8678ab37094e7fb75bf479bb4a7fd01fa7b16f38f608f212ef6dd0c306733ad"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2005_v2.txt",
+      "bytes": 410104,
+      "sha256": "e6f877e648e9cc92b1b86de0bff0dcc2ceeea25b7d202e4a6d9b9de3868cead7"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2006_v1.txt",
+      "bytes": 340459,
+      "sha256": "60115088ff5ffabc841e5f8d7284a3b2d738477370726fb1b4c9731d688e910b"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2006_v2.txt",
+      "bytes": 806496,
+      "sha256": "982b465e3676433fa98de63fdd8451f70991824061b2b15c68239e6ec54a3cb8"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2007_v1.txt",
+      "bytes": 2118119,
+      "sha256": "b7212a07cf4a233f27fc950ae9674ddb9c1615980a06dcaafa8a7a6fc7349774"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2007_v2.txt",
+      "bytes": 3151190,
+      "sha256": "d336ec4b50f1da4a1268e71293740aeab734ae1b70aba266d8b2ff0634e247c9"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2008.txt",
+      "bytes": 3743528,
+      "sha256": "83fa45d4cb161eeb9d4806da1e001f3d011f8eec5411686189ecdc44249e0e27"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2009.txt",
+      "bytes": 2574240,
+      "sha256": "ead2277d825f233abbb6669d96b7d009f1b340b30a4a67271b41121746bff6be"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2010.txt",
+      "bytes": 2500611,
+      "sha256": "65e7f2e2d18f2ed897fdff73ca495c9325fabf65b1d406c9821be39e59a07228"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2011.txt",
+      "bytes": 2711107,
+      "sha256": "983e68cf985ffe9cc8a4b62b107118b485eb30e554e979a1b10cf4ece7ad89b1"
+    },
+    {
+      "path": "archive_inventory/theme_output/themes/2012.txt",
+      "bytes": 4580,
+      "sha256": "4a841b2646f30d515548432d05b816689c28fdd2ba81f51a0afbee0c29d3efb6"
+    },
+    {
+      "path": "beta_context/beta_digest_capture_map.csv",
+      "bytes": 4936,
+      "sha256": "d0e37c4f7e96365c76efe37794e6df81312235a7e74c26a7b6116f7f6b49bb85"
+    },
+    {
+      "path": "beta_context/beta_form_evidence.json",
+      "bytes": 395544,
+      "sha256": "6adb64efe6344e6bafc96031af51ef0db8ec9acfd1813879ae37fd3d9ad1e1a8"
+    },
+    {
+      "path": "beta_context/beta_form_observations_by_capture.csv",
+      "bytes": 9737,
+      "sha256": "6a341eb049ac0d955c2b21d6fe79a1ebb8ae4e45f9b0b05bf3272a603f734a22"
+    },
+    {
+      "path": "beta_context/beta_form_parameters.csv",
+      "bytes": 186182,
+      "sha256": "849f690241e61f179cae32f9a4a7a32628e659a3fabf25173e8ed98bbbf452f9"
+    },
+    {
+      "path": "beta_context/beta_html_form_annex.txt",
+      "bytes": 12390,
+      "sha256": "9667ac1a8ed9e8b0ccc2b8b53c50fe5231d83450d4ff5f106824d7d089363369"
+    },
+    {
+      "path": "beta_context/beta_html_url_observations.csv",
+      "bytes": 6697,
+      "sha256": "deb4eb6313f74949578816a5e32a77e2ffcb061c9d47f80872e2362ffec889c8"
+    },
+    {
+      "path": "beta_context/beta_replay_failures.json",
+      "bytes": 1112,
+      "sha256": "e750a033b3c35243d2211fa8a895de082cf8541e1482bd0e8d15ae3488689fe9"
+    },
+    {
+      "path": "beta_context/beta_url_observations_by_capture.csv",
+      "bytes": 12975,
+      "sha256": "8b2f03d302b76db35075a6ae60519b3d406f63b8927837b1f6a0bb1703bffa1a"
+    },
+    {
+      "path": "beta_context/beta_validation_summary.json",
+      "bytes": 995,
+      "sha256": "89301db4d7a79b90e46beadb47b273f28e5d0bf805ec792f2b5f34b8603dafcd"
+    }
+  ]
+}

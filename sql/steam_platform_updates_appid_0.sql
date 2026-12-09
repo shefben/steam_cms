@@ -1318,7 +1318,7 @@ Bug fixes
 <br clear=\"left\"/>
 </div>'),
 (0, '2015-01-19', 'Steam Client Update Released', '<div class=\"post_content\" id=\"content_15512\" style=\"display: none;\">
-<p>Steam Client Update Released<br/><br/>An update has been released for the Steam Client and will be automatically downloaded.<br/><br/><b> General </b><br/> <ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Added Steam Broadcasting. See <a href=\"http://steamcommunity.com/updates/broadcasting\">http://steamcommunity.com/updates/broadcasting</a> for more info.<br/><li>Added in-game FPS counter to Steam Overlay<br/><li>When Steam has internally scheduled a game update to be queued sometime in the future, the UI will now display a note to the user indicating that time <br/><li>Fixed a crash preventing 64-bit Steamworks games from launching on older AMD processors<br/><li>Fixed starting Steam if instance is already running in other local Windows user session<br/><li>Fixed restoring game specific hardware mouse cursors when exiting the in-game overlay<br/><li>Fixed errors in web views not localizing properly<br/><li>Fixed occasional crash when trying to validate your email address<br/><li>Fixed rendering the Steam Overlay in some D3D8 games.<br/><li>Updated Windows Compatibility warnings<br/><li>Improved synchronization and smoothness of video playback<br/><li>Reduced CPU usage when drawing animated images or videos<br/><li>Reduced CPU usage when interacting with the main Steam client window<br/></li></li></li></li></li></li></li></li></li></li></li></li></li></ul> <br/><b>Big Picture</b><br/><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed to ask the user if they\'d like to launch immediately or begin updating the game if an update is available but the game has been played recently<br/><li>When running in 720p mode scale embedded web views so they are readable<br/><li>Fixed EULA display occasionally failing to display<br/><li>Revised navigation on profile menu<br/><li>Fixed crash when entering a screenshot description<br/><li>Fixed displaying screenshots for games added by shortcut<br/></li></li></li></li></li></li></ul><br/><b>In-Home Streaming</b><br/><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed severe frame drop in OpenGL games that occasionally occurred on some hardware<br/><li>Reduced impact on game frame rate in D3D9c games when not using hardware acceleration<br/></li></li></ul><br/><b>Linux</b><br/><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed a rare bug where Steam could delete user files when failing to start<br/></li></ul> <br/><b>SteamOS</b><br/><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed some combo boxes in steam client settings accepting text input when selection must be made from dropdown<br/></li></ul></p>
+<p>Steam Client Update Released<br/><br/>An update has been released for the Steam Client and will be automatically downloaded.<br/><br/><b> General </b><br/> <ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Added Steam Broadcasting. See <a href=\"http://steamcommunity.com/updates/broadcasting\">http://steamcommunity.com/updates/broadcasting</a> for more info.<br/><li>Added in-game FPS counter to Steam Overlay<br/><li>When Steam has internally scheduled a game update to be queued sometime in the future, the UI will now display a note to the user indicating that time <br/><li>Fixed a crash preventing 64-bit Steamworks games from launching on older AMD processors<br/><li>Fixed starting Steam if instance is already running in other local Windows user session<br/><li>Fixed restoring game specific hardware mouse cursors when exiting the in-game overlay<br/><li>Fixed errors in web views not localizing properly<br/><li>Fixed occasional crash when trying to validate your email address<br/><li>Fixed rendering the Steam Overlay in some D3D8 games.<br/><li>Updated Windows Compatibility warnings<br/><li>Improved synchronization and smoothness of video playback<br/><li>Reduced CPU usage when drawing animated images or videos<br/><li>Reduced CPU usage when interacting with the main Steam client window<br/></li></li></li></li></li></li></li></li></li></li></li></li></li></ul> <br/><b>Big Picture</b><br/><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed to ask the user if they\'d like to launch immediately or beg\in updating the game if an update is available but the game has been played recently<br/><li>When running in 720p mode scale embedded web views so they are readable<br/><li>Fixed EULA display occasionally failing to display<br/><li>Revised navigation on profile menu<br/><li>Fixed crash when entering a screenshot description<br/><li>Fixed displaying screenshots for games added by shortcut<br/></li></li></li></li></li></li></ul><br/><b>In-Home Streaming</b><br/><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed severe frame drop in OpenGL games that occasionally occurred on some hardware<br/><li>Reduced impact on game frame rate in D3D9c games when not using hardware acceleration<br/></li></li></ul><br/><b>Linux</b><br/><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed a rare bug where Steam could delete user files when failing to start<br/></li></ul> <br/><b>SteamOS</b><br/><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed some combo boxes in steam client settings accepting text input when selection must be made from dropdown<br/></li></ul></p>
 <br clear=\"left\"/>
 </div>'),
 (0, '2015-01-23', 'Steam Client Update Released', '<div class=\"post_content\" id=\"content_15569\" style=\"display: none;\">
@@ -1427,5 +1427,831 @@ Bug fixes
 </div>'),
 (0, '2016-12-12', 'Steam Client Update Released', '<div class=\"post_content\" id=\"content_26185\" style=\"display: ;\">
 <p>A new Steam client has been released and is being automatically downloaded.<br/><br/><b>UPDATED: This client was re-released with an updated Steam Subscriber Agreement that reflects legal changes between Valve Corporation and its affiliate companies, effective January 1, 2017.</b><br/><br/><b>General</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>We have recently updated our Privacy Policy to comply with the Privacy Shield Framework as agreed to by the US Department of Commerce and the European Commission. The Privacy Policy notes our compliance with Privacy Shield and provides contact information in the event customers have questions regarding our privacy practices.<br/><li>Updated web control to CEF v55.0.2883.  This version requires Windows 7 or macOS 10.9 and above, users on older OS versions will continue running the existing version. <br/><li>Improved the error message shown when trying to run a 64-bit game on a 32-bit OS.<br/><li>Improved download and patching speeds when games are installed to a traditional non-SSD hard drive.<br/><li>Improved error messages when unable to launch a game that requires a third-party key.<br/><li>Added web links to Steam Support pages in Change Password wizard.<br/><li>Fixed crash on launch if you had some malformed music album images.<br/><li>Fixed third-party mods showing up as the incorrect game name in the friends lists.<br/><li>Fixed an issue that could cause non-stop re-downloading of workshop content<br/></li></li></li></li></li></li></li></li></li></ul> <br/><b>SteamVR</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Improved navigation when using the Steam dashboard with the Oculus Touch controller.<br/></li></ul> <br/><b>In-Home Streaming</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Added higher bandwidth options for 4K streaming.<br/><li>Automatically restart Steam if it crashes while streaming a game.<br/><li>Updated to support NvFBC with the latest NVIDIA driver.<br/><li>Implemented support for Steam Controller personalization while streaming.<br/><li>Fixed audio stuttering and dropout when streaming games to a Mac.<br/><li>Fixed game crash in D3D9 games when alt tabbing away from them while streaming.<br/></li></li></li></li></li></li></ul> <br/><b>Overlay</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Added access to the music settings page in the Settings dialog.<br/><li>Fixed multiple Web tabs opening in the Web Browser when clicking certain types of links.<br/><li>Fixed taking of screenshots in Vulkan-based games<br/></li></li></li></ul> <br/><b>Big Picture</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Show game names in the library page when art for the game is slow to load.<br/><li>Fixed crash when launching into Big Picture with an active voice chat.<br/><li>Fixed game art being clipped on the suggested game row of the main page.<br/></li></li></li></ul> <br/><b>Windows</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Added overlay support for the Windows 10 insider build for 64-bit games.<br/><li>Fixed black Store, Community, and web views when Steam is installed underneath an NTFS junction<br/></li></li></ul> <br/><b>macOS</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed a bug that caused the client to freeze when generating internal error reports.<br/><li>Fixed ignored keystrokes for certain keys such as \'0\' under some versions of macOS<br/></li></li></ul><br/><b>Linux</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Fixed issues when installing games onto filesystems, such as ZFS, that report abnormally large sector sizes.<br/></li></ul> <br/><b>Controller</b><ul style=\"padding-bottom: 0px; margin-bottom: 0px;\"><li>Added Steam Configurator support for PS4 Dual Shock Controller. Enable in Big Picture settings Add/Test Controller settings. When enabled, PS4 controllers will have access to the same sort of customization/configuration support as Steam Controllers, including native API support.  PS4 Controllers using this system can map the trackpad, gyro, buttons, etc. to keyboard, mouse, or x-input outputs and can make use of action sets, touch menus, radial menus, and so forth.<br/><li>Added software gyro+accelerometer integration for IMUs without hardware integration. Allows Joystick-Move/D-Pad/Mouse Leaning support for the PS4 gyro input.<br/><li>Added New Mode – Joystick Mouse. This is a joystick based mouse control useful for stick based controllers. <br/><li>Added controller preference setting for haptics. Haptics can now be globally disabled for a controller or default to the configuration preferences. <br/><li>Added support for LED Color setting. Controllers which are capable of setting an LED color can now set this in controller personalization. <br/><li>Added LED Brightness/Color controller action binding. The light on the controller can now be changed via a binding. This is useful to mark changes in state such as different action sets or mode shifts, or on start/release press activators for changing while a button is pressed, for example. Light settings are reset to user preference when changing applications/configurations. <br/><li>Added software calibration for non-Steam controller based IMUs to counter for gyro drift. <br/><li>Modes and bindings which are unavailable to desktop and Big Picture modes will no longer be shown in the configurator.<br/><li>Steam now shows a dialog when trying to edit a config for a controller which has opted out of being configurable. <br/><li>Unified Radial Menu Button Press/Release behavior on digital inputs such as physical face buttons or d-pads. <br/><li>Dismiss quit menu when minimizing or turning off a controller. <br/><li>Controllers now support a default Rumble Preference to be On or Off. Games can override this setting or use the default preference for that controller. Setting is available under each controllers Preferences in Controller Settings in Big Picture. <br/><li>Individual games can opt out of using Steam Configuration support for the PS4 controller under each game’s Controller Settings. If a game has native PS4 support this allows it to continue to be recognized directly. <br/><li>Changed mode shift button activators to be uninterruptible by default. <br/><li>Changed Mouse mode Gyro Enable Button to default to Always On when placed on a PS4 Controller. <br/><li>Changed Joystick Mouse to default to Wide Response.<br/><li>Configuration Browser can now be toggled to show all available controller types rather than the default of the in-use controller type. <br/><li>Configurations can now be marked as “Unique” to a specific controller. This configuration will only be applied to that controller for that user\'s account. By default, all controllers of a specific type will share a configuration unless marked as Unique. <br/><li>Fixed a bug where rumble would send to the incorrect controller and could cause controllers to control the incorrect player.<br/><li>Fixed default settings not applying properly to mode shifted modes, which could cause certain parameters to be incorrect by default on mode-shifts. <br/><li>SteamOS users should  update to the latest version of SteamOS, as described <a href=\"https://steamcommunity.com/groups/steamuniverse#announcements/detail/683814770823055580\">here</a>.<br/><li>Linux users should consider upgrading your udev rules to allow Steam access to /dev/hidraw* , as described <a href=\"http://steamcommunity.com/app/353370/discussions/0/490123197956024380/\">here</a>.<br/></li></li></li></li></li></li></li></li></li></li></li></li></li></li></li></li></li></li></li></li></li></li></ul></p>
+<br clear=\"left\"/>
+</div>');
+
+-- Entries recovered from tools/platform_news (Feb-Aug 2010)
+INSERT INTO `platform_update_history` (`appid`, `date`, `title`, `content`) VALUES
+(0, '2010-02-04', 'Steam client update released', '<div class=\"post_content\" id=\"content_3415\" style=\"display: none;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Added DirectX 11 and DirectX 10.1 support from the in-game overlay
+       <br/>
+<li>
+        Fixed error 83 when launching certain games
+        <br/>
+<li>
+         Fixed a crash in listen servers for games based on the Counter Strike: Source engine
+         <br/>
+<li>
+          Fixed case where the in-game overlay could crash if you got a download complete notification and the app icon wasn\'t cached
+          <br/>
+<li>
+           Fixed Steam aborting on some malformed paths instead of just failing to read the file in question
+           <br/>
+<li>
+            Fixed in-game overlay input for games using raw input sometimes losing input registration
+            <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-02-19', 'Steam client update released', '<div class=\"post_content\" id=\"content_3486\" style=\"display: none;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed registering GFW titles after preload decryption
+       <br/>
+<li>
+        Fixed not getting servers in the serverbrowser on a client Steam install if you immediately launched a game rather than using the Steam server browser
+        <br/>
+<li>
+         Various Steamworks fixes
+         <br/>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-02-23', 'Steam client update released', '<div class=\"post_content\" id=\"content_3498\" style=\"display: ;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed offline mode not working
+       <br/>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-03-02', 'Steam client update released', '<div class=\"post_content\" id=\"content_3537\" style=\"display: ;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed not always decrypting a game on launch
+       <br/>
+<li>
+        Really fixed offline mode not always working
+        <br/>
+<li>
+         Fixed cases where a game would stop downloading for no reason
+         <br/>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-04-15', 'Steam client update released', '<div class=\"post_content\" id=\"content_3708\" style=\"display: none;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed issue preventing Madballs from properly running
+       <br/>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-04-29', 'Steam client update released', '<div class=\"post_content\" id=\"content_3768\" style=\"display: ;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed high CPU usage on some machines caused by WebKit windows running their frame loop at a fast rate even when not visible
+       <br/>
+<li>
+        Fixed high CPU usage on moving a Steam window where more redrawing was occurring than was needed
+        <br/>
+<li>
+         Added the ability to enable or disable DirectWrite based font-rendering in the settings dialog
+         <br/>
+<li>
+          Fixed store page not being shown correctly on trying to accept an invite to a game you don\'t own
+          <br/>
+<li>
+           Fixed some highlight styles in friends chats when selecting text
+           <br/>
+<li>
+            Fixed some unneeded .mdmp file creation when launching mods
+            <br/>
+<li>
+             Added back 16x16 icon support for mods, and now supporting new 32x32 icon. Mod authors should add a 32x32 icon with the same name as the 16x16 but with _big added to the end of the filename.
+             <br/>
+<li>
+              Fixed potential memory corruption crash for some first time users installing from a retail install disc
+              <br/>
+<li>
+               Fixed a crash on exit when requests for app icon data were still in-flight
+               <br/>
+<li>
+                Fixed pause/resume button sizing in non-english languages on downloads page
+                <br/>
+<li>
+                 Improved hit testing on frame buttons (minimize, maximize, close)
+                 <br/>
+<li>
+                  Improved hit testing in text entry controls
+                  <br/>
+<li>
+                   Fixed the in-game browser hanging on maps.google.com
+                   <br/>
+<li>
+                    Fixed custom cursors showing as no cursor in the in-game browser (custom cursors are still not supported, but the arrow cursor will now be shown at least)
+                    <br/>
+<li>
+                     Improved error handling in the in-game browser so instead of testshell-error: you\'ll get a more useful error page shown in the browser window
+                     <br/>
+<li>
+                      Additional strings and fixes for non-english languages
+                      <br/>
+<li>
+                       Fix reconnect attempts while Friends/VAC is offline causing stuttering in the client and potentially in Steamworks games
+                       <br/>
+<li>
+                        Fix for a very small memory leak on moving windows
+                        <br/>
+<li>
+                         Fix bold text in the unknown url warning dialog in chats sometimes not appearing
+                         <br/>
+<li>
+                          Throttle attempts to update clouded steam config settings to avoid excess attempts when the Cloud servers restart
+                          <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-05-06', 'Steam client update released', '<div class=\"post_content\" id=\"content_3799\" style=\"display: none;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed updating URL shell handler for steam://
+       <br/>
+<li>
+        Fixed friends windows not fading in/out correctly in the in-game overlay
+        <br/>
+<li>
+         Fixed layout of bottom launch region in in-game overlay sometimes breaking after using the invite to game dialog
+         <br/>
+<li>
+          Fixed store pages not showing after exit for some game demos
+          <br/>
+<li>
+           Fixed a dialog about Cloud sync failures for \"Steam Client\" popping up sometimes, with a \"Play Game\" button
+           <br/>
+<li>
+            Added separator between userâ€™s name and status in compact view for the friends dialog
+            <br/>
+<li>
+             Fixed automatically closing the overlay when the invite to lobby dialog is closed
+             <br/>
+<li>
+              Fixed some chat event text being underlined when the text wasn\'t clickable
+              <br/>
+<li>
+               Improved multi-line text entry
+               <br/>
+<li>
+                Improved updating Steam to retry more servers
+                <br/>
+<li>
+                 Fix friends list updating with pending Clan Invites reading the disk for friendpanel.layout every time
+                 <br/>
+<li>
+                  Hint the OS to page out Steam memory more aggressively on every game launch
+                  <br/>
+<li>
+                   Fixed \"show online friends only\" setting applying to \"invites\" section where everyone is offline
+                   <br/>
+<li>
+                    Decreased frequency of some background update checks to decrease the frequency of clientregistry.blob access
+                    <br/>
+<li>
+                     Made TCP the default for initial connection attempts to Friends/VAC for users on single core machines
+                     <br/>
+<li>
+                      Several small perf optimizations to decrease CPU usage on low end machines
+                      <br/>
+<li>
+                       Fixed some fallback logic to improve service when Steam content servers have trouble
+                       <br/>
+<li>
+                        Fixed getting invalid error message when registering CD-Keys
+                        <br/>
+<li>
+                         Fixed Manual link in game details page to open in external browser (since itâ€™s almost always a pdf)
+                         <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-05-07', 'Steam client update released', '<div class=\"post_content\" id=\"content_3803\" style=\"display: none;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed not being able to run on Windows 2000
+       <br/>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-05-12', 'Steam client update released', '<div class=\"post_content\" id=\"content_3820\" style=\"display: ;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Win32 side support for Steam Play / Steam Cloud integration with upcoming Mac titles
+       <br/>
+<li>
+        Fix a regression causing Steam to fail if installed in a path with non-ascii characters
+        <br/>
+<li>
+         Fix to grant achievements based on stat progress if progress is 100% but the achievement was not previously granted
+         <br/>
+<li>
+          Fix a case where opt-in free games like the Counter-Strike: Source Beta would not appear in the library view until installed.
+          <br/>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-06-07', 'Steam client update released', '<div class=\"post_content\" id=\"content_3913\" style=\"display: none;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed an issue on Windows 2000 requiring the SP4 update rollup 1 package to be installed for Steam to run
+       <br/>
+<li>
+        Fixed in-game overlay generating spurious D3D11 debug runtime warnings about CSSetUnorderedAccessViews when running on downlevel hardware
+        <br/>
+<li>
+         Fix regression causing a crash on exit in the in-game overlay
+         <br/>
+<li>
+          Small startup performance optimization to not initialize settings dialog data until needed
+          <br/>
+<li>
+           Fix the you have been logged in elsewhere dialog to not leave Steam in a broken state on Cancel
+           <br/>
+<li>
+            Support for a forthcoming news URL format change
+            <br/>
+<li>
+             Fixed Retail not prompting for a CD key when creating a new account
+             <br/>
+<li>
+              Fixed VGUI crashing when the number of panels was very large (ie, for users with huge friends/clan membership lists)
+              <br/>
+<li>
+               Decreased number of VGUI panels active at once for friends list
+               <br/>
+<li>
+                Decreased the time it takes Steam to launch some games
+                <br/>
+<li>
+                 Fixed memory leak when resizing in-game overlay web browser
+                 <br/>
+<li>
+                  Fixed potential failure or client hang when failing talking to content server directory servers
+                  <br/>
+<li>
+                   Fixed overlapping text for pending group invites in the friends list invites section
+                   <br/>
+<li>
+                    Fixed error message âYou don\'t currently have any games ready to backup..â when restoring a previous game backup
+                    <br/>
+<li>
+                     Fixed Cloud changing last modified times on clouded files.
+                     <br/>
+<li>
+                      Fixed the Cloud sync transfer rate display in list view
+                      <br/>
+<li>
+                       Steamworks - Fixed case where building an installer could randomly fail due to an error in the Microsoft crypto library
+                       <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-06-16', 'Steam client update released', '<div class=\"post_content\" id=\"content_3958\" style=\"display: ;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Reduces bandwidth used for stats and achievements on OSX
+       <br/>
+<li>
+        Improves reliability when multiple achievements are unlocked simultaneously
+        <br/>
+<li>
+         Fix for possible Steam lockup when launching a game
+         <br/>
+<li>
+          Added \'view game store page\' option on the context menu for friends who are in a game
+          <br/>
+<li>
+           Fixed steamclient.dll importing a function not available on Win2k
+           <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-07-01', 'Steam client update released', '<div class=\"post_content\" id=\"content_4012\" style=\"display: ;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Added UI to disable Steam Cloud per-game and per-account.
+       <br/>
+<li>
+        Added an icon in list view for uninstalled games that support cloud.
+        <br/>
+<li>
+         Steam Cloud will now download files for installed games on logon.
+         <br/>
+<li>
+          Fixed Steam Cloud sync failures that occurred because of deleted files.
+          <br/>
+<li>
+           Improve text hit testing in chat windows.
+           <br/>
+<li>
+            Make player names in chat windows clickable, taking you to that user\'s profile.
+            <br/>
+<li>
+             Fixed tabs in the settings dialog sometimes not drawing correctly.
+             <br/>
+<li>
+              Fixed a regression that prevented steam from automatically validating and repairing damaged game caches on launch.
+              <br/>
+<li>
+               Shortened the delay between launching steam and being offered offline mode in the case of no network connectivity.
+               <br/>
+<li>
+                Fixes the label under the dropdown on the game properties updates page for non-cloud games.
+                <br/>
+<li>
+                 Shows the \"cloud disabled\" icon in list view for games with cloud disabled that are not installed.
+                 <br/>
+<li>
+                  Fixes players paying mods showing up as \"in-game\" rather than \"in-mod\" in the friends window.
+                  <br/>
+<li>
+                   Fixes the login button in the login dialog becoming enabled when the dialog is dragged after the button is pressed.
+                   <br/>
+<li>
+                    Improves whitespace detection in chats.
+                    <br/>
+<li>
+                     Fixes a confusing error message when attempting to back up to a directory that doesn\'t exist (it would tell you the disk doesn\'t have enough space).
+                     <br/>
+<li>
+                      Fixes weirdness with radio buttons when pressing the \'back\' key on the backup wizard.
+                      <br/>
+<li>
+                       Fixes game manuals not opening in an external browser.
+                       <br/>
+<li>
+                        [OSX] Makes player names in chat windows clickable
+                        <br/>
+<li>
+                         [OSX] Fixed a class of bugs that could cause steam to hang while shutting down, especially if network settings had changed.
+                         <br/>
+<li>
+                          [OSX] Fixes tooltip flickering.
+                          <br/>
+<li>
+                           [OSX] Cmd+Left/Right now go to beginning/end of line.
+                           <br/>
+<li>
+                            [OSX] Option+Left/Right now go to word boundaries.
+                            <br/>
+<li>
+                             [OSX] Option+Enter now inserts a newline.
+                             <br/>
+<li>
+                              [OSX] Fixes some Windows-specific wording about the notification tray in the preferences/settings window.
+                              <br/>
+<li>
+                               [OSX] Prevents backing up files to the file system root.
+                               <br/>
+<li>
+                                [OSX] Treats the return key the same as the enter key.
+                                <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-07-19', 'Steam client update released', '<div class=\"post_content\" id=\"content_4092\" style=\"display: ;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam Client
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed words immediately followed by a newline not wrapping properly.
+       <br/>
+<li>
+        Fixed the \"Login\" button in the login dialog from being enabled when no text has been entered in either field.
+        <br/>
+<li>
+         Fixed the \"Next\" button in the retrieve account wizard being enabled when no text has been entered.
+         <br/>
+<li>
+          Fixed the \"Next\" button in the activate CD key dialog being enabled when no text has been entered.
+          <br/>
+<li>
+           Improved error messages for certain purchase failures
+           <br/>
+<li>
+            Fixed \"multiple cache instantiation error\" on game launch
+            <br/>
+<li>
+             Fix crashes that could occur while typing over a selection with an IME enabled
+             <br/>
+<li>
+              When receiving the âchat from new userâ introduction dialog, make a click on the other correspondentâs avatar go to their profile
+              <br/>
+<li>
+               Better hit testing and copy-to-clipboard behavior in chat windows
+               <br/>
+<li>
+                Fixed occasional stuttering caused by unlocking achievements.
+                <br/>
+<li>
+                 Extended Steam Hardware Survey to now be the Steam Hardware &amp; Software Survey
+                 <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-08-19', 'Steam client update released', '<div class=\"post_content\" id=\"content_4228\" style=\"display: none;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      New Features
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Updated friends chats to use new tabbed chat interface (see Friends tab in the Settings dialog to turn off opening in new tabs by default)
+       <br/>
+<li>
+        Updated in-game overlay browser to use new tabbed browsing interface (Use Middle click on links to open-in-new-tab)
+        <br/>
+<li>
+         Tabbed Browser/Chat HotKeys: Ctrl-Tab and Ctrl-Shift-Tab to switch tabs. Ctrl-W, Ctrl-F4 or Middle click to close tabs.
+         <br/>
+<li>
+          Updated WebKit code for client/in-game browser (improved stability and performance on OSX, various browser fixes)
+          <br/>
+<li>
+           Windows: 64 bit build of the in-game overlay (useable now with any 64bit non-Steam game you may add)
+           <br/>
+<li>
+            Windows: 64 bit builds of Steamworks DLLs (for upcoming titles)
+            <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+<br/>
+<b>
+      Fixes
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       New non-blocking game uninstall dialog
+       <br/>
+<li>
+        Improved client shutdown times
+        <br/>
+<li>
+         Fix some cases of Steam becoming unresponsive for 5-10 seconds when new game updates are released
+         <br/>
+<li>
+          Fixed unused game tags still showing up
+          <br/>
+<li>
+           Reinstalling from a goldmaster triggers a content verification if the game is already installed
+           <br/>
+<li>
+            Fixed sometimes needing to restart Steam after installing PhysX
+            <br/>
+<li>
+             Changed overlay hot-key detection to not consider ctrl-shift-tab to be the same as shift-tab, thus allowing its use in tabbed chat/browsing in-game
+             <br/>
+<li>
+              Fixed âhiddenâ achievements showing up in the game details page and overlay âso closeâ¦â ui
+              <br/>
+<li>
+               Fixed a crash on shutdown
+               <br/>
+<li>
+                Fixed an issue with input tab ordering in group chats
+                <br/>
+<li>
+                 Increased timeouts on Steam Cloud file uploads
+                 <br/>
+<li>
+                  Fixed Rabobank payment page for iDEAL checkout not showing correctly in the Steam Client
+                  <br/>
+<li>
+                   Fixed a bug parsing certain HTML tags inside News bodies
+                   <br/>
+<li>
+                    Fixed top half of avatar images in chats not being right clickable for context menu
+                    <br/>
+<li>
+                     Fixed a potential crash when failing to parse new stats/achievements data for a game
+                     <br/>
+<li>
+                      Fixed bug/exploit with malformed www. URLs in chats
+                      <br/>
+<li>
+                       Windows: Fixed the âaltâ key sometimes sticking in the in-game overlay after an alt-tab event
+                       <br/>
+<li>
+                        Windows: Improved overlay compatibility with some previously conflicting third party applications
+                        <br/>
+<li>
+                         Windows: Fixes to progress bar on win7 task icon in handling paused downloads as well as finished downloads
+                         <br/>
+<li>
+                          OSX: Fix several memory leaks
+                          <br/>
+<li>
+                           OSX: Fix copy/paste resulting in extra random string data
+                           <br/>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-08-23', 'Steam client update released', '<div class=\"post_content\" id=\"content_4241\" style=\"display: none;\">
+<p>
+     A Steam client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       Fixed a case where the Steam client could hang on startup for some users with unusual environment variables
+       <br/>
+</li>
+</ul>
+</p>
+<br clear=\"left\"/>
+</div>'),
+(0, '2010-08-25', 'Steam OSX client update released', '<div class=\"post_content\" id=\"content_4249\" style=\"display: none;\">
+<p>
+     A Steam OSX client update is now available. To apply the update, click the File menu inside of Steam and then select \"Check for Steam Client Updates...\".  The specific changes include:
+     <br/>
+<br/>
+<b>
+      Steam
+     </b>
+<br/>
+<ul style=\"padding-bottom: 0px; margin-bottom: 0px;\">
+<li>
+       [OSX] Improved font handling of non-english (unicode) characters
+       <br/>
+<li>
+        [OSX] Restored ability to enter offline mode
+        <br/>
+<li>
+         [OSX] Improved performance of in-game overlay
+         <br/>
+</li>
+</li>
+</li>
+</ul>
+</p>
 <br clear=\"left\"/>
 </div>');

@@ -1,7 +1,7 @@
 RewriteEngine On
 
-# Handle /message/<GID>/ pattern
-# Rewrites: /message/12345/ -> /message/index.php?gid=12345
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
+# /message/<GID>[/][?l=..&cc=..] -> index.php?gid=<GID>
+# Every GID also has a folder (its assets), so don't skip existing
+# directories; mod_dir would otherwise 301 to the slash form and then 403.
+DirectorySlash Off
 RewriteRule ^(\d+)/?$ index.php?gid=$1 [L,QSA]

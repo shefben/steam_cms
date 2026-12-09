@@ -1,0 +1,36 @@
+{#
+  2010 featured small capsules (184x69), six a page, paged by
+  ScrollStaticSmallCaps(); `id` is win or mac (Featured PC / Mac Games tabs).
+#}
+{% set sid = 'sm_cap_' ~ id ~ '_scroll' %}
+<div id="small_cap_{{ id }}"{{ id == 'mac' ? ' style="display: none;"' : ' style=""' }}>
+<div class="block_content nopad">
+<div class="small_cap_pager">
+<div class="small_cap_scroll" id="{{ sid }}">
+{% for page in items|batch(6) %}
+<div class="small_cap_page">
+{% for c in page %}
+<a class="small_cap" href="{{ c.url }}" id="small_cap_{{ id }}_{{ loop.parent.loop.index0 * 6 + loop.index0 }}">
+<img border="0" class="small_cap_img" height="69" src="{{ c.image ?: c.img_small }}" width="184">
+<h4>{{ c.name }}</h4>
+<h5>{% if c.discount_pct %}<span style="color: #626366;"><strike>{{ c.original_price }}</strike></span> {% endif %}{{ c.final_price }}</h5>
+</img></a>
+{% if loop.index == 3 %}<div style="clear: both;"></div>{% endif %}
+{% endfor %}
+<div style="clear: both;"></div>
+</div>
+{% endfor %}
+</div>
+</div>
+</div>
+<div class="block_footer">
+<div class="right small_cap_scroll_btn" id="{{ sid }}_next"{{ items|length <= 6 ? ' style="display: none;"' }}>
+<a href="javascript:ScrollStaticSmallCaps( '{{ sid }}', 1, 6, {{ items|length }} )">Next 6 <img src="./images/v5/ico_navArrow_right.gif"/></a>
+</div>
+<div class="left small_cap_scroll_btn" id="{{ sid }}_prev" style="display: none;">
+<a href="javascript:ScrollStaticSmallCaps( '{{ sid }}', -1, 6, {{ items|length }} )"><img src="./images/v5/ico_navArrow_left.gif"/> Prev 6</a>
+</div>
+<div>
+<span id="{{ sid }}_page_start">1</span> - <span id="{{ sid }}_page_end">{{ min(6, items|length) }}</span> of {{ items|length }}						</div>
+</div>
+</div>

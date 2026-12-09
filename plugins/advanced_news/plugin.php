@@ -70,8 +70,11 @@ cms_register_plugin_table(
                 'comment' => 'Primary key for advanced news articles'
             ],
             'core_news_id' => [
-                'type' => 'INT',
-                'length' => 11,
+                // Must match news.id exactly (BIGINT(20)) or InnoDB rejects the
+                // whole CREATE TABLE with errno 150 "Foreign key constraint is
+                // incorrectly formed".
+                'type' => 'BIGINT',
+                'length' => 20,
                 'null' => false,
                 'comment' => 'Foreign key to core news table'
             ],
@@ -1332,15 +1335,20 @@ cms_add_hook(
  * This ensures that the plugin's database structure is properly set up
  * when the plugin is first loaded or updated.
  */
-$migration_results = cms_execute_plugin_migrations('advanced_news');
-foreach ($migration_results as $result) {
-    if ($result['status'] === 'error') {
-        cms_plugin_debug_log(
-            'advanced_news',
-            'Migration error: ' . $result['message'],
-            'error',
-            $result
-        );
+// PERFORMANCE: schema work only runs where DDL is permitted (installer, CLI,
+// admin plugin screens). Front-end page views must never execute DDL - a single
+// failing CREATE TABLE used to cost 300-1000ms on every request.
+if (cms_plugin_ddl_allowed()) {
+    $migration_results = cms_execute_plugin_migrations('advanced_news');
+    foreach ($migration_results as $result) {
+        if ($result['status'] === 'error') {
+            cms_plugin_debug_log(
+                'advanced_news',
+                'Migration error: ' . $result['message'],
+                'error',
+                $result
+            );
+        }
     }
 }
 
@@ -1349,15 +1357,17 @@ foreach ($migration_results as $result) {
  * This automatically creates any custom tables defined by the plugin
  * using the schema registration system.
  */
-$table_results = cms_create_plugin_tables('advanced_news');
-foreach ($table_results as $result) {
-    if ($result['status'] === 'error') {
-        cms_plugin_debug_log(
-            'advanced_news',
-            'Table creation error: ' . $result['message'],
-            'error',
-            $result
-        );
+if (cms_plugin_ddl_allowed()) {
+    $table_results = cms_create_plugin_tables('advanced_news');
+    foreach ($table_results as $result) {
+        if ($result['status'] === 'error') {
+            cms_plugin_debug_log(
+                'advanced_news',
+                'Table creation error: ' . $result['message'],
+                'error',
+                $result
+            );
+        }
     }
 }
 

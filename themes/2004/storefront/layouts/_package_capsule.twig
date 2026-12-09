@@ -1,0 +1,78 @@
+{#
+  One 2004 package capsule (archived_steampowered/2004/storefront/packs.php and
+  the games.php?gId=N purchase options), with the sub_N.php price box:
+  Package price / adjustments / FINAL PRICE: $x +TAX / PURCHASE THIS PACKAGE.
+
+  Parameters: cap_title, cap_subid, cap_items (list of names), cap_note (HTML),
+  cap_price, cap_final, cap_adjustments ([{label, amount}]), cap_image (url or ''),
+  cap_desc_width ('' on packs.php, '30%' under a game)
+#}
+{% set pack_art = {'7': 'p43', '8': 'p44', '9': 'p52', '10': 'p51', '13': 'p50'} %}
+{% set cap_art = pack_art[cap_subid ~ ''] ?? null %}
+<!-- begin capsule -->
+<div class="capsule">
+	<div class="captop"><div> &nbsp; &nbsp;{{ cap_title|upper }}</div></div>
+	<div class="capcontent">
+
+	<table width="96%">
+	<tr>
+		<td valign="bottom" height="100%" width="177">{% if cap_art %}<img src="images/{{ cap_art }}.gif">{% elseif cap_image|default('') %}<img src="{{ cap_image }}">{% endif %}</td>
+		<td{% if cap_desc_width|default('') %} width="{{ cap_desc_width }}"{% endif %}><span class="maize">{{ cap_title|upper }} INCLUDES:</span><br>
+ <ul>
+{% for item in cap_items %}
+ <li>{{ item }}</li>
+{% endfor %}
+ </ul>
+{% if cap_note|default('') %}
+ <hr>
+ {{ cap_note|raw }}
+{% endif %}
+ </td>
+		<td align="right">
+
+			<table height="100%" cellspacing="0" cellpadding="0">
+			<tr height="100%">
+				<td class="pricing2">&nbsp;</td>
+			</tr>
+			<tr>
+				<td class="pricing"><div>
+					<table cellspacing="0" width=190>
+					<tr>
+						<td nowrap class="arithmetic">Package price</td>
+						<td nowrap align="right" class="arithmetic">{{ cap_price }}</td>
+					</tr>
+{% for adj in cap_adjustments|default([]) %}
+					<tr>
+						<td nowrap class="arithmetic">{{ adj.label }}</td>
+						<td nowrap align="right" class="arithmetic">{{ adj.amount }}</td>
+					</tr>
+{% endfor %}
+					<tr>
+						<td
+							nowrap class="arithmetic"
+							colspan="2"
+							style="border-top: 2px Solid #293021;"
+						>FINAL PRICE:<span class="total"> {{ cap_final }}</span> +TAX</td>
+					</tr>
+					<tr
+						onMouseOver="this.style.color='#BDBE52'"
+						onMouseOut="this.style.color='white'"
+						onClick="window.open('steam://purchase/{{ cap_subid }}', '_top');"
+						style="cursor: hand;"
+					>
+						<td nowrap class="purchase5">PURCHASE THIS PACKAGE</td>
+						<td nowrap class="purchase6">&nbsp;</td>
+					</tr>
+					</table>
+					</div></td>
+			</tr>
+			</table>
+
+		</td>
+	</tr>
+	</table>
+
+	</div><!-- end capcontent -->
+	<div class="capbot"><div></div></div>
+</div>
+<!-- end capsule -->

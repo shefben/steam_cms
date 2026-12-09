@@ -1,0 +1,38 @@
+{#
+  v5 "Got Steam?" modal; the store footer itself is footer()
+  (layouts/partials/footer.twig).
+  era 2010 used the yes/no image buttons; 2011+ the two white text buttons.
+#}
+<div id="gotSteamModal" style="display:none;">
+	<div id="top_band">
+		<div id="modal_close"><a href="javascript:hideModal('gotSteamModal')"><img src="images/x9x9.gif" width="9" height="9" border="0"/></a></div>
+	</div>
+	<div id="got_steam_box">
+		<h1>Got Steam?</h1>
+		<p>You need to have Steam installed to get <strong id="gotSteam_AppName"></strong></p>
+{% if era == 2010 %}
+		<div id="yes_no">
+			<div id="btn_no"><a href="index.php?area=about"><img src="images/btn_no_steam_english.gif" width="219" height="48" border="0"/></a></div>
+			<a id="gotSteam_SteamURL" href=""><img src="images/btn_yes_steam_english.gif" width="219" height="48" border="0"/></a>
+		</div>
+{% else %}
+		<div id="gotsteam_buttons">
+			<a id="gotSteam_SteamURL" href="" class="btn_white leftbtn">
+				<h3>Yes, I have Steam</h3>
+				<h5>OPEN STEAM</h5>
+			</a>
+			<a href="index.php?area=about" class="btn_white">
+				<h3>No, I do not have Steam</h3>
+				<h5>FREE 1.5 MB DOWNLOAD</h5>
+			</a>
+		</div>
+{% endif %}
+		<div id="low_block">
+			<div id="steam_ico"><img src="images/steam_ico.gif" width="40" height="40" border="0"/></div>
+			Steam is the premiere desktop gaming platform. It's free to join and easy to use. <a href="index.php?area=about">Learn more about Steam.</a>
+		</div>
+	</div>
+</div>
+<div id="modalBG" style="display: none;"></div>
+
+{{ footer() }}

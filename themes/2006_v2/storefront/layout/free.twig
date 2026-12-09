@@ -44,7 +44,10 @@
 {% for item in items %}
 {% set row_color = loop.index0 is even ? '#353535' : '' %}
 <tr{% if row_color %} bgcolor="{{ row_color }}"{% endif %} id="row_{{ item.appid }}" onclick="location.href='index.php?area=game&amp;AppId={{ item.appid }}'" onmouseout="HiLiteRow('row_{{ item.appid }}', '{{ row_color }}');" onmouseover="HiLiteRow('row_{{ item.appid }}', '#5a5a5a');">
-<td height="20" width="120"><img alt="" height="45" src="{{ asset_root }}/{{ item.capsule_image|url_encode }}"{% if item.capsule_image == 'blank.gif' %} style="background-color:#292929;"{% endif %} width="120"/></td>
+{# Per-app capsule art lives in the shared root images folder, not in the
+   archived capture, so point at gfx/apps/<appid>/ and let the asset pipeline
+   resolve it there. blank.gif is the shared placeholder. #}
+<td height="20" width="120"><img alt="" height="45" src="{{ item.capsule_path }}"{% if item.capsule_path == 'blank.gif' %} style="background-color:#292929;"{% endif %} width="120"/></td>
 <td><span class="list_gameTitle">{{ item.name }}</span><br/><span class="list_devTitle">{{ item.developer }}</span></td>
 {% if active_tab == 'mods' %}<td align="center" id="iconcol" width="26"><img alt="Requires {% if item.mod_engine == 'hl2' %}Half-Life 2{% else %}Half-Life{% endif %}" height="16" src="{{ mods_asset_root }}/ico_mod_{% if item.mod_engine == 'hl2' %}hl2{% else %}hl{% endif %}.gif" width="26"/></td>{% endif %}
 </tr>
@@ -69,15 +72,20 @@
 {% if latest_mod %}
 <h1> Latest Mod </h1>
 <div class="rightCol_2_Hr"></div>
-<div class="rightCol_2_vid"><a href="index.php?area=game&amp;AppId={{ latest_mod.appid }}"><img alt="{{ latest_mod.name }}" height="86" src="{{ asset_root }}/capsule_sm.jpg" width="231"/></a></div>
+<div class="rightCol_2_vid"><a href="index.php?area=game&amp;AppId={{ latest_mod.appid }}"><img alt="{{ latest_mod.name }}" height="86" src="{{ latest_mod.capsule_path }}" width="231"/></a></div>
 <a class="rightLink_vid" href="index.php?area=game&amp;AppId={{ latest_mod.appid }}"><img align="absmiddle" alt="" border="0" height="17" src="{{ asset_root }}/ico_mouse.gif" width="28"/>&nbsp;{{ latest_mod.name }}</a>
 <div class="rightCol_2_Hr_vid"></div>
 {% endif %}
+{# Only show the heading when there is something to list, like the two
+   sections above. store_apps.release_date is unset for nearly every row, so
+   this list is empty until release dates are filled in. #}
+{% if latest_items %}
 <h1> New Free Stuff </h1>
 {% for item in latest_items %}
 <a class="rightLink" href="index.php?area=game&amp;AppId={{ item.appid }}"><img align="absmiddle" alt="" border="0" height="17" src="{{ BASE }}/archived_steampowered/2006/store/freestuff_{{ item.content_type == 'video' ? 'videos' : (item.content_type == 'demo' ? 'demos' : 'mods') }}_files/{% if item.content_type == 'video' %}ico_film.gif{% else %}ico_mouse.gif{% endif %}" width="28"/>&nbsp;{{ item.name|slice(0, 26) }}{% if item.name|length > 26 %}...{% endif %} <span class="rightLink_newDate">({{ item.published_on|date('M j, Y') }})</span></a>
 {% endfor %}
 <div class="rightCol_2_Hr_vid"></div>
+{% endif %}
 </div>
 <br clear="left"/>
 </div>

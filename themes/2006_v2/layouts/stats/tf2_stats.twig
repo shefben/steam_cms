@@ -1,0 +1,152 @@
+{#
+  Team Fortress 2 gameplay stats (status/tf2/tf2_stats.php), 2007_v2 and later.
+  Archive: archived_steampowered/status_pages/2007_survey_stats/tf2 stats.html (Sep 2008).
+  Data: cms/stats/tf2_stats.php - per-class totals from the players' stats (tf2.classes,
+  for the graph code). The archived PNG charts are stats_graph() horizontal bars of the same size,
+  id = the archived file name; the death maps are the archived images.
+#}
+{% extends '_shell.twig' %}
+
+{% block title %}Team Fortress 2 Stats{% endblock %}
+
+{% block stylesheets %}
+	<link href="{{ stats_assets }}/tf2/styles_content.css" rel="stylesheet" type="text/css">
+{% endblock %}
+
+{% block footer_width %}860{% endblock %}
+
+{% block body %}
+<div class="contentBG">
+	
+	<div class="headerBG">
+	</div>
+
+		<!-- Main Content -->
+		
+		<div style="background-color:#4D5051;	padding: 10px 20px 0px 25px;">
+			<img src="{{ stats_images }}/tf2/ico_arrow_blue_l.gif"> <a href="{{ stats_url('home') }}">Stats Home</a><br>
+			<br>
+			At Valve, we're always striving to make our products better. We've traditionally relied on things like written feedback from players to help decide which improvements to focus on. More recently, Steam has allowed us to collect more information than was previously possible. TF2 includes a reporting mechanism which tells us details about how people are playing the game. We're sharing the data we collect because we think people will find it interesting, and because we expect to spot emergent problems earlier, and ultimately build better products and experiences as a result. <a href="index.php?area=forums" target="_blank">Let us know</a> what you think.
+			<br>
+			<br>
+			<div class="pagetabs" style="height:22px;">
+				<ul>
+					<li id="current"><a href="{{ stats_url('tf2') }}#">Game stats</a>
+					</li>
+					<li><a href="{{ stats_url('tf2_achievements') }}">Achievements</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="leftCol_4">
+
+
+			<p class="copyHead">Data collected {{ gs.collected }}</p>
+			
+
+			<div style="background:url({{ stats_images }}/tf2/hr_stats.gif);height:10px;margin:0px 32px 0px 0px;"></div>
+
+			<p><span class="copyHead"><!-- Total time played per class (%) --></span></p>
+			<!-- graph (steam_graph.php), originally totaltimeplayedbyclass.png -->
+			{{ stats_graph(graphs.totaltimeplayedbyclass, 'totaltimeplayedbyclass', 800, 262) }}
+			<br>
+			
+			<p><span class="copyHead"><!-- Average points earned per class per hour --></span></p>
+			<!-- graph (steam_graph.php), originally avgpointshour.png -->
+			{{ stats_graph(graphs.avgpointshour, 'avgpointshour', 800, 262) }}
+			<br>
+
+			<p><span class="copyHead"><!-- Average kills per class per hour --></span></p>
+			<!-- graph (steam_graph.php), originally avgkillshour.png -->
+			{{ stats_graph(graphs.avgkillshour, 'avgkillshour', 800, 262) }}
+			<br>
+
+			<p><span class="copyHead"><!-- Average assists earned per class per hour --></span></p>
+			<!-- graph (steam_graph.php), originally avgassistshour.png -->
+			{{ stats_graph(graphs.avgassistshour, 'avgassistshour', 800, 262) }}
+			<br>
+			
+			<p><span class="copyHead"><!-- Average captures per class per hour --></span></p>
+			<!-- graph (steam_graph.php), originally avgcaptureshour.png -->
+			{{ stats_graph(graphs.avgcaptureshour, 'avgcaptureshour', 800, 262) }}
+			<br>
+
+			<p><span class="copyHead"><!-- Average lifespan per class in minutes --></span></p>
+			<!-- graph (steam_graph.php), originally avgtimelifeminutes.png -->
+			{{ stats_graph(graphs.avgtimelifeminutes, 'avgtimelifeminutes', 800, 262) }}
+			<br>
+
+			<div style="background:url({{ stats_images }}/tf2/hr_stats.gif);height:10px;margin:0px 32px 0px 0px;"></div>
+
+			<p><span class="copyHead"><!-- Damage dealt per weapon (% of total - valve maps) --></span></p>
+			<!-- graph (steam_graph.php), originally damagedealtofalldamage.png -->
+			{{ stats_graph(graphs.damagedealtofalldamage, 'damagedealtofalldamage', 800, 568) }}
+			<br>
+			
+			<p><span class="copyHead"><!-- Average damage per hit per weapon --></span></p>
+			<!-- graph (steam_graph.php), originally avgdamagehit.png -->
+			{{ stats_graph(graphs.avgdamagehit, 'avgdamagehit', 800, 568) }}
+			<br>
+
+			<p><span class="copyHead"><!-- Average damage distance per weapon --></span></p>
+			<!-- graph (steam_graph.php), originally avgdamagedistancegameinches.png -->
+			{{ stats_graph(graphs.avgdamagedistancegameinches, 'avgdamagedistancegameinches', 800, 568) }}
+			<br>
+			
+			<p><span class="copyHead"><!-- Percent of attacks critical per weapon --></span></p>
+			<!-- graph (steam_graph.php), originally ofattackscritical.png -->
+			{{ stats_graph(graphs.ofattackscritical, 'ofattackscritical', 800, 568) }}
+			<br>
+			
+			<div style="background:url({{ stats_images }}/tf2/hr_stats.gif);height:10px;margin:0px 32px 0px 0px;"></div>
+
+			<p><span class="copyHead"><!-- Total time played per map (server hours) --></span></p>
+			<!-- graph (steam_graph.php), originally totaltimeplayedserverhours.png -->
+			{{ stats_graph(graphs.totaltimeplayedserverhours, 'totaltimeplayedserverhours', 800, 424) }}
+			<br>
+
+			<p><span class="copyHead"><!-- Total rounds played --></span></p>
+			<!-- graph (steam_graph.php), originally totalroundsplayed.png -->
+			{{ stats_graph(graphs.totalroundsplayed, 'totalroundsplayed', 800, 424) }}
+			<br>
+
+			<p><span class="copyHead"><!-- Average time per round per map (minutes) --></span></p>
+			<!-- graph (steam_graph.php), originally avgtimeroundminutes.png -->
+			{{ stats_graph(graphs.avgtimeroundminutes, 'avgtimeroundminutes', 800, 424) }}
+			<br>
+
+			<p><span class="copyHead"><!-- Round win % per team per map --></span></p>
+			<!-- graph (steam_graph.php), originally roundwinpercentagebyteam.png -->
+			{{ stats_graph(graphs.roundwinpercentagebyteam, 'roundwinpercentagebyteam', 800, 424) }}
+			<br>
+
+
+
+			<div style="background:url({{ stats_images }}/tf2/hr_stats.gif);height:10px;margin:0px 32px 0px 0px;"></div>
+
+			<p><a name="Death Maps"></a><span class="copyHead">Death Maps</span> (Colors show where players died most often in each map.)</p>
+		
+		<div style="padding:12px 0px 0px 32px;margin:0px 32px 0px 24px;background-color:#242529;"><br>
+<div style="float:left;margin-right:24px;margin-bottom:12px;"><a href="{{ stats_images }}/tf2/death_maps/cp_dustbowl_deaths.jpg"><img src="{{ stats_images }}/tf2/death_maps/thumb/cp_dustbowl_deaths.jpg" width="100" height="100" loading="lazy"></a><br><span style="color:#787878;"> cp_dustbowl </span></div><div style="float:left;margin-right:24px;margin-bottom:12px;"><a href="{{ stats_images }}/tf2/death_maps/cp_granary_deaths.jpg"><img src="{{ stats_images }}/tf2/death_maps/thumb/cp_granary_deaths.jpg" width="100" height="100" loading="lazy"></a><br><span style="color:#787878;"> cp_granary </span></div><div style="float:left;margin-right:24px;margin-bottom:12px;"><a href="{{ stats_images }}/tf2/death_maps/cp_gravelpit_deaths.jpg"><img src="{{ stats_images }}/tf2/death_maps/thumb/cp_gravelpit_deaths.jpg" width="100" height="100" loading="lazy"></a><br><span style="color:#787878;"> cp_gravelpit </span></div><div style="float:left;margin-right:24px;margin-bottom:12px;"><a href="{{ stats_images }}/tf2/death_maps/cp_well_deaths.jpg"><img src="{{ stats_images }}/tf2/death_maps/thumb/cp_well_deaths.jpg" width="100" height="100" loading="lazy"></a><br><span style="color:#787878;"> cp_well </span></div><div style="float:left;margin-right:24px;margin-bottom:12px;"><a href="{{ stats_images }}/tf2/death_maps/ctf_2fort_deaths.jpg"><img src="{{ stats_images }}/tf2/death_maps/thumb/ctf_2fort_deaths.jpg" width="100" height="100" loading="lazy"></a><br><span style="color:#787878;"> ctf_2fort </span></div><div style="float:left;margin-right:24px;margin-bottom:12px;"><a href="{{ stats_images }}/tf2/death_maps/tc_hydro_deaths.jpg"><img src="{{ stats_images }}/tf2/death_maps/thumb/tc_hydro_deaths.jpg" width="100" height="100" loading="lazy"></a><br><span style="color:#787878;"> tc_hydro </span></div><div style="float:left;margin-right:24px;margin-bottom:12px;"><a href="{{ stats_images }}/tf2/death_maps/cp_badlands_deaths.jpg"><img src="{{ stats_images }}/tf2/death_maps/thumb/cp_badlands_deaths.jpg" width="100" height="100" loading="lazy"></a><br><span style="color:#787878;"> cp_badlands </span></div><div style="float:left;margin-right:24px;margin-bottom:12px;"><a href="{{ stats_images }}/tf2/death_maps/pl_goldrush_deaths.jpg"><img src="{{ stats_images }}/tf2/death_maps/thumb/pl_goldrush_deaths.jpg" width="100" height="100" loading="lazy"></a><br><span style="color:#787878;"> pl_goldrush </span></div><br clear="all">
+<br clear="all">
+<br clear="all">
+			</div>
+	
+
+			<br>
+			<br clear="all">
+
+		</div>
+		<br clear="left">
+
+
+	<br clear="all">
+	<br>&nbsp;
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="text/javascript" src="{{ stats_assets }}/tf2/hideshow.js"></script>
+{% endblock %}

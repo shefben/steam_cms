@@ -1,11 +1,28 @@
 <?php
+/**
+ * Steam client in-app marketing messages (preload / price-change popups).
+ *
+ * Reached through these addresses (see cms/update_htaccess.php), all served
+ * in place so the client keeps the URL it asked for:
+ *   /marketing/<type>/                 -> english (or ?l=<language>)
+ *   /marketing/<type>/message.php?l=X  -> language X
+ *   /marketing/<type>/<language>.html  -> that language
+ *   /Marketing.php?t=<type>&l=<language>
+ *
+ * A translation that doesn't exist falls back to english.
+ */
 require_once __DIR__ . '/cms/db.php';
-$msgtype = preg_replace('/[^a-z0-9_]/i', '', $_GET['t'] ?? '');
-$lang = preg_replace('/[^a-z0-9_]/i', '', $_GET['l'] ?? 'english');
+
+$msgtype = preg_replace('/[^a-z0-9_.]/i', '', $_GET['t'] ?? '');
+$lang = strtolower(preg_replace('/[^a-z0-9_]/i', '', $_GET['l'] ?? $_GET['language'] ?? ''));
+if ($lang === '') {
+    $lang = 'english';
+}
 if ($msgtype === '') {
     header('HTTP/1.0 404 Not Found');
     exit('Not found');
 }
+
 $db = cms_get_db();
 $stmt = $db->prepare('SELECT content FROM marketing WHERE msgtype=? AND language=?');
 $stmt->execute([$msgtype, $lang]);
@@ -18,4 +35,15 @@ if (!$html) {
     header('HTTP/1.0 404 Not Found');
     exit('Not found');
 }
+
+// Stored content links shared images as ./images/... (CMS root images
+// folder). The page can be shown from /marketing/<type>/..., so make those
+// paths absolute from the CMS mount point or they'd resolve under that path.
+$base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/Marketing.php')), '/');
+$html = preg_replace('/^\xEF\xBB\xBF/', '', $html);
+// Valve's originals referenced a file on the author's desktop; drop that prefix.
+$html = preg_replace('#file:///[^"\')]*?/(?=\./images/)#i', '', $html);
+$html = str_replace('./images/', $base . '/images/', $html);
+
+header('Content-Type: text/html; charset=UTF-8');
 echo $html;

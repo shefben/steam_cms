@@ -16,24 +16,7 @@
 <script src="js/cluster.js" type="text/javascript"></script>
 </head>
 <body>
-<div id="global_header">
-	<div class="content">
-		<div class="logo">
-			<span id="logo_holder">
-				<a href="{{ base_url }}">
-					<img height="44" src="images/v5/globalheader_logo.png" width="176"/>
-				</a>
-			</span>
-		</div>
-		{{ global_header_menu_2010() }}
-		<div id="global_actions">
-			<div id="global_action_menu">
-				{{ login_status() }}
-				{{ language_dropdown() }}
-			</div>
-		</div>
-	</div>
-</div>
+{{ header() }}
 
 <div id="store_header">
 	<div class="content">
@@ -156,7 +139,7 @@
 	<div class="popup_body shadow_content" id="global_hover_content"></div>
 </div>
 
-{{ footer_2010() }}
+{{ footer() }}
 
 </body>
 </html>

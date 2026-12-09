@@ -4,7 +4,7 @@
 .contentBG_1 {
 	width: 910px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_contentBG_1.jpg);
+	background-image: url(../images/img_contentBG_1.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	margin-top: 15px;
@@ -13,7 +13,7 @@
 .contentBG_home_internal {
 	width: 910px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_contentBG_1.jpg);
+	background-image: url(../images/img_contentBG_1.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	text-align:left;
@@ -32,7 +32,7 @@
 .contentBG_3 {
 	width: 910px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_contentBG_3.jpg);
+	background-image: url(../images/img_contentBG_3.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	margin-top: 15px;
@@ -41,7 +41,7 @@
 .contentBG_4 {
 	width: 706px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_contentBG_4.jpg);
+	background-image: url(../images/img_contentBG_4.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	margin-top: 15px;
@@ -50,7 +50,7 @@
 .contentBG_5 {
 	width: 910px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_contentBG_3.jpg);
+	background-image: url(../images/img_contentBG_3.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	padding: 0px;
@@ -70,52 +70,59 @@
 /* - */
 .headerBG_1 {
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_headerBG_1.jpg);
+	background-image: url(../images/img_headerBG_1.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
-	height: 120px;
+	height: auto;
+	min-height: 35px;
 }
 .headerBG_2 {
 	background-attachment: scroll;
 	background-image: url(../images/img_headerBG_2.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
-	height: 120px;
+	height: auto;
+	min-height: 35px;
 }
 .headerBG_3 {
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_headerBG_3.jpg);
+	background-image: url(../images/img_headerBG_3.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
-	height: 120px;
+	height: auto;
+	min-height: 35px;
 }
 .headerBG_4 {
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_headerBG_4.jpg);
+	background-image: url(../images/img_headerBG_4.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
-	height: 120px;
+	height: auto;
+	min-height: 35px;
 }
 .headerBG_game_int {
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_headerBG_game_int.jpg);
+	background-image: url(../images/img_headerBG_game_int.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
-	height: 120px;
+	height: auto;
+	min-height: 35px;
 }
 .headerBG_browse_int {
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_headerBG_game_int.jpg);
+	background-image: url(../images/img_headerBG_game_int.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
-	height: 120px;
+	height: auto;
+	min-height: 35px;
 }
 .headerBG_main_int {
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_headerBG_main_int.jpg);
+	background-image: url(../images/img_headerBG_main_int.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
-	height: 120px;
+	height: auto;
+	min-height: 35px;
 }
 /* ======================================================== */
 .leftMenu_2 {
@@ -166,7 +173,7 @@
 }
 .leftCol_2 ul {
 	list-style-position: outside;
-	list-style-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/ico/ico_arrow_yellow.gif);
+	list-style-image: url(../images/ico/ico_arrow_yellow.gif);
 	padding: 0px;
 	margin-left: 15px;
 	margin-top: 0px;
@@ -224,7 +231,7 @@
 }
 .leftCol_6 ul {
 	list-style-position: outside;
-	list-style-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/ico/ico_arrow_blue.gif);
+	list-style-image: url(../images/ico/ico_arrow_blue.gif);
 	padding: 0px;
 	margin-left: 60px;
 	margin-top: 0px;
@@ -251,7 +258,7 @@
 	font-size: 2.3em;
 	margin-left: 10px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/head_getSteam.gif);
+	background-image: url(../images/head_getSteam.gif);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
 }
@@ -304,7 +311,7 @@
 	font-size: 2.3em;
 	margin: 0px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/headers/head_browse.jpg);
+	background-image: url(../images/headers/head_browse.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
 }
@@ -335,7 +342,7 @@
 }
 .leftCol_news ul {
 	list-style-position: outside;
-	list-style-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/ico/ico_arrow_yellow.gif);
+	list-style-image: url(../images/ico/ico_arrow_yellow.gif);
 	padding: 0px;
 	margin-left: 15px;
 	margin-top: 0px;
@@ -379,7 +386,7 @@
 	font-size: 2.3em;
 	margin: 0px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/headers/head_browse.jpg);
+	background-image: url(../images/headers/head_browse.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
 }
@@ -504,7 +511,7 @@
 	padding-top: 34px;
 	height: 41px !important;
 	height: 85px;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/rightCol_2_mc.jpg);
+	background-image: url(../images/rightCol_2_mc.jpg);
 	background-attachment: scroll;
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
@@ -514,7 +521,7 @@
 }
 .rightCol_2_top_soon {
 	height:70px;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/rightCol_2_soon.jpg);
+	background-image: url(../images/rightCol_2_soon.jpg);
 	width: 242px;
 	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
 	font-size: 20px;
@@ -536,7 +543,7 @@
 
 .rightCol_2_top_media {
 	height:75px;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/rightCol_2_media.jpg);
+	background-image: url(../images/rightCol_2_media.jpg);
 	width: 242px;
 	background-attachment: scroll;
 	background-repeat: no-repeat;
@@ -704,18 +711,23 @@ a:hover.rightLink_game {
 	font-size: 9px;
 	display:block;
 	margin: 0px 0px 0px 0px;
-	padding: 6px 0px 1px 0px;
+	padding: 6px 0px 1px 11px;
 	text-transform: none;
-	width: 132px !important;
-	width: 147px;
+	width: 121px !important;
+	width: 143px;
 	color: #6F9FC8;
 	text-decoration:none;
 	background-image: url(../images/btn_right_wd.jpg);
+	/* The 304x24 strip is flat #232323 and was painted from 11px in, so the
+	   left gutter and the tail of the 155px column stayed page-black and the
+	   row read as banded instead of grey. Paint the whole row in the strip's
+	   own colour and indent the text clear of the column edge. */
+	background-color: #232323;
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
 	background-repeat: no-repeat;
-	background-position: 11px;
+	background-position: 0px;
 }
 a:hover.rightLink_find {
 	color: #FFFFFF;
@@ -738,9 +750,14 @@ a:hover.rightLink_find {
 	font-size: 9px;
 	display:block;
 	margin: 0px 0px 0px 0px;
-	padding: 7px 0px 0px 0px;
-	width:295px !important;
-	width:310px;
+		/* Indent the headline clear of the column edge, matching the Find links.
+	   The 295px content width drops by the same 11px so the block keeps its
+	   old 295/310 footprint and the news area still scrolls at 315px. The
+	   paragraph below keeps its own 10px margin, so body copy stays stepped
+	   in from the headline exactly as far as it was. */
+	padding: 7px 0px 0px 11px;
+	width:284px !important;
+	width:299px;
 	text-transform: none;
 	color: #6F9FC8;
 	text-decoration:none;
@@ -808,7 +825,7 @@ a:hover.rightLink_news {
 
 	width: 910px;
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_content_bg_full.jpg);
+	background-image: url(../images/img_content_bg_full.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	margin-top: 15px;
@@ -817,7 +834,7 @@ a:hover.rightLink_news {
 .fullHeaderBG {
 
 	background-attachment: scroll;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/img_content_header_full.jpg);
+	background-image: url(../images/img_content_header_full.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
 	height: 120px;
@@ -848,7 +865,7 @@ a.detail_purchase {
 	text-decoration:none;
 }
 .detail_purchase_pkg {
-	background-image:   url("/web/20060910023356im_/http://www.steampowered.com/v/img/btn_purchase_pkg.jpg");
+	background-image:   url("../images/btn_purchase_pkg.jpg");
 	height: 62px;
 	width: 460px;
 }
@@ -856,7 +873,7 @@ a.detail_purchase_pkg {
 	text-decoration:none;
 }
 .detail_pkg_purchase {
-	background-image:   url("/web/20060910023356im_/http://www.steampowered.com/v/img/btn_pkg_purchase.jpg");
+	background-image:   url("../images/btn_pkg_purchase.jpg");
 	height: 62px;
 	width: 710px;
 }
@@ -921,7 +938,7 @@ a.detail_pkg_purchase {
 	text-decoration:none;
 }
 .detail_pkg_bg {
-	background-image:   url(/web/20060910023356im_/http://www.steampowered.com/v/img/btn_pkg_bg.jpg);
+	background-image:   url(../images/btn_pkg_bg.jpg);
 	width: 450px;
 	padding-top: 2px;
 	padding-right: 5px;
@@ -933,7 +950,7 @@ a.detail_pkg_purchase {
 	background-position: 0px 0px;
 }
 .detail_pkg_sav_bg {
-	background-image:   url(/web/20060910023356im_/http://www.steampowered.com/v/img/btn_pkg_sav_bg.jpg);
+	background-image:   url(../images/btn_pkg_sav_bg.jpg);
 	height: 30px;
 	width: 700px;
 	padding-top: 2px;
@@ -973,7 +990,7 @@ a:hover.detail_pkg_link {
 /* ============================================ */
 /* used for install button on getsteamnow page */
 .detail_install {
-	background-image:   url("/web/20060910023356im_/http://www.steampowered.com/v/img/btn_installNow.jpg");
+	background-image:   url("../images/btn_installNow.jpg");
 	height: 62px;
 	width: 227px;
 	margin-top: 15px;
@@ -1071,13 +1088,13 @@ a:hover.detail_pkg_link {
 	text-transform: uppercase;
 	color: #FFFFFF;
 	text-decoration:none;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/btn_browse.jpg);
+	background-image: url(../images/btn_browse.jpg);
 	line-height: 9px;
 	
 	float: left;
 }
 a:hover.btn_browse {
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/btn_browse_ovr.jpg);
+	background-image: url(../images/btn_browse_ovr.jpg);
 }
 .btn_genre {
 	font-family: Arial, Helvetica, sans-serif;
@@ -1092,13 +1109,13 @@ a:hover.btn_browse {
 	text-transform: uppercase;
 	color: #FFFFFF;
 	text-decoration:none;
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/btn_browse.jpg);
+	background-image: url(../images/btn_browse.jpg);
 	line-height: 9px;
 	
 	float: left;
 }
 a:hover.btn_genre {
-	background-image: url(/web/20060910023356im_/http://www.steampowered.com/v/img/btn_browse_ovr.jpg);
+	background-image: url(../images/btn_browse_ovr.jpg);
 }
 .btn_preLoad, .btn_preLoad a, .btn_preLoad a:hover {
 	width: 141px;
@@ -1132,3 +1149,27 @@ playback timings (ms):
   PetaboxLoader3.resolve: 39.079
   PetaboxLoader3.datanode: 79.95
 */
+
+.leftCol_news_header {
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
+	font-size: 28px;
+	line-height: 28px;
+	font-weight: bold;
+	letter-spacing: 2px;
+	color: #FFFFFF;
+	text-align: left;
+	margin: 10px 0px 7px 25px;
+	padding: 0px;
+}
+
+.leftCol_browse h2 {
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
+	font-size: 18px;
+	font-weight: bold;
+	letter-spacing: 3px;
+	color: #FFFFFF;
+	text-align: left;
+	text-transform: uppercase;
+	margin: 5px 10px 5px 0px;
+	padding-top: 10px;
+}

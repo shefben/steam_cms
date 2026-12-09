@@ -1,0 +1,72 @@
+{#
+  2009 tab section: New releases / Top Sellers / Coming soon / Specials, ten
+  rows a page with the "prev 10 / next 10" pager (PageTab() in main.js pages
+  through server-side lists; here every page is printed and shown in turn).
+  Tab ids follow the archive: 1, 2, 4, 5.
+#}
+{% set tab_ids = {tab_new: 1, tab_top: 2, tab_soon: 4, tab_specials: 5} %}
+<div>
+<ul id="main_tab_list">
+{% for t in tabs %}
+<li class="main_tab_off{{ loop.first ? ' main_tab_on' }}" id="tab_{{ tab_ids[t.section] }}_li"><span class="tab_link" id="tab_{{ tab_ids[t.section] }}" onclick="SelectTab( {{ tab_ids[t.section] }} );">{{ t.label }}</span></li>
+{% endfor %}
+</ul>
+</div>
+<br clear="all"/>
+<!-- List Items -->
+<div class="global_area_tabs_ctn_norm" id="global_area_tabs_ctn">
+<!-- Extra empty div to hack around lame IE7 layout bug -->
+<div></div>
+<!-- End Extra empty div -->
+{% for t in tabs %}
+<div id="tab_{{ tab_ids[t.section] }}_content"{{ not loop.first ? ' style="display: none;"' }}>
+{% for page in t.pages %}
+<div class="tab_page" id="tab_{{ t.key }}_page_{{ loop.index0 }}" style="height: 570px;{{ not loop.first ? ' display: none;' }}">
+<div{% if loop.first %} id="tab_{{ t.key }}_items"{% endif %}>
+{% for c in page %}
+<div class="global_area_tabs_item">
+<div class="global_area_tabs_item_overlay">
+<a href="{{ c.url }}">
+<img src="blank.gif"/>
+</a>
+</div>
+<div class="global_area_tabs_item_img"><img alt="Buy {{ c.name }}" height="45" src="{{ c.image ?: c.img_tiny }}" width="120"/></div>
+<div class="global_area_tabs_item_txt"><h3>{{ c.name }}</h3>{% if c.release_text %}{{ c.is_released ? 'Released' : 'Release Date' }}: {{ c.release_text }}{% endif %}</div>
+<div class="global_area_tabs_item_rating">
+</div>
+<div class="global_area_tabs_item_price">{% if c.discount_pct %}<span style="color: #888888;"><strike>{{ c.original_price }}</strike></span><br/>{% endif %}{{ c.final_price }}</div>
+<br clear="all"/>
+</div>
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+{% if t.total > per_tab %}
+<div class="tab_page_link_holder">
+<div class="tab_page_link tab_page_link_prev" id="tab_{{ t.key }}_prev" style="visibility: hidden;"><a href="javascript:CmsPageTab('{{ t.key }}', -1, {{ t.pages|length }})"><img src="btn_up_small.gif"/> prev {{ per_tab }}</a></div>
+<div class="tab_page_link tab_page_link_next" id="tab_{{ t.key }}_next"><a href="javascript:CmsPageTab('{{ t.key }}', 1, {{ t.pages|length }})">next {{ per_tab }} <img src="btn_down_small.gif"/></a></div>
+<div class="tab_page_count" id="tab_{{ t.key }}_count">1-{{ min(per_tab, t.total) }}</div>
+<div style="clear: both;"></div>
+</div>
+{% endif %}
+</div>
+{% endfor %}
+</div>
+<!-- End List Items -->
+<script language="JavaScript">
+<!--
+var g_CmsTabPage = {};
+function CmsPageTab( key, delta, pages )
+{
+	var cur = g_CmsTabPage[key] || 0;
+	var next = Math.max( 0, Math.min( pages - 1, cur + delta ) );
+	document.getElementById( 'tab_' + key + '_page_' + cur ).style.display = 'none';
+	document.getElementById( 'tab_' + key + '_page_' + next ).style.display = '';
+	g_CmsTabPage[key] = next;
+	document.getElementById( 'tab_' + key + '_prev' ).style.visibility = next > 0 ? 'visible' : 'hidden';
+	document.getElementById( 'tab_' + key + '_next' ).style.visibility = next < pages - 1 ? 'visible' : 'hidden';
+	var rows = document.getElementById( 'tab_' + key + '_page_' + next ).getElementsByTagName( 'h3' ).length;
+	document.getElementById( 'tab_' + key + '_count' ).innerHTML = ( next * {{ per_tab }} + 1 ) + '-' + ( next * {{ per_tab }} + rows );
+}
+//-->
+</script>

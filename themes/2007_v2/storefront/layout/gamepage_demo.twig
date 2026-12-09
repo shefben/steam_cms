@@ -1,0 +1,36 @@
+{% extends "game_layout.twig" %}
+{% block purchase_area %}
+<div><br/><div class="purchaseArea_top"><span id="img_purchaseArea_top"><img border="0" height="9" src="img/trans.gif" width="462"/></span></div>
+<div class="purchaseArea_main">
+<div class="purchaseArea_content">
+<span class="purchaseArea_title">{{ game.title }}</span><br/>
+<span class="purchaseArea_inclusions"></span>
+</div>
+<br clear="all"/>
+</div>
+<div class="purchaseArea_buttons">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align="right">
+<table border="0" cellpadding="0" cellspacing="0">
+<tr>
+<td>
+<table border="0" cellpadding="0" cellspacing="0" class="btn" onclick="location.href='steam://install/{{ game.appid }}';" onmouseout="this.className='btn'; window.status='';" onmouseover="this.className='btn_ovr'; window.status='steam://install/{{ game.appid }}';">
+<tr>
+<td width="12"><img height="25" src="img/game/btn_demo_left.gif" width="12"/></td>
+<td class="btn_demo_bg">Install Game</td>
+<td width="21"><img height="25" src="img/game/btn_demo_right.gif" width="21"/></td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</div>
+</div>
+{% endblock %}
+{% block this_game %}
+{% include "game_this_game.twig" %}
+{% endblock %}

@@ -20,6 +20,20 @@ $cms_prepared_statements = [];
 // Load lightweight runtime cache helpers
 require_once __DIR__ . '/cache.php';
 
+/**
+ * Normalize a configured database host.
+ *
+ * PERFORMANCE: on Windows the MySQL client resolves "localhost" through the
+ * resolver and tries ::1 first. When the server only listens on IPv4 that
+ * attempt times out, making every fresh connection cost ~2 seconds (measured:
+ * 2069ms for localhost vs 16ms for 127.0.0.1). Always dial the loopback
+ * address directly.
+ */
+function cms_db_host(string $host): string
+{
+    return strcasecmp(trim($host), 'localhost') === 0 ? '127.0.0.1' : $host;
+}
+
 function cms_get_db(): PDO
 {
     static $db;
@@ -35,7 +49,8 @@ function cms_get_db(): PDO
         throw new RuntimeException('Database is disabled in config (USE_DATABASE=false). Cannot proceed.');
     }
     $cfg = include __DIR__ . '/config.php';
-    $dsn = "mysql:host={$cfg['host']};port={$cfg['port']};dbname={$cfg['dbname']};charset=utf8mb4";
+    $host = cms_db_host($cfg['host'] ?? '127.0.0.1');
+    $dsn = "mysql:host={$host};port={$cfg['port']};dbname={$cfg['dbname']};charset=utf8mb4";
     $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         // PERFORMANCE: Enable persistent connections (reuse across requests)
@@ -60,31 +75,47 @@ function cms_get_prepared_statement(string $sql): PDOStatement
     return $cms_prepared_statements[$sql];
 }
 
-function cms_ensure_plugin_migrations_table(): void
+/**
+ * Run a CREATE TABLE IF NOT EXISTS at most once per cache lifetime.
+ *
+ * PERFORMANCE: these helpers used to fire DDL on every request. Even a no-op
+ * CREATE TABLE IF NOT EXISTS is a server round-trip plus a dictionary lookup,
+ * and a *failing* one costs hundreds of milliseconds. A marker file under
+ * cms/cache/schema/ records success so the statement is never re-sent.
+ */
+function cms_ensure_table(string $table, string $ddl): void
 {
-    static $created = false;
-    if ($created) {
+    static $done = [];
+    if (isset($done[$table])) {
         return;
     }
-    $db = cms_get_db();
-    $db->exec("CREATE TABLE IF NOT EXISTS plugin_migrations (
+    $marker = __DIR__ . '/cache/schema/' . preg_replace('/[^a-z0-9_]/i', '', $table) . '.ok';
+    if (is_file($marker)) {
+        $done[$table] = true;
+        return;
+    }
+    cms_get_db()->exec($ddl);
+    if (!is_dir(dirname($marker))) {
+        mkdir(dirname($marker), 0777, true);
+    }
+    @file_put_contents($marker, (string) time());
+    $done[$table] = true;
+}
+
+function cms_ensure_plugin_migrations_table(): void
+{
+    cms_ensure_table('plugin_migrations', "CREATE TABLE IF NOT EXISTS plugin_migrations (
         id INT AUTO_INCREMENT PRIMARY KEY,
         plugin_name VARCHAR(100) NOT NULL,
         version VARCHAR(50) NOT NULL,
         executed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         UNIQUE KEY plugin_version (plugin_name, version)
     )");
-    $created = true;
 }
 
 function cms_ensure_plugin_settings_table(): void
 {
-    static $created = false;
-    if ($created) {
-        return;
-    }
-    $db = cms_get_db();
-    $db->exec("CREATE TABLE IF NOT EXISTS plugin_settings (
+    cms_ensure_table('plugin_settings', "CREATE TABLE IF NOT EXISTS plugin_settings (
         id INT AUTO_INCREMENT PRIMARY KEY,
         plugin_name VARCHAR(100) NOT NULL,
         setting_key VARCHAR(100) NOT NULL,
@@ -94,7 +125,6 @@ function cms_ensure_plugin_settings_table(): void
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         UNIQUE KEY plugin_setting (plugin_name, setting_key)
     )");
-    $created = true;
 }
 
 function cms_load_settings(): void
@@ -218,15 +248,107 @@ function cms_get_support_page(string $theme): ?array
     }
 }
 
+/**
+ * The Get Steam Now page versions a theme ships, as ['v1' => 'Version 1', ...].
+ *
+ * Discovered from the theme's own downloadpage templates rather than a literal
+ * list, because the list used to be hard-coded in both admin download pages and
+ * in getsteamnow.php: any theme that was not 2003_v2 or 2004 therefore had no
+ * versions at all, which left the admin panel with nothing to configure and the
+ * page with nothing to render. Returns null for a theme that ships none.
+ */
+function cms_theme_download_versions(string $theme): ?array
+{
+    static $cache = [];
+    if (array_key_exists($theme, $cache)) {
+        return $cache[$theme];
+    }
+
+    $base  = dirname(__DIR__) . '/themes/' . $theme;
+    $found = [];
+    foreach (['layouts', 'layout'] as $dir) {
+        foreach (glob("$base/$dir/downloadpage_v*.twig") ?: [] as $file) {
+            if (preg_match('/downloadpage_v(\d+)\.twig$/', $file, $m)) {
+                $found[(int)$m[1]] = true;
+            }
+        }
+        // A theme with a single unversioned template still needs one version to
+        // hang its per-file settings and its download_pages row off.
+        if (!$found && is_file("$base/$dir/downloadpage.twig")) {
+            $found[1] = true;
+        }
+    }
+    if (!$found) {
+        return $cache[$theme] = null;
+    }
+
+    ksort($found);
+    $versions = [];
+    foreach (array_keys($found) as $num) {
+        $versions['v' . $num] = 'Version ' . $num;
+    }
+    return $cache[$theme] = $versions;
+}
+
+/**
+ * Everything the download page and its admin screens need to agree on.
+ *
+ * config_theme is the theme that owns the stored configuration. A theme without
+ * its own downloadpage templates renders 2004's, so it also has to read and
+ * write 2004's download_file_versions and download_links rows - otherwise the
+ * admin panel saves per-file settings under a theme name the front end never
+ * queries, and the changes silently do nothing.
+ */
+function cms_download_page_context(?string $theme = null): array
+{
+    $theme    = $theme ?: cms_get_current_theme();
+    $versions = cms_theme_download_versions($theme);
+    $config   = $theme;
+
+    if ($versions === null) {
+        $config   = '2004';
+        $versions = cms_theme_download_versions('2004') ?: ['v3' => 'Version 3'];
+    }
+
+    // Historic per-theme defaults; anything else starts at its first version.
+    $defaults = ['2003_v2' => 'v2', '2004' => 'v3'];
+    $default  = $defaults[$config] ?? (string)array_key_first($versions);
+    if (!isset($versions[$default])) {
+        $default = (string)array_key_first($versions);
+    }
+
+    $settingKey = 'download_page_' . $theme;
+    $versionKey = (string)cms_get_setting($settingKey, $config . '_' . $default);
+
+    // Stored keys look like 2004_v3, 2003_v2_v2 or 2006_v2_v1, so the page
+    // version is whatever follows the config theme name. The old code pulled it
+    // with /v(\d+)/, which matched the _v2 inside "2006_v2_v1" and asked for a
+    // version the theme does not have.
+    $pageVersion = '';
+    if (strncmp($versionKey, $config . '_', strlen($config) + 1) === 0) {
+        $pageVersion = substr($versionKey, strlen($config) + 1);
+    }
+    if (!isset($versions[$pageVersion])) {
+        $pageVersion = $default;
+        $versionKey  = $config . '_' . $default;
+    }
+
+    return [
+        'theme'        => $theme,
+        'config_theme' => $config,
+        'versions'     => $versions,
+        'default'      => $default,
+        'page_version' => $pageVersion,
+        'version_key'  => $versionKey,
+        'setting_key'  => $settingKey,
+    ];
+}
+
 function cms_get_download_page(string $theme): ?array
 {
-    $db = cms_get_db();
-    $default = match ($theme) {
-        '2003_v2' => '2003_v2_v2',
-        '2006_v2' => '2006_v2_v1',
-        default => '2004_v3',
-    };
-    $ver = cms_get_setting('download_page_' . $theme, $default);
+    $db  = cms_get_db();
+    $ctx = cms_download_page_context($theme);
+    $ver = $ctx['version_key'];
     try {
         $linkStmt = $db->prepare('SELECT category,label,url FROM download_links WHERE version=? ORDER BY ord,id');
         $linkStmt->execute([$ver]);
@@ -612,6 +734,26 @@ function cms_render_download_file(array $file, string $theme = '2004'): string
             }
             break;
             
+        case 'right_link':
+            // Sidebar link in the 2006+ storefront style: blue arrow icon then
+            // the title. The icon path is deliberately theme-relative so the
+            // template engine rewrites it to the active theme.
+            $url = $mainUrl ?: htmlspecialchars($mirrors[0]['url'] ?? '');
+            $html = $url
+                ? "<a class=\"rightLink\" href=\"{$url}\"><img border=\"0\" height=\"7\" src=\"img/ico/ico_arrow_blue_wd.gif\" width=\"22\"> {$title}</a>\n"
+                : '';
+            break;
+
+        case 'right_link_mirrors':
+            // Same, but one arrow link per mirror under a shared heading.
+            $html = "<h1>{$title}</h1>\n<div class=\"rightCol_2_Hr\"></div>\n";
+            foreach ($mirrors as $mirror) {
+                $host = htmlspecialchars($mirror['host'] ?? 'Mirror');
+                $url  = htmlspecialchars($mirror['url']);
+                $html .= "<a class=\"rightLink\" href=\"{$url}\"><img border=\"0\" height=\"7\" src=\"img/ico/ico_arrow_blue_wd.gif\" width=\"22\"> {$host}</a>\n";
+            }
+            break;
+
         case 'floating_box_title_mirrors_links':
             $html = "<div class=\"floating-box\">\n";
             $html .= "<h4>{$title}</h4>\n";
@@ -633,6 +775,56 @@ function cms_render_download_file(array $file, string $theme = '2004'): string
     }
     
     return $html;
+}
+
+/**
+ * Resolve a stored capsule image path to one that exists on disk.
+ *
+ * The image_path columns hold a theme-prefixed name ("2006_v2/1510.png") left
+ * over from when every theme kept its own copy of the app art. The art is
+ * shared now and lives in one pool, storefront/images/capsules/app_capsules/,
+ * so the stored path resolves to nothing and every capsule on the storefront
+ * index renders a broken image. Probe the pool and the root images directory
+ * by basename before giving up.
+ *
+ * Returns a path relative to the webroot with no leading slash, so callers can
+ * keep prefixing it with cms_base_url() or "../" the way they already do.
+ * gfx/ paths and absolute URLs are handed back untouched.
+ */
+function cms_resolve_capsule_image(string $imgPath): string
+{
+    static $cache = [];
+    $imgPath = ltrim($imgPath, '/');
+    if ($imgPath === '' || preg_match('#^https?://#i', $imgPath)) {
+        return $imgPath;
+    }
+    // Per-app gallery art. Callers prefix the webroot base themselves, and this
+    // art only ever lives under the root images directory, so point at it
+    // directly instead of handing back a path relative to the webroot root.
+    if (str_starts_with($imgPath, 'gfx/')) {
+        return is_file(dirname(__DIR__) . '/images/' . $imgPath) ? 'images/' . $imgPath : $imgPath;
+    }
+    if (isset($cache[$imgPath])) {
+        return $cache[$imgPath];
+    }
+
+    $root = dirname(__DIR__) . '/';
+    $name = basename($imgPath);
+    foreach ([
+        'storefront/images/capsules/' . $imgPath,
+        'storefront/images/capsules/app_capsules/' . $name,
+        'images/capsules/' . $imgPath,
+        'images/capsules/all/' . $name,
+        'images/capsules/' . $name,
+    ] as $rel) {
+        if (is_file($root . $rel)) {
+            return $cache[$imgPath] = $rel;
+        }
+    }
+
+    // Nothing matched. Keep the historical location so the 404 names where the
+    // file was expected instead of pointing at a guess.
+    return $cache[$imgPath] = 'storefront/images/capsules/' . $imgPath;
 }
 
 function cms_get_featured_capsules(?string $theme = null): array
@@ -720,7 +912,7 @@ function cms_insert_support_request(string $page, array $fields, string $lang = 
         }
     }
     $stmt = $db->prepare('INSERT INTO support_requests(page,language,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,created) '
-        .'VALUES(?,?,?,?,?,?,?,?,?,?,?,NOW())');
+        .'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,NOW())');
     $stmt->execute(array_merge([$page,$lang], $vals));
 
     $map = [
@@ -936,7 +1128,18 @@ function cms_root_path(): string
 
     // 2. Auto-detect from script name
     $script_name = $_SERVER['SCRIPT_NAME'] ?? '';
-    
+
+    // The cafe app has its own folder, and one of its pages sits a level
+    // deeper again in cafe/secure, so everything from /cafe onwards is cut
+    // off instead of a fixed number of levels. Without this the detection
+    // below reads cafe/index.php as a CMS root file and reports
+    // /<install>/cafe as the root, which breaks every link in the header.
+    $cafe_pos = stripos($script_name, '/cafe/');
+    if ($cafe_pos !== false) {
+        $root_path = rtrim(substr($script_name, 0, $cafe_pos), '/');
+        return $cached_root_path = ($root_path === '/' ? '' : $root_path);
+    }
+
     // Enhanced patterns to handle all installation scenarios
     $patterns = [
         // Deep subfolder patterns (most specific first)
@@ -1008,6 +1211,91 @@ function cms_get_current_theme(): string {
     $theme = cms_get_setting('theme', '2004');
     // Ensure theme is never empty - fallback to '2004' if empty string
     return ($theme !== '' && $theme !== null) ? $theme : '2004';
+}
+
+/**
+ * Sortable era rank for a public theme name: year * 10 + version, so
+ * 2003_v1 => 20031, 2004 => 20040, 2007_v1 => 20071. Themes that are not
+ * year-named (2002_forum, cache_test_theme, ...) return null.
+ */
+function cms_theme_era_rank(string $theme): ?int {
+    if (!preg_match('/^(\d{4})(?:_v(\d+))?$/', $theme, $m)) {
+        return null;
+    }
+    return (int)$m[1] * 10 + (isset($m[2]) ? (int)$m[2] : 0);
+}
+
+/** Human-readable era for a theme, e.g. "2006 (version 2)". */
+function cms_theme_era_label(string $theme): string {
+    if (!preg_match('/^(\d{4})(?:_v(\d+))?$/', $theme, $m)) {
+        return $theme;
+    }
+    return $m[1] . (isset($m[2]) ? ' (version ' . (int)$m[2] . ')' : '');
+}
+
+/**
+ * Era-correct address of the network stats page. Sites before 2006_v2
+ * linked to status/status.html; 2006_v2 and 2007 used index.php?area=stats;
+ * 2008 moved it to /stats/.
+ */
+function cms_stats_url(?string $theme = null): string {
+    return cms_stats_page_url('home', $theme);
+}
+
+/**
+ * Era-correct address of one of the stats-section pages, or null when that
+ * page did not exist yet (or any more) in the theme's era.
+ *
+ *   home              status/status.html (< 2006_v2), index.php?area=stats, /stats/ (2008+)
+ *   content           index.php?area=content_stats, /stats/content/ (2008+)
+ *   survey            status/survey.html (2006_v1+), /hwsurvey/ (2008+)
+ *   csmarket          /stats/csmarket/ (2006_v2 - 2009)
+ *   csmarket_algorithm /stats/csmarket/algorithm.html (2006_v2 - 2009)
+ *   ep1               status/ep1/ (2006_v2+)
+ *   ep2, ep2_achievements, tf2, tf2_achievements   status/{ep2,tf2}/... (2007_v2+)
+ *
+ * The 2008 theme is the "2008_v2" era (the v4 site); there is no earlier
+ * 2008 theme, so anything that starts in 2008_v2 starts with it.
+ */
+function cms_stats_page_url(string $page, ?string $theme = null): ?string {
+    $theme = $theme ?? cms_get_current_theme();
+    $rank  = cms_theme_era_rank($theme) ?? 20080;
+    switch ($page) {
+        case 'home':
+            $path = $rank < 20062 ? '/status/status.html' : ($rank < 20080 ? '/index.php?area=stats' : '/stats/');
+            break;
+        case 'content':
+            $path = $rank < 20080 ? '/index.php?area=content_stats' : '/stats/content/';
+            break;
+        case 'survey':
+            // The 2008 store moved the survey to the Steam Hardware Survey pages.
+            $path = $rank < 20080 ? '/status/survey.html' : '/hwsurvey/';
+            break;
+        case 'csmarket':
+            $path = ($rank >= 20062 && $rank < 20100) ? '/stats/csmarket/' : null;
+            break;
+        case 'csmarket_algorithm':
+            $path = ($rank >= 20062 && $rank < 20100) ? '/stats/csmarket/algorithm.html' : null;
+            break;
+        case 'ep1':
+            $path = $rank >= 20061 ? '/status/ep1/' : null;
+            break;
+        case 'ep2':
+            $path = $rank >= 20072 ? '/status/ep2/ep2_stats.php' : null;
+            break;
+        case 'ep2_achievements':
+            $path = $rank >= 20072 ? '/status/ep2/achievements.php' : null;
+            break;
+        case 'tf2':
+            $path = $rank >= 20072 ? '/status/tf2/tf2_stats.php' : null;
+            break;
+        case 'tf2_achievements':
+            $path = $rank >= 20072 ? '/status/tf2/achievements.php' : null;
+            break;
+        default:
+            $path = null;
+    }
+    return $path === null ? null : cms_root_path() . $path;
 }
 
 function cms_get_current_page(): string {
@@ -1128,12 +1416,14 @@ function cms_get_theme_footer($theme)
     $db = cms_get_db();
     try {
         $stmt = $db->prepare('SELECT html FROM theme_footers WHERE theme=?');
-        $stmt->execute([$theme]);
-        $html = $stmt->fetchColumn();
-
-        if ($html === false && $theme !== '2004') {
-            $stmt->execute(['2004']);
+        // Exact theme, then its year ('2007_v1' -> the '2007' row), then 2004.
+        $html = false;
+        foreach (array_unique([(string)$theme, substr((string)$theme, 0, 4), '2004']) as $key) {
+            $stmt->execute([$key]);
             $html = $stmt->fetchColumn();
+            if ($html !== false) {
+                break;
+            }
         }
 
         if ($html === false) {
@@ -1150,6 +1440,42 @@ function cms_get_theme_footer($theme)
         }
         throw $e;
     }
+}
+
+/**
+ * The one footer renderer behind {{ footer() }}, for every theme.
+ *
+ * The footer text (copyright, legal links) is the theme's theme_footers row,
+ * editable in the admin. Themes whose archived footer has more structure
+ * than that text (2008/2009's v4 footer with the Valve logo and language
+ * picker, 2010+'s v5 footer with its flyout menus) ship the structure as
+ * themes/{theme}/layouts/partials/footer.twig, which places the DB text via
+ * {{ legal|raw }}. Themes without a partial print the DB text as-is.
+ *
+ * $plain skips the partial, for layouts that draw their own footer frame
+ * (the stats page, and the 2004 default layout other themes fall back to).
+ */
+function cms_render_footer(string $theme = '', bool $plain = false): string
+{
+    $theme = $theme !== '' ? $theme : cms_get_current_theme();
+    $root_path = cms_root_path();
+    if (!function_exists('cms_twig_env')) {
+        // Hand-built PHP pages (cms/footer.php) load db.php without bootstrap.
+        require_once __DIR__ . '/template_engine.php';
+    }
+
+    $html  = str_ireplace('{BASE}', '{{ BASE }}', (string)cms_get_theme_footer($theme));
+    $legal = $html === '' ? '' : cms_twig_env('.')->createTemplate($html)->render(['BASE' => $root_path]);
+
+    $partial = dirname(__DIR__) . "/themes/$theme/layouts/partials/footer.twig";
+    if ($plain || !is_file($partial)) {
+        return $legal;
+    }
+    return cms_twig_env(dirname($partial))->render('footer.twig', [
+        'root'  => $root_path,
+        'theme' => $theme,
+        'legal' => $legal,
+    ]);
 }
 
 function cms_get_theme_css($theme){
@@ -1292,85 +1618,70 @@ function cms_nav_buttons_html($theme, string $spacer_style = '', ?string $spacer
     }
     return $out;
 }
-function cms_header_buttons_html($theme, string $spacer_style = '', ?string $spacer_override = null, ?string $spacer_color = null){
-    $page    = cms_get_current_page();
-    $data    = cms_get_theme_header_data($theme, $page);
-    $buttons = $data['buttons'];
-    $spacer  = $spacer_override !== null ? $spacer_override : ($data['spacer'] ?? '');
-    $out = '';
-    $first = true;
-    $base = cms_base_url();
+/**
+ * Visible header-bar buttons for a theme, from the theme_headers table, with
+ * URLs and images resolved against the CMS root and the active item flagged.
+ * Theme header partials (themes/{theme}/layouts/partials/header.twig) loop
+ * over this; cms_header_buttons_html() renders the classic bar from it.
+ */
+function cms_header_buttons(string $theme): array {
+    $data      = cms_get_theme_header_data($theme, cms_get_current_page());
+    $base      = cms_base_url();
     $root_path = cms_root_path();
-    foreach($buttons as $b){
-        if(!$b['visible']) continue;
-        $text = trim($b['text']);
-        
-        // Handle URL construction with proper root path
-        $url = $b['url'];
-        $url = str_ireplace('{BASE}', $base, $url);
-        
-        // If URL starts with /, make it relative to CMS root
-        if (strpos($url, '/') === 0) {
-            $url = $root_path . $url;
-        } elseif (strpos($url, 'index.php') === 0 || strpos($url, 'support.php') === 0 || strpos($url, 'contact.php') === 0) {
-            // For relative URLs like index.php?area=something, prepend root path
-            $url = $root_path . '/' . $url;
+    $curArea   = (string)($_GET['area'] ?? '');
+    $resolve   = static function (string $u) use ($base, $root_path): string {
+        $u = str_ireplace('{BASE}', $base, $u);
+        if (strpos($u, '/') === 0) {
+            return $root_path . $u;
         }
-        
-        $url  = htmlspecialchars($url);
-        $segment = '';
-        if($b['img']){
-            $imgPath = $b['img'];
-            $imgPath = str_ireplace('{BASE}', $base, $imgPath);
-            
-            // Handle image path with proper root path (similar to URL handling)
-            if (strpos($imgPath, '/') === 0) {
-                $imgPath = $root_path . $imgPath;
-            }
-            
-            $img = htmlspecialchars($imgPath);
-            $alt = htmlspecialchars($text);
-            $segment = '<a href="'.$url.'"><img src="'.$img.'" alt="'.$alt.'"></a>';
-        }else{
-            $titleAttr = htmlspecialchars($text);
-            $label = htmlspecialchars($text);
-            if(in_array($theme, ['2002_v2','2003_v1']) && !empty($b['bold'])){
-                $label = '<b>'.$label.'</b>';
-            }
-            $segment = '<div class="globalNavItem"><a href="'.$url.'" title="'.$titleAttr.'"><span class="globalNavLink">'.$label.'</span></a></div>';
+        if (preg_match('~^(index|support|contact)\.php~', $u)) {
+            return $root_path . '/' . $u;
         }
-        if(!$first && $spacer !== ''){
-            $styleParts = [];
-            if($spacer_style){
-                $styleParts[] = $spacer_style;
-            }
-            if($spacer_color && preg_match('/^#?[0-9a-fA-F]{3,6}$/', $spacer_color)){
-                $color = ltrim($spacer_color,'#');
-                $styleParts[] = 'color:#'.$color;
-            }
-            $style = $styleParts ? ' style="'.htmlspecialchars(implode(';', $styleParts)).'"' : '';
-            $out .= '<span class="navSpacer"'.$style.'>'.$spacer.'</span>';
+        return $u;
+    };
+    $out = [];
+    foreach ($data['buttons'] as $b) {
+        if (!$b['visible']) {
+            continue;
         }
-        $out .= $segment;
-        $first = false;
-    }
-    if(cms_current_admin() || isset($_COOKIE['cms_admin_token'])){
-        if(!$first && $spacer !== ''){
-            $styleParts = [];
-            if($spacer_style){
-                $styleParts[] = $spacer_style;
-            }
-            if($spacer_color && preg_match('/^#?[0-9a-fA-F]{3,6}$/', $spacer_color)){
-                $color = ltrim($spacer_color,'#');
-                $styleParts[] = 'color:#'.$color;
-            }
-            $style = $styleParts ? ' style="'.htmlspecialchars(implode(';', $styleParts)).'"' : '';
-            $out .= '<span class="navSpacer"'.$style.'>'.$spacer.'</span>';
-        }
-        $base = cms_base_url();
-        $out .= '<a href="'.$base.'/cms/admin/index.php" title="Admin">ADMIN</a>';
+        $url = (string)$b['url'];
+        parse_str((string)parse_url($url, PHP_URL_QUERY), $q);
+        $isHome = (bool)preg_match('~^/?(index\.php)?$~', $url);
+        $out[] = [
+            'text'   => trim((string)$b['text']),
+            'url'    => $resolve($url),
+            'img'    => $b['img'] ? $resolve((string)$b['img']) : '',
+            'bold'   => (int)$b['bold'],
+            'active' => $curArea === '' ? $isHome : (($q['area'] ?? null) === $curArea),
+        ];
     }
     return $out;
+}
+
+function cms_header_buttons_html($theme, string $spacer_style = '', ?string $spacer_override = null, ?string $spacer_color = null){
+    $data   = cms_get_theme_header_data($theme, cms_get_current_page());
+    $spacer = $spacer_override !== null ? $spacer_override : ($data['spacer'] ?? '');
+    $styleParts = [];
+    if ($spacer_style) {
+        $styleParts[] = $spacer_style;
+    }
+    if ($spacer_color && preg_match('/^#?[0-9a-fA-F]{3,6}$/', $spacer_color)) {
+        $styleParts[] = 'color:#' . ltrim($spacer_color, '#');
+    }
+    $spacerHtml = '<span class="navSpacer"' . ($styleParts ? ' style="' . htmlspecialchars(implode(';', $styleParts)) . '"' : '') . '>' . $spacer . '</span>';
+
+    $segments = [];
+    foreach (cms_header_buttons((string)$theme) as $b) {
+        $url  = htmlspecialchars($b['url']);
+        $text = htmlspecialchars($b['text']);
+        if ($b['img'] !== '') {
+            $segments[] = '<a href="' . $url . '"><img src="' . htmlspecialchars($b['img']) . '" alt="' . $text . '"></a>';
+        } else {
+            $label = (in_array($theme, ['2002_v2', '2003_v1'], true) && $b['bold']) ? '<b>' . $text . '</b>' : $text;
+            $segments[] = '<div class="globalNavItem"><a href="' . $url . '" title="' . $text . '"><span class="globalNavLink">' . $label . '</span></a></div>';
+        }
+    }
+    return implode($spacer !== '' ? $spacerHtml : '', $segments);
 }
 
 function cms_render_header(string $theme, bool $with_buttons = true): string {
@@ -1383,7 +1694,31 @@ function cms_render_header(string $theme, bool $with_buttons = true): string {
     if ($override !== null) {
         $logo = $override;
         if (!preg_match('~^(?:https?://|/)~', $logo)) {
-            $logo = "themes/$theme/" . ltrim($logo, '/');
+            // A bare file name names a theme asset, and theme art lives under
+            // images/, not at the theme root: themes/2006_v1/logo_steam_main.jpg
+            // 404s while the file sits in themes/2006_v1/images/. Probe the
+            // places a theme keeps art before falling back to the old guess.
+            $rel  = ltrim($logo, '/');
+            // Layouts write the name either bare ("logo_steam_main.jpg") or with
+            // the folder they expect it in ("images/steam_logo_onblack.gif"), so
+            // probe on the bare name too - otherwise the second form looks for
+            // images/images/<name> everywhere and finds nothing.
+            $name = basename($rel);
+            $logo = "themes/$theme/$rel";
+            foreach ([
+                "themes/$theme/$rel",
+                "themes/$theme/images/$rel",
+                "themes/$theme/images/$name",
+                "themes/$theme/storefront/images/$name",
+                "images/$rel",
+                "images/$name",
+                "images/storefront/$name",
+            ] as $candidate) {
+                if (is_file(dirname(__DIR__) . '/' . $candidate)) {
+                    $logo = $candidate;
+                    break;
+                }
+            }
         }
     }
     
@@ -1394,6 +1729,29 @@ function cms_render_header(string $theme, bool $with_buttons = true): string {
     } elseif ($logo && !preg_match('~^https?://~', $logo)) {
         // Relative path (like themes/xxx), make absolute from CMS root
         $logo = $root_path . '/' . ltrim($logo, '/');
+    }
+
+    // Themes whose archived header is not the classic logo + nav bar (2008's
+    // v4 bar, 2010's v5 global header, ...) ship the markup as a Twig partial.
+    // The links still come from theme_headers; only the shape is per theme.
+    $partial = dirname(__DIR__) . "/themes/$theme/layouts/partials/header.twig";
+    if (is_file($partial)) {
+        if (function_exists('cms_require_template_engine')) {
+            cms_require_template_engine();
+        }
+        // The theme's own logo: a header_logo() override comes from layouts
+        // shared with older themes and names their art, not this bar's.
+        $own = (string)($data['logo'] ?: '/images/steam_logo_onblack.gif');
+        if (!preg_match('~^https?://~', $own)) {
+            $own = $root_path . '/' . ltrim($own, '/');
+        }
+        return cms_twig_env(dirname($partial))->render('header.twig', [
+            'root'         => $root_path,
+            'logo'         => $own,
+            'buttons'      => $with_buttons ? cms_header_buttons($theme) : [],
+            'with_buttons' => $with_buttons,
+            'theme'        => $theme,
+        ]);
     }
     //
     // Check for theme-specific navbar.css override
@@ -1432,6 +1790,7 @@ function cms_refresh_themes(){
     foreach(glob($base.'/themes/*', GLOB_ONLYDIR) as $dir){
         $name = basename($dir);
         if(substr($name,-6) === '_admin') continue;
+        if($name === '_shared') continue; // era-less layouts (themes/_shared), not a theme
         $css = 'steampowered02.css';
         if(!file_exists("$dir/css/$css")){
             $css = file_exists("$dir/css/steampowered.css") ? 'steampowered.css' : '';
@@ -1581,6 +1940,336 @@ function cms_app_screenshot_url(int $appid, string $file): string
 function cms_app_header_url(int $appid, string $file): string
 {
     return rtrim(cms_base_url(), '/') . '/storefront/apps/' . $appid . '/headers/' . $file;
+}
+
+/**
+ * Filesystem media for an app, read from /images/gfx/apps/<appid>/.
+ *
+ * That directory is the archived Steam layout: header.jpg plus a set of
+ * screenshots named <id>.jpg (thumbnail), <id>_thumb.jpg / <id>.thumb.jpg
+ * (thumbnails) and <id>.1024x768.jpg / <id>.800x600.jpg (full size). It is the
+ * only source of art for third-party / back-catalog apps that carry no rows in
+ * store_screenshots and no main_image in store_apps.
+ *
+ * @return array{header:?string,screenshots:array<int,array{id:string,thumb:string,full:array<string,string>}>}
+ */
+function cms_app_gfx_media(int $appid): array
+{
+    static $cache = [];
+    if (isset($cache[$appid])) {
+        return $cache[$appid];
+    }
+
+    $empty = ['header' => null, 'screenshots' => []];
+    if ($appid <= 0) {
+        return $cache[$appid] = $empty;
+    }
+
+    $dir = CMS_ROOT . '/images/gfx/apps/' . $appid;
+    if (!is_dir($dir)) {
+        return $cache[$appid] = $empty;
+    }
+    $files = scandir($dir);
+    if ($files === false) {
+        return $cache[$appid] = $empty;
+    }
+    $have = [];
+    foreach ($files as $f) {
+        if ($f !== '.' && $f !== '..') {
+            $have[strtolower($f)] = $f;
+        }
+    }
+
+    $base = rtrim(cms_base_url(), '/') . '/images/gfx/apps/' . $appid . '/';
+
+    $header = null;
+    foreach (['header.jpg', 'header.png', 'capsule_231x87.jpg', 'capsule_sm.jpg'] as $cand) {
+        if (isset($have[$cand])) {
+            $header = $base . $have[$cand];
+            break;
+        }
+    }
+
+    // Group every screenshot file under its numeric id, then pick the best
+    // thumbnail and the widest full-size variant available for that id.
+    // ids: "0000000132" (2004-2012) or "ss_<sha1>" (2012+); sizes: ".thumb", ".1024x768",
+    // ".600x338", ".116x65" (the 2010+ strip thumbnail)
+    $shots = [];
+    foreach ($have as $lower => $orig) {
+        if (!preg_match('/^(\d{3,12}|ss_[0-9a-f]{40})(?:[._](thumb|\d+x\d+))?\.(jpg|jpeg|png|gif)$/', $lower, $m)) {
+            continue;
+        }
+        $id      = $m[1];
+        $variant = $m[2] ?? '';
+        $shots[$id][$variant] = $orig;
+    }
+
+    $screenshots = [];
+    uksort($shots, static function ($a, $b) {   // newest id first, matching the archived pages
+        return [ctype_digit((string)$b) ? (int)$b : 0, (string)$a] <=> [ctype_digit((string)$a) ? (int)$a : 0, (string)$b];
+    });
+    foreach ($shots as $id => $variants) {
+        $thumb = null;
+        foreach (['thumb', ''] as $v) {
+            if (isset($variants[$v])) {
+                $thumb = $base . $variants[$v];
+                break;
+            }
+        }
+        $full = [];
+        $small = [];
+        foreach ($variants as $v => $file) {
+            if (preg_match('/^(\d+)x\d+$/', (string)$v, $m)) {
+                if ((int)$m[1] <= 200) {
+                    $small[(int)$m[1]] = $base . $file;     // 116x65 strip thumbnail
+                } else {
+                    $full[$m[1]] = $base . $file;
+                }
+            }
+        }
+        if ($thumb === null && $small) {
+            ksort($small);
+            $thumb = reset($small);
+        }
+        if ($thumb === null && $full) {
+            ksort($full, SORT_NUMERIC);
+            $thumb = reset($full);
+        }
+        if ($thumb === null) {
+            continue;
+        }
+        if (!$full && isset($variants[''])) {
+            $full['1024'] = $base . $variants[''];
+        }
+        $screenshots[] = ['id' => (string)$id, 'thumb' => $thumb, 'full' => $full];
+    }
+
+    return $cache[$appid] = ['header' => $header, 'screenshots' => $screenshots];
+}
+
+/**
+ * Pick the full-size screenshot URL closest to the requested popup width.
+ */
+function cms_app_gfx_full_url(array $shot, string $size = '1024'): string
+{
+    if (isset($shot['full'][$size])) {
+        return $shot['full'][$size];
+    }
+    if (!$shot['full']) {
+        return $shot['thumb'];
+    }
+    $widths = array_map('intval', array_keys($shot['full']));
+    rsort($widths);
+    foreach ($widths as $w) {
+        if ($w <= (int)$size) {
+            return $shot['full'][(string)$w];
+        }
+    }
+    return $shot['full'][(string)$widths[count($widths) - 1]];
+}
+
+/**
+ * Small capsule art for an app, used by the 2008/2009 package contents list.
+ */
+function cms_app_capsule_url(int $appid): ?string
+{
+    static $cache = [];
+    if (isset($cache[$appid])) {
+        return $cache[$appid];
+    }
+    if ($appid <= 0) {
+        return $cache[$appid] = null;
+    }
+    $dir = CMS_ROOT . '/images/gfx/apps/' . $appid . '/';
+    foreach (['capsule_sm_120.jpg', 'capsule_sm.jpg', 'capsule_231x87.jpg'] as $file) {
+        if (is_file($dir . $file)) {
+            return $cache[$appid] = rtrim(cms_base_url(), '/') . '/images/gfx/apps/' . $appid . '/' . $file;
+        }
+    }
+    return $cache[$appid] = null;
+}
+
+/**
+ * ESRB art for an app, from game_details.game_rating ("E", "E10+", "T", "M").
+ *
+ * Returns null when the app carries no rating or the matching gif is absent,
+ * so the caller can leave the ratings block out entirely as the archived
+ * pages did for unrated products.
+ */
+function cms_app_rating_image(int $appid): ?string
+{
+    static $cache = [];
+    if (isset($cache[$appid])) {
+        return $cache[$appid];
+    }
+    $rating = '';
+    try {
+        $db   = cms_get_db();
+        $stmt = $db->prepare('SELECT game_rating FROM game_details WHERE app_id=?');
+        $stmt->execute([$appid]);
+        $rating = trim((string)($stmt->fetchColumn() ?: ''));
+    } catch (PDOException $e) {
+        $rating = '';
+    }
+    if ($rating === '') {
+        return $cache[$appid] = null;
+    }
+    $slug = strtolower(preg_replace('/[^A-Za-z0-9]/', '', $rating));
+    $slug = $slug === 'e10plus' ? 'e10' : $slug;
+    $file = 'esrb_' . $slug . '.gif';
+    if (!is_file(CMS_ROOT . '/images/ratings/' . $file)) {
+        return $cache[$appid] = null;
+    }
+    return $cache[$appid] = rtrim(cms_base_url(), '/') . '/images/ratings/' . $file;
+}
+
+/**
+ * Product kind for the 2008/2009 storefront, which renders a different column
+ * layout per kind: 'video', 'demo', 'mod' or 'game'.
+ */
+function cms_app_product_kind(int $appid): string
+{
+    static $cache = [];
+    if (isset($cache[$appid])) {
+        return $cache[$appid];
+    }
+    $db = cms_get_db();
+    try {
+        $stmt = $db->prepare('SELECT 1 FROM trailers WHERE trailer_app_id=? LIMIT 1');
+        $stmt->execute([$appid]);
+        if ($stmt->fetchColumn()) {
+            return $cache[$appid] = 'video';
+        }
+    } catch (PDOException $e) {
+        // table absent on older installs
+    }
+    try {
+        $stmt = $db->prepare('SELECT category_id FROM app_categories WHERE appid=?');
+        $stmt->execute([$appid]);
+        $cats = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        if (in_array(10, $cats, true)) {
+            return $cache[$appid] = 'demo';
+        }
+        if (array_intersect([6, 7], $cats)) {
+            return $cache[$appid] = 'mod';
+        }
+    } catch (PDOException $e) {
+        // table absent on older installs
+    }
+    return $cache[$appid] = 'game';
+}
+
+/**
+ * Package banner art, read from /images/gfx/subs/<subid>/header.jpg.
+ *
+ * The 2006+ package page drops this 710px banner straight into the content
+ * column; packages without their own art fall back to the generic header the
+ * template supplies.
+ */
+function cms_sub_header_image_url(int $subid): ?string
+{
+    static $cache = [];
+    if (isset($cache[$subid])) {
+        return $cache[$subid];
+    }
+    if ($subid <= 0) {
+        return $cache[$subid] = null;
+    }
+    $dir = CMS_ROOT . '/images/gfx/subs/' . $subid . '/';
+    foreach (['header.jpg', 'header.png', 'header.gif'] as $file) {
+        if (is_file($dir . $file)) {
+            return $cache[$subid] = rtrim(cms_base_url(), '/') . '/images/gfx/subs/' . $subid . '/' . $file;
+        }
+    }
+    return $cache[$subid] = null;
+}
+
+/**
+ * Normalized screenshot list for an app, in the order the storefront shows it.
+ *
+ * Managed screenshots (store_screenshots, then the legacy store_apps.images
+ * JSON) win; apps with neither fall back to /images/gfx/apps/<appid>/.
+ *
+ * @return array<int,array{id:string,thumb:string,full:array<string,string>}>
+ */
+function cms_app_screenshot_list(int $appid): array
+{
+    static $cache = [];
+    if (isset($cache[$appid])) {
+        return $cache[$appid];
+    }
+
+    $files = [];
+    try {
+        $rows = cms_get_app_screenshots($appid);
+        if ($rows) {
+            $files = array_column(array_filter($rows, fn($r) => empty($r['hidden'])), 'filename');
+        }
+    } catch (Exception $e) {
+        $files = [];
+    }
+    if (!$files) {
+        try {
+            $db   = cms_get_db();
+            $stmt = $db->prepare('SELECT images FROM store_apps WHERE appid=?');
+            $stmt->execute([$appid]);
+            $files = json_decode((string)($stmt->fetchColumn() ?: '[]'), true) ?: [];
+        } catch (Exception $e) {
+            $files = [];
+        }
+    }
+
+    if (!$files) {
+        return $cache[$appid] = cms_app_gfx_media($appid)['screenshots'];
+    }
+
+    $dir  = CMS_ROOT . '/storefront/images/apps/' . $appid . '/screenshots/';
+    $list = [];
+    foreach ($files as $file) {
+        $file = basename((string)$file);
+        if ($file === '') {
+            continue;
+        }
+        $id   = preg_replace('/(_thumb|\.thumb)?\.(jpg|jpeg|png|gif)$/i', '', $file);
+        $full = preg_replace('/_thumb(\.[a-z]+)$/i', '$1', $file);
+        if (!is_file($dir . $full)) {
+            $full = $file;
+        }
+        $list[] = [
+            'id'    => $id,
+            'thumb' => cms_app_screenshot_url($appid, $file),
+            'full'  => ['1024' => cms_app_screenshot_url($appid, $full)],
+        ];
+    }
+
+    return $cache[$appid] = $list;
+}
+
+/**
+ * Header art for an app's 2006+ detail page.
+ *
+ * store_apps.main_image holds a screenshot thumbnail for most rows, so it is
+ * only honoured when it actually names header/capsule art; everything else
+ * comes from the archived /images/gfx/apps/<appid>/ directory.
+ */
+function cms_app_header_image_url(int $appid, ?string $main_image = null): ?string
+{
+    $main_image = trim((string)$main_image);
+    if ($main_image !== '' && preg_match('/header|capsule/i', $main_image)) {
+        if (preg_match('~^(?:https?:)?//|^/~', $main_image)) {
+            return $main_image;
+        }
+        $rel = ltrim($main_image, '/');
+        foreach ([
+            ['/images/gfx/apps/' . $appid . '/', $rel],
+            ['/storefront/images/apps/' . $appid . '/', $rel],
+        ] as [$prefix, $file]) {
+            if (is_file(CMS_ROOT . $prefix . $file)) {
+                return rtrim(cms_base_url(), '/') . $prefix . $file;
+            }
+        }
+    }
+    return cms_app_gfx_media($appid)['header'];
 }
 
 function cms_admin_language(?int $userId = null): string

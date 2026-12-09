@@ -1,4 +1,9 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+{# The archived page uses the XHTML 1.0 Transitional doctype *with* its system
+   identifier. Dropping the identifier (as the HTML 4.01 line here used to) puts
+   the browser in quirks mode, where tables stop inheriting the 10px body font
+   size, so every <td> on the page - the install button's "Click here to
+   install now!" caption most visibly - rendered at the 16px default. #}
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -8,17 +13,20 @@
 </head>
 <body>
 {{ header(true) }}
+{# Preload the install button's hover frame so the first mouseover does not
+   flash an empty button, exactly as the archived page does. #}
+<div style="display: none;"><img alt="" src="btn_installNow_over.jpg"></div>
 <center>
 <div class="contentBG_2">
 <div class="headerBG_2">
 <div class="leftCol_6">
-<div class="leftCol_6_head"><h1 style="text-transform: uppercase;">Get Steam Now</h1></div>
+<div class="leftCol_6_head"><h1 style="text-transform: uppercase;">{{ page_title|default('Get Steam Now') }}</h1></div>
 {{ content|raw }}
 </div>
 <div class="rightCol_2">
 <div class="rightCol_2_top_steam">&nbsp;</div>
-<div class="detail_install" onclick="location.href='download/SteamInstall.exe';" style="cursor:pointer;">
-<table border="0" cellpadding="0" cellspacing="0" width="227"><tr><td height="54" width="55">&nbsp;</td><td width="172"><span class="detail_install_Title">Free Download</span><br>Click here to install now!</td></tr></table>
+<div class="detail_install" onclick="location.href='{{ install_url|default('download/SteamInstall.exe') }}';" onmouseout="this.style.background='url(img/btn_installNow.jpg)';" onmouseover="this.style.background='url(img/btn_installNow_over.jpg)';" style="cursor:pointer;">
+<table border="0" cellpadding="0" cellspacing="0" width="227"><tr><td height="54" width="55">&nbsp;</td><td width="172"><span class="detail_install_Title">{{ install_title|default('Free Download') }}</span><br>{{ install_subtitle|default('Click here to install now!') }}</td></tr></table>
 </div>
 <div class="rightCol_2_Hr"></div>
 <h1>SYSTEM REQUIREMENTS</h1>
@@ -28,8 +36,14 @@
 <h1>DEDICATED SERVER</h1>
 <div class="rightCol_2_Hr"></div>
 <p>If you want to run a game server on the Internet or a private LAN, get the necessary program files here. Servers are available for both Windows and Linux operating systems:</p>
+{# Two sources, because the sidebar can be filled either way from the admin
+   panel: download_links rows (Download/Get Steam Now Management) and download
+   files whose location is set to "floating box" (Download Files). #}
 {% for link in download_links %}
 <a class="rightLink" href="{{ link.url }}"><img border="0" height="7" src="img/ico/ico_arrow_blue_wd.gif" width="22"> {{ link.label }}</a>
+{% endfor %}
+{% for file in floating_box_files %}
+{{ cms_render_download_file(file, '2006_v2')|raw }}
 {% endfor %}
 <div class="rightCol_2_Hr"></div>
 </div>

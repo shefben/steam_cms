@@ -1,0 +1,396 @@
+{
+  "host": "storefront.steampowered.com",
+  "from": "20020101000000",
+  "to": "20101231235959",
+  "started_utc": "2026-12-02T15:05:18.895913+00:00",
+  "complete": true,
+  "pages": [
+    {
+      "page": 0,
+      "filename": "page_000000.json.gz",
+      "retrieved_utc": "2026-12-02T15:06:07.079798+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "rows": 10000,
+      "bytes": 1875615,
+      "sha256": "41a8eb0b6fd012bc0d5bf35b896b7d7112a634d6528dd07d991bca4ed5927615",
+      "resume_in": null,
+      "resume_out": "eJwNx9EKwjAMBdBf8VWQ9SZLlvZrpM50IMyWdug-X8_bWet-G4fnvdWvd3_-U7uXXt_HNXzCVs6QWxuBRRHGuC-FFJDZTNJKKS6GwiZFIh40pwyLTq55osQ4CRHTq20XBoEYSmBV-gHGoiHv",
+      "first": [
+        "com,steampowered,storefront)/",
+        "20040911044409",
+        "http://storefront.steampowered.com:80/"
+      ],
+      "last": [
+        "com,steampowered,storefront)/v/gfx/apps/2450/ss_6f1500437749c198670f274f480b139a078e1e5a.1920x1080.jpg",
+        "20101205102551",
+        "http://storefront.steampowered.com/v/gfx/apps/2450/ss_6f1500437749c198670f274f480b139a078e1e5a.1920x1080.jpg"
+      ],
+      "seconds": 48.19,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:06:00 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.091789, exclusion.robots.policy;dur=0.080023, esindex;dur=0.009233",
+        "x-app-server": "wwwb-app207-dc8",
+        "x-ts": "200",
+        "x-tr": "34476",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app207; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "39463",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    },
+    {
+      "page": 1,
+      "filename": "page_000001.json.gz",
+      "retrieved_utc": "2026-12-02T15:08:56.831698+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=20000&showResumeKey=true&resumeKey=eJwNx9EKwjAMBdBf8VWQ9SZLlvZrpM50IMyWdug-X8_bWet-G4fnvdWvd3_-U7uXXt_HNXzCVs6QWxuBRRHGuC-FFJDZTNJKKS6GwiZFIh40pwyLTq55osQ4CRHTq20XBoEYSmBV-gHGoiHv",
+      "rows": 20000,
+      "bytes": 5094953,
+      "sha256": "03b3f9fda21c73e850a2e47d95914bb1515db1c5a095003539c9890dd213b56e",
+      "resume_in": "eJwNx9EKwjAMBdBf8VWQ9SZLlvZrpM50IMyWdug-X8_bWet-G4fnvdWvd3_-U7uXXt_HNXzCVs6QWxuBRRHGuC-FFJDZTNJKKS6GwiZFIh40pwyLTq55osQ4CRHTq20XBoEYSmBV-gHGoiHv",
+      "resume_out": "eJwNx0sKwyAQANCrdCUUSjOKpXYhPYsZJyj4GUbTlp4-ebuHvd7GpFC5f0konulCm_Q2r8tnyS3S786J34E5R2_tE1QQCn6mva4t5DIUot9EYcnUpteqnKOGSY38J6_B2IsBcODMQ7-ss-4Au2YnTg",
+      "first": [
+        "com,steampowered,storefront)/v/gfx/apps/2450/ss_6f1500437749c198670f274f480b139a078e1e5a.600x338.jpg",
+        "20101205092545",
+        "http://storefront.steampowered.com/v/gfx/apps/2450/ss_6f1500437749c198670f274f480b139a078e1e5a.600x338.jpg"
+      ],
+      "last": [
+        "com,steampowered,storefront)/v/index.php?appid=4470&area=thumbnails&cc=fr&client=1&l=french&size=1024",
+        "20080825194848",
+        "http://storefront.steampowered.com:80/v/index.php?area=thumbnails&AppId=4470&size=1024&l=french&cc=FR&client=1"
+      ],
+      "seconds": 69.49,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:08:48 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.169858, exclusion.robots.policy;dur=0.157388, esindex;dur=0.008836",
+        "x-app-server": "wwwb-app207-dc8",
+        "x-ts": "200",
+        "x-tr": "53110",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app207; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "58140",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    },
+    {
+      "page": 2,
+      "filename": "page_000002.json.gz",
+      "retrieved_utc": "2026-12-02T15:09:21.636070+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=20000&showResumeKey=true&resumeKey=eJwNx0sKwyAQANCrdCUUSjOKpXYhPYsZJyj4GUbTlp4-ebuHvd7GpFC5f0konulCm_Q2r8tnyS3S786J34E5R2_tE1QQCn6mva4t5DIUot9EYcnUpteqnKOGSY38J6_B2IsBcODMQ7-ss-4Au2YnTg",
+      "rows": 20000,
+      "bytes": 4928047,
+      "sha256": "a9f135643c71578ba966e770e02d31efae4e8c33a0dad968d8fb344cd22daafe",
+      "resume_in": "eJwNx0sKwyAQANCrdCUUSjOKpXYhPYsZJyj4GUbTlp4-ebuHvd7GpFC5f0konulCm_Q2r8tnyS3S786J34E5R2_tE1QQCn6mva4t5DIUot9EYcnUpteqnKOGSY38J6_B2IsBcODMQ7-ss-4Au2YnTg",
+      "resume_out": "eJwNyDsOgCAMANCrOJGYGC06qAPxLFhqwAglxd_xdXwPOTblJBszPyTkfrDQJpzOuru7kBy9bfZ5sULW5GtViOYq6jCbUEKv_grORLtTQa56gAlmGLTWAOMHbvIgdA",
+      "first": [
+        "com,steampowered,storefront)/v/index.php?appid=4470&area=thumbnails&cc=fr&client=1&l=french&size=1024",
+        "20080826041206",
+        "http://storefront.steampowered.com:80/v/index.php?area=thumbnails&AppId=4470&l=french&cc=FR&client=1&size=1024"
+      ],
+      "last": [
+        "com,steampowered,storefront)/v/index.php?area=pub&cc=us&l=french&pubid=majesco",
+        "20080903111007",
+        "http://storefront.steampowered.com:80/v/index.php?area=pub&PubId=majesco&l=french&cc=US"
+      ],
+      "seconds": 22.98,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:09:19 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.154207, exclusion.robots.policy;dur=0.142587, esindex;dur=0.009440",
+        "x-app-server": "wwwb-app208-dc8",
+        "x-ts": "200",
+        "x-tr": "12971",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app208; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "16334",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    },
+    {
+      "page": 3,
+      "filename": "page_000003.json.gz",
+      "retrieved_utc": "2026-12-02T15:09:34.057949+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=20000&showResumeKey=true&resumeKey=eJwNyDsOgCAMANCrOJGYGC06qAPxLFhqwAglxd_xdXwPOTblJBszPyTkfrDQJpzOuru7kBy9bfZ5sULW5GtViOYq6jCbUEKv_grORLtTQa56gAlmGLTWAOMHbvIgdA",
+      "rows": 20000,
+      "bytes": 5694023,
+      "sha256": "8ca04897524e2679eb9cd5877466ca6c53c2164b700bbb24d3f7ecc0f33c8cf6",
+      "resume_in": "eJwNyDsOgCAMANCrOJGYGC06qAPxLFhqwAglxd_xdXwPOTblJBszPyTkfrDQJpzOuru7kBy9bfZ5sULW5GtViOYq6jCbUEKv_grORLtTQa56gAlmGLTWAOMHbvIgdA",
+      "resume_out": "eJwNx1EKwjAMANCr-FUQhku6gvsJnqWkGStsSWmKE0-v7--xnZMPyWezS7qUf6zL1k3HfX7PVYt8Hm1vr9wlk3MXUd9teGAmPQIfVXQQhlooLc8leP0KrQC3CLAiQooRMOEP8KQi9g",
+      "first": [
+        "com,steampowered,storefront)/v/index.php?area=pub&cc=us&l=french&pubid=majesco",
+        "20080904201901",
+        "http://storefront.steampowered.com:80/v/index.php?area=pub&PubId=majesco&l=french&cc=US"
+      ],
+      "last": [
+        "com,steampowered,storefront)/v/index.php?area=screenshots&cc=nl&client=1&id=4373&size=800",
+        "20081104220141",
+        "http://storefront.steampowered.com:80/v/index.php?area=screenshots&id=4373&cc=NL&client=1&size=800"
+      ],
+      "seconds": 12.42,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:09:33 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.152992, exclusion.robots.policy;dur=0.139520, esindex;dur=0.007901",
+        "x-app-server": "wwwb-app207-dc8",
+        "x-ts": "200",
+        "x-tr": "5665",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app207; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "8629",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    },
+    {
+      "page": 4,
+      "filename": "page_000004.json.gz",
+      "retrieved_utc": "2026-12-02T15:10:31.463982+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=20000&showResumeKey=true&resumeKey=eJwNx1EKwjAMANCr-FUQhku6gvsJnqWkGStsSWmKE0-v7--xnZMPyWezS7qUf6zL1k3HfX7PVYt8Hm1vr9wlk3MXUd9teGAmPQIfVXQQhlooLc8leP0KrQC3CLAiQooRMOEP8KQi9g",
+      "rows": 20000,
+      "bytes": 5711798,
+      "sha256": "c96f1f68d3a6c9fef738300231f1eaeba6e41b1c96f70cdea4d4375b030e2da7",
+      "resume_in": "eJwNx1EKwjAMANCr-FUQhku6gvsJnqWkGStsSWmKE0-v7--xnZMPyWezS7qUf6zL1k3HfX7PVYt8Hm1vr9wlk3MXUd9teGAmPQIfVXQQhlooLc8leP0KrQC3CLAiQooRMOEP8KQi9g",
+      "resume_out": "eJwNx1EKwjAMANCr-FUQxMU5WfwInqW0kQa2pDRVx07vfh68ZOvFO8e12o8b5yPW-N1M-3n4DqKZt2st9RUbR_LUmNWLdQ8p0edwEdZOtyCZpjvOYSGvUcVLcNmZEOA0AiA8YQIc5wf-AYhTJuk",
+      "first": [
+        "com,steampowered,storefront)/v/index.php?area=screenshots&cc=nl&client=1&id=4541&l=french&size=800",
+        "20080704003712",
+        "http://storefront.steampowered.com:80/v/index.php?area=screenshots&size=800&id=4541&l=french&cc=NL&client=1"
+      ],
+      "last": [
+        "com,steampowered,storefront)/v/index.php?area=screenshots&cc=us&client=1&id=4387&l=spanish&size=800",
+        "20080904082758",
+        "http://storefront.steampowered.com:80/v/index.php?area=screenshots&size=800&id=4387&l=spanish&cc=US&client=1"
+      ],
+      "seconds": 44.08,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:10:25 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.167071, exclusion.robots.policy;dur=0.153886, esindex;dur=0.012095",
+        "x-app-server": "wwwb-app235-dc6",
+        "x-ts": "200",
+        "x-tr": "29826",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app235; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "35209",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    },
+    {
+      "page": 5,
+      "filename": "page_000005.json.gz",
+      "retrieved_utc": "2026-12-02T15:12:09.830564+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=20000&showResumeKey=true&resumeKey=eJwNx1EKwjAMANCr-FUQxMU5WfwInqW0kQa2pDRVx07vfh68ZOvFO8e12o8b5yPW-N1M-3n4DqKZt2st9RUbR_LUmNWLdQ8p0edwEdZOtyCZpjvOYSGvUcVLcNmZEOA0AiA8YQIc5wf-AYhTJuk",
+      "rows": 20000,
+      "bytes": 5740423,
+      "sha256": "50e4375a30acce317d22d106a4f19b0eb50146e065795a3c7400d7483b7a5ccf",
+      "resume_in": "eJwNx1EKwjAMANCr-FUQxMU5WfwInqW0kQa2pDRVx07vfh68ZOvFO8e12o8b5yPW-N1M-3n4DqKZt2st9RUbR_LUmNWLdQ8p0edwEdZOtyCZpjvOYSGvUcVLcNmZEOA0AiA8YQIc5wf-AYhTJuk",
+      "resume_out": "eJwNx8sKgCAQBdBfaSVEUVP0WEnfYnojwRwZe31-nd2xfNT5hDkSPxC4PyzYhONZtnfro8PbpD0tRmB0hhG7q1X4ydCdslb7oBxuBE4Q7fhaA6rNRxQ90UxjP1JH0zB8C3IkjQ",
+      "first": [
+        "com,steampowered,storefront)/v/index.php?area=screenshots&cc=us&client=1&id=4387&l=spanish&size=800",
+        "20080905115132",
+        "http://storefront.steampowered.com:80/v/index.php?area=screenshots&size=800&id=4387&l=spanish&cc=US&client=1"
+      ],
+      "last": [
+        "com,steampowered,storefront)/v/index.php?area=search&browse=1&cc=il&developer=double+fine",
+        "20070525010644",
+        "http://storefront.steampowered.com:80/v/index.php?area=search&browse=1&developer=Double+Fine&cc=IL"
+      ],
+      "seconds": 30.6,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:12:07 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.163145, exclusion.robots.policy;dur=0.151064, esindex;dur=0.008987",
+        "x-app-server": "wwwb-app208-dc8",
+        "x-ts": "200",
+        "x-tr": "19626",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app208; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "24655",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    },
+    {
+      "page": 6,
+      "filename": "page_000006.json.gz",
+      "retrieved_utc": "2026-12-02T15:12:46.651541+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=20000&showResumeKey=true&resumeKey=eJwNx8sKgCAQBdBfaSVEUVP0WEnfYnojwRwZe31-nd2xfNT5hDkSPxC4PyzYhONZtnfro8PbpD0tRmB0hhG7q1X4ydCdslb7oBxuBE4Q7fhaA6rNRxQ90UxjP1JH0zB8C3IkjQ",
+      "rows": 20000,
+      "bytes": 4835195,
+      "sha256": "bf6fa483bb03ec1cf6f48cef7264ad2a73e19f3f9ca0e131fd0d8b575908a5c7",
+      "resume_in": "eJwNx8sKgCAQBdBfaSVEUVP0WEnfYnojwRwZe31-nd2xfNT5hDkSPxC4PyzYhONZtnfro8PbpD0tRmB0hhG7q1X4ydCdslb7oBxuBE4Q7fhaA6rNRxQ90UxjP1JH0zB8C3IkjQ",
+      "resume_out": "eJwNx0EKgzAQBdCrdBUoSB2DiF2EnmVMvhjQTJiJ1uO3b_eiHJ018FHlC0X6RxSrSmnP_vJ9Lgn3q271wwoOqwIuxnCa24NVLtk213gJV04Qe3iimcbhTZ6mYfwBZSIgUQ",
+      "first": [
+        "com,steampowered,storefront)/v/index.php?area=search&browse=1&cc=il&developer=dystopia+team",
+        "20070525010312",
+        "http://storefront.steampowered.com:80/v/index.php?area=search&browse=1&developer=Dystopia+Team&cc=IL"
+      ],
+      "last": [
+        "com,steampowered,storefront)/v2/index.php?area=free&cc=us&l=spanish&tab=videos",
+        "20080419020614",
+        "http://storefront.steampowered.com:80/v2/index.php?area=free&tab=videos&l=spanish&cc=US"
+      ],
+      "seconds": 23.76,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:12:44 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.171209, exclusion.robots.policy;dur=0.157127, esindex;dur=0.009838",
+        "x-app-server": "wwwb-app208-dc8",
+        "x-ts": "200",
+        "x-tr": "13498",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app208; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "18650",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    },
+    {
+      "page": 7,
+      "filename": "page_000007.json.gz",
+      "retrieved_utc": "2026-12-02T15:13:11.594797+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=20000&showResumeKey=true&resumeKey=eJwNx0EKgzAQBdCrdBUoSB2DiF2EnmVMvhjQTJiJ1uO3b_eiHJ018FHlC0X6RxSrSmnP_vJ9Lgn3q271wwoOqwIuxnCa24NVLtk213gJV04Qe3iimcbhTZ6mYfwBZSIgUQ",
+      "rows": 18454,
+      "bytes": 5340573,
+      "sha256": "20b33f8da50742874429ff0c6c136fddadcebc4e72feaf33222bb0ec2d1905d6",
+      "resume_in": "eJwNx0EKgzAQBdCrdBUoSB2DiF2EnmVMvhjQTJiJ1uO3b_eiHJ018FHlC0X6RxSrSmnP_vJ9Lgn3q271wwoOqwIuxnCa24NVLtk213gJV04Qe3iimcbhTZ6mYfwBZSIgUQ",
+      "resume_out": null,
+      "first": [
+        "com,steampowered,storefront)/v2/index.php?area=free&cc=us&l=thai",
+        "20071218201311",
+        "http://storefront.steampowered.com:80/v2/index.php?area=free&l=thai&cc=US"
+      ],
+      "last": [
+        "com,steampowered,storefront)/webicon.png",
+        "20070224024337",
+        "http://storefront.steampowered.com:80/webicon.png"
+      ],
+      "seconds": 24.94,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:13:07 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.206981, exclusion.robots.policy;dur=0.194237, esindex;dur=0.011500",
+        "x-app-server": "wwwb-app235-dc6",
+        "x-ts": "200",
+        "x-tr": "12753",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app235; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "17754",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    }
+  ],
+  "row_count": 148454,
+  "next_resume_key": null,
+  "errors": [
+    {
+      "time": "2026-12-02T15:07:42.350860+00:00",
+      "page": 1,
+      "attempt": 1,
+      "error": "HTTPError: HTTP Error 504: Gateway Timeout",
+      "seconds": 62.61
+    },
+    {
+      "time": "2026-12-02T15:09:42.385031+00:00",
+      "page": 4,
+      "attempt": 1,
+      "error": "HTTPError: HTTP Error 503: Service Unavailable",
+      "seconds": 8.32
+    },
+    {
+      "time": "2026-12-02T15:11:34.231834+00:00",
+      "page": 5,
+      "attempt": 1,
+      "error": "HTTPError: HTTP Error 504: Gateway Timeout",
+      "seconds": 62.76
+    },
+    {
+      "time": "2026-12-02T15:12:17.890209+00:00",
+      "page": 6,
+      "attempt": 1,
+      "error": "HTTPError: HTTP Error 503: Service Unavailable",
+      "seconds": 8.06
+    }
+  ],
+  "method": "CDX host; no status/MIME/collapse filters",
+  "updated_utc": "2026-12-02T15:13:11.598182+00:00",
+  "completion_basis": "No resume key in final valid response"
+}

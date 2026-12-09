@@ -9,7 +9,7 @@
 declare(strict_types=1);
 
 // Include CMS functions
-require_once 'functions.php';
+require_once __DIR__ . '/db.php';
 
 // Helper function for currency formatting
 function fmt($v, $mode = 'currency') {
@@ -50,7 +50,7 @@ if (empty($rows)) {
 $items = [];
 foreach ($rows as $row) {
     $items[] = [
-        'img'   => $row['image_path'] ? '../storefront/images/capsules/' . $row['image_path'] : '',
+        'img'   => $row['image_path'] ? '../' . cms_resolve_capsule_image($row['image_path']) : '',
         'title' => $row['name'] ?: 'Unknown Game',
         'price' => fmt($row['price'], 'currency'),
         'url'   => $row['appid'] ? "index.php?area=game&AppId={$row['appid']}" : '#'

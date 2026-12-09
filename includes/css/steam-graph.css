@@ -1,0 +1,3 @@
+/* CMS wrapper only. Pixel-critical artwork styles travel inside each SVG. */
+.steam-graph{display:block;position:relative;box-sizing:content-box;max-width:none;overflow:hidden;margin:0;padding:0;border:0;line-height:normal;text-align:left;isolation:isolate;flex-shrink:0}
+.steam-graph>svg{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0}

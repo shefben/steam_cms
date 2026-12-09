@@ -88,8 +88,11 @@ $content2006v2 = <<<'HTML'
 <br><br clear="all">
 HTML;
 $pageStmt->execute(['2006_v2_v1', '2006_v2', $content2006v2, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')]);
-$linkStmt->execute(['2006_v2_v1', 'Dedicated Server', 'Windows HLDS Update Tool', 'download/hldsupdatetool.exe', 1]);
-$linkStmt->execute(['2006_v2_v1', 'Dedicated Server', 'Linux HLDS Update Tool', 'download/hldsupdatetool.bin', 2]);
+// The two HLDS tools are seeded as sidebar download files by
+// fix_download_page_themes.php instead of as download_links rows: links in that
+// table have no admin editor, whereas download files can be reordered, retyped,
+// hidden and pointed elsewhere from Admin > Download Files. Seeding both would
+// also list each tool twice in the sidebar.
 $requirements2006v2 = <<<'HTML'
 <ul>
 <li>Windows 98, ME, 2000 or XP</li>

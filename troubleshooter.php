@@ -1,6 +1,10 @@
 <?php
-require_once 'includes/db.php';
-require_once 'includes/template_engine.php';
+// PERFORMANCE: serve anonymous visitors from the full-page cache instead of
+// re-rendering this page on every request (require_once, so entry points that
+// include this file after index.php already started the cache are unaffected).
+require_once __DIR__ . '/public_cache_bootstrap.php';
+require_once __DIR__ . '/cms/bootstrap.php';
+$pdo = cms_get_db();
 
 // Get parameters
 $lang = $_GET['lang'] ?? 'en';
@@ -44,15 +48,19 @@ if (!$troubleshooter_page) {
 $content = $troubleshooter_page['content'] ?? '';
 $title = $troubleshooter_page['title'] ?? 'Steam Troubleshooter';
 
-// Convert internal links to use new URL structure
-$content = preg_replace_callback('/href=["\']([^"\']*\.php)["\']/', function($matches) use ($lang) {
+// Convert internal links to use new URL structure. Requests that arrive at
+// the historic address (/troubleshooter/live/<lang>/<page>.php, rewritten
+// here by the root .htaccess) keep the original relative links, which
+// resolve to the next historic address.
+$historic = (bool)preg_match('~/troubleshooter/live/~i', (string)($_SERVER['REQUEST_URI'] ?? ''));
+if (!$historic) $content = preg_replace_callback('/href=["\']([^"\']*\.php)["\']/', function($matches) use ($lang) {
     $link = $matches[1];
     $slug = basename($link, '.php');
     return 'href="troubleshooter.php?lang=' . $lang . '&page=' . $slug . '"';
 }, $content);
 
 // Process content through template engine for asset path rewriting
-$processed_content = process_template_content($content);
+$processed_content = $content;
 
 // Extract the body content (remove html/head tags from stored content)
 if (preg_match('/<body[^>]*>(.*?)<\/body>/s', $processed_content, $matches)) {
@@ -71,8 +79,6 @@ if ($is_form_page) {
     $body_content = preg_replace('/(<form[^>]*>)/', '$1<input type="hidden" name="language" value="' . htmlspecialchars($lang) . '">', $body_content);
 }
 
-// Get theme info
-$theme = get_active_theme();
 ?>
 <!DOCTYPE html>
 <html>

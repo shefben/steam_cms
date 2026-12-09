@@ -1,0 +1,5 @@
+RewriteEngine On
+# /platform/banner/<name>.htm[l] -> page.php, which redirects to the copy in
+# the active era's year folder (<year>/<name>). Real files are served as-is.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([^/]+\.html?)$ page.php?f=$1 [L,QSA]

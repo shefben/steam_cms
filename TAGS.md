@@ -29,10 +29,29 @@ Outputs the content header image for the current page. Custom pages use their as
 
 - **Example:** `{{ content_header_image() }}`
 
-### `footer()`
-Outputs the HTML footer stored in the `theme_footers` table.
-
+### `footer(plain = false)`
+Outputs the theme footer. The text (copyright, legal links) is the theme's `theme_footers` row; a missing row falls back to the theme's year (`2007_v1` uses the `2007` row), then `2004`. Themes whose archived footer has more structure than that text (2008/2009 v4 footer, 2010–2012 v5 footer) ship it as `themes/{theme}/layouts/partials/footer.twig`, which places the text with `{{ legal|raw }}`.
+- **plain** (`bool`, default `false`): skip the theme partial and print only the text, for layouts that draw their own footer frame (stats pages, the shared 2004 default layout). Positional only: `{{ footer(true) }}`.
+- **Partial variables:** `root`, `theme`, `legal`.
 - **Example:** `{{ footer() }}`
+
+### `stats_url(page = 'home')`
+Era-correct address of a stats-section page for the active theme (`cms_stats_page_url()` in `cms/db.php`), or an empty string when the page did not exist in that era.
+- **page:** `home` (status/status.html before 2006_v2, index.php?area=stats for 2006_v2-2007_v2, /stats/ from 2008), `content` (index.php?area=content_stats, /stats/content/ from 2008), `survey` (status/survey.html), `csmarket` / `csmarket_algorithm` (/stats/csmarket/, /stats/csmarket/algorithm.html; 2006_v2-2009 only), `ep1` (status/ep1/; 2006_v2+), `ep2`, `ep2_achievements`, `tf2`, `tf2_achievements` (status/ep2/ep2_stats.php, status/ep2/achievements.php, status/tf2/tf2_stats.php, status/tf2/achievements.php; 2007_v2+).
+- **Example:** `{% if stats_url('ep2') %}<a href="{{ stats_url('ep2') }}">Episode Two</a>{% endif %}`
+
+### `stats_graph(data, id, width, height, background = '#424242')`
+A stats-page graph drawn by `cms/utilities/steam_graph.php` (the PHP port of graph.swf) as inline SVG in a `width`x`height` wrapper with the given `id`. `data` is a steam_graph data array (`settings` / `range` / `legend` / `rows`, the graph.swf XML structure) built by the page's data handler from the database (builders in `cms/stats/graph_lib.php`). Renders the empty placeholder `<div id>` of the same size when `data` is null or the renderer's artwork, fonts or PHP FFI are not installed. Output is cached in `cms/cache/stats_graphs/`.
+- **Example:** `{{ stats_graph(graphs.total_play_time, 'playTotal', 680, 190) }}`
+
+### Stats-section page variables
+Pages rendered by `stats_pages.php` from `themes/{theme}/layouts/stats/{page}.twig` (falling back to the shared `themes/2006_v2/layouts/stats/`), all extending `_shell.twig` (blocks: `title`, `stylesheets`, `style`, `footer_width`, `head`, `body`, `scripts`) except the self-contained 2006_v1 survey. Every page gets `stats_page`, `stats_era` (theme rank, e.g. 20062) `stats_assets` (URL of `themes/2006_v2/stats`, the pages' archived CSS/JS) and `stats_images` (URL of the CMS root `images/stats`, the pages' images, one subfolder per page).
+- **content_stats:** `regions` (region => servers with `name`, `website`, `filtered`, `load_percent`, `avail_percent`, `idle`), `updated`, `used_current`, `used_peak`, `available_current`, `available_peak`, `free_bandwidth`, `filtered_url`.
+- **survey:** `survey` (`unique_samples`, `start_date`, `last_updated`, or null), `capsules[]` (`slug`, `title`, `rows[]` with `label`, `color`, `count`, `percentage`, `bars`), `cms_root`.
+- **csmarket:** `csmarket_primary`, `csmarket_pistols` (`id`, `name`, `price_current`, `price_projected`, `change_percent`, `change_text`, `direction`, `purchases`, `dollars`, `order`), `csmarket_bargain` (`weapon_id`, `price`, `description`), `csmarket_launch`, `csmarket_sort_options`, `csmarket_sortby`, `csmarket_reverse`. **csmarket_algorithm:** `csmarket_launch`.
+- **ep1_stats / ep2_stats:** `gs` (`sessions`, `games_completed`, `session_time`, `total_time`, `completion_time`, `hdr`, `captions`, `commentary`, `final_map`, `since`, `collected`, `collected_first`).
+- **tf2_stats:** `gs.collected`, `tf2.classes[]` (`class`, `playtime_seconds`, `playtime_percent`, `points_per_hour`, `kills_per_hour`, `assists_per_hour`, `captures_per_hour`, `lifespan_minutes`).
+- **ep2_achievements / tf2_achievements:** `achievements[]` (`number`, `apiname`, `name`, `description`, `icon`, `percent_raw`, `percent`).
 
 ### `nav_buttons(theme = '', style = '', spacer = null, color = null)`
 Generates the navigation bar using button definitions from `theme_headers`.
@@ -90,9 +109,6 @@ Shortcut for `news('index_brief', count)`.
 
 ### `news_index_bodygreen(count = 5)`
 Shortcut for `news('index_bodygreen', count)`.
-
-### `news_index_2006(count = 5)`
-Shortcut for `news('index_2006', count)`.
 
 ### `news_archive_months(year, months = 12)`
 Outputs links for the previous `months` months pointing to the archive for `year`.
@@ -306,11 +322,6 @@ Renders additional content and extras section for 2008 themes.
 Displays the complete right sidebar layout for 2008 themes.
 - **Theme Specific:** 2008 themes only
 - **Example:** `{{ sidebar_right_2008() }}`
-
-### `footer_2008()`
-Renders the footer with 2008-specific styling and content.
-- **Theme Specific:** 2008 themes only
-- **Example:** `{{ footer_2008() }}`
 
 ### `tab_switching_script()`
 Provides JavaScript functionality for tab switching in 2008 themes.

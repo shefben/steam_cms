@@ -24,10 +24,17 @@ function db_connect() {
     }
 
     try {
-        $dsn = "mysql:host={$cfg['host']};port={$cfg['port']};dbname={$cfg['dbname']};charset=utf8mb4";
+        // PERFORMANCE: "localhost" costs ~2s per connect on Windows (IPv6 ::1
+        // attempt times out before the IPv4 retry), and this connection is not
+        // persistent, so the page paid it on every request. See cms_db_host().
+        $host = (function_exists('cms_db_host'))
+            ? cms_db_host($cfg['host'] ?? '127.0.0.1')
+            : (strcasecmp(trim((string) ($cfg['host'] ?? '')), 'localhost') === 0 ? '127.0.0.1' : (string) $cfg['host']);
+        $dsn = "mysql:host={$host};port={$cfg['port']};dbname={$cfg['dbname']};charset=utf8mb4";
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_PERSISTENT => false,
+            // Reuse pooled connections like cms_get_db() does.
+            PDO::ATTR_PERSISTENT => true,
             PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => true,
             PDO::ATTR_EMULATE_PREPARES => false,
         ];
@@ -62,28 +69,66 @@ function get_total_available($servers){
     return $sum;
 }
 
-function check_online($ip, $port){
-    $fp = @fsockopen($ip, $port, $errno, $errstr, 0.5);
-    if ($fp) { 
-        fclose($fp); 
-        return true; 
+/**
+ * Probe a host:port, caching the verdict briefly.
+ *
+ * PERFORMANCE: this used to run a blocking fsockopen on every page render. With
+ * an unreachable or unresolvable host that is a full connect/DNS timeout in the
+ * request path (measured ~2s on content_servers.php). The verdict is now cached
+ * on disk for a short window so at most one request per interval pays for it.
+ */
+function check_online($ip, $port, int $ttl = 60){
+    static $memo = [];
+    $key = $ip . ':' . $port;
+    if (isset($memo[$key])) {
+        return $memo[$key];
     }
-    error_log("Server check failed for $ip:$port - $errstr ($errno)");
-    return false;
+
+    $cacheFile = dirname(__DIR__) . '/cache/netprobe/' . md5($key) . '.json';
+    if (is_file($cacheFile) && (time() - (int) @filemtime($cacheFile)) < $ttl) {
+        $cached = json_decode((string) @file_get_contents($cacheFile), true);
+        if (is_array($cached) && array_key_exists('up', $cached)) {
+            return $memo[$key] = (bool) $cached['up'];
+        }
+    }
+
+    $fp = @fsockopen($ip, $port, $errno, $errstr, 0.5);
+    $up = false;
+    if ($fp) {
+        fclose($fp);
+        $up = true;
+    } else {
+        error_log("Server check failed for $ip:$port - $errstr ($errno)");
+    }
+
+    if (!is_dir(dirname($cacheFile))) {
+        @mkdir(dirname($cacheFile), 0777, true);
+    }
+    @file_put_contents($cacheFile, json_encode(['up' => $up, 'at' => time()]), LOCK_EX);
+
+    return $memo[$key] = $up;
 }
 
 function get_servers($db){
-    try {
-        $res = $db->query("SHOW COLUMNS FROM content_servers LIKE 'region'");
-    } catch(PDOException $e){
-        if($e->getCode()===1146) return [];
-        throw $e;
+    // PERFORMANCE: the three SHOW COLUMNS probes below are schema introspection
+    // and never change within a request; memoize them.
+    static $cols = null;
+    if ($cols === null) {
+        try {
+            $res = $db->query("SHOW COLUMNS FROM content_servers LIKE 'region'");
+        } catch(PDOException $e){
+            if($e->getCode()===1146) return [];
+            throw $e;
+        }
+        $cols = ['region' => (bool) ($res && $res->rowCount() > 0)];
+        $res = $db->query("SHOW COLUMNS FROM content_servers LIKE 'website'");
+        $cols['website'] = (bool) ($res && $res->rowCount() > 0);
+        $res = $db->query("SHOW COLUMNS FROM content_servers LIKE 'filtered'");
+        $cols['filtered'] = (bool) ($res && $res->rowCount() > 0);
     }
-    $has_region = $res && $res->rowCount() > 0;
-    $res = $db->query("SHOW COLUMNS FROM content_servers LIKE 'website'");
-    $has_website = $res && $res->rowCount() > 0;
-    $res = $db->query("SHOW COLUMNS FROM content_servers LIKE 'filtered'");
-    $has_filtered = $res && $res->rowCount() > 0;
+    $has_region   = $cols['region'];
+    $has_website  = $cols['website'];
+    $has_filtered = $cols['filtered'];
     $select = "cs.id, cs.name, cs.ip, cs.port, cs.total_capacity";
     if($has_region) $select .= ", cs.region";
     if($has_website) $select .= ", cs.website";

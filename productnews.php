@@ -1,96 +1,82 @@
 <?php
-
+/**
+ * Per-product news pages: index.php?area=productnews_<CODE>[&id=<news id>]
+ * (2004 / 2005_v1 themes), as archived_steampowered/2004/productnews_CSS.*.html.
+ *
+ * Lists the latest news of one product up to the STMServer blob date (the
+ * CDRDATE setting written by the emulator), so the page never shows news
+ * newer than the blob being served. &id= shows one article in full.
+ */
+// PERFORMANCE: serve anonymous visitors from the full-page cache instead of
+// re-rendering this page on every request.
+require_once __DIR__ . '/public_cache_bootstrap.php';
+require_once __DIR__ . '/cms/template_engine.php';
 require_once __DIR__ . '/cms/db.php';
 
-$theme = cms_get_setting('theme', '2004');
-$db    = cms_get_db();
-$base  = cms_base_url();
+/** Product code => title, banner (root /images), news tag in news.products, Steam appid. */
+const CMS_PRODUCTNEWS = [
+    'CSS' => [
+        'title'  => 'Counter-Strike™: Source™ Latest News',
+        'banner' => 'productpage/ProductBanner_CSS02.gif',
+        'tag'    => 'CSS',
+        'appid'  => 240,
+    ],
+];
+const CMS_PRODUCTNEWS_THEMES = ['2004', '2005_v1'];
+const CMS_PRODUCTNEWS_COUNT  = 10;
 
-// Determine year filter based on active theme
-$year = null;
-if ($theme === '2004') {
-    $year = 2004;
-} elseif (in_array($theme, ['2005_v1', '2005_v2'], true)) {
-    $year = 2005;
+$theme = cms_get_current_theme();
+$code  = strtoupper(substr((string)preg_replace('/[^A-Za-z0-9_]/', '', $_GET['area'] ?? ''), strlen('productnews_')));
+$product = CMS_PRODUCTNEWS[$code] ?? null;
+if (!$product || !in_array($theme, CMS_PRODUCTNEWS_THEMES, true)) {
+    // Product pages only exist in the 2004 / 2005_v1 site; elsewhere use the news page.
+    header('Location: ' . cms_root_path() . '/index.php?area=news', true, 302);
+    exit;
 }
 
-$articleId = isset($_GET['news']) ? (int)$_GET['news'] : (isset($_GET['id']) ? (int)$_GET['id'] : 0);
-$newsHtml  = '';
+$db   = cms_get_db();
+$self = 'index.php?area=productnews_' . $code;
+$publish = 'COALESCE(publish_at, publish_date)';
 
+// Published news of this product, not newer than the blob date (end of that day).
+$where  = ["(status IS NULL OR status='published' OR status='final')", "$publish <= UNIX_TIMESTAMP()",
+    "(FIND_IN_SET(?, REPLACE(products, ' ', '')) OR FIND_IN_SET(?, REPLACE(associated_appids, ' ', '')))"];
+$params = [$product['tag'], (string)$product['appid']];
+$blobDate = DateTime::createFromFormat('!m/d/Y', (string)cms_get_setting('CDRDATE', ''));
+if ($blobDate) {
+    $blobDate->setTime(23, 59, 59);
+    $where[]  = "$publish <= ?";
+    $params[] = $blobDate->getTimestamp();
+}
+
+$h = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
+$item = static function (array $row) use ($h, $self): string {
+    $link = $h($self . '&id=' . (int)$row['id']);
+    $date = date('Y-m-d H:i:s', (int)$row['ts']);
+    return '<h3><a href="' . $link . '" style="text-decoration: none; color: #BFBA50;">' . $h($row['title']) . "</a></h3>\n"
+        . '<span style="font-size: 9px;">' . $date . ' &middot; <a href="mailto:contact@valvesoftware.com" style="text-decoration: none;">'
+        . $h($row['author'] ?: 'Valve Software') . '</a><table cellpadding="0" cellspacing="0" width="100%"><tr><td bgcolor="#808080" height="1" width="100%"></td></tr>'
+        . '<tr><td height="10" width="100%"></td></tr></table></span>' . "\n"
+        . $row['content'] . "\n<div><br>&nbsp;</div><br>\n";
+};
+
+$articleId = (int)($_GET['id'] ?? $_GET['news'] ?? 0);
+$sql = "SELECT id, title, author, content, $publish AS ts FROM news WHERE " . implode(' AND ', $where);
 if ($articleId > 0) {
-    $where  = 'id=? AND status="published" AND publish_at<=NOW() AND products LIKE ?';
-    $params = [$articleId, '%CSS%'];
-    if ($year !== null) {
-        $where  .= ' AND YEAR(publish_at)=?';
-        $params[] = $year;
-    }
-    $stmt = $db->prepare("SELECT * FROM news WHERE $where");
-    $stmt->execute($params);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if ($row) {
-        $db->prepare('UPDATE news SET views=views+1 WHERE id=?')->execute([$articleId]);
-        $title  = htmlspecialchars($row['title']);
-        $date   = htmlspecialchars($row['publish_date']);
-        $author = htmlspecialchars($row['author']);
-        $self   = 'productnews.php?id=' . $articleId;
-        $newsHtml .= "<h3><a href='$self' style='text-decoration: none; color: #BFBA50;'>$title</a></h3>";
-        $newsHtml .= "<span style='font-size: 9px;'>$date · <a href=\"mailto:contact@valvesoftware.com\" style='text-decoration: none;'>$author</a><table cellpadding='0' cellspacing='0' width='100%'><tr><td bgcolor='#808080' height='1' width='100%'></td></tr><tr><td height='10' width='100%'></td></tr></table></span>";
-        $newsHtml .= $row['content'];
-        $newsHtml .= '<div><br>&nbsp;</div><br>';
-    } else {
-        $newsHtml .= '<p>That news item could not be found.</p>';
-    }
-    $newsHtml .= '<ul><li><a href="productnews.php" style="text-decoration: none;"><i>return to news page</i></a></li></ul>';
+    $st = $db->prepare($sql . ' AND id = ?');
+    $st->execute(array_merge($params, [$articleId]));
+    $row = $st->fetch(PDO::FETCH_ASSOC);
+    $newsHtml = $row ? $item($row) : '<p>That news item could not be found.</p>';
+    $newsHtml .= '<ul><li><a href="' . $h($self) . '" style="text-decoration: none;"><i>return to news page</i></a></li></ul>';
 } else {
-    $perPage = (int)cms_get_setting('news_articles_per_page', 10);
-    $page    = max(1, (int)($_GET['page'] ?? 1));
-    $offset  = ($page - 1) * $perPage;
-
-    $where  = ['status="published"', 'publish_at<=NOW()', 'products LIKE ?'];
-    $params = ['%CSS%'];
-    if ($year !== null) {
-        $where[]  = 'YEAR(publish_at)=?';
-        $params[] = $year;
-    }
-    $whereSql = implode(' AND ', $where);
-
-    $countStmt = $db->prepare("SELECT COUNT(*) FROM news WHERE $whereSql");
-    $countStmt->execute($params);
-    $total = (int)$countStmt->fetchColumn();
-    $pages = max(1, (int)ceil($total / $perPage));
-
-    $paramsPaged = array_merge($params, [$perPage, $offset]);
-    $stmt        = $db->prepare("SELECT id,title,author,publish_date,content FROM news WHERE $whereSql ORDER BY publish_at DESC LIMIT ? OFFSET ?");
-    $stmt->execute($paramsPaged);
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    foreach ($rows as $row) {
-        $id     = (int)$row['id'];
-        $title  = htmlspecialchars($row['title']);
-        $date   = htmlspecialchars($row['publish_date']);
-        $author = htmlspecialchars($row['author']);
-        $link   = 'productnews.php?id=' . $id;
-        $newsHtml .= "<h3><a href='$link' style='text-decoration: none; color: #BFBA50;'>$title</a></h3>";
-        $newsHtml .= "<span style='font-size: 9px;'>$date · <a href=\"mailto:contact@valvesoftware.com\" style='text-decoration: none;'>$author</a><table cellpadding='0' cellspacing='0' width='100%'><tr><td bgcolor='#808080' height='1' width='100%'></td></tr><tr><td height='10' width='100%'></td></tr></table></span>";
-        $newsHtml .= $row['content'];
-        $newsHtml .= "<div><br><a href='$link'><img src='img/readmore.gif'></a></div><br><br>";
-    }
-
-    $newsHtml .= '<div class="pagination">';
-    if ($page > 1) {
-        $newsHtml .= '<a href="?page=' . ($page - 1) . '">&laquo; Prev</a> ';
-    }
-    if ($page < $pages) {
-        $newsHtml .= '<a href="?page=' . ($page + 1) . '">Next &raquo;</a>';
-    }
-    $newsHtml .= '</div>';
+    $st = $db->prepare($sql . " ORDER BY $publish DESC, id DESC LIMIT " . CMS_PRODUCTNEWS_COUNT);
+    $st->execute($params);
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    $newsHtml = $rows ? implode('', array_map($item, $rows)) : '<p>There is no news yet.</p>';
 }
 
-$headerText = ($theme === '2004') ? 'BETA NEWS' : 'LATEST NEWS';
-$content = "<span class=\"css_news_header\">{$headerText}<br><br></span>{$newsHtml}";
-$tpl = cms_theme_layout('productpage.twig', $theme);
-$bannerPath = ($base ? rtrim($base, '/').'/' : '/').'Images/productpage/ProductBanner_CSS02.gif';
-cms_render_template($tpl, [
-    'content' => $content,
-    'banner'  => $bannerPath
+cms_render_template(cms_theme_layout('productpage.twig', $theme), [
+    'page_title' => $product['title'],
+    'content'    => '<span class="css_news_header">LATEST NEWS<br><br></span>' . $newsHtml,
+    'banner'     => cms_root_path() . '/images/' . $product['banner'],
 ]);

@@ -1,4 +1,8 @@
 <?php
+// PERFORMANCE: serve anonymous visitors from the full-page cache instead of
+// re-rendering this page on every request (require_once, so entry points that
+// include this file after index.php already started the cache are unaffected).
+require_once __DIR__ . '/public_cache_bootstrap.php';
 $page_title = 'Filtered Servers';
 require_once __DIR__.'/cms/db.php';
 $page = cms_get_custom_page('filtered_info');

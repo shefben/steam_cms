@@ -1,0 +1,4 @@
+{# 2009 right-column Demos list. #}
+{% for d in items %}
+<li><a href="{{ d.url }}">{{ d.name ?: d.title }}</a></li>
+{% endfor %}

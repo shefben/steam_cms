@@ -1,0 +1,109 @@
+{#
+  Steam Hardware Survey (status/survey.html) for the 2006_v1 theme.
+  The survey page of that era was still the old green capsule page with
+  the pre-2006 header, so this template is a self-contained page (it does
+  not use the 2006_v2 _shell.twig).
+  Archive: archived_steampowered/status_pages/2007_survey_stats/survey_v1.html
+  (stats_v1.html is the same page). Data: cms/stats/survey.php.
+#}
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Valve Survey Summary</title>
+<meta http-equiv="pragma" content="no-cache">
+<meta name="ROBOTS" content="ALL">
+<meta name="DESCRIPTION" content="Valve - Survey Summary Data">
+<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+<meta name="AUTHOR" content="Valve Corporation">
+<meta http-equiv="refresh" content="300">
+<link rel="stylesheet" type="text/css" href="{{ stats_assets }}/survey/steampowered.css">
+<style type="text/css">
+BODY {color:#A0AA95; font-size:8pt;}
+.capsule { background: #2C3329; width: 100%; margin:8px 0px 8px 0px;}
+.captop div { background: url({{ stats_images }}/survey/tl.gif) no-repeat top left; }
+.captop { background: url({{ stats_images }}/survey/tr.gif) no-repeat top right; }
+.capbot div { background: url({{ stats_images }}/survey/bl.gif) no-repeat bottom left; }
+.capbot { background: url({{ stats_images }}/survey/br.gif) no-repeat bottom right; }
+.captop div, .captop, .capbot div, .capbot {
+width: 100%;
+height: 7px;
+font-size: 1px;
+}
+.capcontent { margin: 0 7px;
+}
+.content { background:#4C5844;
+padding:8px 0px 32px 0px;
+margin:0px 0px 24px 68px;
+width:856px;
+}
+TABLE {
+margin:0px 0px 0px 0px;
+border:none;
+}
+TD {
+font-size:8pt;
+padding:0px 32px 0px 0px;
+}
+.legend {
+margin:0px 0px 0px 16px;
+padding:4px 4px 4px 4px;
+margin: 0 7px;
+}
+.legendRight {
+float:right;
+text-align:right;
+margin: 4px 7px;
+line-height:18px;
+}
+</style></head>
+{% set img = stats_images ~ '/survey/' %}
+<body>
+
+<!-- begin header -->
+<div class="header">
+<nobr><a href="{{ cms_root }}/index.php"><img src="{{ img }}steam_logo_onblack.gif" align="top" alt="[Valve]" height="54" width="152"></a>
+<span class="navBar">
+
+<a href="{{ cms_root }}/index.php?area=news"><img name="news" valign="bottom" height="22" width="54" src="{{ img }}news.gif" onmouseout="this.src='{{ img }}news.gif';" onmouseover="this.src='{{ img }}MOnews.gif';" alt="news"></a>
+
+<a href="{{ cms_root }}/index.php?area=getsteamnow"><img valign="bottom" height="22" width="108" src="{{ img }}getSteamNow.gif" onmouseout="this.src='{{ img }}getSteamNow.gif'" onmouseover="this.src='{{ img }}MOgetSteamNow.gif'" alt="getSteamNow"></a>
+
+<a href="{{ cms_root }}/index.php?area=cybercafes"><img valign="bottom" height="22" width="95" src="{{ img }}cafes.gif" onmouseout="this.src='{{ img }}cafes.gif'" onmouseover="this.src='{{ img }}MOcafes.gif'" alt="Cyber Cafes"></a>
+
+<a href="{{ cms_root }}/index.php?area=support"><img valign="bottom" height="22" width="68" src="{{ img }}support.gif" onmouseout="this.src='{{ img }}support.gif'" onmouseover="this.src='{{ img }}MOsupport.gif'" alt="Support"></a>
+
+<a href="{{ cms_root }}/index.php?area=forums"><img valign="bottom" height="22" width="68" src="{{ img }}forums.gif" onmouseout="this.src='{{ img }}forums.gif'" onmouseover="this.src='{{ img }}MOforums.gif'" alt="Forums"></a>
+
+<a href="{{ stats_url('home') }}"><img valign="bottom" height="22" width="65" src="{{ img }}status.gif" onmouseout="this.src='{{ img }}status.gif'" onmouseover="this.src='{{ img }}MOstatus.gif'" alt="Status"></a>
+
+</span>
+</nobr>
+</div>
+<!-- end header -->
+	<div class="content">
+		<h1>SURVEY RESULTS</h1>
+{% if survey %}
+		<span style="float:right;">This survey began on {{ survey.start_date }}. This page last updated: {{ survey.last_updated }}</span>
+		<b style="color:white;">Unique Samples: {{ survey.unique_samples }}</b>
+{% endif %}
+{% for cap in capsules %}
+
+		<div class="capsule" name="{{ cap.slug }}">
+		<div class="captop"><div></div></div>
+		<div class="capcontent">
+		<b style="color:white;">{{ cap.title }}</b><br>
+<table>{% for row in cap.rows %}<tr><td width="200" align="right">{% if row.color %}<font color="{{ row.color }}">{{ row.label }}</font>{% else %}{{ row.label }}{% endif %}</td><td width="32" align="right">{{ row.count }}</td><td width="64" align="right">{{ row.percentage }}</td>{% if row.bars > 0 %}<td width="400" align="left">{% for i in 1..row.bars %}<img src="{{ img }}blip.png" alt="#">{% endfor %}</td>{% endif %}</tr>{% endfor %}</table>
+		</div>
+		<div class="capbot"><div></div></div>
+		</div>
+{% endfor %}
+
+	</div>
+<!-- begin footer -->
+<div class="footer">
+	<a name="http://www.valvesoftware.com"><img src="{{ img }}valve_greenlogo.gif" align="left"></a> ©2004 Valve Corporation. All rights reserved. Read our <a name="http://www.valvesoftware.com/privacy.htm">privacy policy</a>.<br>
+	Steam, the Steam logo, Valve, and the Valve logo are trademarks and/or registered trademarks of Valve Corporation.
+</div>
+<!-- end footer -->
+
+</body>
+</html>

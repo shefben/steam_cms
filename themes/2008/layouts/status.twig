@@ -74,6 +74,18 @@ a#detailLink{
     color:#c98d33;
     font-weight:bold;
 }
+.footer {
+    width:706px;
+    margin:0 auto;
+    text-align:left;
+    font-family:Arial, Helvetica, sans-serif;
+    font-size:10px;
+    color:#626366;
+}
+.footer a {
+    color:#999999;
+    font-weight:normal;
+}
 </style>
 </head>
 <body>
@@ -177,20 +189,28 @@ better products and experiences. <a href="index.php?area=forums">Let us know</a>
 <p><img height="10" src="./images/hr_stats.gif" width="636"/></p>
 <div class="statsOverview">
 <table border="0" cellpadding="2" cellspacing="0" width="638">
+{# Links follow the era: stats_url() is empty for a page that did not exist yet
+   (Episode Two / TF2 before 2007_v2) or any more (weapons market after 2009). #}
 <tr>
-<td width="302"><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="index.php?area=content_stats">Content Server Statistics</a></td>
+<td width="302"><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('content') }}">Content Server Statistics</a></td>
 <td width="328"><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="http://www.dayofdefeat.com/stats/">Day of Defeat Gameplay Stats</a></td>
 </tr>
 <tr>
-<td><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="index.php?area=survey">Steam Hardware Survey</a></td>
-<td><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="index.php?area=ep1_stats">Half-Life 2: Episode One Gameplay Stats</a></td>
+<td><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('survey') }}">Steam Hardware Survey</a></td>
+<td><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('ep1') }}">Half-Life 2: Episode One Gameplay Stats</a></td>
 </tr>
+{% if stats_url('ep2') %}
 <tr>
-<td><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="index.php?area=csmarket">Counter-Strike Weapons Market</a></td>
-<td>&nbsp;</td>
+<td><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('ep2') }}">Half-Life 2: Episode Two Gameplay Stats</a></td>
+<td><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('tf2') }}">Team Fortress 2 Gameplay Stats</a></td>
 </tr>
+{% endif %}
 <tr>
+{% if stats_url('csmarket') %}
+<td><img src="./images/icons/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('csmarket') }}">Counter-Strike Weapons Market</a></td>
+{% else %}
 <td>&nbsp;</td>
+{% endif %}
 <td>&nbsp;</td>
 </tr>
 </table>
@@ -202,7 +222,7 @@ better products and experiences. <a href="index.php?area=forums">Let us know</a>
 <br clear="all"/>
 </div>
 <div class="footer">
-{{ footer() }}
+{{ footer(true) }}
 </div>
 <br/>
 </center>

@@ -24,6 +24,7 @@ if (!defined('CMS_ROOT')) {
 
 // Load core files in dependency order (each file loads only once)
 require_once __DIR__ . '/filesystem_cache.php';  // Filesystem caching layer
+require_once __DIR__ . '/asset_cache.php';        // Persistent asset URL manifest
 require_once __DIR__ . '/cache.php';              // Runtime cache helpers
 require_once __DIR__ . '/db.php';                 // Database connection and settings
 require_once __DIR__ . '/cache_manager.php';      // Advanced cache management

@@ -1,0 +1,900 @@
+STEAM URL / PATH INVENTORY — ORGANIZED BY THEME
+==============================================================================
+Generated: 2026-12-02T17:22:10.479937+00:00
+Capture collection window: 2002-01-01 through 2010-12-31, inclusive UTC.
+Theme range: 2001-01-01 through 2014-09-22; portions outside the collection window were NOT COLLECTED.
+
+DATE AND COVERAGE RULES
+- These are the user's theme labels, assigned by exact capture date in UTC, with both endpoints inclusive. They are not claims that an archived page's visual design was inspected or matched the theme.
+- The supplied start '2001' is read as 2001-01-01. The supplied invalid date 2009-11-31 is corrected to 2009-11-30.
+- No new archive collection was performed for this regrouping. 2001 was not collected. The 2011 theme contains only the collected 2010-07-28 through 2010-12-31 portion. The 2012 theme is entirely outside the collected window. Uncollected is different from no captures found.
+- store.steampowered.com remains PARTIAL: only selected scopes were retrieved because broad queries repeatedly failed. Do not treat an omitted path or an empty theme as evidence of historical absence.
+- The other three named hosts exhausted the available collected CDX pagination for 2002-2010. This is an observed archive inventory, not proof of every URL that ever existed. Captures do not establish creation dates, continuous availability, or endpoint functionality.
+
+IDENTITY AND PARAMETER RULES
+One entry per theme and normalized host/path combines every collected capture in that theme, including different calendar months. The same path can recur in different themes. All raw query parameter names observed for that path in that theme appear once in its schematic URL. {value} is a placeholder; names in a union need not have co-occurred in a single request. The union is not a validated request. Query strings come from the original URL, never CDX urlkey.
+Names and values retain case, percent escapes and '+' spelling. Queries split on '&' and only the first '=' per segment. Key-only, assigned-empty and repeated-name forms are retained; empty '&' segments are counted. Raw HTML-like names such as amp;id are not repaired or assumed server-supported.
+Value lists show every distinct value/form up to 250 for routing/locale selectors action, area, cc, client, cmd, country, do, l, lang, language, size, skin, sort_by, sort_last, sort_order, tab, view. This display decision alone decodes names and ignores case. Other names show all values/forms up to 10. Larger sets show the distinct total and first five plus last five in raw lexical order; all names are still included. Full raw values remain recoverable from the source evidence.
+Host spelling is lowercased, one terminal DNS dot is removed, and a single leading www is grouped only for the four requested hosts. Observed authorities are retained; grouping does not prove functional equivalence. Scheme variants and default ports (:80 for HTTP, :443 for HTTPS) combine; nondefault ports stay distinct. An empty path becomes '/'; other path case, escaping and slash differences remain distinct. The schematic scheme comes from a representative capture: prefer 2xx, then 3xx, then 4xx/5xx, then other status, with the earliest in the best class. No status/MIME/asset filtering is applied.
+CDX does not reveal POST body fields or request methods. The beta HTML form supplement separately records declared POST controls and targets, tied to each source page's capture date. These fields are not inserted into query unions. Proof URLs identify indexed captures; replay availability is not guaranteed.
+
+This file is one theme from Steam_URL_Path_Inventory_By_Theme.txt. The master contains the full cross-theme index, source coverage table and preserved beta form annex.
+
+
+## 2002_v2
+Inclusive theme dates: 2002-03-16 through 2002-12-31 (UTC).
+Collected date-window intersection: 2002-03-16 through 2002-12-31.
+The inherited public-archive and partial-store coverage limits apply.
+Theme total: 92 host/path entries; 413 unique capture tuples.
+
+### beta.valvesoftware.com
+Counts: 14 host/path entries; 47 unique capture tuples.
+
+  http://beta.valvesoftware.com/
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): host-root route.
+    Capture evidence: 7 unique capture tuples; 2002-06-01 23:49:10 UTC to 2002-11-29 07:47:25 UTC; status counts {"200":7}; MIME counts {"text/html":7}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":7.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020601234910/http://beta.valvesoftware.com:80/
+
+  http://beta.valvesoftware.com/%22target=_blank
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): extensionless route; function unknown.
+    Capture evidence: 1 unique capture tuples; 2002-03-28 05:21:26 UTC to 2002-03-28 05:21:26 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020328052126/http://beta.valvesoftware.com:80/%22target=_blank
+
+  http://beta.valvesoftware.com/bug_report/
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): directory-shaped route.
+    Capture evidence: 4 unique capture tuples; 2002-06-10 19:23:54 UTC to 2002-12-04 15:19:15 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":4.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020610192354/http://beta.valvesoftware.com:80/bug_report/
+
+  http://beta.valvesoftware.com/bug_report/SteamTM.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-06-11 02:14:48 UTC to 2002-06-11 02:14:48 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020611021448/http://beta.valvesoftware.com:80/bug_report/SteamTM.jpg
+
+  http://beta.valvesoftware.com/bug_report/Type_SteamCommunity.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-06-11 02:22:16 UTC to 2002-06-11 02:22:16 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020611022216/http://beta.valvesoftware.com:80/bug_report/Type_SteamCommunity.jpg
+
+  http://beta.valvesoftware.com/bug_report/Type_SupportSite2.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-06-11 02:24:04 UTC to 2002-06-11 02:24:04 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020611022404/http://beta.valvesoftware.com:80/bug_report/Type_SupportSite2.jpg
+
+  http://beta.valvesoftware.com/bug_report/Type_Top5Bugs.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-06-11 02:28:59 UTC to 2002-06-11 02:28:59 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020611022859/http://beta.valvesoftware.com:80/bug_report/Type_Top5Bugs.jpg
+
+  http://beta.valvesoftware.com/eula/confirmation.asp
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): server-side page/handler (.asp extension).
+    Capture evidence: 1 unique capture tuples; 2002-05-28 16:36:01 UTC to 2002-05-28 16:36:01 UTC; status counts {"200":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020528163601/http://beta.valvesoftware.com:80/eula/confirmation.asp
+
+  http://beta.valvesoftware.com/eula/confirmation.asp,
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.asp, extension; function unknown).
+    Capture evidence: 1 unique capture tuples; 2002-12-25 07:53:48 UTC to 2002-12-25 07:53:48 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021225075348/http://beta.valvesoftware.com:80/eula/confirmation.asp,
+
+  http://beta.valvesoftware.com/images/LOGO_Steam1.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 1 unique capture tuples; 2002-03-30 06:17:38 UTC to 2002-03-30 06:17:38 UTC; status counts {"200":1}; MIME counts {"image/gif":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020330061738/http://beta.valvesoftware.com:80/images/LOGO_Steam1.gif
+
+  http://beta.valvesoftware.com/images/LOGO_Valve1.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 1 unique capture tuples; 2002-03-30 06:22:33 UTC to 2002-03-30 06:22:33 UTC; status counts {"200":1}; MIME counts {"image/gif":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020330062233/http://beta.valvesoftware.com:80/images/LOGO_Valve1.gif
+
+  http://beta.valvesoftware.com/images/TYPE_GPLA1.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 1 unique capture tuples; 2002-03-30 06:28:43 UTC to 2002-03-30 06:28:43 UTC; status counts {"200":1}; MIME counts {"image/gif":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020330062843/http://beta.valvesoftware.com:80/images/TYPE_GPLA1.gif
+
+  http://beta.valvesoftware.com/images/valvelogo.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 4 unique capture tuples; 2002-04-05 23:56:13 UTC to 2002-12-28 04:58:08 UTC; status counts {"200":4}; MIME counts {"image/gif":4}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":4.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020405235613/http://beta.valvesoftware.com:80/images/valvelogo.gif
+
+  http://beta.valvesoftware.com/robots.txt
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): document/text asset (.txt extension).
+    Capture evidence: 22 unique capture tuples; 2002-03-28 05:21:26 UTC to 2002-12-28 04:58:08 UTC; status counts {"404":22}; MIME counts {"text/html":22}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "beta.valvesoftware.com:80":22.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020328052126/http://beta.valvesoftware.com:80/robots.txt
+
+
+### steampowered.com
+Counts: 78 host/path entries; 366 unique capture tuples.
+
+  http://steampowered.com/
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): host-root route.
+    Capture evidence: 11 unique capture tuples; 2002-03-21 02:18:20 UTC to 2002-12-01 04:45:15 UTC; status counts {"200":11}; MIME counts {"text/html":11}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":4, "www.steampowered.com:80":7.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020321021820/http://steampowered.com:80/
+
+  http://steampowered.com/%22target=%22_blank
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): extensionless route; function unknown.
+    Capture evidence: 3 unique capture tuples; 2002-04-28 09:34:46 UTC to 2002-08-23 23:50:36 UTC; status counts {"404":3}; MIME counts {"text/html":3}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "www.steampowered.com:80":3.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020428093446/http://www.steampowered.com:80/%22target=%22_blank
+
+  http://steampowered.com/HTML/Legal_docs.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-04-22 09:30:05 UTC to 2002-12-09 19:27:46 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020422093005/http://steampowered.com:80/HTML/Legal_docs.html
+
+  http://steampowered.com/HTML/Press_Release.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-04-02 23:48:43 UTC to 2002-12-09 15:48:06 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020402234843/http://steampowered.com:80/HTML/Press_Release.html
+
+  http://steampowered.com/Images/Graphic_box.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-07-12 23:17:50 UTC to 2002-07-12 23:17:50 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020712231750/http://steampowered.com:80/Images/Graphic_box.jpg
+
+  http://steampowered.com/Images/LOGO_Steam2.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 3 unique capture tuples; 2002-07-12 23:20:52 UTC to 2002-12-30 07:26:47 UTC; status counts {"200":3}; MIME counts {"image/gif":3}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020712232052/http://steampowered.com:80/Images/LOGO_Steam2.gif
+
+  http://steampowered.com/Images/Type_steampowered.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 5 unique capture tuples; 2002-03-22 02:00:07 UTC to 2002-12-30 07:41:01 UTC; status counts {"200":5}; MIME counts {"image/gif":5}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":5.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322020007/http://steampowered.com:80/Images/Type_steampowered.gif
+
+  http://steampowered.com/Images/Valve_CircleR.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 3 unique capture tuples; 2002-07-12 23:31:10 UTC to 2002-12-30 09:24:56 UTC; status counts {"200":3}; MIME counts {"image/gif":3}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020712233110/http://steampowered.com:80/Images/Valve_CircleR.gif
+
+  http://steampowered.com/Legal.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-06-01 08:56:42 UTC to 2002-12-09 15:45:02 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020601085642/http://www.steampowered.com:80/Legal.html
+
+  http://steampowered.com/STEAM_SupportRedo/01.GoLiveFiles/SteamSupport%20folder/SteamSupport/(Empty%20Reference!)
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): extensionless route; function unknown.
+    Capture evidence: 1 unique capture tuples; 2002-12-09 15:49:02 UTC to 2002-12-09 15:49:02 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "www.steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021209154902/http://www.steampowered.com:80/STEAM_SupportRedo/01.GoLiveFiles/SteamSupport%20folder/SteamSupport/(Empty%20Reference!)
+
+  http://steampowered.com/STEAM_SupportRedo/01.GoLiveFiles/SteamSupport+folder/SteamSupport/(Empty+Reference!)
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): extensionless route; function unknown.
+    Capture evidence: 4 unique capture tuples; 2002-04-03 00:06:18 UTC to 2002-10-03 23:02:38 UTC; status counts {"404":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020403000618/http://steampowered.com:80/STEAM_SupportRedo/01.GoLiveFiles/SteamSupport+folder/SteamSupport/(Empty+Reference!)
+
+  http://steampowered.com/SteamKeynote.htm
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.htm extension).
+    Capture evidence: 2 unique capture tuples; 2002-10-05 22:42:30 UTC to 2002-12-09 19:35:19 UTC; status counts {"404":2}; MIME counts {"text/html":2}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021005224230/http://steampowered.com:80/SteamKeynote.htm
+
+  http://steampowered.com/SteamKeynote_files/buttons.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 1 unique capture tuples; 2002-11-17 20:21:32 UTC to 2002-11-17 20:21:32 UTC; status counts {"200":1}; MIME counts {"image/gif":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20021117202132/http://steampowered.com:80/SteamKeynote_files/buttons.gif
+
+  http://steampowered.com/SteamKeynote_files/frame.htm
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.htm extension).
+    Capture evidence: 2 unique capture tuples; 2002-10-03 23:32:20 UTC to 2002-12-09 15:46:34 UTC; status counts {"200":2}; MIME counts {"text/html":2}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20021003233220/http://steampowered.com:80/SteamKeynote_files/frame.htm
+
+  http://steampowered.com/SteamKeynote_files/frame.htm%22target=_blank
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.htm%22target=_blank extension; function unknown).
+    Capture evidence: 1 unique capture tuples; 2002-12-07 10:37:59 UTC to 2002-12-07 10:37:59 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "www.steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021207103759/http://www.steampowered.com:80/SteamKeynote_files/frame.htm%22target=_blank
+
+  http://steampowered.com/SteamKeynote_files/master09_stylesheet.css
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): stylesheet asset (.css extension).
+    Capture evidence: 3 unique capture tuples; 2002-06-06 04:08:36 UTC to 2002-12-10 00:54:36 UTC; status counts {"200":3}; MIME counts {"application/x-pointplus":3}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020606040836/http://www.steampowered.com:80/SteamKeynote_files/master09_stylesheet.css
+
+  http://steampowered.com/SteamKeynote_files/master10.xml
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): structured data or feed (.xml extension).
+    Capture evidence: 4 unique capture tuples; 2002-05-14 11:12:13 UTC to 2002-12-10 01:03:23 UTC; status counts {"200":4}; MIME counts {"text/xml":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020514111213/http://steampowered.com:80/SteamKeynote_files/master10.xml
+
+  http://steampowered.com/SteamKeynote_files/master10_background.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 1 unique capture tuples; 2002-11-18 01:29:59 UTC to 2002-11-18 01:29:59 UTC; status counts {"200":1}; MIME counts {"image/gif":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20021118012959/http://steampowered.com:80/SteamKeynote_files/master10_background.gif
+
+  http://steampowered.com/SteamKeynote_files/notes_flag.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 1 unique capture tuples; 2002-11-20 19:58:19 UTC to 2002-11-20 19:58:19 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021120195819/http://steampowered.com:80/SteamKeynote_files/notes_flag.gif
+
+  http://steampowered.com/SteamKeynote_files/outline.htm
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.htm extension).
+    Capture evidence: 2 unique capture tuples; 2002-04-19 10:06:09 UTC to 2002-10-05 22:41:26 UTC; status counts {"200":2}; MIME counts {"text/html":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020419100609/http://steampowered.com:80/SteamKeynote_files/outline.htm
+
+  http://steampowered.com/SteamKeynote_files/preview.wmf
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.wmf extension; function unknown).
+    Capture evidence: 2 unique capture tuples; 2002-06-06 13:55:04 UTC to 2002-10-05 22:36:18 UTC; status counts {"200":2}; MIME counts {"application/x-msmetafile":2}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020606135504/http://www.steampowered.com:80/SteamKeynote_files/preview.wmf
+
+  http://steampowered.com/SteamKeynote_files/script.js
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): client script asset (.js extension).
+    Capture evidence: 2 unique capture tuples; 2002-10-05 22:40:33 UTC to 2002-12-09 19:59:29 UTC; status counts {"200":2}; MIME counts {"application/x-javascript":2}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20021005224033/http://steampowered.com:80/SteamKeynote_files/script.js
+
+  http://steampowered.com/SteamKeynote_files/slide0002.htm
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.htm extension).
+    Capture evidence: 3 unique capture tuples; 2002-04-21 21:08:20 UTC to 2002-12-09 20:11:33 UTC; status counts {"200":3}; MIME counts {"text/html":3}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020421210820/http://steampowered.com:80/SteamKeynote_files/slide0002.htm
+
+  http://steampowered.com/html/Press_Release.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 2 unique capture tuples; 2002-06-05 22:07:05 UTC to 2002-08-23 23:46:10 UTC; status counts {"200":2}; MIME counts {"text/html":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020605220705/http://steampowered.com:80/html/Press_Release.html
+
+  http://steampowered.com/html/betasignup.htm
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.htm extension).
+    Capture evidence: 2 unique capture tuples; 2002-04-24 10:40:07 UTC to 2002-06-28 12:15:59 UTC; status counts {"404":2}; MIME counts {"text/html":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020424104007/http://steampowered.com:80/html/betasignup.htm
+
+  http://steampowered.com/html/betasignup.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 3 unique capture tuples; 2002-03-22 00:29:44 UTC to 2002-10-03 23:23:17 UTC; status counts {"200":3}; MIME counts {"text/html":3}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322002944/http://steampowered.com:80/html/betasignup.html
+
+  http://steampowered.com/html/betasignup.html%22target=%22_blank
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.html%22target=%22_blank extension; function unknown).
+    Capture evidence: 1 unique capture tuples; 2002-12-08 22:12:40 UTC to 2002-12-08 22:12:40 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021208221240/http://steampowered.com:80/html/betasignup.html%22target=%22_blank
+
+  http://steampowered.com/html/betasignup.html%22target=_blanc
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.html%22target=_blanc extension; function unknown).
+    Capture evidence: 1 unique capture tuples; 2002-12-09 00:22:59 UTC to 2002-12-09 00:22:59 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021209002259/http://steampowered.com:80/html/betasignup.html%22target=_blanc
+
+  http://steampowered.com/html/betasignup.htmlhref
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.htmlhref extension; function unknown).
+    Capture evidence: 1 unique capture tuples; 2002-12-07 21:31:26 UTC to 2002-12-07 21:31:26 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021207213126/http://steampowered.com:80/html/betasignup.htmlhref
+
+  http://steampowered.com/html/keygen/betaaccountkeygen.ex
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.ex extension; function unknown).
+    Capture evidence: 1 unique capture tuples; 2002-04-25 10:50:05 UTC to 2002-04-25 10:50:05 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020425105005/http://steampowered.com:80/html/keygen/betaaccountkeygen.ex
+
+  http://steampowered.com/html/keygen/betaaccountkeygen.exe
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): software/download/archive asset (.exe extension).
+    Capture evidence: 3 unique capture tuples; 2002-08-07 00:17:25 UTC to 2002-12-12 10:44:15 UTC; status counts {"200":3}; MIME counts {"application/octet-stream":3}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020807001725/http://steampowered.com:80/html/keygen/betaaccountkeygen.exe
+
+  http://steampowered.com/index.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-06-01 18:43:14 UTC to 2002-12-07 21:53:23 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020601184314/http://steampowered.com:80/index.html
+
+  http://steampowered.com/robots.txt
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): document/text asset (.txt extension).
+    Capture evidence: 169 unique capture tuples; 2002-03-21 02:18:18 UTC to 2002-12-30 07:41:01 UTC; status counts {"404":169}; MIME counts {"text/html":169}.
+    Observed variants: 4 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com":2, "steampowered.com:80":104, "www.steampowered.com":1, "www.steampowered.com:80":62.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020321021818/http://steampowered.com:80/robots.txt
+
+  http://steampowered.com/support
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): extensionless route; function unknown.
+    Capture evidence: 2 unique capture tuples; 2002-06-21 16:56:44 UTC to 2002-08-28 01:05:30 UTC; status counts {"302":2}; MIME counts {"text/html":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 302): https://web.archive.org/web/20020621165644/http://steampowered.com:80/support
+
+  http://steampowered.com/support/
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): directory-shaped route.
+    Capture evidence: 4 unique capture tuples; 2002-06-01 12:25:24 UTC to 2002-12-04 13:41:27 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020601122524/http://steampowered.com:80/support/
+
+  http://steampowered.com/support/HTM...gnuptester.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 2 unique capture tuples; 2002-06-23 09:48:18 UTC to 2002-08-22 11:12:45 UTC; status counts {"404":2}; MIME counts {"text/html":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020623094818/http://steampowered.com:80/support/HTM...gnuptester.html
+
+  http://steampowered.com/support/HTML/Beta+Tester.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 1 unique capture tuples; 2002-03-22 00:20:24 UTC to 2002-03-22 00:20:24 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020322002024/http://steampowered.com:80/support/HTML/Beta+Tester.html
+
+  http://steampowered.com/support/HTML/Bug_report.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 3 unique capture tuples; 2002-04-25 04:33:47 UTC to 2002-10-17 01:31:06 UTC; status counts {"200":3}; MIME counts {"text/html":3}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020425043347/http://steampowered.com:80/support/HTML/Bug_report.html
+
+  http://steampowered.com/support/HTML/Cache.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 3 unique capture tuples; 2002-04-08 23:09:55 UTC to 2002-12-04 16:10:06 UTC; status counts {"200":3}; MIME counts {"text/html":3}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020408230955/http://steampowered.com:80/support/HTML/Cache.html
+
+  http://steampowered.com/support/HTML/Cannot_Connect.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 2 unique capture tuples; 2002-06-05 22:07:13 UTC to 2002-10-15 01:00:00 UTC; status counts {"200":2}; MIME counts {"text/html":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020605220713/http://www.steampowered.com:80/support/HTML/Cannot_Connect.html
+
+  http://steampowered.com/support/HTML/Download.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 3 unique capture tuples; 2002-04-08 23:21:55 UTC to 2002-10-15 01:19:48 UTC; status counts {"200":3}; MIME counts {"text/html":3}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020408232155/http://steampowered.com:80/support/HTML/Download.html
+
+  http://steampowered.com/support/HTML/Firewall.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 5 unique capture tuples; 2002-03-22 00:01:25 UTC to 2002-12-04 16:16:46 UTC; status counts {"200":5}; MIME counts {"text/html":5}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322000125/http://steampowered.com:80/support/HTML/Firewall.html
+
+  http://steampowered.com/support/HTML/Install.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-03-22 00:07:33 UTC to 2002-10-15 10:47:54 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322000733/http://steampowered.com:80/support/HTML/Install.html
+
+  http://steampowered.com/support/HTML/Steam+and+Your+Computer.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 1 unique capture tuples; 2002-03-22 00:08:43 UTC to 2002-03-22 00:08:43 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020322000843/http://steampowered.com:80/support/HTML/Steam+and+Your+Computer.html
+
+  http://steampowered.com/support/HTML/Steam_and_Your-Computer.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 2 unique capture tuples; 2002-08-06 17:12:48 UTC to 2002-10-15 10:20:33 UTC; status counts {"200":2}; MIME counts {"text/html":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020806171248/http://www.steampowered.com:80/support/HTML/Steam_and_Your-Computer.html
+
+  http://steampowered.com/support/HTML/System_Req.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 5 unique capture tuples; 2002-04-08 23:41:17 UTC to 2002-12-04 16:32:56 UTC; status counts {"200":5}; MIME counts {"text/html":5}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020408234117/http://steampowered.com:80/support/HTML/System_Req.html
+
+  http://steampowered.com/support/HTML/Top5_Bugs.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 3 unique capture tuples; 2002-06-02 13:58:50 UTC to 2002-10-15 10:29:01 UTC; status counts {"200":3}; MIME counts {"text/html":3}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020602135850/http://steampowered.com:80/support/HTML/Top5_Bugs.html
+
+  http://steampowered.com/support/HTML/Uninstall.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-03-22 00:18:50 UTC to 2002-12-04 15:28:52 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322001850/http://steampowered.com:80/support/HTML/Uninstall.html
+
+  http://steampowered.com/support/HTML/Using+Steam.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 1 unique capture tuples; 2002-03-22 00:32:22 UTC to 2002-03-22 00:32:22 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020322003222/http://steampowered.com:80/support/HTML/Using+Steam.html
+
+  http://steampowered.com/support/HTML/Using_Steam.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-04-01 22:04:55 UTC to 2002-10-15 10:36:06 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020401220455/http://steampowered.com:80/support/HTML/Using_Steam.html
+
+  http://steampowered.com/support/HTML/What_Is_Steam.htm
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.htm extension).
+    Capture evidence: 1 unique capture tuples; 2002-04-21 16:07:39 UTC to 2002-04-21 16:07:39 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020421160739/http://steampowered.com:80/support/HTML/What_Is_Steam.htm
+
+  http://steampowered.com/support/HTML/What_Is_Steam.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-06-05 22:32:37 UTC to 2002-12-14 14:31:46 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020605223237/http://www.steampowered.com:80/support/HTML/What_Is_Steam.html
+
+  http://steampowered.com/support/HTML/Your_Account.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 5 unique capture tuples; 2002-04-01 22:04:37 UTC to 2002-12-04 15:30:43 UTC; status counts {"200":5}; MIME counts {"text/html":5}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2, "www.steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020401220437/http://steampowered.com:80/support/HTML/Your_Account.html
+
+  http://steampowered.com/support/HTML/be...ptester.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 2 unique capture tuples; 2002-07-05 17:50:52 UTC to 2002-09-25 21:41:18 UTC; status counts {"404":2}; MIME counts {"text/html":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020705175052/http://steampowered.com:80/support/HTML/be...ptester.html
+
+  http://steampowered.com/support/HTML/be...ptester.html.
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): extensionless route; function unknown.
+    Capture evidence: 5 unique capture tuples; 2002-04-23 18:56:10 UTC to 2002-12-26 09:57:09 UTC; status counts {"404":5}; MIME counts {"text/html":5}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":5.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020423185610/http://steampowered.com:80/support/HTML/be...ptester.html.
+
+  http://steampowered.com/support/HTML/be...ptester.html.class=v_link
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.class=v_link extension; function unknown).
+    Capture evidence: 1 unique capture tuples; 2002-05-14 11:37:56 UTC to 2002-05-14 11:37:56 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020514113756/http://steampowered.com:80/support/HTML/be...ptester.html.class=v_link
+
+  http://steampowered.com/support/HTML/betasignuptester.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 4 unique capture tuples; 2002-06-01 18:43:04 UTC to 2002-12-09 15:44:50 UTC; status counts {"200":4}; MIME counts {"text/html":4}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":4.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020601184304/http://steampowered.com:80/support/HTML/betasignuptester.html
+
+  http://steampowered.com/support/HTML/betasignuptester.html.
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): extensionless route; function unknown.
+    Capture evidence: 3 unique capture tuples; 2002-08-02 16:28:55 UTC to 2002-12-08 02:29:31 UTC; status counts {"404":3}; MIME counts {"text/html":3}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020802162855/http://steampowered.com:80/support/HTML/betasignuptester.html.
+
+  http://steampowered.com/support/HTML/bug_report.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 1 unique capture tuples; 2002-04-21 16:05:59 UTC to 2002-04-21 16:05:59 UTC; status counts {"200":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020421160559/http://steampowered.com:80/support/HTML/bug_report.html
+
+  http://steampowered.com/support/HTML/privacy_policy.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 2 unique capture tuples; 2002-08-09 12:24:46 UTC to 2002-12-04 17:32:58 UTC; status counts {"200":2}; MIME counts {"text/html":2}.
+    Observed variants: 2 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1, "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020809122446/http://www.steampowered.com:80/support/HTML/privacy_policy.html
+
+  http://steampowered.com/support/Images/Bar_Contact.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 3 unique capture tuples; 2002-03-22 02:08:06 UTC to 2002-09-03 18:01:32 UTC; status counts {"200":3}; MIME counts {"image/jpeg":3}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322020806/http://steampowered.com:80/support/Images/Bar_Contact.jpg
+
+  http://steampowered.com/support/Images/Bar_GetAnswers.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 2 unique capture tuples; 2002-03-22 02:16:00 UTC to 2002-09-03 18:54:01 UTC; status counts {"200":2}; MIME counts {"image/jpeg":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322021600/http://steampowered.com:80/support/Images/Bar_GetAnswers.jpg
+
+  http://steampowered.com/support/Images/Bar_Instructions.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 2 unique capture tuples; 2002-03-22 02:18:23 UTC to 2002-09-03 19:41:58 UTC; status counts {"200":2}; MIME counts {"image/jpeg":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322021823/http://steampowered.com:80/support/Images/Bar_Instructions.jpg
+
+  http://steampowered.com/support/Images/Bar_TroubleShootng.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-09-03 20:19:15 UTC to 2002-09-03 20:19:15 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020903201915/http://steampowered.com:80/support/Images/Bar_TroubleShootng.jpg
+
+  http://steampowered.com/support/Images/LOGO_Steam2.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 1 unique capture tuples; 2002-09-03 20:59:37 UTC to 2002-09-03 20:59:37 UTC; status counts {"200":1}; MIME counts {"image/gif":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020903205937/http://steampowered.com:80/support/Images/LOGO_Steam2.gif
+
+  http://steampowered.com/support/Images/Logo_Steam2.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-04-23 18:53:59 UTC to 2002-04-23 18:53:59 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020423185359/http://steampowered.com:80/support/Images/Logo_Steam2.jpg
+
+  http://steampowered.com/support/Images/SteamTM.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 2 unique capture tuples; 2002-03-22 02:28:16 UTC to 2002-09-04 01:08:04 UTC; status counts {"200":2}; MIME counts {"image/jpeg":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322022816/http://steampowered.com:80/support/Images/SteamTM.jpg
+
+  http://steampowered.com/support/Images/Type_SteamCommunity.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 2 unique capture tuples; 2002-03-22 02:31:28 UTC to 2002-09-04 03:21:31 UTC; status counts {"200":2}; MIME counts {"image/jpeg":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322023128/http://steampowered.com:80/support/Images/Type_SteamCommunity.jpg
+
+  http://steampowered.com/support/Images/Type_SupportSite2.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-03-22 02:37:54 UTC to 2002-03-22 02:37:54 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322023754/http://steampowered.com:80/support/Images/Type_SupportSite2.jpg
+
+  http://steampowered.com/support/Images/Type_Top5Bugs.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-09-04 07:04:43 UTC to 2002-09-04 07:04:43 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020904070443/http://steampowered.com:80/support/Images/Type_Top5Bugs.jpg
+
+  http://steampowered.com/support/Images/Type_steampowered.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 1 unique capture tuples; 2002-09-04 20:04:24 UTC to 2002-09-04 20:04:24 UTC; status counts {"200":1}; MIME counts {"image/gif":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020904200424/http://steampowered.com:80/support/Images/Type_steampowered.gif
+
+  http://steampowered.com/support/Images/Valve1.jpg
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.jpg extension).
+    Capture evidence: 1 unique capture tuples; 2002-05-07 01:22:41 UTC to 2002-05-07 01:22:41 UTC; status counts {"200":1}; MIME counts {"image/jpeg":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020507012241/http://steampowered.com:80/support/Images/Valve1.jpg
+
+  http://steampowered.com/support/Images/Valve_CircleR.gif
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): image/icon asset (.gif extension).
+    Capture evidence: 2 unique capture tuples; 2002-03-22 02:44:19 UTC to 2002-09-04 22:02:43 UTC; status counts {"200":2}; MIME counts {"image/gif":2}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":2.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020322024419/http://steampowered.com:80/support/Images/Valve_CircleR.gif
+
+  http://steampowered.com/support/html/Top5_Bugs.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 3 unique capture tuples; 2002-06-06 04:18:35 UTC to 2002-10-01 15:04:15 UTC; status counts {"200":3}; MIME counts {"text/html":3}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "www.steampowered.com:80":3.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020606041835/http://www.steampowered.com:80/support/html/Top5_Bugs.html
+
+  http://steampowered.com/support/html/news.html
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 1 unique capture tuples; 2002-06-02 13:55:11 UTC to 2002-06-02 13:55:11 UTC; status counts {"200":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "www.steampowered.com:80":1.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020602135511/http://www.steampowered.com:80/support/html/news.html
+
+  http://steampowered.com/support/index.html?boardid={value}
+    Query union: schematic; every name below was observed in this theme's collected captures, but they need not co-occur.
+    Parameter "boardid" -> ["1041"] (all values; 1 distinct value/forms; 4 captures; 4 occurrences).
+    Inferred context (names/extensions only; page function unverified): HTML page (.html extension).
+    Capture evidence: 9 unique capture tuples; 2002-03-21 02:24:21 UTC to 2002-12-04 22:33:30 UTC; status counts {"200":9}; MIME counts {"text/html":9}.
+    Observed variants: 4 exact original URLs; 2 query forms; 4 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":3, "www.steampowered.com:80":6.
+    Wayback proof (recorded status 200): https://web.archive.org/web/20020321022421/http://steampowered.com:80/support/index.html
+
+  http://steampowered.com/support/index.html%22target=_blank
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): file-like route (.html%22target=_blank extension; function unknown).
+    Capture evidence: 1 unique capture tuples; 2002-12-17 04:42:53 UTC to 2002-12-17 04:42:53 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20021217044253/http://steampowered.com:80/support/index.html%22target=_blank
+
+  http://steampowered.com/support/www.redphive.org/files/steam/steam_v1.exe
+    Parameters: no nonempty parameter segments observed in original query strings.
+    Inferred context (names/extensions only; page function unverified): software/download/archive asset (.exe extension).
+    Capture evidence: 1 unique capture tuples; 2002-06-06 04:29:38 UTC to 2002-06-06 04:29:38 UTC; status counts {"404":1}; MIME counts {"text/html":1}.
+    Observed variants: 1 exact original URLs; 1 query forms; 0 captures containing '?'.
+    Observed hosts/authorities: "www.steampowered.com:80":1.
+    Wayback proof (recorded status 404): https://web.archive.org/web/20020606042938/http://www.steampowered.com:80/support/www.redphive.org/files/steam/steam_v1.exe
+
+
+### storefront.steampowered.com
+Counts: 0 host/path entries; 0 unique capture tuples.
+
+  No captures observed in the collected portion; historical absence is not established.
+
+### store.steampowered.com
+Counts: 0 host/path entries; 0 unique capture tuples.
+
+  No captures observed in the collected portion; historical absence is not established.
+
+SUPPLEMENTAL BETA HTML / POST-FORM EVIDENCE FOR THIS THEME
+HTML-declared controls/targets only; no POST request was submitted or observed. Matching-digest inference retains the date of each indexed source-page capture.
+
+Payload P1 | source page http://beta.valvesoftware.com:80/
+Digest: MVBE2VDSHJOAYA6NKLL2QPC452NV5AY7; inspected representative: https://web.archive.org/web/20020601234910/http://beta.valvesoftware.com:80/
+  Source-page capture 2002-06-01 23:49:10 UTC: directly_replayed_and_digest_verified
+  Source-page capture 2002-07-23 02:12:18 UTC: inferred_from_matching_CDX_payload_digest
+  Source-page capture 2002-08-06 02:23:27 UTC: inferred_from_matching_CDX_payload_digest
+  Source-page capture 2002-09-21 15:01:13 UTC: inferred_from_matching_CDX_payload_digest
+  Source-page capture 2002-09-24 09:09:12 UTC: inferred_from_matching_CDX_payload_digest
+  Source-page capture 2002-11-25 16:44:10 UTC: inferred_from_matching_CDX_payload_digest
+  Source-page capture 2002-11-29 07:47:25 UTC: inferred_from_matching_CDX_payload_digest
+  Declared form action: POST http://beta.valvesoftware.com:80/survey.asp
+    Control "VTI-GROUP" (hidden): Hidden FrontPage field; value 0. Named enabled control; readonly would not by itself prevent submission.
+      Declared values/options: ["0"]
+    Control "game_type" (select): Preferred single-player/multiplayer game type. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Single-Player","Multi-Player","Both"]
+    Control "Hour_per_week" (select): Hours per week playing Half-Life: Counter-Strike. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Less than 5","5-9","10-15","Greater than 15"]
+    Control "weekday_start" (select): Typical weekday gaming start time. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["12 am","1 am","2 am","3 am","4 am","5 am","6 am","7 am","8 am","9 am","10 am","11 am","12 pm","1 pm","2 pm","3 pm","4 pm","5 pm","6 pm","7 pm","8 pm","9 pm","10 pm","11 pm"]
+    Control "weekday_stop" (select): Typical weekday gaming finish time. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["12 am","1 am","2 am","3 am","4 am","5 am","6 am","7 am","8 am","9 am","10 am","11 am","12 pm","1 pm","2 pm","3 pm","4 pm","5 pm","6 pm","7 pm","8 pm","9 pm","10 pm","11 pm"]
+    Control "sat_start" (select): Typical Saturday gaming start time. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["12 am","1 am","2 am","3 am","4 am","5 am","6 am","7 am","8 am","9 am","10 am","11 am","12 pm","1 pm","2 pm","3 pm","4 pm","5 pm","6 pm","7 pm","8 pm","9 pm","10 pm","11 pm"]
+    Control "sat_stop" (select): Typical Saturday gaming finish time. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["12 am","1 am","2 am","3 am","4 am","5 am","6 am","7 am","8 am","9 am","10 am","11 am","12 pm","1 pm","2 pm","3 pm","4 pm","5 pm","6 pm","7 pm","8 pm","9 pm","10 pm","11 pm"]
+    Control "sun_start" (select): Typical Sunday gaming start time. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["12 am","1 am","2 am","3 am","4 am","5 am","6 am","7 am","8 am","9 am","10 am","11 am","12 pm","1 pm","2 pm","3 pm","4 pm","5 pm","6 pm","7 pm","8 pm","9 pm","10 pm","11 pm"]
+    Control "sun_stop" (select): Typical Sunday gaming finish time. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["12 am","1 am","2 am","3 am","4 am","5 am","6 am","7 am","8 am","9 am","10 am","11 am","12 pm","1 pm","2 pm","3 pm","4 pm","5 pm","6 pm","7 pm","8 pm","9 pm","10 pm","11 pm"]
+    Control "totalhours_week" (select): Total gaming hours per week. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Less than 10","10-30","Greater than 30"]
+    Control "play_where" (select): Whether the applicant plays online games at work or school. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Work","School","Both","Neither"]
+    Control "hlds_now" (radio): Whether the applicant currently hosts a dedicated game server. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["Yes","No"]
+    Control "future_hlds" (radio): Whether the applicant would host a dedicated game server. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["Yes","No"]
+    Control "CPU_Type" (select): Processor type. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Pentium II","Pentium III","Pentium 4","Athlon","Celeron","Duron","K6"]
+    Control "CPU_speed" (select): Processor speed band. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Less than 300 Mhz","301-500 MHz","501-800 MHz","801-1000MHz","Greater than 1000MHz"]
+    Control "RAM_amount" (select): System memory band. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Less than 128MB","128-255MB","256-512MB","Greater than 512MB"]
+    Control "hdd_size" (select): Hard disk size band. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Less than 2G","2-5G","5-10G","10-20G","Greater than 20G"]
+    Control "win_version" (select): Operating system. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Windows 95","Windows 98","Windows ME","Windows NT","Windows 2000","Windows XP","Other"]
+    Control "videocard_type" (select): Video card. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Banshee","GeForce","GeForce2","GeForce3","Matrox G200","Matrox Millennium G550","Quadro","Quadro2","Radeon","Rage","Riva 128","Savage","TNT","TNT2","Trident","Venus","Voodoo","Voodoo2","Voodoo3","Voodoo4","Voodoo5","Other","None","I Don't Know"]
+    Control "Gamecube_yes" (checkbox): Owns or plans to buy a Nintendo GameCube. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["Yes"]
+    Control "PS_yes" (checkbox): Owns or plans to buy a Sony PlayStation 2. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["Yes"]
+    Control "Xbox_yes" (checkbox): Owns or plans to buy a Microsoft Xbox. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["Yes"]
+    Control "GameboyADV_yes" (checkbox): Owns or plans to buy a Nintendo Game Boy Advance. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["Yes"]
+    Control "bb_now" (radio): Whether the applicant subscribes to home broadband. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["Yes","No"]
+    Control "bb_supplier" (select): Broadband supplier. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Adelphia Communications","AOL/Time Warner","AT&T Broadband","BellSouth","British Telecom","Cable One","Cablevision","CenturyTel","Charter Communication","Choice One Communications","Comcast","Covad","Cox Communication","Deutsche Telekom","DIRECPC","EarthLink","Excite@Home","Insight Communications","Mediacom","Qwest Communications","Rogers Communications","SBC Communications","Shaw Communications","Speakeasy","Verizon Communications","Western Pacific Communications","Other"]
+    Control "BB_type" (select): Broadband connection type. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Cable Modem","DSL","Wireless","Satellite"]
+    Control "BB_speed" (select): Broadband speed band. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Less than 384K","384-511K","512-999K","1-3M","Greater than 3M"]
+    Control "BB_always_on" (radio): Whether the broadband connection is always on. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["Yes","No"]
+    Control "news_site" (select): Games news website visited most often. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Avault","BluesNews","CGOnline","Fatbabies","Games Domain","Gamespot","Gamespy","HomeLan Fed","IGN","FGN","Old Man Murray","Shacknews","Stomped","VoodooExtreme","XGR","Other"]
+    Control "Player_name" (text): Applicant name. Named enabled control; readonly would not by itself prevent submission.
+    Control "Country" (select): Applicant state, province or country selected from a list. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Please choose below","Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Puerto Rico","US Virgin Islands","Alberta","British Columbia","Manitoba","New Brunswick","Newfoundland","Northwest Territories","Nova Scotia","Nunavut","Ontario","Prince Edward Island","Quebec","Saskatchewan","Yukon","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burma (Myanmar)","Burundi","Cambodia","Cameroon","Cape Verde","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Côte d'Ivoire","Croatia","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republi","Ecuador","Egypt","El Salvador","Eritrea","Estonia","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Herzegovina","Honduras","Hungary","Iceland","India","Indonesia","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Liechtenstein","Lithuania","Luxembourg","Macedonia","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Other","Romania","Russia","Rwanda","St. Kitts and Nevis","St. Lucia","St. Vincent","Samoa","San Marino","São Tomé and Príncipe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","Spain","Sri Lanka","Suriname","Swaziland","Sweden","Switzerland","Taiwan","Tanzania","Tailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Western Sahara","Yemen","Yugoslavia","Zaire","Zambia","Zimbabwe"]
+    Control "player_email_address" (text): Applicant email address. Named enabled control; readonly would not by itself prevent submission.
+    Control "age_group" (select): Applicant age band. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["13-18","18-25","25-35","Over 35"]
+    Control "B1" (submit): Submit control. Included only for the activated submit control.
+      Declared values/options: ["Submit"]
+    Control "B2" (reset): Reset control. Reset/button controls are not successful controls.
+      Declared values/options: ["Reset"]
+  In-scope HTML URL references (targets are declarations, not target capture facts):
+    http://beta.valvesoftware.com:80/images/ceramic.gif | background | 0 matching raw beta CDX rows in the full source collection
+    http://beta.valvesoftware.com:80/images/valvelogo.gif | src | 4 matching raw beta CDX rows in the full source collection
+    http://beta.valvesoftware.com:80/survey.asp | action | 0 matching raw beta CDX rows in the full source collection
+
+Payload P4 | source page http://beta.valvesoftware.com:80/eula/confirmation.asp
+Digest: WV7YT2SZZGX4XBEWCWDNU7KW6HYU5ZLD; inspected representative: https://web.archive.org/web/20020528163601/http://beta.valvesoftware.com:80/eula/confirmation.asp
+  Source-page capture 2002-05-28 16:36:01 UTC: directly_replayed_and_digest_verified
+  Declared form action: POST http://beta.valvesoftware.com:80/eula/confirmation.asp
+    Control "VTI-GROUP" (hidden): Hidden FrontPage field; value 0. Named enabled control; readonly would not by itself prevent submission.
+      Declared values/options: ["0"]
+    Control "EULA" (textarea): Agreement text displayed in a named textarea. Named enabled control; readonly would not by itself prevent submission.
+    Control "First_Name" (text): Participant first name. Named enabled control; readonly would not by itself prevent submission.
+    Control "Last_Name" (text): Participant last name. Named enabled control; readonly would not by itself prevent submission.
+    Control "Email_address" (text): Participant email address. Named enabled control; readonly would not by itself prevent submission.
+    Control "state_province" (select): Participant state or province selection. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Choose State","Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Puerto Rico","US Virgin Islands","Alberta","British Columbia","Manitoba","New Brunswick","Newfoundland","Northwest Territories","Nova Scotia","Nunavut","Ontario","Prince Edward Island","Quebec","Saskatchewan","Yukon"]
+    Control "Country" (select): Participant country for locations outside the United States or Canada. Included for selected enabled option(s); option values are recorded separately.
+      Declared values/options: ["Choose Country","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burma (Myanmar)","Burundi","Cambodia","Cameroon","Cape Verde","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Côte d'Ivoire","Croatia","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republi","Ecuador","Egypt","El Salvador","Eritrea","Estonia","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Herzegovina","Honduras","Hungary","Iceland","India","Indonesia","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Liechtenstein","Lithuania","Luxembourg","Macedonia","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Other","Romania","Russia","Rwanda","St. Kitts and Nevis","St. Lucia","St. Vincent","Samoa","San Marino","São Tomé and Príncipe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","Spain","Sri Lanka","Suriname","Swaziland","Sweden","Switzerland","Taiwan","Tanzania","Tailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Western Sahara","Yemen","Yugoslavia","Zaire","Zambia","Zimbabwe"]
+    Control "agree_conf" (checkbox): Checkbox confirming agreement. Included only when checked; radio group contributes its checked choice.
+      Declared values/options: ["YES I AGREE"]
+    Control "B1" (submit): Submit control. Included only for the activated submit control.
+      Declared values/options: ["       I Agree        "]
+  In-scope HTML URL references (targets are declarations, not target capture facts):
+    http://beta.valvesoftware.com:80/images/LOGO_Valve1.gif | src | 2 matching raw beta CDX rows in the full source collection
+    http://beta.valvesoftware.com:80/images/LOGO_Steam1.gif | src | 2 matching raw beta CDX rows in the full source collection
+    http://beta.valvesoftware.com:80/images/TYPE_GPLA1.gif | src | 2 matching raw beta CDX rows in the full source collection
+    http://beta.valvesoftware.com:80/eula/confirmation.asp | action | 2 matching raw beta CDX rows in the full source collection
+    http://beta.valvesoftware.com:80/images/DoNotAgree.jpg | src | 1 matching raw beta CDX rows in the full source collection
+
+  Uninspected payload gap: /bug_report/; form fields and targets unknown.
+    2002-06-10 19:23:54 UTC | http://beta.valvesoftware.com:80/bug_report/ | Replay attempts returned HTTP 429 or 503; no payload bytes were retrieved
+    2002-08-06 02:25:02 UTC | http://beta.valvesoftware.com:80/bug_report/ | Replay attempts returned HTTP 429 or 503; no payload bytes were retrieved
+    2002-10-01 12:55:00 UTC | http://beta.valvesoftware.com:80/bug_report/ | Replay attempts returned HTTP 429 or 503; no payload bytes were retrieved
+    2002-12-04 15:19:15 UTC | http://beta.valvesoftware.com:80/bug_report/ | Replay attempts returned HTTP 429 or 503; no payload bytes were retrieved

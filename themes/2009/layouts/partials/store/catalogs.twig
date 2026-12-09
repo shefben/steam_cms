@@ -1,0 +1,4 @@
+{# 2009 left-column Publisher Catalogs. #}
+{% for p in publishers %}
+<li><a href="index.php?area=search&amp;publisher={{ p.name|url_encode }}">{{ p.name }}</a></li>
+{% endfor %}

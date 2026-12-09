@@ -1,0 +1,66 @@
+{#
+  2009 large capsule. The archived page embedded capsule_lg.swf ("huge",
+  467px wide) fed by flashvars txtN / priceN / discountN / urlN / fullurlN;
+  this is the same rotation in HTML: grey frame, capsule art, numbered pager,
+  title and price, advancing every six seconds and previewing on pager hover
+  (cf. cms/single_large_capsule_2008.php).
+#}
+<div id="capsule_large_content">
+<style type="text/css">
+#capsule_large_content .lc_frame { position: relative; width: 467px; height: 225px; background: #4A4945; overflow: hidden; text-align: left; }
+#capsule_large_content .lc_stage { position: absolute; left: 5px; top: 5px; width: 457px; height: 170px; overflow: hidden; background: #000; }
+#capsule_large_content .lc_stage a { display: none; }
+#capsule_large_content .lc_stage a.lc_on { display: block; }
+#capsule_large_content .lc_stage img { width: 457px; height: 170px; border: 0; display: block; }
+#capsule_large_content .lc_rule { position: absolute; left: 5px; top: 175px; width: 457px; height: 1px; background: #CECBC3; }
+#capsule_large_content .lc_pager { position: absolute; left: 5px; top: 176px; }
+#capsule_large_content .lc_pager span { float: left; width: 27px; height: 14px; margin-right: 2px; background: #2F3030; cursor: pointer; }
+#capsule_large_content .lc_pager span.lc_on { height: 16px; background: #CECBC3; }
+#capsule_large_content .lc_title { position: absolute; left: 4px; right: 140px; bottom: 14px; font: 11px Arial, Helvetica, sans-serif; color: #CFCBC2; white-space: nowrap; overflow: hidden; }
+#capsule_large_content .lc_price { position: absolute; right: 7px; top: 181px; font: 11px Arial, Helvetica, sans-serif; color: #CFCBC2; }
+#capsule_large_content .lc_price strike { color: #888888; }
+</style>
+<div class="lc_frame">
+<div class="lc_stage">
+{% for c in items %}
+<a href="{{ c.url }}"{{ loop.first ? ' class="lc_on"' }} title="{{ c.name }}"><img alt="{{ c.name }}" src="{{ c.image ?: c.img_large }}"/></a>
+{% endfor %}
+</div>
+<div class="lc_rule"></div>
+<div class="lc_pager">
+{% for c in items %}<span{{ loop.first ? ' class="lc_on"' }} onmouseover="LargeCapsuleShow( {{ loop.index0 }}, false );" onmouseout="LargeCapsuleShow( -1, false );" onclick="LargeCapsuleShow( {{ loop.index0 }}, true );"></span>{% endfor %}
+</div>
+{% for c in items %}
+<div class="lc_title" style="{{ not loop.first ? 'display: none;' }}">{{ c.name }}</div>
+<div class="lc_price" style="{{ not loop.first ? 'display: none;' }}">{% if c.discount_pct %}<strike>{{ c.original_price }}</strike> {% endif %}{{ c.final_price }}</div>
+{% endfor %}
+</div>
+<script type="text/javascript">
+<!--
+var g_LargeCapsule = { cur: 0, count: {{ items|length }}, timer: null };
+function LargeCapsuleShow( idx, commit )
+{
+	var box = document.getElementById( 'capsule_large_content' );
+	if ( idx < 0 )
+		idx = g_LargeCapsule.cur;
+	var links = box.getElementsByTagName( 'a' ), pager = box.getElementsByTagName( 'span' );
+	var divs = box.getElementsByTagName( 'div' ), titles = [], prices = [];
+	for ( var i = 0; i < divs.length; i++ )
+	{
+		if ( divs[i].className == 'lc_title' ) titles.push( divs[i] );
+		if ( divs[i].className == 'lc_price' ) prices.push( divs[i] );
+	}
+	for ( var i = 0; i < g_LargeCapsule.count; i++ )
+	{
+		links[i].className = i == idx ? 'lc_on' : '';
+		titles[i].style.display = prices[i].style.display = i == idx ? '' : 'none';
+		pager[i].className = i == ( commit ? idx : g_LargeCapsule.cur ) || i == idx ? 'lc_on' : '';
+	}
+	if ( commit )
+		g_LargeCapsule.cur = idx;
+}
+if ( g_LargeCapsule.count > 1 )
+	g_LargeCapsule.timer = window.setInterval( function() { LargeCapsuleShow( ( g_LargeCapsule.cur + 1 ) % g_LargeCapsule.count, true ); }, 6000 );
+//-->
+</script>
+</div>

@@ -1,315 +1,88 @@
-<html><head>
-<title>Steam Games</title>
-<script language="JavaScript" src="site/javascript.js"></script><style type="text/css" id="operaUserStyle"></style>
-<meta content="text/html; charset=utf-8" http-equiv="Content-Type">
-<meta content="no-cache" http-equiv="pragma">
-<meta content="ALL" name="ROBOTS">
-<meta content="SteamPowered" name="DESCRIPTION">
-<meta content="Steam, account, account creation, signup" name="KEYWORDS">
-<meta content="Valve LLC" name="AUTHOR">
-<link href="storefront.css" rel="stylesheet" type="text/css">
-<link href="webicon.png" rel="Shortcut Icon" type="image/png">
-<script language="JavaScript" src="nav.js"></script>
-<link href="rss.xml" rel="alternate" title="Valve RSS News Feed" type="application/rss+xml">
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+   <head>
+      <title>Steam Games</title>
+      <script language="JavaScript" src="javascript.js"></script>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+      <meta http-equiv="pragma" content="no-cache">
+      <meta name="ROBOTS" content="ALL">
+      <meta name="DESCRIPTION" content="SteamPowered">
+      <meta name="KEYWORDS" content="Steam, account, account creation, signup">
+      <meta name="AUTHOR" content="Valve LLC">
+      <link rel="stylesheet" type="text/css" href="storefront.css">
+      <link rel="Shortcut Icon" type="image/png" href="webicon.png">
+      <script language="JavaScript" src="nav.js"></script>
+      <link href="/rss.xml" rel="alternate" type="application/rss+xml" title="Valve RSS News Feed" />
       <style>
           .footer .footerfix { color: #75806f !important; }
       </style>
-</head>
-<body style="background: #4c5844; margin: 0px 0px 0px 0px; line-height: 12px; font-size: 8px; font-family: Verdana, Arial, Helvetica;">
-<table border="0" cellpadding="0" cellspacing="0" style="height: 100%;" width="100%">
-<tbody><tr>
-<td>
-<!-- begin header -->
-{{ header() }}
-<!-- end header -->
-</td>
-</tr>
-<tr>
-<td height="100%">
-<table align="center" cellpadding="0" cellspacing="0" style="height: 100%;">
-<tbody><tr>
-<td bgcolor="#FFFFFF" style="width: 10px; height: 10px;" valign="top"><img src="storefront/sp_top_left.gif"></td>
-<td bgcolor="#FFFFFF" rowspan="3" valign="top">
-<table align="center" border="0" cellpadding="0" cellspacing="0" style="height: 100%;" width="736">
-<tbody><tr>
-<td align="left" nowrap="" valign="top" width="10"></td>
-<td align="left" nowrap="" valign="top" width="118">
-<table cellpadding="0" cellspacing="0">
-<tbody><tr>
-<td height="10"></td>
-</tr>
-<tr>
-<td nowrap="">
-{% for ln in links %}
-  {% if ln.type == 'spacer' %}
-    <div class="menu_spacer"></div>
-  {% elseif ln.hidden is empty %}
-    {% if ln.current is not empty %}
-      <span><font face="Wingdings 3"><span class="menu_pointer">&#132;</span></font> <a class="menu_item_current" href="{{ ln.url }}">{{ ln.label }}</a></span><br/>
-    {% else %}
-      <span><a class="menu_item" href="{{ ln.url }}">{{ ln.label }}</a></span><br/>
-    {% endif %}
-  {% endif %}
-{% endfor %}
-</td>
-</tr>
-</tbody></table>
-</td>
-<td width="8"><nobr>&nbsp;&nbsp;</nobr></td>
-<td align="left" style="height: 100%" valign="top" width="100%">
-<table cellpadding="0" cellspacing="0">
-<tbody><tr>
-<td><span class="normal_text"><style type="text/css">
-<!--
-.copy {
-	font-family: Verdana, Arial, Helvetica, sans-serif;
-	font-size: 10px;
-	color: #FFFFFF;
-	padding-right: 260px;
-	padding-left: 25px;
-	padding-bottom: 25px;
-	padding-top: 95px;
-}
--->
-</style>
-<table background="{{ BASE }}/storefront/apps/{{ game.appid }}/headers/{{ game.productheader_path }}" cellpadding="0" cellspacing="0" height="220" width="600">
-<tbody><tr>
-{% if game.content_overlay and game.content_overlay.active %}
-<td class="copy" height="194" valign="bottom">
-    {% if game.content_overlay.title %}
-    <div class="title">{{ game.content_overlay.title }}</div>
-    {% endif %}
-    {% if game.content_overlay.content %}
-    <div>{{ game.content_overlay.content|raw }}</div>
-    {% endif %}
-</td>
-{% else %}
-<td class="copy" height="194" valign="top">{{ game.description }}</td>
-{% endif %}
-</tr>
-</tbody></table>
-<table background="apps/metaCriticSpace.jpg" cellpadding="0" cellspacing="0" height="40" width="600">
-<tbody><tr>
-{% if game.release_state == 'prerelease' or game.release_state == 'coming_soon' %}
-<td align="center" style="font-size: 18px; color: White;" colspan="3"><strong>Coming soon</strong></td>
-{% else %}
-<td width="150"><img height="34" src="apps/metaCriticLogo.jpg" width="145"></td>
-<td class="metaCriticNumber" valign="bottom" width="75">{{game.metascore_score}}<img align="top" class="metaCriticLink" height="26" src="apps/metaCriticBase.jpg" width="33"></td>
-<td class="metaCriticLink" valign="bottom"><a class="metaCriticLink" href="{{game.metascore_url}}" target="_new">read reviews </a></td>
-{% endif %}
-</tr>
-</tbody></table>
-<table cellpadding="0" cellspacing="0" width="100%">
-<tbody><tr>
-<td height="5"></td>
-</tr>
-<tr>
-<td background="screenshots.jpg" height="68" valign="middle" width="600">
-<table cellpadding="0" cellspacing="0" width="100%">
-<tbody><tr>
-<td nowrap="" width="84"></td>
-<td width="100%" nowrap style="overflow-x: auto;">
-{% for img in images|slice(0,5) %}
-<a href="#" onClick="popup('{{ BASE }}/storefront/images.php?appid={{ game.appid }}&id={{ img }}', 1034, 588, 0, 0);"><img src="{{ BASE }}/storefront/images/apps/{{ game.appid }}/screenshots/{{ img }}" hspace="10" border="0" style="border: 1px Solid #5594a3;"></a>
-{% endfor %}
-</td>
-</tr>
-</tbody></table>
-</td>
-</tr>
-</tbody></table>
-<div class="line_spacer"></div>
-<table cellpadding="0" cellspacing="0" width="600">
-<tbody><tr>
-<td colspan="6" width="100%">
-<table cellpadding="0" cellspacing="0" width="100%"> <tbody><tr> <td nowrap=""><img height="50" src="icon_info.gif" width="50"></td> <td nowrap="">&nbsp;</td> <td width="100%">To get this game or package, you need Steam. If you don't yet have it installed, click the button on the right to download Steam now.</td> <td nowrap="">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td> <td nowrap=""> <table cellpadding="0" cellspacing="0" width="110">
-<tbody><tr>
-<td background="tab_left_black.gif" height="20" nowrap="" width="5"></td>
-<td align="center" bgcolor="#000000" nowrap="" width="100%"><a class="get_steam_button" href="http://www.steampowered.com/?area=getsteamnow">Get Steam Now</a></td>
-<td background="tab_right_black.gif" height="20" nowrap="" width="5"></td>
-</tr>
-</tbody></table>
-</td> </tr> </tbody></table> </td>
-</tr>
-<tr>
-<td colspan="6" width="100%"><div class="line_spacer"></div></td>
-</tr>
-<tr>
-<td colspan="6" width="100%"><span class="purchase_header">Purchase:</span></td>
-</tr>
-<tr>
-<td valign="top" width="100%">
-<span class="package_title">{{game.title}}</span><br>
-<span class="package_description"></span><br>
-</td>
-<td nowrap="" valign="top"></td>
-<td nowrap="" valign="top">&nbsp;</td>
-<td align="right" nowrap="" valign="top"><span class="package_title">${{game.price}}</span></td>
-<td nowrap="" valign="top"><span class="normal_text">&nbsp;&nbsp;</span></td>
-<td nowrap="" valign="top">
-<table cellpadding="0" cellspacing="0" width="110">
-<tbody><tr>
-<td background="tab_left_red.gif" height="20" nowrap="" width="5"></td>
-<td align="center" background="tab_middle_red.gif" bgcolor="#800000" nowrap="" width="100%">
-    <a class="purchase_button" href="steam://purchase/{{game.appid}}">
-        {% if game.release_state == 'prerelease' %}Pre-order{% else %}Purchase{% endif %}
-    </a>
-</td>
-<td background="tab_right_red.gif" height="20" nowrap="" width="5"></td>
-</tr>
-</tbody></table>
-</td>
-</tr>
-<tr>
-<td align="right" colspan="4" width="100%"><span class="discount_text">
-    {% if game.discount and game.discount.active %}
-        {{ game.discount.discount_label }}
-        <span style="width: 100px;">
-            {% if game.discount.discount_type == 'percentage' %}
-                -{{ game.discount.discount_value }}%
-            {% else %}
-                -${{ "%.2f"|format(game.discount.discount_value) }}
-            {% endif %}
-        </span><br/>
-    {% endif %}
-    </span></td>
-<td colspan="2" width="100%"><span class="normal_text"></span></td>
-</tr>
-<tr>
-<td colspan="6" width="100%"><div class="line_spacer"></div></td>
-</tr>
-<tr>
-<td colspan="6" width="100%"><span class="purchase_header">Purchase as part of:</span></td>
-</tr>
-<tr>
-<td valign="top" width="100%">
-<span class="package_title">{{game.package[i].title}}</span><br>
-<span class="package_description"></span><br>
-</td>
-<td nowrap="" valign="top">
-<table cellpadding="0" cellspacing="0" width="110">
-<tbody><tr>
-<td background="tab_left_gray.gif" height="20" nowrap="" width="5"></td>
-<td align="center" background="tab_middle_gray.gif" bgcolor="#dddddd" nowrap="" width="100%"><a class="details_button" href="v2/index.php?area=package&amp;SubId={{game.package[i].subid}}&amp;">Package Details</a></td>
-<td background="tab_right_gray.gif" height="20" nowrap="" width="5"></td>
-</tr>
-</tbody></table>
-</td>
-<td nowrap="" valign="top">&nbsp;</td>
-<td align="right" nowrap="" valign="top"><span class="package_title">${{game.package[i].price}}</span></td>
-<td nowrap="" valign="top"><span class="normal_text">&nbsp;&nbsp;</span></td>
-<td nowrap="" valign="top">
-<table cellpadding="0" cellspacing="0" width="110">
-<tbody><tr>
-<td background="tab_left_red.gif" height="20" nowrap="" width="5"></td>
-<td align="center" background="tab_middle_red.gif" bgcolor="#800000" nowrap="" width="100%"><a class="purchase_button" href="steam://purchase/{{game.package[i].subid}}">Purchase</a></td>
-<td background="tab_right_red.gif" height="20" nowrap="" width="5"></td>
-</tr>
-</tbody></table>
-</td>
-</tr>
-<tr>
-<td align="right" colspan="4" width="100%"><span class="discount_text">
-    {% if game.discount and game.discount.active %}
-        {{ game.discount.discount_label }}
-        <span style="width: 100px;">
-            {% if game.discount.discount_type == 'percentage' %}
-                -{{ game.discount.discount_value }}%
-            {% else %}
-                -${{ "%.2f"|format(game.discount.discount_value) }}
-            {% endif %}
-        </span><br/>
-    {% endif %}
-    </span></td>
-<td colspan="2" width="100%"><span class="normal_text"></span></td>
-</tr>
-<tr>
-<td colspan="6" width="100%"><div class="line_spacer"></div></td>
-</tr>
-<tr>
-<td colspan="6" width="100%"><span class="purchase_header">Purchase as part of:</span></td>
-</tr>
-
-<tr>
-<td valign="top" width="100%">
-<span class="package_title">{{game.package[i]}}</span><br>
-<span class="package_description"></span><br>
-</td>
-<td nowrap="" valign="top">
-<table cellpadding="0" cellspacing="0" width="110">
-<tbody><tr>
-<td background="tab_left_gray.gif" height="20" nowrap="" width="5"></td>
-<td align="center" background="tab_middle_gray.gif" bgcolor="#dddddd" nowrap="" width="100%"><a class="details_button" href="v2/index.php?area=package&amp;SubId={{game.package[i].subid}}&amp;">Package Details</a></td>
-<td background="tab_right_gray.gif" height="20" nowrap="" width="5"></td>
-</tr>
-</tbody></table>
-</td>
-<td nowrap="" valign="top">&nbsp;</td>
-<td align="right" nowrap="" valign="top"><span class="package_title">${{game.package[i].price}}</span></td>
-<td nowrap="" valign="top"><span class="normal_text">&nbsp;&nbsp;</span></td>
-<td nowrap="" valign="top">
-<table cellpadding="0" cellspacing="0" width="110">
-<tbody><tr>
-<td background="tab_left_red.gif" height="20" nowrap="" width="5"></td>
-<td align="center" background="tab_middle_red.gif" bgcolor="#800000" nowrap="" width="100%"><a class="purchase_button" href="steam://purchase/{{game.package[i].subid}}">Purchase</a></td>
-<td background="tab_right_red.gif" height="20" nowrap="" width="5"></td>
-</tr>
-</tbody></table>
-</td>
-</tr><tr>
-<td align="right" colspan="4" width="100%"><span class="discount_text">
-    {% if game.discount and game.discount.active %}
-        {{ game.discount.discount_label }}
-        <span style="width: 100px;">
-            {% if game.discount.discount_type == 'percentage' %}
-                -{{ game.discount.discount_value }}%
-            {% else %}
-                -${{ "%.2f"|format(game.discount.discount_value) }}
-            {% endif %}
-        </span><br/>
-    {% endif %}
-    </span></td>
-<td colspan="2" width="100%"><span class="normal_text"></span></td>
-</tr>
-<tr>
-<td colspan="6" width="100%"><div class="line_spacer"></div></td>
-</tr>
-<tr>
-<td colspan="6" width="100%">
-<table cellpadding="0" cellspacing="0" width="100%"> <tbody><tr> <td width="100%"> <span class="purchase_header">System Requirements</span><br> <span style="color:gray;">
-<br>
-<b>Minimum:</b><br>{{game.minimumreqs}}<br>
-<br>
-<b>Recommended:</b><br>{{game.recommendedreqs}}<br>
-</span> </td> <td nowrap="">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td> </tr> </tbody></table><br><br>&nbsp;	</td>
-</tr>
-</tbody></table>
-</span></td>
-</tr>
-</tbody></table><br>
-</td>
-</tr>
-</tbody></table>
-</td>
-<td bgcolor="#FFFFFF" style="width: 10px; height: 10px;" valign="top"><img src="storefront/sp_top_right.gif"></td>
-</tr>
-<tr>
-<td bgcolor="#FFFFFF"></td>
-<td bgcolor="#FFFFFF"></td>
-</tr>
-<tr>
-<td bgcolor="#FFFFFF" style="width: 10px; height: 10px;" valign="bottom"><img src="storefront/sp_bottom_left.gif"></td>
-<td bgcolor="#FFFFFF" style="width: 10px; height: 10px;" valign="bottom"><img src="storefront/sp_bottom_right.gif"></td>
-</tr>
-</tbody></table>
-</td>
-</tr>
-<tr>
-            <td class="footer">
-                <!-- begin footer -->
-                {{ footer() }}
-                <!-- end footer -->
+   </head>
+   <body style="background: #4c5844; margin: 0px 0px 0px 0px; line-height: 12px; font-size: 8px; font-family: Verdana, Arial, Helvetica;">
+      <table width="100%" border="0" cellspacing="0" cellpadding="0" style="height: 100%;">
+         <tr>
+            <td>
+               <!-- begin header -->
+               {{ header() }}
+               <!-- end header -->
             </td>
          </tr>
-</tbody></table>
-</body></html>
+         <tr>
+            <td height="100%">
+               <table cellspacing="0" cellpadding="0" align="center" style="height: 100%;">
+                  <tr>
+                     <td style="width: 10px; height: 10px;" bgcolor="#FFFFFF" valign="top"><img src="sp_top_left.gif"></td>
+                     <td rowspan="3" bgcolor="#FFFFFF" valign="top">
+                        <table width="736" border="0" cellspacing="0" cellpadding="0" style="height: 100%;" align="center">
+                           <tr>
+                              <td width="10" align="left" valign="top" nowrap></td>
+                              <td width="118" align="left" valign="top" nowrap>
+                                 <table cellspacing="0" cellpadding="0">
+                                    <tr>
+                                       <td height="10"></td>
+                                    </tr>
+                                    <tr>
+                                       <td nowrap>
+                                          {{ store_sidebar() }}
+                                       </td>
+                                    </tr>
+                                 </table>
+                              </td>
+                              <td width="8">
+                                 <nobr>&nbsp;&nbsp;</nobr>
+                              </td>
+                              <td width="100%" align="left" valign="top" style="height: 100%">
+                                 <table cellpadding="0" cellspacing="0">
+                                    <tr>
+                                       <td><span class="normal_text">
+{% include '_gamepage_body.twig' with {header_style: 'metascore', req_heading: 'System Requirements'} %}
+                                       </span></td>
+                                    </tr>
+                                 </table>
+                                 <br>
+                              </td>
+                           </tr>
+                        </table>
+                     </td>
+                     <td style="width: 10px; height: 10px;" bgcolor="#FFFFFF" valign="top"><img src="sp_top_right.gif"></td>
+                  </tr>
+                  <tr>
+                     <td bgcolor="#FFFFFF"></td>
+                     <td bgcolor="#FFFFFF"></td>
+                  </tr>
+                  <tr>
+                     <td style="width: 10px; height: 10px;" bgcolor="#FFFFFF" valign="bottom"><img src="sp_bottom_left.gif"></td>
+                     <td style="width: 10px; height: 10px;" bgcolor="#FFFFFF" valign="bottom"><img src="sp_bottom_right.gif"></td>
+                  </tr>
+               </table>
+            </td>
+         </tr>
+         <tr>
+            <td class="footer">
+               <!-- begin footer -->
+               {{ footer() }}
+               <!-- end footer -->
+            </td>
+         </tr>
+      </table>
+   </body>
+</html>

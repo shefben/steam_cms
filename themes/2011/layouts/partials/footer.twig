@@ -1,0 +1,135 @@
+{#
+  2011 v5 store footer, from archived_steampowered/2011/index.html.
+  Rendered by footer(); the copyright and legal links are this theme's
+  theme_footers row (legal), editable under Admin > Header & Footer.
+#}
+{% set v5_genres = [['Free to Play','Free to Play'],['Action','Action'],['Adventure','Adventure'],['Strategy','Strategy'],['RPG','RPG'],['Indie','Indie'],['Massively Multiplayer','Massively Multiplayer'],['Casual','Casual'],['Simulation','Simulation'],['Racing','Racing'],['Sports','Sports']] %}
+<!-- Footer -->
+<div id="footer">
+	<div class="footer_content">
+		<div class="rule"></div>
+
+		<div id="footer_nav">
+			<span class="pulldown" id="footer_genre_pulldown">
+				SHOP BY GENRE				</span>
+			<div class="popup_block" id="footer_genre_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>					<div class="popup_body popup_menu shadow_content">
+{% for g in v5_genres %}
+					<a class="popup_menu_item" href="index.php?area=search&amp;advanced=1&amp;genre={{ g[0]|url_encode }}">
+						<h5>{{ g[1] }}</h5>
+					</a>
+{% endfor %}
+				</div>
+			</div>
+			<span class="pulldown" id="footer_category_pulldown">
+				SHOP BY CATEGORY			</span>
+			<div class="popup_block" id="footer_category_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="index.php?area=free">
+						<h5>Demos</h5>
+					</a>
+					<a class="popup_menu_item" href="index.php?area=media">
+						<h5>Videos</h5>
+					</a>
+					<a class="popup_menu_item" href="index.php?area=search&amp;category=21">
+						<h5>Downloadable Content</h5>
+					</a>
+					<a class="popup_menu_item" href="index.php?area=browse">
+						<h5>Game Publisher Catalogs</h5>
+					</a>
+				</div>
+			</div>
+			<span class="pulldown" id="footer_steam_pulldown">
+				ABOUT STEAM			</span>
+			<div class="popup_block" id="footer_steam_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="index.php?area=about">
+						<h5>What is Steam?</h5>
+					</a>
+					<a class="popup_menu_item" href="index.php?area=support&amp;topic=gifts">
+						<h5>Gifting on Steam</h5>
+					</a>
+					<a class="popup_menu_item" href="http://steamcommunity.com/">
+						<h5>The Steam Community</h5>
+					</a>
+				</div>
+			</div>
+
+			<span class="pulldown" id="footer_valve_pulldown">
+				ABOUT VALVE			</span>
+			<div class="popup_block" id="footer_valve_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="http://www.valvesoftware.com/about.html" target="_blank">
+						<h5>About Valve</h5>
+					</a>
+					<a class="popup_menu_item" href="http://www.valvesoftware.com/business/" target="_blank">
+						<h5>Business Solutions</h5>
+					</a>
+					<a class="popup_menu_item" href="index.php?area=steamworks">
+						<h5>Steamworks</h5>
+					</a>
+					<a class="popup_menu_item" href="http://source.valvesoftware.com/" target="_blank">
+						<h5>Source Engine</h5>
+					</a>
+					<a class="popup_menu_item" href="index.php?area=cybercafes">
+						<h5>Cyber Caf&eacute;s</h5>
+					</a>
+					<a class="popup_menu_item" href="http://www.valvesoftware.com/jobs.html" target="_blank">
+						<h5>Jobs</h5>
+					</a>
+				</div>
+			</div>
+
+			<span class="pulldown" id="footer_help_pulldown">
+				HELP			</span>
+			<div class="popup_block" id="footer_help_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="index.php?area=support">
+						<h5>Support</h5>
+					</a>
+					<a class="popup_menu_item" href="index.php?area=forums">
+						<h5>Forums</h5>
+					</a>
+					<a class="popup_menu_item" href="index.php?area=stats">
+						<h5>Stats</h5>
+					</a>
+				</div>
+			</div>
+
+			<span class="pulldown" id="footer_feeds_pulldown">
+				NEWS FEEDS			</span>
+			<div class="popup_block" id="footer_feeds_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="news_rss.php">
+						<img src="images/ico/ico_rss2.gif" width="13" height="13" border="0" alt="" align="top">&nbsp;&nbsp;Steam News					</a>
+				</div>
+			</div>
+			<div style="clear: left;"></div>
+
+			<script type="text/javascript">
+				RegisterFlyout( 'footer_genre_pulldown', 'footer_genre_dropdown' );
+				RegisterFlyout( 'footer_category_pulldown', 'footer_category_dropdown' );
+				RegisterFlyout( 'footer_steam_pulldown', 'footer_steam_dropdown' );
+				RegisterFlyout( 'footer_valve_pulldown', 'footer_valve_dropdown' );
+				RegisterFlyout( 'footer_help_pulldown', 'footer_help_dropdown' );
+				RegisterFlyout( 'footer_feeds_pulldown', 'footer_feeds_dropdown' );
+			</script>
+		</div>
+
+		<div>
+			<a href="http://www.valvesoftware.com/about.html" target="_blank">About Valve</a>
+			| <a href="http://www.valvesoftware.com/business/" target="_blank">Business Solutions</a>
+			| <a href="index.php?area=steamworks">Steamworks</a>
+			| <a href="http://source.valvesoftware.com/" target="_blank">Source Engine</a>
+			| <a href="index.php?area=cybercafes">Cyber Caf&eacute;s</a>
+			| <a href="http://www.valvesoftware.com/jobs.html" target="_blank">Jobs</a>
+		</div>
+
+		<div class="rule"></div>
+		<div id="footer_text">
+			<div id="footer_logo"><a href="http://www.valvesoftware.com/" target="_blank"><img src="images/logo_valve_footer.jpg" alt="Valve Software" border="0"/></a></div>
+			{{ legal|raw }}
+			<div style="clear: left;"></div>
+		</div>
+	</div>
+</div><!-- End Footer -->

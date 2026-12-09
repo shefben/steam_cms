@@ -1,20 +1,13 @@
 RewriteEngine On
 
-# Redirect requests for marketing pages to index.php
-# Handles: domain.com/Steam/Marketing/April1.2005/ -> steam/marketing/index.php?page=April1.2005
-# Handles: domain.com/Steam/Marketing/April1.2005/index.php -> steam/marketing/index.php?page=April1.2005
-# Handles: domain.com/Steam/Marketing/April1.2005/?l=english -> steam/marketing/index.php?page=April1.2005&l=english
+# Archived marketing pages: /Steam/Marketing/<page>/[index.php][?l=...]
+# -> index.php?page=<page>. Targets are relative to this folder, so this works
+# wherever the CMS is mounted (/ or /2004_cms/). The bare folder URL is served
+# by index.php itself (DirectoryIndex), which shows the CMS 404 page.
+# Real files (img/, message/, *.css) are served as-is.
+# In-client news messages: /Steam/Marketing/message/<id>/ -> message/<id>.html
+RewriteRule ^message/([0-9]+)/?(index\.(php|html?))?$ message.php?id=$1 [L,QSA]
 
-# Case insensitive redirect for Steam/Marketing/
-RewriteCond %{REQUEST_URI} ^/[Ss]team/[Mm]arketing/([^/]+)/?(.*)$ [NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ /steam/marketing/index.php?page=%1&%{QUERY_STRING} [L,QSA]
-
-# Handle direct access to marketing directory with trailing slash
-RewriteCond %{REQUEST_URI} ^/[Ss]team/[Mm]arketing/?$ [NC]
-RewriteRule ^(.*)$ /steam/marketing/index.php [L,QSA]
-
-# Handle index.php requests within subdirectories
-RewriteCond %{REQUEST_URI} ^/[Ss]team/[Mm]arketing/([^/]+)/index\.php$ [NC]
-RewriteRule ^(.*)$ /steam/marketing/index.php?page=%1&%{QUERY_STRING} [L,QSA]
+RewriteRule ^([^/]+)/?(index\.php)?$ index.php?page=$1 [L,QSA]

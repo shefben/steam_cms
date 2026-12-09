@@ -15,8 +15,43 @@ declare(strict_types=1);
 class FullPageCache
 {
     private const CACHE_DIR = __DIR__ . '/cache/fullpage';
-    private const DEFAULT_TTL = 300; // 5 minutes
+
+    /**
+     * Default lifetime of a cached page.
+     *
+     * This used to be 300s, which meant every public URL went cold every five
+     * minutes and paid a full dynamic render. Content changes invalidate the
+     * cache explicitly (cms_clear_fullpage_cache()), so a long TTL is correct;
+     * the `fullpage_cache_ttl` setting overrides it.
+     */
+    private const DEFAULT_TTL = 21600; // 6 hours
     private const MAX_CACHE_SIZE = 100 * 1024 * 1024; // 100MB
+
+    /**
+     * Query parameters that never change the rendered page. Everything else is
+     * part of the cache key, so no page can be served the wrong content; these
+     * are only stripped so tracking junk and cache-busters cannot shard one
+     * page into hundreds of identical entries.
+     */
+    private const IGNORED_PARAMS = [
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+        'utm_id', 'utm_name', 'gclid', 'fbclid', 'msclkid', 'dclid', 'yclid',
+        'mc_cid', 'mc_eid', 'igshid', 'ref_src', '_ga', '_gl', 'cb', '_',
+    ];
+
+    /**
+     * Resolve the configured TTL, falling back to the default.
+     */
+    public static function ttl(): int
+    {
+        if (function_exists('cms_get_setting')) {
+            $configured = (int) cms_get_setting('fullpage_cache_ttl', '0');
+            if ($configured > 0) {
+                return $configured;
+            }
+        }
+        return self::DEFAULT_TTL;
+    }
 
     /**
      * Check if current request is cacheable
@@ -29,12 +64,18 @@ class FullPageCache
         // 3. Query string contains certain parameters
         // 4. Request is to admin area
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
             return false;
         }
 
-        // Check if admin/logged in
-        if (isset($_COOKIE['admin_session']) || isset($_SESSION['admin_id'])) {
+        // Never cache a response built for a signed-in visitor.
+        // Public pages never start a session, so probe it read-only: a page
+        // rendered for an admin carries the admin header link and must not be
+        // stored, and an admin must not be served the anonymous copy.
+        require_once __DIR__ . '/admin_session_probe.php';
+        if (isset($_COOKIE['admin_session']) || isset($_COOKIE['cms_admin_token'])
+            || cms_request_admin_id() !== null
+            || isset($_SESSION['user_id']) || isset($_SESSION['username'])) {
             return false;
         }
 
@@ -45,7 +86,8 @@ class FullPageCache
         }
 
         // Don't cache URLs with certain query parameters
-        $skipParams = ['nocache', 'preview', 'debug', 'search'];
+        // Never cache dynamic/mutating/AJAX endpoints, even on GET.
+        $skipParams = ['nocache', 'preview', 'debug', 'search', 'ajax', 'action', 'step', 'upload', 'prof'];
         foreach ($skipParams as $param) {
             if (isset($_GET[$param])) {
                 return false;
@@ -60,17 +102,18 @@ class FullPageCache
      */
     public static function getCacheKey(): string
     {
-        $uri = $_SERVER['REQUEST_URI'] ?? '/';
+        $uri  = $_SERVER['REQUEST_URI'] ?? '/';
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $scheme = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+        $path = parse_url($uri, PHP_URL_PATH) ?: '/';
 
-        // Include important request variations
-        $key = $scheme . '://' . $host . $uri;
+        // Normalize the query string: drop known tracking parameters and sort
+        // the rest, so ?a=1&b=2 and ?b=2&a=1 share one entry.
+        $params = [];
+        parse_str((string) parse_url($uri, PHP_URL_QUERY), $params);
+        $params = array_diff_key($params, array_flip(self::IGNORED_PARAMS));
+        ksort($params);
 
-        // Add user agent type (mobile vs desktop) if needed
-        // $key .= '|' . (self::isMobile() ? 'mobile' : 'desktop');
-
-        return md5($key);
+        return md5($host . '|' . $path . '|' . http_build_query($params));
     }
 
     /**
@@ -158,9 +201,32 @@ class FullPageCache
     /**
      * Save page content to cache
      */
-    public static function save(string $content, int $ttl = self::DEFAULT_TTL): void
+    public static function save(string $content, ?int $ttl = null): void
     {
         if (!self::isCacheable()) {
+            return;
+        }
+
+        $ttl = $ttl ?? self::ttl();
+
+        // Never cache redirects, errors or empty bodies - doing so pins a
+        // broken response in place for the whole TTL.
+        $status = function_exists('http_response_code') ? (int) http_response_code() : 200;
+        if ($status !== 200 || trim($content) === '') {
+            return;
+        }
+
+        // A PHP fatal raised after output has started still reports HTTP 200,
+        // leaving a truncated page. Refuse to cache HTML that never closed, and
+        // refuse anything carrying a fatal/uncaught error message.
+        if (stripos($content, '<html') !== false && stripos($content, '</html>') === false) {
+            return;
+        }
+        if (preg_match('/\b(Fatal error|Uncaught (Error|Exception|TypeError)|Parse error)\b/i', $content)) {
+            return;
+        }
+        $lastError = error_get_last();
+        if ($lastError !== null && in_array($lastError['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
             return;
         }
 
@@ -258,14 +324,17 @@ class FullPageCache
      */
     private static function cleanIfNeeded(): void
     {
-        static $lastCheck = 0;
-
-        // Only check every 100 requests
-        if ($lastCheck > 0 && (time() - $lastCheck) < 100) {
+        // The old guard used a static, which is per-request, so every single
+        // cache MISS walked the whole cache directory to total its size. The
+        // marker file makes the interval survive across requests.
+        $stamp = self::CACHE_DIR . '/.last_gc';
+        if (is_file($stamp) && (time() - (int) @filemtime($stamp)) < 600) {
             return;
         }
-
-        $lastCheck = time();
+        if (!is_dir(self::CACHE_DIR)) {
+            return;
+        }
+        @touch($stamp);
 
         $size = self::getCacheSize();
         if ($size < self::MAX_CACHE_SIZE) {

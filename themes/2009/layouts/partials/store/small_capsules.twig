@@ -1,0 +1,11 @@
+{# 2009 small capsules under the large capsule (231x87, price in the h5). #}
+{% for c in items %}
+<div class="home_area_capsule_sm">
+<a href="{{ c.url }}">
+<img alt="{{ c.name }}" border="0" src="{{ c.image ?: c.img_small }}">
+<h5>
+{% if c.discount_pct %}<span style="color: #888888;"><strike>{{ c.original_price }}</strike></span> {% endif %}{{ c.final_price }}					</h5>
+<h4> </h4>
+</img></a>
+</div>
+{% endfor %}

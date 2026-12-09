@@ -1,0 +1,4 @@
+{# 2009 right-column Videos/Trailers list. #}
+{% for v in items %}
+<li><a href="{{ v.url }}">{{ v.name ?: v.title }}</a></li>
+{% endfor %}

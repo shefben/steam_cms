@@ -1,0 +1,51 @@
+{% extends "dark_list_layout.twig" %}
+{% block page_content %}
+<table cellpadding="0" cellspacing="0" style="height:100%;" width="710">
+<tr><td align="left" valign="top"><span class="text_normal">
+<table cellpadding="0" cellspacing="0" width="710">
+<tr><td background="{{ BASE }}/archived_steampowered/2006/v2/img/headers/header_search.jpg" height="110" width="710"><h1>&nbsp;&nbsp;Search</h1></td></tr>
+</table>
+<style type="text/css">
+.page_text{color:#808080;font-family:Tahoma;font-size:11px;padding:0;margin:0;font-weight:bold;text-decoration:none}.page_text:hover{text-decoration:underline}
+.list_results_advanced{background-image:url('{{ BASE }}/archived_steampowered/2006/v2/img/img_search_advanced_bg.gif')}
+</style>
+<div class="list_results_advanced">
+{% if has_search_request %}Showing search results for "<span class="list_results_game">{{ term ?: developer ?: category_name }}</span>"{% else %}Search the Steam Store{% endif %}
+<hr>
+<form action="index.php" id="advsearchform" name="advsearchform" method="get">
+<input name="area" type="hidden" value="search">
+<input name="browse" type="hidden" value="1">
+<table border="0" cellpadding="0" cellspacing="0" width="400">
+<tr><td>Game title contains:</td><td align="right"><input id="term" maxlength="64" name="term" style="width:200px" type="text" value="{{ term }}"></td></tr>
+<tr><td>Developed by:</td><td align="right"><select name="developer"><option value="">--</option>{% for dev in developers %}<option value="{{ dev.name }}"{% if developer == dev.name %} selected{% endif %}>{{ dev.name }}</option>{% endfor %}</select></td></tr>
+<tr><td>In category:</td><td align="right"><select name="category"><option value="">--</option>{% for item in categories %}<option value="{{ item.id }}"{% if category == item.id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></td></tr>
+<tr><td>Price range:</td><td align="right"><select name="price"><option value="">--</option>{% for value, label in prices %}{% if value %}<option value="{{ value }}"{% if price == value %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select></td></tr>
+<tr><td>&nbsp;</td><td align="right"><a class="btn_search" href="#" onclick="document.advsearchform.submit();return false;">Search</a></td></tr>
+</table>
+</form>
+</div>
+{% if has_search_request %}
+<table cellpadding="0" cellspacing="0" width="100%"><tr><td nowrap width="5"></td><td align="left" class="page_text" nowrap>Showing {% if apps %}1 - {{ apps|length }} of {{ apps|length }}{% else %}0 - 0 of 0{% endif %}</td><td align="right" class="page_text" width="100%"></td><td nowrap width="5"></td></tr><tr><td colspan="4" height="5"></td></tr></table>
+{% if apps %}
+<div class="list_games"><table cellpadding="0" cellspacing="1" width="100%">
+<tr>
+<td bgcolor="#282828" colspan="2" height="26"><a class="list_colHeader" href="{{ sort_links.name }}">Name</a></td>
+<td align="center" bgcolor="#282828"><a class="list_colHeader" href="{{ sort_links.metascore }}">Metascore&reg;</a></td>
+<td align="center" bgcolor="#282828"><a class="list_colHeader" href="{{ sort_links.type }}">Type</a></td>
+<td align="right" bgcolor="#282828"><a class="list_colHeader" href="{{ sort_links.price }}">Price</a></td>
+</tr>
+{% for app in apps %}
+<tr bgcolor="#424242" id="row_{{ app.appid }}" onclick="location.href='index.php?area=game&amp;AppId={{ app.appid }}&amp;';" onmouseout="this.style.backgroundColor='#424242';" onmouseover="this.style.backgroundColor='#5a5a5a';">
+<td height="20" width="120"><img alt="{{ app.name }}" height="45" src="{{ app.capsule_url }}" width="120"></td>
+<td width="375"><span class="list_gameTitle">{{ app.name }}</span><br><span class="list_devTitle">{{ app.developer }}</span></td>
+<td align="center" width="94"><span class="list_metascore">{{ app.metacritic|default('--', true) }}</span></td>
+<td align="center" width="40">{% if app.is_mod %}<img alt="Third-party Mod" height="16" src="{{ BASE }}/archived_steampowered/2006/v2/img/ico/ico_type_mod.gif" title="Third-party Mod" width="16">{% endif %}</td>
+<td align="right" width="74">{% if owned_appids[app.appid] is defined %}<span class="owned_app">In account</span>{% elseif app.price > 0 %}<span class="price_text">${{ "%.2f"|format(app.price) }}</span>{% elseif app.developer and 'Valve' not in app.developer %}<span class="free_app">Third-party</span>{% else %}<span class="owned_app">In account</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</table></div>
+{% else %}<p style="text-align:center"><em>No results were returned for that query.</em></p>{% endif %}
+<table cellpadding="0" cellspacing="0" width="100%"><tr><td bgcolor="Black" colspan="4" height="1"></td></tr><tr><td colspan="4" height="5"></td></tr><tr><td nowrap width="5"></td><td align="left" class="page_text" nowrap>Showing {% if apps %}1 - {{ apps|length }} of {{ apps|length }}{% else %}0 - 0 of 0{% endif %}</td><td align="right" class="page_text" width="100%"></td><td nowrap width="5"></td></tr></table>
+{% endif %}
+</span></td></tr></table><br>
+{% endblock %}

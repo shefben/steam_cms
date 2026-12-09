@@ -26,7 +26,7 @@ a:hover {
 
 .line_spacer {
 	width: 100%; 
-	background-image: url(/web/20061218021018im_/http://www.steampowered.com/v/img/dash.gif); 
+	background-image: url(../images/dash.gif); 
 	background-repeat: repeat-x;
 	height: 20px;
 }

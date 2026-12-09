@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://web.archive.org/web/20020610192354id_/http://beta.valvesoftware.com:80/bug_report/",
+    "http_status": 429,
+    "attempt": "initial parallel fetch",
+    "retry_after": "not retained"
+  },
+  {
+    "url": "https://web.archive.org/web/20020528163601id_/http://beta.valvesoftware.com:80/eula/confirmation.asp",
+    "http_status": 429,
+    "attempt": "initial parallel fetch; later sequential retry succeeded",
+    "retry_after": "not retained"
+  },
+  {
+    "url": "https://web.archive.org/web/20020610192354id_/http://beta.valvesoftware.com:80/bug_report/",
+    "http_status": 503,
+    "attempt": "sequential retry",
+    "retry_after": null
+  },
+  {
+    "url": "https://web.archive.org/web/20020806022502id_/http://beta.valvesoftware.com:80/bug_report/",
+    "http_status": 429,
+    "attempt": "alternate capture with same CDX digest",
+    "retry_after": null
+  },
+  {
+    "url": "https://web.archive.org/web/20021001125500id_/http://beta.valvesoftware.com:80/bug_report/",
+    "http_status": 429,
+    "attempt": "final sequential attempt; stopped afterward",
+    "retry_after": null
+  }
+]

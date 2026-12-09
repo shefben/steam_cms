@@ -1,0 +1,60 @@
+{#
+  2010 main cluster: 616x353 capsules scrolled by cluster.js (Cluster) with a
+  slider; each capsule has a price box and a headline/blurb overlay. As on
+  the archived page the first capsule is repeated at the end so the
+  scroller can wrap.
+#}
+<div id="home_main_cluster">
+<div class="main_cluster_content">
+<div class="cluster_scroll_area" id="main_cluster_scroll" style="width: {{ (items|length + 2) * 620 }}px; ">
+{% for c in items|merge([items|first]) %}
+<a class="cluster_capsule" href="{{ c.url }}">
+<img alt="{{ c.name }}" class="cluster_capsule_image" id="img_cap_{{ loop.index0 }}" src="{{ c.image ?: c.img_cluster }}"/>
+{% if c.discount_pct %}
+<div class="main_cap_discount discount_block discount_block_large">
+<div class="discount_pct">-{{ c.discount_pct }}%</div>
+<div class="discount_original_price">{{ c.original_price }}</div>
+<div class="discount_final_price">{{ c.final_price }}</div>
+</div>
+{% elseif c.final_price %}
+<div class="main_cap_price">
+<div class="discount_final_price">{{ c.final_price }}</div>
+</div>
+{% endif %}
+<div class="main_cap_desc">
+<div class="desc_overlay"></div>
+<div class="main_cap_content">
+<div class="main_cap_platform_area platform_area">
+{% if c.appid or c.subid %}{% include '_platform.twig' %}{% endif %} </div>
+<h1>{{ c.title ?: 'Now Available' }}</h1>
+<p>{{ c.content|raw }}</p>
+</div>
+</div>
+</a>
+{% endfor %}
+</div>
+<div class="cluster_control_left" style="display: none;">
+<h5><img src="./images/v5/arrow_blue_left.gif"/>  Prev</h5>
+</div>
+<div class="cluster_control_right" style="display: none;">
+<h5>Next  <img src="./images/v5/arrow_blue_right.gif"/></h5>
+</div>
+</div>
+<div id="main_cluster_control_ctn">
+<div class="slider" id="main_cluster_control">
+<div class="slider_bg">
+</div>
+<div class="handle">
+</div>
+</div>
+</div>
+<script type="text/javascript">
+	var ClusterHandler = new Cluster( {
+		cCapCount: {{ items|length }},
+		nCapWidth: 616 + 4,
+		elClusterArea: $('home_main_cluster'),
+		elSlider: $('main_cluster_control'),
+		rgImageURLs: {}
+	} );
+</script>
+</div>

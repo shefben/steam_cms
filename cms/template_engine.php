@@ -5,6 +5,7 @@ require_once __DIR__.'/plugin_api.php';
 require_once __DIR__.'/cache.php';
 require_once __DIR__.'/cache_manager.php';
 require_once __DIR__.'/filesystem_cache.php';
+require_once __DIR__.'/asset_cache.php';
 
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -41,6 +42,16 @@ function cms_execute_save_hooks(): void
 
 /**
  * Wrap a Twig callback with plugin hook support.
+ */
+/**
+ * Wrap a Twig function so plugins can filter its arguments and its output.
+ *
+ * Call these functions POSITIONALLY from templates - header(false), not
+ * header(withButtons=false). Twig resolves a named argument by reflecting the
+ * callable it was given, and what it is given here is the variadic closure
+ * below, so a named argument fails to compile with
+ * 'Unknown argument "..." for function "<name>(args)"'. That is what used to
+ * take out the 2005_v1 storefront layouts.
  */
 function cms_hookable(callable $fn, string $name): callable
 {
@@ -85,7 +96,7 @@ function cms_split_title(string $title): string
     $firstEsc = htmlspecialchars($first, ENT_QUOTES);
     $secondEsc = htmlspecialchars($second, ENT_QUOTES);
 
-    $result = '<h2 id="page1">' . $firstEsc . '<em>' . $secondEsc . '</em></h2><img src="/img/Graphic_box.jpg" height="6" width="24" alt="">';
+    $result = '<h2 id="page1">' . $firstEsc . '<em>' . $secondEsc . '</em></h2><img src="./images/Graphic_box.jpg" height="6" width="24" alt="">';
 
     // Cache for 1 hour (titles rarely change)
     cms_cache_set($cacheKey, $result, 3600);
@@ -406,7 +417,19 @@ function cms_theme_layout(?string $file, ?string $theme = null, ?string $preferr
         ? array_values(array_unique([$preferredSubdir, '', 'storefront']))
         : ['', 'storefront'];
 
-    foreach ($subdirs as $sub) {
+    // Resolving *default.twig* is a different matter from looking for a named
+    // layout: a theme's storefront default.twig is the storefront shell, not a
+    // site-wide page frame. 2007_v1 and 2007_v2 ship one and no root default,
+    // so every ordinary page in those themes - Get Steam Now among them - was
+    // drawn as an empty "All Games" browse table with the page content nowhere
+    // in it. Unless the caller actually asked for storefront, keep the search
+    // for a default out of the theme's storefront subdirectory and let 2004's
+    // root default stand in, which is what the themes with no default at all
+    // already do.
+    $defaultSubdirs = $preferredSubdir !== null ? $subdirs : [''];
+    $fileSubdirs    = $file === 'default.twig' ? $defaultSubdirs : $subdirs;
+
+    foreach ($fileSubdirs as $sub) {
         foreach ($dirs as $dir) {
             $path = dirname(__DIR__)."/themes/$theme/".($sub ? "$sub/" : '')."$dir/$file";
             if (cms_file_exists($path)) {
@@ -414,7 +437,14 @@ function cms_theme_layout(?string $file, ?string $theme = null, ?string $preferr
             }
         }
     }
-    foreach ($subdirs as $sub) {
+    // Layouts that belong to no era (the stand-alone mini-sites: Steam Tour,
+    // Steamworks, TF2 update pages, ...) live in themes/_shared/layouts/ and
+    // are found from every theme.
+    $shared = dirname(__DIR__) . "/themes/_shared/layouts/$file";
+    if ($file !== 'default.twig' && cms_file_exists($shared)) {
+        return $pathCache[$cacheKey] = $shared;
+    }
+    foreach ($defaultSubdirs as $sub) {
         foreach ($dirs as $dir) {
             $path = dirname(__DIR__)."/themes/$theme/".($sub ? "$sub/" : '')."$dir/default.twig";
             if (cms_file_exists($path)) {
@@ -563,7 +593,7 @@ function cms_render_tabbed_games_column(array $games): string
                 $img = $imgPath;
             } else {
                 $base = cms_base_url();
-                $img = $base . 'storefront/images/capsules/' . ltrim($imgPath, '/');
+                $img = $base . cms_resolve_capsule_image($imgPath);
             }
         } else {
             $img = 'gfx/apps/' . $appid . '/capsule_sm_120.jpg';
@@ -653,7 +683,8 @@ function cms_twig_env(string $tpl_dir): Environment
         // PERFORMANCE: auto_reload disabled in production (matches twig.php config)
         $env = new Environment($loader, [
             'cache' => $cacheDir,
-            'auto_reload' => false
+            // CMS_TWIG_AUTO_RELOAD=1 (CLI renders / template work) recompiles edited templates
+            'auto_reload' => getenv('CMS_TWIG_AUTO_RELOAD') === '1'
         ]);
         $env->addFunction(new TwigFunction('header', cms_hookable(function(bool $withButtons = true) {
             $theme = cms_get_current_theme();
@@ -695,14 +726,23 @@ function cms_twig_env(string $tpl_dir): Environment
             
             return '<img src="'.htmlspecialchars($logo).'" alt="logo">';
         }, 'logo'), ['is_safe' => ['html']]));
-        $env->addFunction(new TwigFunction('footer', cms_hookable(function() {
-            $theme = cms_get_current_theme();
-            $html  = cms_get_theme_footer($theme);
-            $html  = str_ireplace('{BASE}', '{{ BASE }}', $html);
-            $env   = cms_twig_env('.');
-            $root_path = cms_root_path();
-            return $env->createTemplate($html)->render(['BASE' => $root_path]);
+        $env->addFunction(new TwigFunction('footer', cms_hookable(function(bool $plain = false) {
+            return cms_render_footer('', $plain);
         }, 'footer'), ['is_safe' => ['html']]));
+        // Era-correct address of a stats-section page ('home', 'content',
+        // 'survey', 'csmarket', 'csmarket_algorithm', 'ep1', 'ep2',
+        // 'ep2_achievements', 'tf2', 'tf2_achievements'); empty when the page
+        // does not exist in the active theme's era.
+        $env->addFunction(new TwigFunction('stats_url', function(string $page = 'home') {
+            return cms_stats_page_url($page) ?? '';
+        }));
+        // A stats-page graph drawn by cms/utilities/steam_graph.php from a
+        // steam_graph data array (see cms/stats/graph_lib.php); the empty
+        // placeholder <div id> of the same size when there is no data.
+        $env->addFunction(new TwigFunction('stats_graph', function($data, string $id, int $width, int $height, string $background = '#424242') {
+            require_once __DIR__ . '/stats/graph_lib.php';
+            return cms_stats_graph(is_array($data) ? $data : null, $id, $width, $height, $background);
+        }, ['is_safe' => ['html']]));
         $env->addFunction(new TwigFunction('nav_buttons', cms_hookable(function(string $theme = '', string $style = '', ?string $spacer = null, ?string $color = null) {
             $theme = $theme !== '' ? $theme : cms_get_current_theme();
             return cms_nav_buttons_html($theme, $style, $spacer, $color);
@@ -731,16 +771,16 @@ function cms_twig_env(string $tpl_dir): Environment
             return cms_render_news('index_bodygreen', $count);
         }, ['is_safe' => ['html']]));
 
-        $env->addFunction(new TwigFunction('news_index_2006', function(int $count = 5) {
-            return cms_render_news('index_2006', $count);
-        }, ['is_safe' => ['html']]));
 
         $env->addFunction(new TwigFunction('news_archive_months', function(int $year, int $months = 12) {
             return cms_news_archive_months($year, $months);
         }, ['is_safe' => ['html']]));
 
         $env->addFunction(new TwigFunction('html_title', function() {
-            return cms_get_setting('html_title', 'Welcome to Steam');
+            // A page can name its own <title> before rendering; the archive gave
+            // each one its own ("Steam - Get Steam Now"), while this setting is
+            // the site-wide default every layout fell back to.
+            return $GLOBALS['cms_html_title'] ?? cms_get_setting('html_title', 'Welcome to Steam');
         }, ['is_safe' => ['html']]));
 
         $env->addFunction(new TwigFunction('steam_news_title', function() {
@@ -927,7 +967,7 @@ function cms_twig_env(string $tpl_dir): Environment
 
             $base = cms_base_url();
             $base = $base ? rtrim($base, '/') . '/' : '';
-            $img  = $base . 'storefront/images/capsules/' . $imgPath;
+            $img  = $base . cms_resolve_capsule_image($imgPath);
             $url  = 'index.php?area=app&id=' . (int)$row['appid'];
             return '<div class="capsule"><a href="' . $url . '"><img src="' . $img . '" alt="' . $name . '"></a><span class="price">$' . htmlspecialchars($price) . '</span></div>';
         }, ['is_safe' => ['html']]));
@@ -971,7 +1011,7 @@ function cms_twig_env(string $tpl_dir): Environment
 
             $base = cms_base_url();
             $base = $base ? rtrim($base, '/') . '/' : '';
-            $img  = $base . 'storefront/images/capsules/' . $imgPath;
+            $img  = $base . cms_resolve_capsule_image($imgPath);
             $url  = 'index.php?area=app&id=' . (int)$row['appid'];
             return '<div class="capsuleLarge"><div class="large-capsule"><a href="' . $url . '"><img src="' . $img . '" alt="' . $name . '"></a><span class="price">$' . htmlspecialchars($price) . '</span></div></div>';
         }, ['is_safe' => ['html']]));
@@ -999,7 +1039,7 @@ function cms_twig_env(string $tpl_dir): Environment
 
             foreach ($links as $ln) {
                 if ($ln['type'] === 'spacer') {
-                    $out .= '<div class="menu_spacer"> </div>';
+                    $out .= '<hr class="menu_spacer"/>';
                     continue;
                 }
 
@@ -1019,12 +1059,13 @@ function cms_twig_env(string $tpl_dir): Environment
                 }
                 $url = htmlspecialchars($url);
 
-                if ($current) {
-                    $out .= '<span><font face="Wingdings 3"><span class="menu_pointer">„</span></font> '
-                        .'<a class="menu_item_current" href="'.$url.'">'.$label.'</a> </span><br/>';
-                } else {
-                    $out .= '<span><a class="menu_item" href="'.$url.'">'.$label.'</a>     </span><br/>';
-                }
+                // The archived storefront wraps each entry in its own block-level
+                // div and lets .menu_item_current supply the green arrow as a CSS
+                // background. The old span + Wingdings pointer pushed the current
+                // item sideways and, being inline, dropped the .menu_item margins
+                // that space the links apart.
+                $cls = $current ? 'menu_item_current' : 'menu_item';
+                $out .= '<div class="'.$cls.'"><a href="'.$url.'">'.$label.'</a></div>';
             }
             return $out;
         }, ['is_safe' => ['html']]));
@@ -1042,30 +1083,39 @@ function cms_twig_env(string $tpl_dir): Environment
             $base    = cms_base_url();
             $baseUrl = $base ? rtrim($base, '/'). '/' : '';
             $html    = '<div style="position: relative; width: 590px; height: 511px;">';
+            // The three separator bars between the capsules are decoration the
+            // archive served from a dated folder we have no art for, so an <img>
+            // for them is a guaranteed 404 on every storefront index. Emit the
+            // image only when the file is really there and fall back to an empty
+            // box of the same geometry, which keeps the 590x511 layout exact.
+            $spacer = static function (string $path, string $style) use ($baseUrl): string {
+                $rel = cms_resolve_capsule_image($path);
+                if (is_file(dirname(__DIR__) . '/' . $rel)) {
+                    return '<img src="' . $baseUrl . $rel . '" style="' . $style . '" alt="">';
+                }
+                return '<div style="' . $style . '"></div>';
+            };
             if (!empty($caps['top'])) {
                 $html .= '<a href="'.$base.'/index.php?area=game&AppId='.(int)$caps['top']['appid'].'">'
-                    .'<img src="'.$baseUrl.'storefront/images/capsules/'.$caps['top']['image'].'" '
+                    .'<img src="'.$baseUrl.cms_resolve_capsule_image($caps['top']['image']).'" '
                     .'style="position: absolute; left: 1px; top: 1px; width: 588px; height: 98px; border: 0;" alt=""></a>';
             }
-            $html .= '<img src="'.$baseUrl.'storefront/images/capsules/2006_08-August/horizontal_top_middle.png" '
-                .'style="position: absolute; left: 0; top: 99px; width: 590px; height: 13px; border: 0;">';
+            $html .= $spacer('2006_08-August/horizontal_top_middle.png', 'position: absolute; left: 0; top: 99px; width: 590px; height: 13px; border: 0;');
             if (!empty($caps['middle'])) {
                 $html .= '<a href="'.$base.'/index.php?area=game&AppId='.(int)$caps['middle']['appid'].'">'
-                    .'<img src="'.$baseUrl.'storefront/images/capsules/'.$caps['middle']['image'].'" '
+                    .'<img src="'.$baseUrl.cms_resolve_capsule_image($caps['middle']['image']).'" '
                     .'style="position: absolute; left: 0; top: 112px; width: 589px; height: 228px; border: 0;" alt=""></a>';
             }
-            $html .= '<img src="'.$baseUrl.'storefront/images/capsules/2006_08-August/horizontal_bar_lower.png" '
-                .'style="position: absolute; left: 0; top: 340px; width: 590px; height: 12px; border: 0;">';
+            $html .= $spacer('2006_08-August/horizontal_bar_lower.png', 'position: absolute; left: 0; top: 340px; width: 590px; height: 12px; border: 0;');
             if (!empty($caps['bottom_left'])) {
                 $html .= '<a href="'.$base.'/index.php?area=game&AppId='.(int)$caps['bottom_left']['appid'].'">'
-                    .'<img src="'.$baseUrl.'storefront/images/capsules/'.$caps['bottom_left']['image'].'" '
+                    .'<img src="'.$baseUrl.cms_resolve_capsule_image($caps['bottom_left']['image']).'" '
                     .'style="position: absolute; left: 0; top: 352px; width: 288px; height: 158px; border: 0;" alt=""></a>';
             }
-            $html .= '<img src="'.$baseUrl.'storefront/images/capsules/2006_08-August/btm_middle_bar.png" '
-                .'style="position: absolute; left: 288px; top: 352px; width: 13px; height: 158px; border: 0;">';
+            $html .= $spacer('2006_08-August/btm_middle_bar.png', 'position: absolute; left: 288px; top: 352px; width: 13px; height: 158px; border: 0;');
             if (!empty($caps['bottom_right'])) {
                 $html .= '<a href="'.$base.'/index.php?area=game&AppId='.(int)$caps['bottom_right']['appid'].'">'
-                    .'<img src="'.$baseUrl.'storefront/images/capsules/'.$caps['bottom_right']['image'].'" '
+                    .'<img src="'.$baseUrl.cms_resolve_capsule_image($caps['bottom_right']['image']).'" '
                     .'style="position: absolute; left: 301px; top: 352px; width: 289px; height: 158px; border: 0;" alt=""></a>';
             }
             $html .= '</div>';
@@ -1139,7 +1189,7 @@ function cms_twig_env(string $tpl_dir): Environment
                             if (str_starts_with($imgPath, 'gfx/')) {
                                 $img = $imgPath;
                             } else {
-                                $img = $base . 'storefront/images/capsules/' . ltrim($imgPath, '/');
+                                $img = $base . cms_resolve_capsule_image($imgPath);
                             }
                             $url = 'index.php?area=game&amp;AppId=' . (int)$row['appid'] . '&amp;';
                             $html .= '<div class="capsule" onclick="location.href=\'' . $url . '\';" onmouseout="this.style.background=\'#000000\'; window.status=\'\';" onmouseover="this.style.background=\'#666666\'; window.status=\'' . $url . '\';" style="background: rgb(0, 0, 0);">'
@@ -1150,14 +1200,14 @@ function cms_twig_env(string $tpl_dir): Environment
                             if (str_starts_with($imgPath, 'gfx/')) {
                                 $img = $imgPath;
                             } else {
-                                $img = $base . 'storefront/images/capsules/' . ltrim($imgPath, '/');
+                                $img = $base . cms_resolve_capsule_image($imgPath);
                             }
                             $url = 'index.php?area=game&amp;AppId=' . (int)$row['appid'] . '&amp;';
                             $html .= '<div class="capsule" onclick="location.href=\'' . $url . '\';" onmouseout="this.className=\'capsule\'; window.status=\'\';" onmouseover="this.className=\'capsule_ovr\'; window.status=\'' . $url . '\';">'
                                 . '<div class="capsuleImage"><img alt="' . $name . '" border="0" height="105" src="' . $img . '" width="280"><div style="position: absolute; width: 280px; height: 105px; top: 0px; left: 0px;"><img src="corners/smallcap_corners.png" width="280" height="105" border="0"></div></div>'
                                 . '<div align="left" class="capsuleText"></div><div align="right" class="capsuleCost">$' . htmlspecialchars($price) . '</div></div>';
                         } else {
-                            $img = $base . 'storefront/images/capsules/' . $row['image_path'];
+                            $img = $base . cms_resolve_capsule_image($row['image_path']);
                             $url = 'index.php?area=app&id=' . (int)$row['appid'];
                             $html .= '<div class="capsule"><a href="' . $url . '"><img src="' . $img . '" alt="' . $name . '"></a><span class="price">$' . htmlspecialchars($price) . '</span></div>';
                         }
@@ -1177,7 +1227,7 @@ function cms_twig_env(string $tpl_dir): Environment
                             if (str_starts_with($imgPath, 'gfx/')) {
                                 $img = $imgPath;
                             } else {
-                                $img = $base . 'storefront/images/capsules/' . ltrim($imgPath, '/');
+                                $img = $base . cms_resolve_capsule_image($imgPath);
                             }
                             $url = 'index.php?area=game&amp;AppId=' . (int)$row['appid'] . '&amp;';
                             $html .= '<div class="capsuleLarge" onclick="location.href=\'' . $url . '\';" onmouseout="this.style.background=\'#000000\'; window.status=\'\';" onmouseover="this.style.background=\'#666666\'; window.status=\'' . $url . '\';" style="background: rgb(0, 0, 0);">'
@@ -1189,7 +1239,7 @@ function cms_twig_env(string $tpl_dir): Environment
                             if (str_starts_with($imgPath, 'gfx/')) {
                                 $img = $imgPath;
                             } else {
-                                $img = $base . 'storefront/images/capsules/' . ltrim($imgPath, '/');
+                                $img = $base . cms_resolve_capsule_image($imgPath);
                             }
                             $url = 'index.php?area=game&amp;AppId=' . (int)$row['appid'] . '&amp;';
                             $html .= '<div id="capsule_large_content">'
@@ -1198,7 +1248,7 @@ function cms_twig_env(string $tpl_dir): Environment
                                 . '<div class="capsuleLargeText"></div><div class="capsuleLargeCost">$' . htmlspecialchars($price) . '</div></div>'
                                 . '</div>';
                         } else {
-                            $img = $base . 'storefront/images/capsules/' . $row['image_path'];
+                            $img = $base . cms_resolve_capsule_image($row['image_path']);
                             $url = 'index.php?area=app&id=' . (int)$row['appid'];
                             $html .= '<div class="capsuleLarge"><div class="large-capsule"><a href="' . $url . '"><img src="' . $img . '" alt="' . $name . '"></a><span class="price">$' . htmlspecialchars($price) . '</span></div><br clear="all"></div>';
                         }
@@ -1314,19 +1364,50 @@ function cms_twig_env(string $tpl_dir): Environment
             return cms_get_setting('tabs_block', '');
         }, ['is_safe' => ['html']]));
 
-        $env->addFunction(new TwigFunction('platform_update_news', function () {
+        // $style 'branch' = the 2003-2005 pages ("[-] October 03, 2005" links, one per date);
+        // anything else = the 2006+ post_header/post_content layout.
+        $env->addFunction(new TwigFunction('platform_update_news', function (string $style = '') {
             $appid = $GLOBALS['platform_update_appid'] ?? 0;
             if (!$appid) { return ''; }
             $db = cms_get_db();
-            $stmt = $db->prepare('SELECT date,title,content FROM platform_update_history WHERE appid=? ORDER BY date DESC');
-            $stmt->execute([$appid]);
+            // Only posts made on or before the blob date (set by platform/update_history/index.php).
+            $cutoff = $GLOBALS['platform_update_cutoff'] ?? date('Y-m-d');
+            $stmt = $db->prepare('SELECT date,title,content FROM platform_update_history WHERE appid=? AND date<=? ORDER BY date DESC, id');
+            $stmt->execute([$appid, $cutoff]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            // Archived posts keep the page's own wrapper div, often with
+            // style="display: none;" - left in place it hides the post even
+            // when its entry is opened, so render only what is inside it.
+            $unwrap = static function (string $html): string {
+                return preg_match('#^\s*<div class="(?:details|post_content)"[^>]*>(.*)</div>\s*$#s', $html, $m) ? trim($m[1]) : $html;
+            };
+            if ($style === 'branch') {
+                $byDate = [];
+                foreach ($rows as $row) {
+                    $body = $unwrap((string)$row['content']);
+                    if (($row['title'] ?? '') !== '') {
+                        $body = '<b>' . htmlspecialchars($row['title']) . '</b><br>' . $body;
+                    }
+                    $byDate[$row['date']][] = $body;
+                }
+                $out = '';
+                $first = true;
+                foreach ($byDate as $day => $bodies) {
+                    $label = date('F d, Y', strtotime($day));
+                    $out .= '<span class="linky" onclick="showBranch(\'' . $label . '\')" id="' . $label . '-link">'
+                        . ($first ? '[-] ' : '[+] ') . $label . '</span> ' . ($first ? '(current release)' : '') . "<br>\n"
+                        . '<div id="' . $label . '" style="display: ' . ($first ? 'block' : 'none') . "; padding-left: 32px\">\n"
+                        . implode("<br>\n", $bodies) . "\n</div>\n\n";
+                    $first = false;
+                }
+                return $out;
+            }
             $out = '';
             $i = 1;
             foreach ($rows as $row) {
                 $date = date('F j, Y', strtotime($row['date']));
                 $title = htmlspecialchars($row['title'] ?? '');
-                $content = $row['content'] ?? '';
+                $content = $unwrap((string)($row['content'] ?? ''));
                 $open = $i === 1;
                 $button = $open ? '[-]' : '[+]';
                 $display = $open ? '' : 'none';
@@ -1382,10 +1463,6 @@ function cms_twig_env(string $tpl_dir): Environment
         }, ['is_safe' => ['html']]));
 
         // 2008 Theme Functions
-        $env->addFunction(new TwigFunction('header_2008', cms_hookable(function() {
-            $theme = cms_get_current_theme();
-            return cms_render_header_2008($theme);
-        }, 'header_2008'), ['is_safe' => ['html']]));
 
         $env->addFunction(new TwigFunction('cart_status', cms_hookable(function() {
             return '';
@@ -1439,13 +1516,33 @@ function cms_twig_env(string $tpl_dir): Environment
             return cms_render_2008_sidebar_right();
         }, 'sidebar_right_2008'), ['is_safe' => ['html']]));
 
-        $env->addFunction(new TwigFunction('footer_2008', cms_hookable(function() {
-            return cms_render_footer_2008();
-        }, 'footer_2008'), ['is_safe' => ['html']]));
+
 
         $env->addFunction(new TwigFunction('tab_switching_script', cms_hookable(function() {
             return cms_render_tab_switching_script();
         }, 'tab_switching_script'), ['is_safe' => ['html']]));
+
+        // 2009+ store front home blocks (cms/storefront_home.php); each renders
+        // the active theme's layouts/partials/store/<block>.twig.
+        require_once __DIR__ . '/storefront_home.php';
+        foreach ([
+            'store_header'             => 'cms_store_header',
+            'store_promo'              => 'cms_store_promo',
+            'store_large_capsules'     => 'cms_store_large_capsules',
+            'store_small_capsules'     => 'cms_store_small_capsules',
+            'store_tabs'               => 'cms_store_tabs',
+            'store_spotlight'          => 'cms_store_spotlight',
+            'store_specials'           => 'cms_store_specials',
+            'store_videos'             => 'cms_store_videos',
+            'store_demos'              => 'cms_store_demos',
+            'store_news'               => 'cms_store_news',
+            'store_publisher_catalogs' => 'cms_store_publisher_catalogs',
+            'store_community_activity' => 'cms_store_community_activity',
+        ] as $tag => $fn) {
+            $env->addFunction(new TwigFunction($tag, cms_hookable($fn, $tag), ['is_safe' => ['html']]));
+        }
+        $env->addFunction(new TwigFunction('store_price_counts', 'cms_store_price_counts'));
+        $env->addFunction(new TwigFunction('store_era_end', 'cms_sh_era_end'));
 
         $env->registerUndefinedFunctionCallback(function (string $name) {
             if (str_starts_with($name, 'random_')) {
@@ -1475,35 +1572,6 @@ function cms_twig_env(string $tpl_dir): Environment
 }
 
 // 2008 Theme Implementation Functions
-function cms_render_header_2008(string $theme): string
-{
-    return '<div id="v4headerBar">
-<div id="steamLogo"><img border="0" height="54" src="themes/2008/images/steamLogo.jpg" width="105"/></div>
-<div id="steamText">
-<img border="0" height="35" src="themes/2008/images/steamText.jpg" width="72"/>
-</div>
-<div id="v4headerLinks">
-<p>
-<span id="v4headerMenuItems">
-<a class="v4headerLinkActive nav_button_2008" href="index.php">Home</a>   
-<a class="v4headerLink nav_button_2008_secondary" href="index.php?area=about">What is Steam</a>   
-<a class="v4headerLink nav_button_2008_secondary" href="https://steamcommunity.com/" target="_blank">Community</a>   
-<a class="v4headerLink nav_button_2008_secondary" href="index.php?area=news">News</a>   
-<a class="v4headerLink nav_button_2008_secondary" href="index.php?area=cybercafes">Cyber Cafés</a>   
-<a class="v4headerLink nav_button_2008_secondary" href="index.php?area=forums">Forums</a>   
-<a class="v4headerLink nav_button_2008_secondary" href="index.php?area=support">Support</a>   
-<a class="v4headerLink nav_button_2008_secondary" href="index.php?area=stats">Stats</a>
-</span>
-</p>
-</div>
-<div id="v4headerStatusItems">
-<p>
-<a class="nav_button_2008" href="index.php?area=login">Login</a>
-</p>
-</div>
-</div>';
-}
-
 function cms_render_2008_search_section(): string
 {
     return '<div id="global_area_search">
@@ -1578,19 +1646,44 @@ function cms_render_2008_news_section(): string
 
 function cms_render_2008_catalogs_section(): string
 {
+    // store_apps has a developer column but never had a publisher one, so the
+    // original "SELECT DISTINCT publisher FROM store_apps" raised
+    // "Unknown column 'publisher' in 'field list'" and took the whole 2008
+    // home page down with an uncaught PDOException. The publisher attribution
+    // lives in game_details/publishers, reached through games; restrict it to
+    // appids the storefront actually carries so the list only offers catalogs
+    // that have something behind them.
     $db = cms_get_db();
-    $stmt = $db->prepare("SELECT DISTINCT publisher FROM store_apps WHERE publisher IS NOT NULL AND publisher != '' ORDER BY publisher LIMIT 20");
+    $stmt = $db->prepare(
+        'SELECT DISTINCT p.name
+           FROM store_apps s
+           JOIN games g         ON g.app_id = s.appid
+           JOIN game_details d  ON d.app_id = g.app_id
+           JOIN publishers p    ON p.id     = d.publisher_id
+          WHERE p.name <> \'\'
+          ORDER BY p.name
+          LIMIT 20'
+    );
     $stmt->execute();
     $publishers = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    
+
+    // Nothing to show when the catalogue has no publisher attribution yet; a
+    // bare heading over an empty list reads as a broken section.
+    if (!$publishers) {
+        return '';
+    }
+
     $html = '<div id="home_area_catalogs"><h2>Publisher Catalogs</h2></div>
 <ul id="global_area_catalogs_list">';
-    
+
     foreach ($publishers as $publisher) {
+        // index.php?area=publisher was never routed anywhere - it fell through
+        // to error.php. The storefront search is the catalog view that exists,
+        // and it now takes a publisher filter.
         $encoded = urlencode($publisher);
-        $html .= '<li><a href="index.php?area=publisher&name=' . $encoded . '">' . htmlspecialchars($publisher) . '</a></li>';
+        $html .= '<li><a href="index.php?area=search&amp;publisher=' . $encoded . '">' . htmlspecialchars($publisher) . '</a></li>';
     }
-    
+
     $html .= '</ul>';
     return $html;
 }
@@ -1793,37 +1886,6 @@ function cms_render_2008_sidebar_right(): string
     return $html;
 }
 
-function cms_render_footer_2008(): string
-{
-    return '<div id="footer">
-<div id="footer_logo"><a href="http://www.valvesoftware.com"><img alt="Valve Software" border="0" src="themes/2008/images/logo_valve_footer.jpg"/></a></div>
-<div id="footer_text">
-<form action="index.php">
-<select name="l" onchange="submit();" style="width: 200px;">
-<option value="english" selected>English</option>
-<option value="french">French</option>
-<option value="german">German</option>
-<option value="spanish">Spanish</option>
-<option value="italian">Italian</option>
-<option value="japanese">Japanese</option>
-<option value="korean">Korean</option>
-<option value="portuguese">Portuguese</option>
-<option value="russian">Russian</option>
-<option value="schinese">Simplified Chinese</option>
-<option value="tchinese">Traditional Chinese</option>
-</select><br>
-</form>
-<p>© 2008 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.
-<a href="index.php?area=privacy">Privacy Policy</a>. <a href="index.php?area=legal">Legal</a>. <a href="index.php?area=ssa">Steam Subscriber Agreement</a>.
-</p>
-<p>
-<br/>
-<a href="http://www.valvesoftware.com/about.html" target="_blank">About Valve</a> | <a href="http://www.valvesoftware.com/business/" target="_blank">Business Solutions</a> | <a href="http://www.valvesoftware.com/jobs.html" target="_blank">Jobs</a> | <a href="index.php?area=cybercafes" target="_blank">Cyber Cafés</a>
-</p>
-</div>
-</div>';
-}
-
 function cms_render_tab_switching_script(): string
 {
     return 'function SelectTab( selected )
@@ -1944,17 +2006,17 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
                 $dir = 'js';
             } else {
                 $clean = ltrim($path, './');
-                if (str_starts_with($clean, 'storefront/')) {
+                if (stripos($clean, 'storefront/') === 0) {
                     $clean = substr($clean, 11);
                 }
-                if (str_starts_with($clean, 'images/')) {
+                if (stripos($clean, 'images/') === 0) {
                     $clean = substr($clean, 7);
                 }
                 if (str_starts_with($clean, 'capsules/')) {
                     $base = $base_url ? rtrim($base_url, '/') . '/' : '';
                     return $m['attr'] . '"' . ($assetCache[$cacheKey] = $base . 'storefront/images/' . $clean) . '"';
                 }
-                $path = preg_replace('~^(?:img|images)/~', '', $clean);
+                $path = preg_replace('~^(?:img|images)/~i', '', $clean);
                 $path = preg_replace('~^storefront/~', '', $path);
                 $path = ltrim($path, '/');
                 $url  = cms_resolve_image($path, $theme, $vars['THEME_URL'], $base_url);
@@ -1962,6 +2024,24 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
             }
             if ($dir !== '' && !preg_match('~^(css|js|images)/~', $path)) {
                 $path = $dir . '/' . $path;
+            }
+            if ($ext === 'js') {
+                // THEME_URL is the storefront subdirectory on storefront pages,
+                // but only some themes ship a storefront copy of a script, so
+                // emitting that path unconditionally 404s for the rest. Fall back
+                // to the theme root and then to the shared includes/js/ set.
+                $root = dirname(__DIR__) . '/';
+                $sub  = ($vars['theme_subdir'] ?? '') === 'storefront' ? 'storefront/' : '';
+                foreach (array_filter([
+                    $sub ? "themes/$theme/$sub$path" : '',
+                    "themes/$theme/$path",
+                    'includes/' . $path,
+                ]) as $candidate) {
+                    if (cms_is_file($root . $candidate)) {
+                        $prefix = $base_url ? rtrim($base_url, '/') . '/' : '';
+                        return $m['attr'] . '"' . ($assetCache[$cacheKey] = $prefix . $candidate) . '"';
+                    }
+                }
             }
             return $m['attr'] . '"' . ($assetCache[$cacheKey] = $vars['THEME_URL'] . '/' . $path) . '"';
         }
@@ -1992,10 +2072,10 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
                 $dir = 'js';
             } else {
                 $clean = ltrim($path, './');
-                if (str_starts_with($clean, 'storefront/')) {
+                if (stripos($clean, 'storefront/') === 0) {
                     $clean = substr($clean, 11);
                 }
-                if (str_starts_with($clean, 'images/')) {
+                if (stripos($clean, 'images/') === 0) {
                     $clean = substr($clean, 7);
                 }
                 if (str_starts_with($clean, 'capsules/')) {
@@ -2025,22 +2105,163 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
             return $m[0];
         }
         $clean = ltrim($path, './');
-        if (str_starts_with($clean, 'storefront/')) {
+        if (stripos($clean, 'storefront/') === 0) {
             $clean = substr($clean, 11);
         }
-        if (str_starts_with($clean, 'images/')) {
+        if (stripos($clean, 'images/') === 0) {
             $clean = substr($clean, 7);
         }
         if (str_starts_with($clean, 'capsules/')) {
             $base = $base_url ? rtrim($base_url, '/') . '/' : '';
             return 'newImage(' . $m[6] . $base . 'storefront/images/' . $clean . $m[6] . ')';
         }
-        $path = preg_replace('~^(?:img|images)/~', '', $clean);
+        $path = preg_replace('~^(?:img|images)/~i', '', $clean);
         $path = preg_replace('~^storefront/~', '', $path);
         $path = ltrim($path, '/');
         $url  = cms_resolve_image($path, $theme, $vars['THEME_URL'], $base_url);
         return 'newImage(' . $m[6] . $url . $m[6] . ')';
     }, $html);
+}
+
+/**
+ * Point every stats/status link in a rendered page at the era-correct URL
+ * (see cms_stats_page_url): status/status.html before 2006_v2,
+ * index.php?area=stats for 2006_v2 - 2007_v2, /stats/ from 2008 on.
+ * Archived markup uses all of these spellings (relative, root-relative, and
+ * absolute steampowered.com addresses), so normalise them in one place.
+ */
+function cms_rewrite_stats_links(string $html, string $theme): string
+{
+    if (cms_theme_era_rank($theme) === null) {
+        return $html;
+    }
+    $url  = cms_stats_url($theme);
+    $root = preg_quote(cms_root_path(), '~');
+    $pattern = '~(\bhref=)(["\'])(?:https?://(?:www\.)?steampowered\.com)?(?:' . $root . ')?(?:/v)?/?'
+             . '(?:status/status\.html|index\.php\?area=stat(?:s|us)|status\.php|stats/?)\2~i';
+    return preg_replace($pattern, '$1$2' . $url . '$2', $html) ?? $html;
+}
+
+/**
+ * Last pass over a public page before it is sent. Runs after the template
+ * cache so per-visitor markup (the admin link) is never stored in it.
+ */
+function cms_finalize_public_html(string $html, string $theme): string
+{
+    $html = cms_rewrite_stats_links($html, $theme);
+    $root = cms_root_path();
+
+    // Content copied from the period site (custom pages, FAQ bodies, news)
+    // links root-absolute: href="/?area=...", src="/img/...", href="/forums/".
+    // When the CMS is mounted in a sub-folder (/2004_cms/) those escape it, so
+    // anchor them to the mount point. Already-anchored and protocol-relative
+    // (//host/...) URLs are left alone.
+    if ($root !== '' && $root !== '/') {
+        $q = preg_quote($root, '~');
+        $html = preg_replace(
+            '~(\b(?:href|src|action|background)\s*=\s*["\'])/(?!/)(?!' . ltrim($q, '/') . '(?:/|["\'?#]))~i',
+            '$1' . $root . '/',
+            $html
+        ) ?? $html;
+        $html = preg_replace(
+            '~(url\(\s*["\']?)/(?!/)(?!' . ltrim($q, '/') . '/)~i',
+            '$1' . $root . '/',
+            $html
+        ) ?? $html;
+    }
+
+    // status/... and stats/... addresses (status.html, survey.html, ep1/,
+    // stats/csmarket/, ...) are served by index.php through rewrites, so the
+    // browser resolves the page's relative links against that folder. Anchor
+    // them back to the CMS root.
+    // The same holds for every other historic sub-folder address that the
+    // root .htaccess serves in place (support/HTML/..., eula/..., ...): any
+    // request whose folder differs from the folder of the script answering it.
+    $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+    $reqDir = substr($reqPath, 0, strrpos($reqPath, '/') + 1);
+    $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/';
+    $rewrittenDir = $reqDir !== '' && strcasecmp(rawurldecode($reqDir), $scriptDir) !== 0
+        && strcasecmp($scriptDir, $root . '/') === 0;
+    if ((preg_match('~/(?:status|stats)/~i', $reqPath) || $rewrittenDir) && stripos($html, '<base ') === false) {
+        $base = '<base href="' . htmlspecialchars($root . '/') . '">';
+        $count = 0;
+        $html = preg_replace('~<head\b[^>]*>~i', '$0' . $base, $html, 1, $count);
+        if (!$count) {
+            $html = $base . $html;
+        }
+    }
+
+    // Admin link (header, top right) and the tiny key (footer, bottom left)
+    // on 2003_v1 and later themes.
+    $rank = cms_theme_era_rank($theme);
+    if ($rank === null || $rank < 20031) {
+        return $html;
+    }
+    require_once __DIR__ . '/admin_session_probe.php';
+    $adminUrl = htmlspecialchars($root . '/cms/admin/index.php');
+    $isAdmin  = cms_request_admin_id() !== null;
+
+    $markup = '<a id="cms-admin-key" href="' . $adminUrl . '" title="Admin" '
+            . 'style="position:absolute;left:2px;top:0;z-index:2147483000;font:7px/1 Arial,sans-serif;'
+            . 'color:#8a9580;opacity:.35;text-decoration:none;border:0;padding:0;margin:0;'
+            . 'background:none;visibility:hidden;" '
+            . 'onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.35">&#128273;</a>';
+    if ($isAdmin) {
+        $markup .= '<a id="cms-admin-link" href="' . $adminUrl . '" '
+                 . 'style="position:absolute;right:8px;top:4px;z-index:2147483000;'
+                 . 'font:bold 11px/1 Verdana,Arial,sans-serif;color:#fff;background:#4c5844;'
+                 . 'border:1px solid #8a9580;padding:3px 7px;text-decoration:none;letter-spacing:0;'
+                 . 'visibility:hidden;">Admin</a>';
+    }
+    $markup .= <<<'JS'
+<script type="text/javascript">
+(function () {
+    function first(list, last) {
+        for (var i = 0; i < list.length; i++) {
+            var els = document.querySelectorAll(list[i]);
+            for (var j = 0; j < els.length; j++) {
+                var el = els[last ? els.length - 1 - j : j];
+                if (el.offsetWidth || el.offsetHeight) { return el; }
+            }
+        }
+        return null;
+    }
+    function place() {
+        var sx = window.pageXOffset || 0, sy = window.pageYOffset || 0;
+        var link = document.getElementById('cms-admin-link');
+        if (link) {
+            var head = first(['#v4headerBar', '#global_header', '.globalHeadBar', '.header']);
+            var hr = head ? head.getBoundingClientRect() : null;
+            var right = hr ? hr.right + sx : document.documentElement.clientWidth;
+            var top = hr ? hr.top + sy : 0;
+            link.style.right = 'auto';
+            link.style.left = Math.max(0, right - link.offsetWidth - 8) + 'px';
+            link.style.top = (top + 4) + 'px';
+            link.style.visibility = 'visible';
+        }
+        var key = document.getElementById('cms-admin-key');
+        if (key) {
+            var foot = first(['#footer', '.footer', '.footer-wrap', '.footerfix'], true);
+            if (foot && foot.tagName === 'SPAN') {
+                foot = foot.parentNode.closest ? (foot.parentNode.closest('table') || foot.parentNode) : foot.parentNode;
+            }
+            var doc = document.documentElement, body = document.body;
+            var fr = foot ? foot.getBoundingClientRect() : null;
+            var bottom = fr ? fr.bottom + sy : Math.max(doc.scrollHeight, body ? body.scrollHeight : 0);
+            key.style.left = ((fr ? fr.left + sx : 0) + 2) + 'px';
+            key.style.top = Math.max(0, bottom - key.offsetHeight - 2) + 'px';
+            key.style.visibility = 'visible';
+        }
+    }
+    if (document.readyState === 'complete') { place(); }
+    else if (window.addEventListener) { window.addEventListener('load', place); }
+    if (window.addEventListener) { window.addEventListener('resize', place); }
+})();
+</script>
+JS;
+
+    $pos = strripos($html, '</body>');
+    return $pos === false ? $html . $markup : substr_replace($html, $markup, $pos, 0);
 }
 
 function cms_render_template(string $path, array $vars = []): void
@@ -2079,7 +2300,9 @@ function cms_render_template(string $path, array $vars = []): void
         // Try to get from cache
         $cached_html = $cache_manager->get($cache_key, 'templates', 3600); // 1 hour TTL
         if ($cached_html !== null) {
-            echo $cached_html;
+            echo preg_match('~/themes/[^/]+_admin/~', $path)
+                ? $cached_html
+                : cms_finalize_public_html($cached_html, $theme);
             return;
         }
     }
@@ -2119,7 +2342,14 @@ function cms_render_template(string $path, array $vars = []): void
         'BASE'      => $base_url,
     ];
 
-    if (isset($vars['content'])) {
+    // Only run the page body through Twig when there is a body to run. An empty
+    // string still satisfies isset(), and rendering one hands back whatever the
+    // template_post_render hooks append to it - the bundled demo plugins add an
+    // HTML comment each - so a blank body comes back non-blank. Layouts that
+    // fall back with {% if content is defined and content %} then take the
+    // content branch and print those comments instead of their own default,
+    // which is what left the 2006/2007 news pages with an empty article column.
+    if (isset($vars['content']) && trim((string)$vars['content']) !== '') {
         $vars['content'] = cms_render_string($vars['content'], $vars, $tpl_dir);
     }
 
@@ -2145,7 +2375,8 @@ function cms_render_template(string $path, array $vars = []): void
         // Store in new cache system
         $cache_manager->set($cache_key, $html, 'templates');
     }
-    echo $html;
+    // Per-visitor markup is added after caching, and never to admin layouts.
+    echo $isAdminLayout ? $html : cms_finalize_public_html($html, $theme);
 }
 
 function cms_render_template_theme(string $path, string $theme, array $vars = []): void
@@ -2192,7 +2423,14 @@ function cms_render_template_theme(string $path, string $theme, array $vars = []
         'BASE'      => $base_url,
     ];
 
-    if (isset($vars['content'])) {
+    // Only run the page body through Twig when there is a body to run. An empty
+    // string still satisfies isset(), and rendering one hands back whatever the
+    // template_post_render hooks append to it - the bundled demo plugins add an
+    // HTML comment each - so a blank body comes back non-blank. Layouts that
+    // fall back with {% if content is defined and content %} then take the
+    // content branch and print those comments instead of their own default,
+    // which is what left the 2006/2007 news pages with an empty article column.
+    if (isset($vars['content']) && trim((string)$vars['content']) !== '') {
         $vars['content'] = cms_render_string($vars['content'], $vars, $tpl_dir);
     }
 
@@ -2206,7 +2444,7 @@ function cms_render_template_theme(string $path, string $theme, array $vars = []
 
     $html = cms_process_all_assets($html, $vars, $theme, $base_url);
 
-    echo $html;
+    echo cms_finalize_public_html($html, $theme);
 }
 
 /**
@@ -2233,9 +2471,10 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
         return $imageCache[$key];
     }
 
-    // Check runtime cache (persists across a single request lifecycle)
-    $cacheKey = 'img_path_' . md5($key);
-    $cached = cms_cache_get($cacheKey);
+    // PERFORMANCE: persistent manifest. Resolving an asset costs up to four
+    // is_file() probes, and the old runtime cache died with the request, so
+    // every page view re-probed the filesystem for every image on the page.
+    $cached = cms_asset_cache_get($theme, 'img|' . $path . '|' . $theme_url . '|' . $base_url);
     if ($cached !== null) {
         $imageCache[$key] = $cached;
         return $cached;
@@ -2256,6 +2495,20 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
             $themeFile = dirname(__DIR__) . "/themes/$theme/images/" . $path;
             if (cms_is_file($themeFile)) {
                 $result = rtrim(str_replace('/storefront', '', $theme_url), '/') . '/images/' . $path;
+            } elseif (cms_is_file(dirname(__DIR__) . '/images/' . $path)) {
+                // Per-app art (gfx/apps/<appid>/...) and other shared assets only
+                // exist under the root images directory, never per theme.
+                $result = rtrim($base_url, '/') . '/images/' . $path;
+            } elseif (cms_is_file(dirname(__DIR__) . '/images/icons/' . basename($path))) {
+                // The shared icon set lives in images/icons/, but the archived
+                // markup refers to it as ico/<name>, so try the basename there
+                // before giving up and emitting a theme path that 404s.
+                $result = rtrim($base_url, '/') . '/images/icons/' . basename($path);
+            } elseif (cms_is_file(dirname(__DIR__) . '/images/storefront/' . basename($path))) {
+                // Same arrangement for the shared storefront chrome (the sp_*
+                // corner gifs): the markup names them bare, the files live in
+                // images/storefront/, and only the older themes carry a copy.
+                $result = rtrim($base_url, '/') . '/images/storefront/' . basename($path);
             } else {
                 // Always prefer theme path over root - attempt theme path even if file doesn't exist
                 $result = rtrim(str_replace('/storefront', '', $theme_url), '/') . '/images/' . $path;
@@ -2276,6 +2529,13 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
                 $rootFile = dirname(__DIR__) . '/images/' . $path;
                 if (cms_is_file($rootFile)) {
                     $result = rtrim($base_url, '/') . '/images/' . $path;
+                } elseif (cms_is_file(dirname(__DIR__) . '/images/icons/' . basename($path))) {
+                    // Shared icon set: markup says ico/<name>, files live in
+                    // images/icons/.
+                    $result = rtrim($base_url, '/') . '/images/icons/' . basename($path);
+                } elseif (cms_is_file(dirname(__DIR__) . '/images/storefront/' . basename($path))) {
+                    // Shared storefront chrome, same arrangement as the icons.
+                    $result = rtrim($base_url, '/') . '/images/storefront/' . basename($path);
                 } else {
                     // File not found - use theme path (let it 404 from theme)
                     $result = $theme_url . '/images/' . $path;
@@ -2284,9 +2544,8 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
         }
     }
 
-    // Cache the result (10 minute TTL)
     $imageCache[$key] = $result;
-    cms_cache_set($cacheKey, $result, 600);
+    cms_asset_cache_set($theme, 'img|' . $path . '|' . $theme_url . '|' . $base_url, $result);
 
     return $result;
 }
@@ -2294,7 +2553,8 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
 function cms_rewrite_css_urls(string $css, string $theme, string $theme_url, string $css_dir, string $base_url): string
 {
     return preg_replace_callback('/url\((["\']?)([^"\)]*)\1\)/i', function ($m) use ($theme, $theme_url, $css_dir, $base_url) {
-        $path = $m[2];
+        // "url( ../images/x.png )" - archived stylesheets pad the path with spaces
+        $path = trim($m[2]);
         if (preg_match('~^(?:https?:)?//|^/~', $path)) {
             return $m[0];
         }
@@ -2319,17 +2579,17 @@ function cms_rewrite_css_urls(string $css, string $theme, string $theme_url, str
             $dir = 'js';
         } else {
             $clean = ltrim($path, './');
-            if (str_starts_with($clean, 'storefront/')) {
+            if (stripos($clean, 'storefront/') === 0) {
                 $clean = substr($clean, 11);
             }
-            if (str_starts_with($clean, 'images/')) {
+            if (stripos($clean, 'images/') === 0) {
                 $clean = substr($clean, 7);
             }
             if (str_starts_with($clean, 'capsules/')) {
                 $base = $base_url ? rtrim($base_url, '/'). '/' : '';
                 return 'url('.$m[1].$base.'storefront/images/'.$clean.$m[1].')';
             }
-            $path = preg_replace('~^(?:img|images)/~', '', $clean);
+            $path = preg_replace('~^(?:img|images)/~i', '', $clean);
             $path = preg_replace('~^storefront/~', '', $path);
             $path = ltrim($path, '/');
             $url  = cms_resolve_image($path, $theme, $theme_url, $base_url);

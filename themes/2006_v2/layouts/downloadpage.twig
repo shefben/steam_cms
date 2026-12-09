@@ -1,1 +1,15 @@
+{# Main-content body of Get Steam Now.
+
+   page_content is the admin-editable copy (Admin > Download/Get Steam Now
+   Management); it holds the interface screenshot and the feature list that the
+   2006 page showed. The download files below it come from the download
+   manager, so which ones appear here and how they render is per-theme and
+   per-version configuration rather than markup.
+
+   This template used to be nothing but page_content, which rendered as an
+   empty left column because no download_pages row existed for this theme. #}
 {{ page_content|raw }}
+{% for file in main_content_files %}
+{{ cms_render_download_file(file, '2006_v2')|raw }}
+{% endfor %}
+<br><br clear="all">

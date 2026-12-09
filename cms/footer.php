@@ -1,4 +1,4 @@
 <?php
 require_once __DIR__.'/db.php';
-$theme = cms_get_current_theme();
-echo cms_get_theme_footer($theme);
+// Plain footer text for hand-built PHP pages; layouts use {{ footer() }}.
+echo cms_render_footer('', true);

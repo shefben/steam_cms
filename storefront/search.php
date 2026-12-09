@@ -11,6 +11,10 @@ $term       = trim($_GET['term'] ?? '');
 $type       = $_GET['type'] ?? '';
 $category   = $_GET['category'] ?? '';
 $developer  = trim($_GET['developer'] ?? '');
+// store_apps carries a developer column but no publisher one; a publisher
+// filter has to reach the publishers table through game_details, which is
+// where the imported storefront keeps the attribution.
+$publisher  = trim($_GET['publisher'] ?? '');
 $price      = $_GET['price'] ?? '';
 $order      = $_GET['order'] ?? '';
 $sort_by    = $_GET['sort_by'] ?? 'Name';
@@ -25,7 +29,7 @@ $a          = $_GET['a'] ?? '';
 // Loading `?area=search` should show only the search form.  Treat a request
 // as a search/browse only when it includes one of the storefront's actual
 // criteria; routing and legacy language/session parameters do not qualify.
-$search_request_keys = ['term', 'type', 'category', 'developer', 'price', 'order', 'browse'];
+$search_request_keys = ['term', 'type', 'category', 'developer', 'publisher', 'price', 'order', 'browse'];
 $has_search_request = false;
 foreach ($search_request_keys as $key) {
   if (array_key_exists($key, $_GET)) {
@@ -37,7 +41,7 @@ foreach ($search_request_keys as $key) {
 // Build canonical URL for links
 function build_url(array $params){
     $order = [
-        'area','term','type','category','developer','price','order',
+        'area','term','type','category','developer','publisher','price','order',
         'sort_by','sort_last','sort_order','browse','l','s','i','a'
     ];
     $out = [];
@@ -53,6 +57,7 @@ $base_params = [
     'type'       => $type,
     'category'   => $category,
     'developer'  => $developer,
+    'publisher'  => $publisher,
     'price'      => $price,
     'order'      => $order,
     'sort_by'    => $sort_by,
@@ -70,6 +75,10 @@ $where = [];
 $params = [];
 if($term !== ''){ $where[] = 'a.name LIKE ?'; $params[] = "%$term%"; }
 if($developer !== ''){ $where[] = 'a.developer=?'; $params[] = $developer; }
+if($publisher !== ''){
+  $where[] = 'a.appid IN (SELECT d.app_id FROM game_details d JOIN publishers p ON p.id = d.publisher_id WHERE p.name = ?)';
+  $params[] = $publisher;
+}
 if($category !== ''){ $where[] = 'a.appid IN (SELECT appid FROM app_categories WHERE category_id=?)'; $params[] = (int)$category; }
 if($price !== ''){
   if(strpos($price, ',') !== false){
@@ -169,6 +178,48 @@ function sort_link($label,$col,$params,$current,$order){
 $theme = cms_get_setting('theme','2005_v2');
 $links = cms_store_sidebar_links();
 $page  = cms_get_store_page('search');
+
+// ?advanced=1 renders the 2009 advanced search form, for themes that ship it.
+if (!empty($_GET['advanced'])) {
+    $advanced_tpl = null;
+    foreach (['layout', 'layouts'] as $dir) {
+        $candidate = CMS_ROOT . "/themes/$theme/storefront/$dir/search_advanced.twig";
+        if (is_file($candidate)) {
+            $advanced_tpl = $candidate;
+            break;
+        }
+    }
+    if ($advanced_tpl) {
+        $publishers = $db->query('SELECT name FROM publishers ORDER BY name')->fetchAll(PDO::FETCH_COLUMN);
+        if (!$publishers) {
+            $publishers = $db->query("SELECT DISTINCT developer FROM store_apps WHERE developer<>'' AND developer<>'Unknown' ORDER BY developer")
+                ->fetchAll(PDO::FETCH_COLUMN);
+        }
+        // Steam's 2009 genre list was a fixed set, not a per-catalog lookup.
+        $genres = ['Action','Adventure','Strategy','Massively Multiplayer','RPG','Casual','Indie','Racing','Sports','Simulation'];
+
+        cms_render_template($advanced_tpl, [
+            'developers'   => $developers,
+            'publishers'   => $publishers,
+            'categories'   => $categories,
+            'genres'       => $genres,
+            'search'       => [
+                'term'       => $_GET['term'] ?? '',
+                'category1'  => (string)($_GET['category1'] ?? ''),
+                'category2'  => (string)($_GET['category2'] ?? ''),
+                'developer'  => $developer,
+                'publisher'  => $_GET['publisher'] ?? '',
+                'genre'      => $_GET['genre'] ?? '',
+                'priceLow'   => $_GET['priceLow'] ?? '',
+                'priceHigh'  => $_GET['priceHigh'] ?? '',
+            ],
+            'links'        => $links,
+            'page_title'   => 'Advanced search',
+            'theme_subdir' => 'storefront',
+        ]);
+        exit;
+    }
+}
 
 // Filtered search URLs historically include browse=1, but remain Search pages.
 $page['title'] = 'Search';

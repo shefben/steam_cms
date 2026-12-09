@@ -1,0 +1,15 @@
+{# 2010 "Steam Headlines" block. #}
+<div class="block" id="news_block">
+<div class="block_header">
+<div class="right"><a href="index.php?area=news">See All</a></div>
+<div>Steam Headlines</div>
+</div>
+<div class="block_content block_content_inner">
+{% for n in items %}
+<div class="news_row">
+<a class="news_link" href="index.php?area=news&amp;id={{ n.id }}">{{ n.title|raw }}</a>
+<span class="news_date">{{ n.date_text }}</span>
+</div>
+{% endfor %}
+</div>
+</div>

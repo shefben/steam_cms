@@ -1,0 +1,157 @@
+{% extends '_shell.twig' %}
+{#
+  Counter-Strike: Source Weapons Market (stats/csmarket/), 2006_v2 - 2009.
+  Rebuilt from archived_steampowered/status_pages/2007_survey_stats/csmarket.html.
+  Data: cms/stats/csmarket.php (tables csmarket_weapons / csmarket_bargain /
+  csmarket_settings). Sorting is server-side via ?sortby=&r= like the original.
+#}
+{% block title %}Steam - Counter-Strike Weapons Market{% endblock %}
+{% block footer_width %}772{% endblock %}
+{% block stylesheets %}
+{% set A = stats_assets ~ '/csmarket' %}
+<link href="{{ A }}/styles_content.css" rel="stylesheet" type="text/css"/>
+<link href="{{ A }}/styles_csMarket.css" rel="stylesheet" type="text/css"/>
+{% endblock %}
+{% block head %}
+{% set A = stats_assets ~ '/csmarket' %}
+<script language="javascript" type="text/javascript" src="{{ A }}/csmarket.js"></script>
+{% endblock %}
+
+{% macro sort_form(name, A, options, sortby, reverse) %}
+<form name="{{ name }}" method="GET" action="{{ stats_url('csmarket') }}" style="margin:0; padding:0;"><input type="hidden" name="r" value="1">
+          <div class="csMarket_forms">Sort by:
+		  <select onchange="document.{{ name }}.submit()" name="sortby">
+{% for value, label in options %}
+            <option value="{{ value }}"{% if value == sortby %} selected="selected"{% endif %}>{{ label }}</option>
+{% endfor %}
+          </select>
+          <a href="{{ stats_url('csmarket') }}?sortby={{ sortby }}&amp;r={{ reverse ? 0 : 1 }}"><img src="{{ A }}/img/{{ reverse ? 'sort_down.gif' : 'sort_up.gif' }}" width="9" height="5" border="0" align="middle"></a>
+		  </div></form>
+{% endmacro %}
+
+{% macro weapon(w, A) %}
+<!--<div class="csMarket_hr" style="line-height:0px;"></div>-->
+<div id="weapon{{ w.id }}" class="csMarket_listItem" style="cursor:pointer;">
+<table style="margin:0; padding:0;" width="700" border="0" cellpadding="0" cellspacing="0">
+	<tr>
+		<td colspan="4" valign="top" width="700" height="3"><img src="{{ A }}/img/breaker.gif" width="700" height="3" border="0"></td>
+	</tr>
+	<tr>
+		<td width="120"><img src="{{ A }}/img/weapons/ico_weapon_{{ w.id }}.gif" width="120" height="46"></td>
+		<td width="378" align="left"><h5>{{ w.name }}</h5></td>
+		<td width="92"><div class="csMarket_priceHead">current price</div>
+		  <div class="csMarket_priceCurrent">${{ w.price_current|number_format }}</div></td>
+		<td width="110"><div class="csMarket_priceHead">projected price</div>
+		  <div class="csMarket_priceProjected_{{ w.direction }}">${{ w.price_projected|number_format }} <span class="csMarket_priceHead">({{ w.change_text }}%)</span></div></td>
+	  </tr>
+	</table>
+</div>
+<div id="weapon{{ w.id }}_details" class="csMarket_listItem_details" style="display:none;">
+	<table width="700" border="0" cellpadding="0" cellspacing="0">
+	  <tr>
+		<td width="120" background="{{ A }}/img/weapons/ico_bg.gif">&nbsp;</td>
+		<td>
+		<br>
+		<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=stats_xml/wdata_{{ w.id }}.xml (550x230, bgcolor #353535) -->
+		{{ stats_graph(w.graph, 'weaponDetailStats' ~ w.id, 550, 230, '#353535') }}
+    <br>
+    <div class="csMarket_purchaseInfo">
+    Total purchases this week: {{ w.purchases|number_format }}<br>
+    Dollars spent this week: ${{ w.dollars|number_format }}    </div>
+		</td>
+	  </tr>
+	</table>
+</div>
+{% endmacro %}
+
+{% block body %}
+{% import _self as m %}
+{% set A = stats_images ~ '/csmarket' %}{# images: CMS root images/stats/ #}
+<div class="contentBG_csMarket">
+<div class="headerBG_csMarket">
+
+<div style="height:120px;">&nbsp;</div>
+<!-- Main Content -->
+<div class="leftCol_csMarket">
+      <div style="width:340px; float:left; margin-top: 20px;">
+	  <h1>DYNAMIC WEAPON PRICING </h1>
+	  <p>The cost of weapons and equipment that you purchase in Counter-Strike: Source are now based on an <a href="{{ stats_url('csmarket_algorithm') }}" target="_blank">algorithm</a> that calculates the global market demand for various weapons. As more people purchase a certain weapon, the price will rise and other weapons will become less expensive.</p>
+      <p>Starting {{ csmarket_launch }}, the prices you pay for weapons in Counter-Strike: Source will be updated every Monday based on the volume of purchases over the previous week.</p></div>
+
+	  <div style="float:left; margin-left:90px;">
+{% if csmarket_bargain %}
+	    <table width="303" height="198" border="0" cellpadding="0" cellspacing="0" background="{{ A }}/img/img_csMarket_adBG.jpg">
+          <tr>
+            <td width="203" height="105" align="left" valign="top"><div class="csMarket_bargainTitle">Hot Bargain</div>              <div class="csMarket_bargainSubTitle">Deal of the Week</div></td>
+            <td width="100" height="105" align="right" valign="top"><div class="csMarket_bargainPrice"><span class="csMarket_bargainPrice_sm">Now Just</span><br>
+              ${{ csmarket_bargain.price|number_format }} </div></td>
+          </tr>
+          <tr>
+            <td colspan="2" valign="top"><table width="270" border="0" cellspacing="0" cellpadding="0">
+              <tr>
+                <td width="59%" align="left" valign="top"><div class="csMarket_bargainDescription">{{ csmarket_bargain.description }}</div></td>
+                <td width="41%"><img src="{{ A }}/img/weapons/ico_bargain_{{ csmarket_bargain.weapon_id }}.gif" width="89" height="57"></td>
+              </tr>
+            </table></td>
+            </tr>
+        </table>
+{% endif %}
+	  </div>
+
+	  <br clear="all">
+
+	  <br>&nbsp;
+	  <br>&nbsp;
+	  <br>&nbsp;
+
+	  <!-- Start Primary Weapon Listing -->
+
+	  <table width="700" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td><h1>PRIMARY WEAPONS + EQUIPMENT</h1></td>
+        <td align="right">{{ m.sort_form('sorting', A, csmarket_sort_options, csmarket_sortby, csmarket_reverse) }}
+		  </td>
+      </tr>
+    </table>
+
+	<br>
+{% for w in csmarket_primary %}
+{{ m.weapon(w, A) }}
+{% endfor %}
+
+<div class="csMarket_hr"></div>
+
+<!-- End Primary Weapon Listing -->
+<br>&nbsp;
+<br>&nbsp;
+<br>&nbsp;
+<!-- Start Secondary Weapon Listing -->
+
+
+	  <table width="700" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td><h1>SECONDARY WEAPONS</h1></td>
+        <td align="right">{{ m.sort_form('sorting2', A, csmarket_sort_options, csmarket_sortby, csmarket_reverse) }}
+		  </td>
+      </tr>
+    </table>
+
+	<br>
+{% for w in csmarket_pistols %}
+{{ m.weapon(w, A) }}
+{% endfor %}
+
+<div class="csMarket_hr"></div>
+
+<!-- End Secondary Weapon Listing -->
+
+<br>&nbsp;
+<br>&nbsp;
+</div>
+
+
+<br clear="left">
+</div>
+<br clear="all">
+</div>
+{% endblock %}

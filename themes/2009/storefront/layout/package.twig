@@ -1,0 +1,185 @@
+{#
+  2008/2009 package (sub) page.
+
+  Mirrors the archived store.steampowered.com/sub/N pages (sub_page_sources
+  layout 'v4'): package header art, the "Items included:" list (capsule, name,
+  developer | publisher in 2008 or "Released <date>" in 2009, metascore, price),
+  the price breakdown (individual total, package price, any limited-time
+  adjustments, cost to you, savings), the purchase box, the package
+  description / legal text, and the "Package Details" column with details,
+  language note, ESRB box, feature rows and the related-news link.
+#}
+{% extends "v4_layout.twig" %}
+{% import "v4_macros.twig" as v4 %}
+{% block head_title %}{{ package.title }} on Steam{% endblock %}
+{% block extra_css %}
+<link href="styles_game.css" rel="stylesheet" type="text/css"/>
+<link href="styles_package.css" rel="stylesheet" type="text/css"/>
+<link href="styles_tabs.css" rel="stylesheet" type="text/css"/>
+{% endblock %}
+{% block page_content %}
+{% set cost = package.cost_to_you ?: package.price_display %}
+	<!-- Main Column -->
+	<div id="col_package">
+
+	{% if package_header_url %}
+		<div id="col_package_header"><img src="{{ package_header_url }}" alt="{{ package.title }}" width="707" height="232"></div>
+	{% else %}
+		<div id="col_package_header"><h1>{{ package.title }}</h1></div>
+	{% endif %}
+
+		<!-- Center Column -->
+		<div id="col_package_contentsList">
+
+			<!-- Tab Section -->
+			<div id="global_area_tabs">
+
+				<h2>Items included:</h2>
+
+				<!-- List Items -->
+				<div id="global_area_tabs_ctn_pkg" class="global_area_tabs_ctn_norm_pkg">
+
+					<!-- Extra empty div to hack around lame IE7 layout bug -->
+					<div></div>
+					<!-- End Extra empty div -->
+
+				{% for app in package.items %}
+				{% if v4_late %}
+					<div class="global_area_tabs_item" >
+						<div class="global_area_tabs_item_overlay">
+							<a href="index.php?area=game&amp;AppId={{ app.appid }}">
+								<img src="images/blank.gif">
+							</a>
+						</div>
+				{% else %}
+					<div class="global_area_tabs_item" onClick="location.href='index.php?area=game&amp;AppId={{ app.appid }}';">
+				{% endif %}
+						<div class="global_area_tabs_item_img">{% if app.capsule_url %}<img src="{{ app.capsule_url }}" alt="Buy {{ app.name }}">{% endif %}</div>
+						<div class="global_area_tabs_item_txt"><h3>{{ app.name }}</h3>{% if v4_late %}{% if app.release_date %}Released {{ v4.date(app.release_date) }}{% endif %}{% else %}{{ app.developer }}{% if app.publisher and app.publisher != app.developer %} | {{ app.publisher }}{% endif %}{% endif %}</div>
+						<div class="global_area_tabs_item_rating">{{ app.metascore }}</div>
+						<div class="global_area_tabs_item_price">{{ app.price_display ?: 'N/A' }}</div>
+						<br clear="all">
+					</div>
+				{% endfor %}
+
+				</div>
+				<!-- End List Items -->
+
+			</div>
+			<!-- End Tab Section -->
+
+			<!-- Pricing breakdown -->
+			<div id="col_package_subTotals">
+
+				<div id="col_package_subTotals_right">
+					{{ package.individual_total ?: '$0.00' }}<br>
+					{{ package.price_display }}<br>
+				{% for adj in package.price_adjustments %}
+					{{ adj.amount }}<br>
+				{% endfor %}
+				</div>
+				<div id="col_package_subTotals_left">
+					Individual price<br>
+					Package price<br>
+				{% for adj in package.price_adjustments %}
+					{{ adj.label }}<br>
+				{% endfor %}
+				</div>
+
+				<br clear="all">
+				<br>
+
+				<div id="col_package_subTotals_right"><strong>{{ cost }}</strong></div>
+				<div id="col_package_subTotals_left"><strong>Cost to you</strong></div>
+
+				<br clear="all">
+				<br>
+
+			{% if package.savings_value > 0 %}
+				<div id="col_package_subTotals_right"><span class="package_savings">{{ package.you_save }}</span></div>
+				<div id="col_package_subTotals_left"><span class="package_savings">You save<!-- $0.xx --></span></div>
+			{% endif %}
+			</div>
+			<!-- End Pricing breakdown -->
+
+			<!-- Purchase area -->
+			<div id="game_area_purchase">
+			{% if package.purchase_note %}
+				<div id="purchase_note">{{ package.purchase_note|raw }}</div>
+			{% endif %}
+				<div class="game_area_purchase_game">
+					<div class="game_area_purchase_price">{{ cost }}</div>
+					<h1>{{ package.title starts with 'Buy ' or package.title starts with 'Pre-Purchase ' ? package.title : 'Buy ' ~ package.title }}</h1>
+				{% if package.purchase_offer %}
+					<p>{{ package.purchase_offer|raw }}</p>
+				{% endif %}
+					<div class="game_area_purchase_button"><a href="steam://purchase/{{ package.subid }}" class="btn_yellow">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a></div>
+					<br clear="all">
+				</div>
+			</div>
+			<!-- End Purchase area -->
+
+			<br>
+			<div id="col_package_content">
+			{% if package.description %}
+				<div id="game_area_description" class="game_area_description">
+					<h2>About the Game</h2>
+					<p>{{ package.description|raw }}</p>
+				</div>
+			{% endif %}
+			{% if package.legal %}
+				<div id="game_area_legal">
+					{{ package.legal|raw }}
+				</div>
+			{% endif %}
+			</div>
+
+		</div>
+		<!-- End Center Column -->
+
+		<!-- Right Column -->
+		<div id="col_right_game">
+			<div id="game_area_details">
+				<h2>Package Details</h2>
+			{% if package.item_count == 1 and (package.items|first).metascore %}
+				<div id="game_area_metascore">{{ (package.items|first).metascore }}</div>
+			{% endif %}
+				<p>
+				<b>Title:</b> {{ package.title }} <br>
+			{% if package.genres %}
+				<b>Genre:</b> {{ v4.genre_links(package) }}<br>
+			{% endif %}
+			{% if package.developers %}
+				<b>Developer:</b> {{ v4.developer_links(package) }}<br>
+			{% endif %}
+			{% if package.publishers %}
+				<b>Publisher:</b> {{ v4.publisher_links(package) }}<br>
+			{% endif %}
+			{% if package.release_date %}
+				<b>Release Date:</b> {{ v4.date(package.release_date) }}<br>
+			{% endif %}
+			{% if package.languages %}
+				<b>Languages:</b> {{ package.languages_text }} <br><i>{{ package.language_note ? package.language_note|raw : 'Full audio support may not be present for all languages. View the individual games for more details.' }}</i>
+			{% endif %}
+			{% if package.drm_note %}
+				<br><b>3rd-party DRM:</b> {{ package.drm_note|nl2br }}
+			{% endif %}
+				</p>
+
+			{% set esrb = v4.esrb_image(package.rating, BASE)|trim %}
+				{{ v4.rating_box(esrb, package.rating_descriptors, package.rating_notice) }}
+
+				{{ v4.specs(package.features, package.source) }}
+
+				<ul id="game_area_media_list">
+				{% if package.items %}
+					<li><a href="index.php?area=news&amp;AppId={{ package.items|map(i => i.appid)|join(',') }}"><img src="images/ico/link_news.gif" width="16" height="16" border="0" align="top" alt="">&nbsp;&nbsp;Read related news </a></li>
+				{% endif %}
+				</ul>
+			</div>
+		</div>
+		<!-- End Right Column -->
+
+	</div>
+	<!-- End Main Column -->
+{% endblock %}

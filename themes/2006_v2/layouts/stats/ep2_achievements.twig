@@ -1,0 +1,107 @@
+{#
+  Half-Life 2: Episode Two achievements (status/ep2/achievements.php), 2007_v2 and later.
+  Archive: archived_steampowered/status_pages/2007_survey_stats/ep2 achievements.html (Sep 2008).
+  Data: cms/stats/ep2_achievements.php - stmserver.achievement_master + the players' own
+  unlocks (user_achievements), else the stmserver.achievement_percent dump.
+#}
+{% extends '_shell.twig' %}
+
+{% block title %}Half-Life 2: Episode Two Stats{% endblock %}
+
+{% block stylesheets %}
+	<link href="{{ stats_assets }}/ep2/styles_content.css" rel="stylesheet" type="text/css">
+{% endblock %}
+
+{% block footer_width %}860{% endblock %}
+
+{% block body %}
+<div class="contentBG">
+	
+	<div class="headerBG">
+	</div>
+
+		<!-- Main Content -->
+		
+		<div style="background-color:#4D5051;	padding: 10px 20px 0px 25px;">
+			<img src="{{ stats_images }}/ep2/ico_arrow_blue_l.gif"> <a href="{{ stats_url('home') }}">Stats Home</a><br>
+			<br>
+			At Valve, we're always striving to make our products better. We've traditionally relied on things like written feedback from players to help decide which improvements to focus on. More recently, Steam has allowed us to collect more information than was previously possible. Episode Two includes a reporting mechanism which tells us details about how people are playing the game. We're sharing the data we collect because we think people will find it interesting, and because we expect to spot emergent problems earlier, and ultimately build better products and experiences as a result. <a href="index.php?area=forums" target="_blank">Let us know</a> what you think.
+			<br>
+			<br>
+			<div class="pagetabs" style="height:22px;">
+				<ul>
+					<li><a href="{{ stats_url('ep2') }}">Game stats</a>
+					</li>
+					<li id="current"><a href="{{ stats_url('ep2_achievements') }}">Achievements</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="leftCol_4">
+
+
+
+
+
+
+
+			<br>
+			
+			<table width="800" cellspacing="0" class="what">
+
+			<tbody><tr>
+				<th>
+				&nbsp;
+				</th>
+				<th>
+					Achievement name
+				</th>
+<!--
+				<th>
+					# of players
+				</th>
+-->
+				<th>
+					% of players
+				</th>
+			</tr>
+
+{% for a in achievements %}
+<tr>
+<td width="32px">
+<a class="achievement" href="{{ stats_url('ep2_achievements') }}#"><img src="{{ a.icon }}" height="32" width="32"><span><img src="{{ a.icon }}" width="64" height="64"></span></a>
+</td>
+<td>
+<b>{{ a.name }}</b><br>
+{{ a.description }}</td>
+<td>{{ a.percent }}</td>
+</tr>
+<tr>
+<td style="padding:0px;height:2px;" colspan="3" bgcolor="#424242">
+</td>
+</tr>
+{% endfor %}
+</tbody></table>
+			
+
+
+
+
+
+
+	
+
+		</div>
+		<br clear="left">
+
+
+	<br clear="all">
+	<br>&nbsp;
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="text/javascript" src="{{ stats_assets }}/ep2/hideshow.js"></script>
+{% endblock %}

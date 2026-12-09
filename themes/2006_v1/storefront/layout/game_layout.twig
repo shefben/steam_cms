@@ -1,0 +1,211 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html>
+
+<head>
+	<title>Steam Games</title>
+	<script language="JavaScript" src="javascript.js"></script>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="SteamPowered">
+	<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+
+	<meta name="AUTHOR" content="Valve LLC">
+	<link rel="stylesheet" type="text/css" href="storefront.css">
+	<link rel="Shortcut Icon" type="image/png" href="webicon.png">
+	<script language="JavaScript" src="nav.js"></script>
+	<link href="rss.xml" rel="alternate" type="application/rss+xml" title="Valve RSS News Feed" />
+</head>
+
+<body style="background: #4c5844; margin: 0px 0px 0px 0px; line-height: 12px; font-size: 8px; font-family: Verdana, Arial, Helvetica;">
+{# ---- values every green-storefront product page derives from the archive record ---- #}
+{% set today = "now"|date("Y-m-d") %}
+{% set coming = (game.release_state is defined and game.release_state and game.release_state != 'released') or (game.release_date and game.release_date > today) %}
+{% set own = game.own_package %}
+{% set norm = {'™':'', '®':'', ' ':'', ':':'', '-':''} %}
+{% set own_is_self = own and (own.title == '' or own.title|lower|replace(norm) == game.title|lower|replace(norm) or (own.items|length == 1 and own.items[0].appid == game.appid)) %}
+{% set own_is_free = own ? (own.price_value is not null and own.price_value == 0) : (game.price_value is not null and game.price_value == 0) %}
+{% set pkgs = (own_is_self or own_is_free) ? game.other_packages : game.packages %}
+
+<table border="0" cellpadding="0" cellspacing="0" style="height: 100%;" width="100%">
+<tr>
+	<td>
+
+		<!-- begin header -->
+{{ header(true) }}
+		<!-- end header -->
+
+	</td>
+</tr>
+<tr>
+	<td height="100%">
+
+		<table cellspacing="0" cellpadding="0" align="center" style="height: 100%;">
+		<tr>
+			<td style="width: 10px; height: 10px;" bgcolor="#FFFFFF" valign="top"><img src="sp_top_left.gif"></td>
+			<td rowspan="3" bgcolor="#FFFFFF" valign="top">
+
+				<table width="736" border="0" cellspacing="0" cellpadding="0" style="height: 100%;" align="center">
+				<tr>
+					<td width="10" align="left" valign="top" nowrap></td>
+					<td width="118" align="left" valign="top" nowrap>
+
+						<table cellspacing="0" cellpadding="0">
+		<tr>
+			<td height="10"></td>
+		</tr>
+		<tr>
+			<td nowrap>
+
+{{ store_sidebar() }}
+
+			</td>
+		</tr>
+		</table>
+
+					</td>
+					<td width="8"><nobr>&nbsp;&nbsp;</nobr></td>
+					<td width="100%" align="left" valign="top" style="height: 100%">
+
+				<table cellpadding="0" cellspacing="0">
+<tr>
+	<td><span class="normal_text">{% block top_area %}<table width="600" cellpadding="0" cellspacing="0" background="img/apps/placeholder.gif">
+ <tr><td class="game_description"><span style="font-family: Arial; font-size: 26px; color: #ffffff;">
+ {{ game.title }}
+ </span><br><br>
+ {{ game.description|raw }}<br>
+{% if game.show_preload %}
+ <br>
+ <table cellpadding="0" cellspacing="0" width="100%"><tr>
+ <td>{% if game.trailers %}<a href="index.php?area=game&amp;AppId={{ game.trailers[0].appid }}&amp;"><span style="color: #ffffff; text-decoration: underline;"><strong>View the {{ game.title }} trailer</strong></span></a>{% endif %}</td>
+ <td align="right">
+  <table cellpadding="0" cellspacing="0">
+  <tr>
+  <td height="20" width="5" background="img/tab_left_red.gif" nowrap></td>
+  <td bgcolor="#800000" nowrap align="center" background="img/tab_middle_red.gif"><a href="steam://preload/{{ game.appid }}" class="purchase_button">Pre-Load {{ game.title }} now!</a></td>
+  <td height="20" width="5" background="img/tab_right_red.gif" nowrap></td>
+  </tr>
+  </table>
+ </td>
+ </tr></table>
+{% endif %}
+ </td></tr></table>
+{% if game.metascore %}
+<table background="img/apps/metaCriticSpace.jpg" cellpadding="0" cellspacing="0" height="40" width="600">
+<tr>
+<td width="150"><img height="34" src="img/apps/metaCriticLogo.jpg" width="145"></td>
+<td class="metaCriticNumber" valign="bottom" width="75">{{ game.metascore }}<img align="top" class="metaCriticLink" height="26" src="img/apps/metaCriticBase.jpg" width="33"></td>
+<td class="metaCriticLink" valign="bottom">{% if game.metascore_url %}<a class="metaCriticLink" href="{{ game.metascore_url }}" target="_new">read reviews </a>{% endif %}</td>
+</tr>
+</table>
+{% elseif coming %}
+<table background="img/apps/metaCriticSpace.jpg" cellpadding="0" cellspacing="0" height="40" width="600">
+<tr>
+<td align="center" style="font-size: 18px; color: White;"><strong>Coming soon</strong></td>
+</tr>
+</table>
+{% endif %}
+{% if screenshots %}
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+	<td height="5"></td>
+</tr>
+<tr>
+	<td width="600" height="68" background="img/screenshots.jpg" valign="middle">
+		<table width="100%" cellpadding="0" cellspacing="0">
+		<tr>
+			<td width="84" nowrap></td>
+			<td width="100%">{% for shot in screenshots|slice(0, 5) %}<a href="#" onClick="popup('{{ BASE }}/storefront/images.php?appid={{ game.appid }}&amp;id={{ shot.id }}', 1034, 778, 0, 0); return false;"><img src="{{ shot.thumb }}" hspace="10" border="0" style="border: 1px Solid #5594a3;"></a>{% endfor %}</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+</table>
+{% endif %}
+{% endblock %}
+<div class="line_spacer"></div>
+
+<table width="600" cellpadding="0" cellspacing="0">
+<tr>
+	<td width="100%" colspan="6">
+		<table cellspacing="0" cellpadding="0" width="100%">		<tr>			<td nowrap><img width="50" height="50" src="img/icon_info.gif"></td>			<td nowrap>&nbsp;</td>			<td width="100%">To get this game or package, you need Steam. If you don't yet have it installed, click the button on the right to download Steam now.</td>			<td nowrap>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>			<td nowrap>				<table cellpadding="0" cellspacing="0" width="110">
+				<tr>
+					<td height="20" width="5" background="img/tab_left_black.gif" nowrap></td>
+					<td width="100%" bgcolor="#000000" nowrap align="center"><a href="index.php?area=getsteamnow" class="get_steam_button">Get Steam Now</a></td>
+					<td height="20" width="5" background="img/tab_right_black.gif" nowrap></td>
+				</tr>
+				</table>
+			</td>		</tr>		</table>	</td>
+</tr>
+{% block purchase_rows %}{% endblock %}
+<tr>
+	<td width="100%" colspan="6"><div class="line_spacer"></div></td>
+</tr>
+{% block bottom_area %}
+{% set req_min = game.sysreq.minimum.text ?? '' %}
+{% set req_rec = game.sysreq.recommended.text ?? '' %}
+{% if req_min or req_rec %}
+<tr>
+	<td width="100%" colspan="6">
+		<table cellspacing="0" cellpadding="0" width="100%">		<tr>			<td width="100%">			<span class="purchase_header">System Requirements</span><br>			<span style="color:gray;">
+{% if req_min %}
+ <br>
+ <b>Minimum:</b><br>
+ {{ req_min }}<br>
+{% endif %}
+{% if req_rec %}
+ <br>
+ <b>Recommended:</b><br>
+ {{ req_rec }}<br>
+{% endif %}
+</span>			</td>			<td nowrap>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>		</tr>		</table><br><br>&nbsp;	</td>
+</tr>
+{% endif %}
+{% endblock %}
+</table>
+</span></td>
+</tr>
+</table><br>
+
+					</td>
+				</tr>
+				</table>
+
+			</td>
+			<td style="width: 10px; height: 10px;" bgcolor="#FFFFFF" valign="top"><img src="sp_top_right.gif"></td>
+		</tr>
+		<tr>
+			<td bgcolor="#FFFFFF"></td>
+			<td bgcolor="#FFFFFF"></td>
+		</tr>
+		<tr>
+			<td style="width: 10px; height: 10px;" bgcolor="#FFFFFF" valign="bottom"><img src="sp_bottom_left.gif"></td>
+			<td style="width: 10px; height: 10px;" bgcolor="#FFFFFF" valign="bottom"><img src="sp_bottom_right.gif"></td>
+		</tr>
+		</table>
+
+	</td>
+</tr>
+<tr>
+	<td>
+
+		<!-- begin footer -->
+		<div style="float: center; padding: 8px 0px 8px 0px; background: #4c5844; margin-bottom: 0px; width: 100%; font-size: 7pt; line-height: 8pt; color: #75806f; position: relative;">
+			<table cellpadding="0" cellspacing="0">
+			<tr>
+				<td><a href="http://www.valvesoftware.com"><img src="img/valve_greenlogo.gif" border="0"></a></td>
+				<td>&nbsp;</td>
+				<td><span style="font-size: 7pt; line-height: 8pt; color: #75806f;">&copy; 2006 Valve Corporation. All rights reserved. Valve, the Valve logo, Half-Life, the Half-Life logo, the Lambda logo, Steam, the Steam logo, Team Fortress, the Team Fortress logo, Opposing Force, Day of Defeat, the Day of Defeat logo, Counter-Strike, the Counter-Strike logo, Source, the Source logo, Valve Source and Counter-Strike: Condition Zero are trademarks and/or registered trademarks of Valve Corporation. All other trademarks are property of their respective owners. <a href="http://www.valvesoftware.com/privacy.htm">Privacy Policy</a>. <a href="http://www.valvesoftware.com/legal.htm">Legal</a>. <a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>.</span></td>
+				<td width="15%">&nbsp;</td>
+			</tr>
+			</table>
+		</div>
+		<!-- end footer -->
+
+	</td>
+</tr>
+</table>
+
+</body>
+</html>

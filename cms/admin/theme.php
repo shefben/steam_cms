@@ -13,6 +13,7 @@ foreach(glob(dirname(__DIR__,2).'/themes/*', GLOB_ONLYDIR) as $dir){
     // Skip admin themes and forum themes
     if(substr($name,-6) == '_admin') continue;
     if(substr($name,-6) == '_forum') continue;
+    if($name === '_shared') continue; // era-less layouts, not a theme
     $themes[] = $name;
 }
 sort($themes);
@@ -23,12 +24,26 @@ if(isset($_POST['ajax_auto_theme']) && isset($_SERVER['HTTP_X_REQUESTED_WITH']))
     $response = ['success' => false, 'message' => '', 'enabled' => false];
 
     $enabled = isset($_POST['auto_theme']) && $_POST['auto_theme'] === '1';
+    $response['theme'] = $theme;
+    if($enabled){
+        // Switch to the theme for the blob date STMServer last wrote (CDRDATE)
+        $blob_theme = cms_theme_for_cdr_date(cms_get_setting('CDRDATE',''));
+        if($blob_theme === null || !in_array($blob_theme, $themes)){
+            $response['message'] = 'No usable STMServer blob date (CDRDATE) found. Start STMServer with the CMS enabled first.';
+            echo json_encode($response);
+            exit;
+        }
+        cms_set_setting('theme', $blob_theme);
+        require_once __DIR__.'/../update_htaccess.php';
+        cms_update_htaccess();
+        $response['theme'] = $blob_theme;
+    }
     cms_set_setting('auto_theme', $enabled ? '1' : '0');
     require_once __DIR__.'/../cache_manager.php';
     cms_clear_all_caches();
     $response['success'] = true;
     $response['enabled'] = $enabled;
-    $response['message'] = $enabled ? 'Auto-theme enabled' : 'Auto-theme disabled';
+    $response['message'] = $enabled ? 'Theme now follows the STMServer blob date: '.$response['theme'] : 'Theme selection is manual again';
 
     echo json_encode($response);
     exit;
@@ -39,6 +54,10 @@ if(isset($_POST['ajax_save']) && isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
     header('Content-Type: application/json');
     $response = ['success' => false, 'message' => ''];
 
+    // While the blob date picks the theme the radios are disabled; keep the current theme
+    if($auto_theme === '1'){
+        $_POST['theme'] = $theme;
+    }
     if(isset($_POST['theme'])){
         $newTheme = trim($_POST['theme']);
         if(in_array($newTheme, $themes)){
@@ -130,26 +149,8 @@ if(isset($_POST['upload']) && isset($_FILES['theme_zip']) && is_uploaded_file($_
 #theme-save-message.show {
     display: block;
 }
-.auto-theme-frame {
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    padding: 15px 20px;
-    margin-bottom: 25px;
-    background: #f9f9f9;
-}
-.auto-theme-title {
-    margin: 0 0 10px 0;
-    font-size: 1.1em;
-}
-.auto-theme-status-enabled {
-    font-weight: bold;
-    color: #28a745;
-}
-.auto-theme-status-disabled {
-    font-weight: bold;
-    color: #dc3545;
-}
 .auto-theme-checkbox-label {
+    margin-bottom: 10px;
     display: inline-flex;
     align-items: center;
     cursor: pointer;
@@ -191,19 +192,6 @@ if(isset($_POST['upload']) && isset($_FILES['theme_zip']) && is_uploaded_file($_
 
 <div id="theme-save-message"></div>
 
-<div class="auto-theme-frame">
-    <p class="auto-theme-title">
-        Use STMServer for auto-theme:
-        (<span id="auto-theme-status" class="<?php echo $auto_theme === '1' ? 'auto-theme-status-enabled' : 'auto-theme-status-disabled'; ?>">
-            <?php echo $auto_theme === '1' ? 'ENABLED' : 'DISABLED'; ?>
-        </span>)
-    </p>
-    <label class="auto-theme-checkbox-label">
-        <input type="checkbox" id="auto-theme-checkbox" <?php echo $auto_theme === '1' ? 'checked' : ''; ?>>
-        Use STMServer to automatically change themes
-    </label>
-</div>
-
 <?php echo $upload_msg; ?>
 
 <form method="post" enctype="multipart/form-data" style="margin-bottom: 30px;">
@@ -212,6 +200,10 @@ if(isset($_POST['upload']) && isset($_FILES['theme_zip']) && is_uploaded_file($_
 </form>
 
 <h3>Available Themes</h3>
+<label class="auto-theme-checkbox-label">
+    <input type="checkbox" id="auto-theme-checkbox" <?php echo $auto_theme === '1' ? 'checked' : ''; ?>>
+    utilize current stmserver blob date to determine theme
+</label>
 <form id="theme-form">
     <table class="theme-table data-table">
         <thead>
@@ -224,7 +216,7 @@ if(isset($_POST['upload']) && isset($_FILES['theme_zip']) && is_uploaded_file($_
             <?php foreach($themes as $t): ?>
             <tr>
                 <td>
-                    <input type="radio" name="theme" value="<?php echo htmlspecialchars($t); ?>" <?php echo $t === $theme ? 'checked' : ''; ?>>
+                    <input type="radio" name="theme" value="<?php echo htmlspecialchars($t); ?>" <?php echo $t === $theme ? 'checked' : ''; ?> <?php echo $auto_theme === '1' ? 'disabled' : ''; ?>>
                 </td>
                 <td class="theme-name"><?php echo htmlspecialchars($t); ?></td>
             </tr>
@@ -248,10 +240,17 @@ document.addEventListener('DOMContentLoaded', function() {
     var messageDiv = document.getElementById('theme-save-message');
     var supportOptions = document.getElementById('support-options');
     var autoThemeCheckbox = document.getElementById('auto-theme-checkbox');
-    var autoThemeStatus = document.getElementById('auto-theme-status');
+
+    // Disable the theme choices while the blob date picks the theme
+    function setThemeChoicesDisabled(disabled) {
+        form.querySelectorAll('input[name="theme"]').forEach(function(radio) {
+            radio.disabled = disabled;
+        });
+    }
 
     // Auto-theme checkbox change handler
     autoThemeCheckbox.addEventListener('change', function() {
+        setThemeChoicesDisabled(this.checked);
         var formData = new FormData();
         formData.append('ajax_auto_theme', '1');
         formData.append('auto_theme', this.checked ? '1' : '0');
@@ -268,13 +267,13 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .then(function(data) {
             if (data.success) {
-                // Update the status text and styling
-                if (data.enabled) {
-                    autoThemeStatus.textContent = 'ENABLED';
-                    autoThemeStatus.className = 'auto-theme-status-enabled';
-                } else {
-                    autoThemeStatus.textContent = 'DISABLED';
-                    autoThemeStatus.className = 'auto-theme-status-disabled';
+                // Tick the theme the server picked from the blob date
+                var picked = form.querySelector('input[name="theme"][value="' + data.theme + '"]');
+                if (picked) {
+                    picked.checked = true;
+                    if (supportOptions) {
+                        supportOptions.style.display = data.theme === '2003_v1' ? 'block' : 'none';
+                    }
                 }
 
                 // Show success message briefly
@@ -287,7 +286,8 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 // Revert checkbox on failure
                 autoThemeCheckbox.checked = !autoThemeCheckbox.checked;
-                messageDiv.textContent = 'Failed to save auto-theme setting.';
+                setThemeChoicesDisabled(autoThemeCheckbox.checked);
+                messageDiv.textContent = data.message || 'Failed to save auto-theme setting.';
                 messageDiv.style.background = '#dc3545';
                 messageDiv.className = 'show';
             }
@@ -295,6 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .catch(function(error) {
             // Revert checkbox on error
             autoThemeCheckbox.checked = !autoThemeCheckbox.checked;
+            setThemeChoicesDisabled(autoThemeCheckbox.checked);
             messageDiv.textContent = 'An error occurred while saving.';
             messageDiv.style.background = '#dc3545';
             messageDiv.className = 'show';

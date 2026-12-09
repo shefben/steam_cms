@@ -1,0 +1,129 @@
+Beta site HTML forms and URL evidence annex
+
+Coverage and evidence rules
+
+The supplied CDX collection contains 174 capture records for beta.valvesoftware.com. Of those, 18 are indexed as HTTP 200 and text/html, spanning 7 distinct payload digests. This annex covers those successful HTML payloads. 6 representative payloads have been retrieved and their raw bytes independently verified against the Base32 SHA-1 digest recorded by CDX.
+
+Each original capture date is preserved. A representative was replayed for each retrieved digest. Content associated with other captures having the same CDX digest is explicitly marked as inferred from that digest; those captures were not individually replayed. A listed month means that at least one matching capture is indexed in that month. No state is carried forward into months without captures.
+
+Form declarations and URL references are HTML content observations. They are not capture facts for their targets, proof of historical submitted requests, or a server-side API specification. This extraction did not submit any form.
+
+Incomplete retrieval: these selected payload digests have not yet been replayed: YQ22FSTE5OOVEE7MCQNXZPN5RHZYCTVZ.
+
+Payload representatives and observed months
+
+ID	Source page	Representative capture UTC	CDX captures with this digest	Observed months	Forms
+P0	/	20020118185329 (https://web.archive.org/web/20020118185329/http://beta.valvesoftware.com:80/)	1	2002-01	1
+P1	/	20020601234910 (https://web.archive.org/web/20020601234910/http://beta.valvesoftware.com:80/)	8	2002-06, 2002-07, 2002-08, 2002-09, 2002-11, 2003-02	1
+P2	/eula/confirmation.asp	20020108024250 (https://web.archive.org/web/20020108024250/http://beta.valvesoftware.com:80/eula/confirmation.asp)	1	2002-01	1
+P4	/eula/confirmation.asp	20020528163601 (https://web.archive.org/web/20020528163601/http://beta.valvesoftware.com:80/eula/confirmation.asp)	1	2002-05	1
+P5	/eula/Thankyou.htm	20020108022600 (https://web.archive.org/web/20020108022600/http://beta.valvesoftware.com:80/eula/Thankyou.htm)	1	2002-01	0
+P6	/thankyou.htm	20020113120156 (https://web.archive.org/web/20020113120156/http://beta.valvesoftware.com:80/thankyou.htm)	2	2002-01, 2002-03	0
+GAP1	/bug_report/	Not retrieved	4	2002-06, 2002-08, 2002-10, 2002-12	Uninspected
+
+Full digests, all selected capture timestamps, replay provenance, raw payload hashes and inference labels are recorded in beta_form_evidence.json and beta_digest_capture_map.csv.
+
+How to interpret controls
+
+Control names and case are retained exactly. Radio alternatives with one name occupy multiple source controls but share one field name. Reset controls are never submitted; ordinary push-button controls are also excluded. A submit button contributes its name/value when activated. Radio and checkbox controls contribute only checked choices, and select controls contribute selected enabled options. Disabled controls are excluded. A named textarea may contribute text; readonly alone would not exclude it. These are HTML submission rules, not observations of requests sent to Valve. HTML 4.01, sections 17.12–17.13 (https://www.w3.org/TR/html401/interact/forms.html#successful-controls).
+
+The tables below show every distinct observed control name. The CSV and JSON additionally retain every individual control, exact attributes, selection values, displayed option labels and source line. Default agreement prose is retained in raw HTML rather than repeated in the derived annex.
+
+Beta test application: root page
+
+P0 and P1 both declare POST to http://beta.valvesoftware.com:80/survey.asp. Each contains 39 controls and 35 distinct names, including the unsuccessful reset control B2. Thirty-four names are common. The January payload uses the free-text Player_state_country; the later payload replaces it with the Country select list. The latter list combines US states, Canadian provinces and other countries. VTI-GROUP is hidden with value 0; the paired radio choices use Yes and No. The four console checkboxes use Yes. B1 has value Submit, and B2 has value Reset.
+
+Name	Control type	Meaning from the page	Appears in	Submission condition
+VTI-GROUP	hidden	Hidden FrontPage field; value 0	P0, P1	Named and enabled
+game_type	select	Preferred single-player/multiplayer game type	P0, P1	Selected enabled option(s)
+Hour_per_week	select	Hours per week playing Half-Life: Counter-Strike	P0, P1	Selected enabled option(s)
+weekday_start	select	Typical weekday gaming start time	P0, P1	Selected enabled option(s)
+weekday_stop	select	Typical weekday gaming finish time	P0, P1	Selected enabled option(s)
+sat_start	select	Typical Saturday gaming start time	P0, P1	Selected enabled option(s)
+sat_stop	select	Typical Saturday gaming finish time	P0, P1	Selected enabled option(s)
+sun_start	select	Typical Sunday gaming start time	P0, P1	Selected enabled option(s)
+sun_stop	select	Typical Sunday gaming finish time	P0, P1	Selected enabled option(s)
+totalhours_week	select	Total gaming hours per week	P0, P1	Selected enabled option(s)
+play_where	select	Whether the applicant plays online games at work or school	P0, P1	Selected enabled option(s)
+hlds_now	radio	Whether the applicant currently hosts a dedicated game server	P0, P1	Checked choice only
+future_hlds	radio	Whether the applicant would host a dedicated game server	P0, P1	Checked choice only
+CPU_Type	select	Processor type	P0, P1	Selected enabled option(s)
+CPU_speed	select	Processor speed band	P0, P1	Selected enabled option(s)
+RAM_amount	select	System memory band	P0, P1	Selected enabled option(s)
+hdd_size	select	Hard disk size band	P0, P1	Selected enabled option(s)
+win_version	select	Operating system	P0, P1	Selected enabled option(s)
+videocard_type	select	Video card	P0, P1	Selected enabled option(s)
+Gamecube_yes	checkbox	Owns or plans to buy a Nintendo GameCube	P0, P1	Checked choice only
+PS_yes	checkbox	Owns or plans to buy a Sony PlayStation 2	P0, P1	Checked choice only
+Xbox_yes	checkbox	Owns or plans to buy a Microsoft Xbox	P0, P1	Checked choice only
+GameboyADV_yes	checkbox	Owns or plans to buy a Nintendo Game Boy Advance	P0, P1	Checked choice only
+bb_now	radio	Whether the applicant subscribes to home broadband	P0, P1	Checked choice only
+bb_supplier	select	Broadband supplier	P0, P1	Selected enabled option(s)
+BB_type	select	Broadband connection type	P0, P1	Selected enabled option(s)
+BB_speed	select	Broadband speed band	P0, P1	Selected enabled option(s)
+BB_always_on	radio	Whether the broadband connection is always on	P0, P1	Checked choice only
+news_site	select	Games news website visited most often	P0, P1	Selected enabled option(s)
+Player_name	text	Applicant name	P0, P1	Named and enabled
+Player_state_country	text	Applicant state or country, entered as free text	P0	Named and enabled
+player_email_address	text	Applicant email address	P0, P1	Named and enabled
+age_group	select	Applicant age band	P0, P1	Selected enabled option(s)
+B1	submit	Submit control	P0, P1	Activated submit button only
+B2	reset	Reset control	P0, P1	Not submitted
+Country	select	Applicant state, province or country selected from a list	P1	Selected enabled option(s)
+
+Steam beta confirmation
+
+P2 and P4 both declare POST to their own http://beta.valvesoftware.com:80/eula/confirmation.asp URL. January has eight controls; May has nine, adding Country for participants outside the US or Canada while retaining state_province. agree_conf has value YES I AGREE; VTI-GROUP is 0. The exact submit value contains spaces around I Agree, preserved in the structured evidence. The EULA textarea is named and is not disabled. The adjacent DoNotAgree.jpg is an ordinary image, not an input/button or linked control in these payloads.
+
+Name	Control type	Meaning from the page	Appears in	Submission condition
+VTI-GROUP	hidden	Hidden FrontPage field; value 0	P2, P4	Named and enabled
+EULA	textarea	Agreement text displayed in a named textarea	P2, P4	Named and enabled
+First_Name	text	Participant first name	P2, P4	Named and enabled
+Last_Name	text	Participant last name	P2, P4	Named and enabled
+Email_address	text	Participant email address	P2, P4	Named and enabled
+state_province	select	Participant state or province selection	P2, P4	Selected enabled option(s)
+agree_conf	checkbox	Checkbox confirming agreement	P2, P4	Checked choice only
+B1	submit	Submit control	P2, P4	Activated submit button only
+Country	select	Participant country for locations outside the United States or Canada	P4	Selected enabled option(s)
+
+Bug-report payload: explicit content gap
+
+CDX indexes four HTTP 200, text/html captures of /bug_report/, all carrying digest YQ22FSTE5OOVEE7MCQNXZPN5RHZYCTVZ: 20020610192354, 20020806022502, 20021001125500, and 20021204151915. Replay requests returned HTTP 429 or 503. No payload body was retrieved. Consequently, this annex does not assert its form action, method, field names, labels or URL references. They are unknown rather than empty. The four CDX facts are retained with content_evidence_basis=not_replayed_content_unverified.
+
+Thank-you pages
+
+P5 (/eula/Thankyou.htm) acknowledges participation confirmation for the Steam beta. P6 (/thankyou.htm) acknowledges the general survey. Neither payload contains a form or an input/select/textarea/button control. Their content supports those page purposes; it does not establish an observed redirect or a successful POST transaction from either form.
+
+In-scope URL references
+
+Every static href, src and action reference in each representative HTML payload was extracted and resolved against that original page URL. Legacy background attributes were also retained and marked separately. The table consolidates duplicate target URLs. Out-of-scope links to www.valvesoftware.com and its privacy page remain in JSON but are not added to the requested host inventory.
+
+The CDX match column counts matching original URLs only within the supplied beta collection, after normalizing the default port and dropping fragments; path case is preserved. A zero is an absence from this collection, not proof that the resource never existed or was never archived.
+
+Referenced original URL	Attribute(s)	Payload(s)	Matching supplied CDX rows
+http://beta.valvesoftware.com:80/eula/confirmation.asp	action	P2, P4	2
+http://beta.valvesoftware.com:80/images/DoNotAgree.jpg	src	P2, P4	1
+http://beta.valvesoftware.com:80/images/LOGO_Steam1.gif	src	P2, P4, P5	2
+http://beta.valvesoftware.com:80/images/LOGO_Valve1.gif	src	P2, P4, P5	2
+http://beta.valvesoftware.com:80/images/TYPE_GPLA1.gif	src	P2, P4	2
+http://beta.valvesoftware.com:80/images/ceramic.gif	background	P0, P1, P6	0
+http://beta.valvesoftware.com:80/images/valvelogo.gif	src	P0, P1, P6	4
+http://beta.valvesoftware.com:80/survey.asp	action	P0, P1	0
+
+Data files
+
+- beta_form_evidence.json: complete payload, form, control, option, reference and provenance records.
+- beta_form_parameters.csv: one row per observed source control, including unsuccessful controls and their rules.
+- beta_html_url_observations.csv: one row per in-scope reference in a replayed representative.
+- beta_digest_capture_map.csv: all selected HTML/200 capture rows, with representatives where retrieved and explicit uninspected status otherwise.
+- beta_form_observations_by_capture.csv: forms associated with each source-page capture, explicitly distinguishing direct replay from digest inference.
+- beta_url_observations_by_capture.csv: reference observations associated with each source-page capture, with the same distinction.
+- Replayed HTML files and accompanying JSON metadata: source bytes and HTTP provenance. Present IDs are 0, 1, 2, 4, 5, 6.
+- build_beta_annex.py: reproducible extractor and annex builder using only Python standard-library modules.
+
+- beta_replay_failures.json: unsuccessful replay attempts, including the explicit bug-report retrieval gap.
+- beta_validation_summary.json: verification counts and checks for the inspected portion.
+
+Limits
+
+This annex inspects 6 of the 7 HTML/200 payload digests present in the supplied CDX collection. Any missing payload is expressly listed above. It is not a claim that the collection contains every historical beta-site page or form. Non-200 responses, other MIME types, uncaptured endpoints, JavaScript-created requests and server-side validation or parameter handling are not established by this HTML analysis. Query parameters in captured original URLs belong to the separate CDX inventory; none are manufactured from the observed POST forms.

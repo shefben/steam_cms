@@ -1,0 +1,77 @@
+{#
+  Shared shell for the 2009 (v4) storefront pages.
+
+  Product, package and search layouts extend this and fill page_content; the
+  head links, header bar, cart row, left column and footer live here only.
+
+  v4_late: the 2009 theme reproduces the v4 store as it stood from mid-2009 to
+  its replacement in spring 2010 (combined video box, separate demo button,
+  DLC list, achievements block, "Add to Cart"); the 2008 theme sets it false
+  for the 2008 pages ("Videos+Demos" box, "Purchase" buttons).
+#}
+{% set v4_late = true %}
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<title>{% block head_title %}{{ page_title }} on Steam{% endblock %}</title>
+<link href="styles_global.css" rel="stylesheet" type="text/css"/>
+{% block extra_css %}{% endblock %}
+<link href="header.css" rel="stylesheet" type="text/css"/>
+{% block head_scripts %}
+<script language="JavaScript">
+<!--
+function popup( url, width, height, scroll, resize )
+{
+	window.open( url, 'popup', 'width='+width+',height='+height+',scrollbars='+scroll+',resizable='+resize );
+}
+function screenshot_popup( url, width, height )
+{
+	if ( screen.width >= 1280 && screen.height >= 1024 )
+		popup( url+'&size=1024', 1044, 803, 1, 1 );
+	else
+		popup( url+'&size=800', 820, 635, 1, 1 );
+}
+-->
+</script>
+{% endblock %}
+</head>
+<body>
+<!-- Main Background -->
+<div id="all">
+
+<!-- Header -->
+{{ header() }}
+<div id="cart_status_row">
+	<center>
+		<div id="cart_status_center">
+			<div id="cart_status_data">{{ cart_status() }}</div>
+		</div>
+	</center>
+</div>
+<!-- End Header -->
+
+<center>
+<div id="col_parent">
+
+<!-- Left Column -->
+<div id="col_left" style="height: 600px;">
+{{ sidebar_2008_search() }}
+{{ sidebar_2008_browse() }}
+</div>
+<!-- End Left Column -->
+
+{% block page_content %}{% endblock %}
+
+<br clear="all">
+</div>
+</center>
+
+<!-- Footer -->
+{{ footer() }}
+<!-- End Footer -->
+
+</div>
+<!-- End Main Background -->
+</body>
+</html>

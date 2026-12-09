@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+// PERFORMANCE: serve anonymous visitors from the full-page cache instead of
+// re-rendering this page on every request.
+require_once __DIR__ . '/public_cache_bootstrap.php';
 
 $page_title = 'Steam: Game and Player Statistics';
 

@@ -1,0 +1,25 @@
+{#
+  2008/2009 mod product page.
+
+  Mods were free: the purchase box keeps a hidden price, the mod's name and a
+  green button to the mod's website (or the Steam install popup when the page
+  listed no website). The "Mods (require HL1/HL2)" feature row in the details
+  column says which game is needed. Mod pages had no metascore box and no
+  news / update-history links unless the archive recorded them.
+#}
+{% extends "product_layout.twig" %}
+{% block purchase_main %}
+		<div class="game_area_purchase_game">
+			<div class="game_area_purchase_price" style="display:none"></div>
+			<h1>{{ game.title }}</h1>
+			<div class="game_area_purchase_button">
+			{% if game.website_url %}
+				<a href="{{ game.website_url }}" target="_blank" class="btn_green">{{ v4_late ? 'Visit' : 'visit' }} the website</a>
+			{% else %}
+				<a href="javascript:popup('{{ BASE }}/index.php?area=getsteamnow&amp;app={{ game.appid }}', 550, 230, 0, 0);" class="btn_green">Install Game</a>
+			{% endif %}
+			</div>
+			<br clear="all">
+		</div>
+{% endblock %}
+{% block purchase_related %}{% endblock %}

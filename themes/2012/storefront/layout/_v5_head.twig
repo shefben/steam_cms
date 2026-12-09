@@ -1,0 +1,45 @@
+{#
+  v5 store page <head> contents (store.steampowered.com, 2010-2013).
+  Expects: v5_title, era; optional v5_extra_css (list of css basenames).
+  Relative css/js paths are rewritten to themes/<theme>/storefront/... by the
+  template engine; the css under storefront/css is the v5 store css of this era.
+#}
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>{{ v5_title }}</title>
+	<link href="styles_storev5.css" rel="stylesheet" type="text/css"/>
+<!--[if lte IE 7]> <style type="text/css"> .iepopupfix{ display: block; } </style> <![endif]-->
+{% for css in v5_extra_css|default(['styles_gamev5.css']) %}
+	<link href="{{ css }}" rel="stylesheet" type="text/css"/>
+{% endfor %}
+	<script type="text/javascript" src="js/swfobject.js"></script>
+<script type="text/javascript" src="js/prototype.js"></script>
+<script type="text/javascript" src="js/scriptaculous.js?load=effects,controls,slider"></script>
+<script type="text/javascript" src="js/javascript.js"></script>
+<script type="text/javascript" src="js/main.js"></script>
+<script type="text/javascript" src="js/header.js"></script>
+<script type="text/javascript" src="js/search.js"></script>
+	<script type="text/javascript" src="js/modal.js"></script>
+	<script type="text/javascript" src="js/gamehighlightplayer.js"></script>
+{% if v5_description is defined and v5_description %}
+	<meta name="description" content="{{ v5_description|striptags }}">
+{% endif %}
+	<script language="JavaScript">
+	<!--
+	function screenshot_popup( url, width, height )
+	{
+		if ( screen.width >= 1280 && screen.height >= 1024 )
+			popup( url+'&size=1024', 1044, 803, 1, 1 );
+		else
+			popup( url+'&size=800', 820, 635, 1, 1 );
+	}
+
+	Event.observe( window, 'load', function() {
+		if ( Prototype.Browser.IE )
+		{
+			//trick IE6 into putting some things in the correct spot
+			$$('.discount_block').invoke( 'hide' );
+			$$('.discount_block').invoke( 'show' );
+		}
+	} );
+	-->
+	</script>

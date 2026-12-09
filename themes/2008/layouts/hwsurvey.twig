@@ -1,0 +1,125 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+{#
+  Steam Hardware Survey overview (store.steampowered.com/hwsurvey), from
+  archived_steampowered/2008/hwsurvey/index.html. Used by the 2008 and 2009
+  themes (and any theme without its own hwsurvey.twig).
+  Data: cms_hws_overview() (cms/hwsurvey.php); the four charts are drawn by
+  cms/hwsurvey_chart.php. Assets: themes/2008/images/hwsurvey, css/styles_hwsurvey.css and
+  css/styles_hwsurvey_global.css (the v4 global stylesheet the pages were saved with).
+#}
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<title>Steam Hardware Survey</title>
+	<link href="{{ hws_assets }}/css/styles_hwsurvey_global.css" rel="stylesheet" type="text/css">
+	<link href="{{ hws_assets }}/css/styles_hwsurvey.css" rel="stylesheet" type="text/css">
+	<link href="header.css" rel="stylesheet" type="text/css">
+	<script type="text/javascript" src="header.js"></script>
+	<script type="text/javascript">
+	function toggleRow( statID )
+	{
+		var details = document.getElementById( statID + '_details' );
+		var open = details.style.display != 'block';
+		var row = document.getElementById( statID + '_stats_row' );
+		details.style.display = open ? 'block' : 'none';
+		row.className = open ? row.className + ' stats_row_on' : row.className.replace( / ?stats_row_on/, '' );
+		for ( var i = 1; i <= 2; i++ )
+		{
+			document.getElementById( statID + '_val_' + i + '_on' ).style.display = open ? 'none' : 'inline';
+			document.getElementById( statID + '_val_' + i + '_off' ).style.display = open ? 'inline' : 'none';
+		}
+	}
+	function iSwap( imgID, t )
+	{
+		var e = document.getElementById( imgID );
+		var ext = t == 'g' ? 'gif' : 'jpg';
+		if ( e.src.indexOf( '_on.' ) != -1 )
+			e.src = e.src.replace( '_on.' + ext, '.' + ext );
+		else
+			e.src = e.src.replace( '.' + ext, '_on.' + ext );
+	}
+	</script>
+</head>
+<body>
+<!-- Header -->
+{{ header() }}
+<div id="cart_status_row">
+<center>
+		<div id="cart_status_center">
+			<div id="cart_status_data">
+				{{ cart_status() }}&nbsp;
+			</div>
+		</div>
+</center>
+</div>
+<!-- End Header -->
+{% set img = hws_assets ~ '/images/hwsurvey' %}
+{% set icon = { nvidia: 'hws_nvidia.gif', ati: 'hws_ati.gif', intel: 'hws_intel.gif', s3: 'hws_s3.gif' } %}
+<div id="hws_main">
+<center>
+	<div id="hws_header"><img src="{{ img }}/hws_header.jpg" width="698" height="7" border="0"></div>
+	<div id="hws_body_base">
+		<div id="hws_body">
+{% if not has_data %}
+			<h1>Steam Hardware Survey</h1>
+			<p>No survey results have been collected yet. Results appear here once Steam clients have submitted the hardware survey.</p>
+			<br clear="all">
+{% else %}
+			<h1>Steam Hardware Survey: {{ month_title }}</h1>
+
+			<p>
+				Each month, Steam collects data about what kinds of computer hardware our customers are using. The survey is incredibly
+				helpful for us as game developers in that it ensures that we're making good decisions about what kinds of technology investments
+				to make. Making these survey results public also allows people to compare their own current hardware setup to that of the community as a whole.
+			</p>
+			<br>
+{% for chart in ['videocard', 'directx', 'processormfg', 'cpus'] %}
+			<div class="main_graph{{ loop.index is odd ? ' padRight8' }}"><a onmouseover="iSwap('header_{{ chart }}','g')" onmouseout="iSwap('header_{{ chart }}','g')" href="{{ hws_root }}/hwsurvey/{{ chart }}/"><img id="header_{{ chart }}" src="{{ img }}/hws_header_{{ chart }}.gif" width="323" height="47" border="0"><br><img src="{{ hws_root }}/cms/hwsurvey_chart.php?chart={{ chart }}&amp;theme={{ hws_theme }}&amp;v={{ chart_version }}" width="323" height="209" border="0"></a></div>
+{% endfor %}
+			<br clear="all">
+
+			<div id="main_stats_header">
+				<h1>{{ month_title }} <span class="h1subtext">(click line item to see more detail)</span></h1>
+			</div>
+			<div id="main_stats">
+				<div class="stats_col_left col_header">Data</div>
+				<div class="stats_col_mid col_header">Most Popular</div>
+				<div class="stats_col_right col_header">Percentage</div>
+				<div class="stats_hr_white"><img src="{{ img }}/hws_stats_hr_white.gif" width="604" height="1" border="0"></div>
+{% for cat in categories %}
+{% set id = 'cat' ~ loop.index0 %}
+				<div class="stats_row" id="{{ id }}_stats_row" onclick="toggleRow('{{ id }}')">
+					<div class="stats_col_left"><div class="stats_arrow"><img id="{{ id }}_arrow" src="{{ img }}/hws_arrow_down.gif" width="5" height="3" border="0"></div>
+						{{ cat.title }}					</div>
+					<div class="stats_col_mid"><span id="{{ id }}_val_1_on">{% if cat.top.vendor %}<img src="{{ img }}/{{ icon[cat.top.vendor] }}" border="0"> {% endif %}{{ cat.top.label }}</span><span class="hideme" id="{{ id }}_val_1_off">&nbsp;</span></div>
+					<div class="stats_col_right"><span id="{{ id }}_val_2_on">{{ cat.top.pct }}</span><span class="hideme" id="{{ id }}_val_2_off">&nbsp;</span></div>
+					<div class="stats_hr_white"><img id="{{ id }}_hr" src="{{ img }}/hws_stats_hr_white.gif" width="604" height="1" border="0"></div>
+				</div>
+				<div class="stats_row_details" id="{{ id }}_details">
+{% for item in cat.items %}
+{% set strong = item.label == cat.top.label %}
+					<div class="stats_col_left_holder"><img src="{{ img }}/trans.gif" width="20" height="1" border="0"></div>
+					<div class="stats_col_mid_details">
+						<nobr>{% if strong %}<strong>{% endif %}{% if item.vendor %}<img src="{{ img }}/{{ icon[item.vendor] }}" border="0"> {% endif %}{{ item.label }}{% if strong %}</strong>{% endif %}</nobr>
+					</div>
+					<div class="stats_col_right row_details">
+						{% if item.change.text %}<span class="{{ item.change.class }}">({{ item.change.text }})</span>&nbsp; {% endif %}{% if strong %}<strong>{{ item.pct }}</strong>{% else %}{{ item.pct }}{% endif %}					</div>
+					<div class="stats_details_hr"><img src="{{ img }}/hws_stats_details_hr.gif" width="604" height="1" border="0"></div>
+{% endfor %}
+					<div class="stats_hr_clear"><img src="{{ img }}/trans.gif" width="604" height="1" border="0"></div>
+				</div>
+{% endfor %}
+			</div>
+			<div id="main_stats_footer"><img src="{{ img }}/hws_main_stats_footer.gif" width="655" height="4" border="0"></div>
+
+			<br clear="all">
+			<br clear="all">
+{% endif %}
+		</div>
+	</div>
+	<div id="hws_footer"><img src="{{ img }}/hws_footer.gif" width="698" height="7" border="0"></div>
+
+</center></div>
+
+</body>
+</html>

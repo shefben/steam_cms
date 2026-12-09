@@ -1,0 +1,378 @@
+{
+  "themes": [
+    {
+      "theme": "2002_v1",
+      "from": "2001-01-01",
+      "to": "2002-03-15",
+      "capture_tuples": 22,
+      "path_entries": 13,
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "capture_tuples": 22,
+          "path_entries": 13,
+          "first_capture": "20020108022556",
+          "last_capture": "20020305215308"
+        }
+      }
+    },
+    {
+      "theme": "2002_v2",
+      "from": "2002-03-16",
+      "to": "2002-12-31",
+      "capture_tuples": 413,
+      "path_entries": 92,
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "capture_tuples": 47,
+          "path_entries": 14,
+          "first_capture": "20020328052126",
+          "last_capture": "20021228045808"
+        },
+        "steampowered.com": {
+          "capture_tuples": 366,
+          "path_entries": 78,
+          "first_capture": "20020321021818",
+          "last_capture": "20021230092456"
+        }
+      }
+    },
+    {
+      "theme": "2003_v1",
+      "from": "2003-01-01",
+      "to": "2003-06-28",
+      "capture_tuples": 500,
+      "path_entries": 96,
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "capture_tuples": 7,
+          "path_entries": 6,
+          "first_capture": "20030114165336",
+          "last_capture": "20030208132126"
+        },
+        "steampowered.com": {
+          "capture_tuples": 493,
+          "path_entries": 90,
+          "first_capture": "20030109103244",
+          "last_capture": "20030628102821"
+        }
+      }
+    },
+    {
+      "theme": "2003_v2",
+      "from": "2003-06-29",
+      "to": "2004-03-25",
+      "capture_tuples": 2257,
+      "path_entries": 272,
+      "hosts": {
+        "steampowered.com": {
+          "capture_tuples": 2257,
+          "path_entries": 272,
+          "first_capture": "20030629144221",
+          "last_capture": "20040325204650"
+        }
+      }
+    },
+    {
+      "theme": "2004",
+      "from": "2004-03-26",
+      "to": "2004-10-20",
+      "capture_tuples": 7196,
+      "path_entries": 783,
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "capture_tuples": 21,
+          "path_entries": 1,
+          "first_capture": "20040625165011",
+          "last_capture": "20040729075206"
+        },
+        "steampowered.com": {
+          "capture_tuples": 7127,
+          "path_entries": 751,
+          "first_capture": "20040328051456",
+          "last_capture": "20041020211058"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 48,
+          "path_entries": 31,
+          "first_capture": "20040911003239",
+          "last_capture": "20040924102311"
+        }
+      }
+    },
+    {
+      "theme": "2005_v1",
+      "from": "2004-10-21",
+      "to": "2005-03-23",
+      "capture_tuples": 11560,
+      "path_entries": 450,
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "capture_tuples": 11,
+          "path_entries": 1,
+          "first_capture": "20041128232815",
+          "last_capture": "20041208005735"
+        },
+        "steampowered.com": {
+          "capture_tuples": 11536,
+          "path_entries": 444,
+          "first_capture": "20041021000030",
+          "last_capture": "20050323213320"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 13,
+          "path_entries": 5,
+          "first_capture": "20041117194947",
+          "last_capture": "20050128033619"
+        }
+      }
+    },
+    {
+      "theme": "2005_v2",
+      "from": "2005-03-24",
+      "to": "2006-01-10",
+      "capture_tuples": 17759,
+      "path_entries": 524,
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "capture_tuples": 5,
+          "path_entries": 1,
+          "first_capture": "20050421072008",
+          "last_capture": "20050421072022"
+        },
+        "steampowered.com": {
+          "capture_tuples": 17357,
+          "path_entries": 498,
+          "first_capture": "20050324004827",
+          "last_capture": "20060110174123"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 397,
+          "path_entries": 25,
+          "first_capture": "20050501172322",
+          "last_capture": "20060110145151"
+        }
+      }
+    },
+    {
+      "theme": "2006_v1",
+      "from": "2006-01-11",
+      "to": "2006-09-15",
+      "capture_tuples": 4977,
+      "path_entries": 436,
+      "hosts": {
+        "steampowered.com": {
+          "capture_tuples": 933,
+          "path_entries": 123,
+          "first_capture": "20060111000141",
+          "last_capture": "20060915134705"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 4044,
+          "path_entries": 313,
+          "first_capture": "20060111004938",
+          "last_capture": "20060915054045"
+        }
+      }
+    },
+    {
+      "theme": "2006_v2",
+      "from": "2006-09-16",
+      "to": "2006-12-15",
+      "capture_tuples": 12580,
+      "path_entries": 1062,
+      "hosts": {
+        "steampowered.com": {
+          "capture_tuples": 9433,
+          "path_entries": 441,
+          "first_capture": "20060916014418",
+          "last_capture": "20061215232947"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 3147,
+          "path_entries": 621,
+          "first_capture": "20060917094639",
+          "last_capture": "20061215164001"
+        }
+      }
+    },
+    {
+      "theme": "2007_v1",
+      "from": "2006-12-16",
+      "to": "2007-03-23",
+      "capture_tuples": 17297,
+      "path_entries": 2882,
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "capture_tuples": 13,
+          "path_entries": 1,
+          "first_capture": "20070106223408",
+          "last_capture": "20070106223434"
+        },
+        "steampowered.com": {
+          "capture_tuples": 11034,
+          "path_entries": 1643,
+          "first_capture": "20061216062841",
+          "last_capture": "20070323185020"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 6250,
+          "path_entries": 1238,
+          "first_capture": "20061216021759",
+          "last_capture": "20070322170030"
+        }
+      }
+    },
+    {
+      "theme": "2007_v2",
+      "from": "2007-03-24",
+      "to": "2008-03-09",
+      "capture_tuples": 211032,
+      "path_entries": 4359,
+      "hosts": {
+        "steampowered.com": {
+          "capture_tuples": 167502,
+          "path_entries": 2128,
+          "first_capture": "20070324025307",
+          "last_capture": "20080309230212"
+        },
+        "store.steampowered.com": {
+          "capture_tuples": 49,
+          "path_entries": 2,
+          "first_capture": "20070514064200",
+          "last_capture": "20080308232631"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 43481,
+          "path_entries": 2229,
+          "first_capture": "20070324073534",
+          "last_capture": "20080309230222"
+        }
+      }
+    },
+    {
+      "theme": "2008",
+      "from": "2008-03-10",
+      "to": "2009-11-30",
+      "capture_tuples": 361415,
+      "path_entries": 5408,
+      "hosts": {
+        "beta.valvesoftware.com": {
+          "capture_tuples": 3,
+          "path_entries": 1,
+          "first_capture": "20080521213131",
+          "last_capture": "20080521213134"
+        },
+        "steampowered.com": {
+          "capture_tuples": 260786,
+          "path_entries": 1535,
+          "first_capture": "20080310004456",
+          "last_capture": "20091130233855"
+        },
+        "store.steampowered.com": {
+          "capture_tuples": 13010,
+          "path_entries": 3430,
+          "first_capture": "20080316210246",
+          "last_capture": "20091130235036"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 87616,
+          "path_entries": 442,
+          "first_capture": "20080310004450",
+          "last_capture": "20091130032823"
+        }
+      }
+    },
+    {
+      "theme": "2009",
+      "from": "2009-12-01",
+      "to": "2010-04-26",
+      "capture_tuples": 11748,
+      "path_entries": 3839,
+      "hosts": {
+        "steampowered.com": {
+          "capture_tuples": 2639,
+          "path_entries": 245,
+          "first_capture": "20091201130228",
+          "last_capture": "20100426073253"
+        },
+        "store.steampowered.com": {
+          "capture_tuples": 8849,
+          "path_entries": 3538,
+          "first_capture": "20091201001947",
+          "last_capture": "20100426172435"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 260,
+          "path_entries": 56,
+          "first_capture": "20091201083831",
+          "last_capture": "20100426012559"
+        }
+      }
+    },
+    {
+      "theme": "2010",
+      "from": "2010-04-27",
+      "to": "2010-07-27",
+      "capture_tuples": 12525,
+      "path_entries": 3599,
+      "hosts": {
+        "steampowered.com": {
+          "capture_tuples": 1441,
+          "path_entries": 252,
+          "first_capture": "20100427052029",
+          "last_capture": "20100727202345"
+        },
+        "store.steampowered.com": {
+          "capture_tuples": 10938,
+          "path_entries": 3314,
+          "first_capture": "20100427003009",
+          "last_capture": "20100727184610"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 146,
+          "path_entries": 33,
+          "first_capture": "20100428080012",
+          "last_capture": "20100725162156"
+        }
+      }
+    },
+    {
+      "theme": "2011",
+      "from": "2010-07-28",
+      "to": "2012-08-14",
+      "capture_tuples": 12330,
+      "path_entries": 3823,
+      "hosts": {
+        "steampowered.com": {
+          "capture_tuples": 1231,
+          "path_entries": 339,
+          "first_capture": "20100728014404",
+          "last_capture": "20101231080711"
+        },
+        "store.steampowered.com": {
+          "capture_tuples": 10558,
+          "path_entries": 3154,
+          "first_capture": "20100728013835",
+          "last_capture": "20101231225018"
+        },
+        "storefront.steampowered.com": {
+          "capture_tuples": 541,
+          "path_entries": 330,
+          "first_capture": "20100728040050",
+          "last_capture": "20101231005400"
+        }
+      }
+    },
+    {
+      "theme": "2012",
+      "from": "2012-08-15",
+      "to": "2014-09-22",
+      "capture_tuples": 0,
+      "path_entries": 0,
+      "hosts": {}
+    }
+  ],
+  "capture_tuples": 683611,
+  "theme_path_entries": 27638,
+  "global_distinct_paths": 17389
+}

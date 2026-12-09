@@ -3,36 +3,25 @@
 /**
  * Full-Page Cache Bootstrap
  *
- * Include this at the very top of index.php (before any output)
- * to enable full-page caching for anonymous users
+ * Include this as the very first statement of any public-facing entry point,
+ * before any output, to serve anonymous visitors straight from the full-page
+ * cache instead of re-rendering:
  *
- * Usage:
  * ```php
  * <?php
  * require_once __DIR__ . '/public_cache_bootstrap.php';
- * // ... rest of index.php
+ * // ... rest of the page
  * ```
+ *
+ * Only index.php used to do this, so every standalone page (news.php,
+ * game_stats.php, downloads.php, support.php, ...) paid a full dynamic render
+ * on every single request.
  */
 
-// Start output buffering early
-ob_start();
-
-// Load full-page cache
 require_once __DIR__ . '/cms/full_page_cache.php';
 
-// Try to serve from cache
 if (FullPageCache::serve()) {
-    // Page was served from cache, exit early
     exit;
 }
 
-// Not in cache, start capturing output
 FullPageCache::start();
-
-// Register shutdown function to save cache
-register_shutdown_function(function() {
-    // Flush output buffers
-    while (ob_get_level() > 0) {
-        ob_end_flush();
-    }
-});

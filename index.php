@@ -10,17 +10,156 @@ if (!is_file($configFile)) {
 }
 
 // PERFORMANCE OPTIMIZATION: Full Page Cache for anonymous users
-require_once __DIR__ . '/cms/full_page_cache.php';
-if (FullPageCache::serve()) {
-    exit;
-}
-FullPageCache::start();
+require_once __DIR__ . '/public_cache_bootstrap.php';
 
 // Single bootstrap call replaces multiple scattered requires
 require_once __DIR__ . '/cms/bootstrap.php';
 
+// The period storefront spelled its id parameters in any case (appid=, AppID=,
+// subid=); the CMS reads AppId / SubId.
+foreach (['appid' => 'AppId', 'subid' => 'SubId'] as $lc => $canonical) {
+    if (!isset($_GET[$canonical])) {
+        foreach ($_GET as $k => $v) {
+            if (strtolower((string)$k) === $lc) {
+                $_GET[$canonical] = $v;
+                break;
+            }
+        }
+    }
+}
+
 if (isset($_GET['area'])) {
-    $area = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET['area']);
+    // The Valve Cyber Cafe site was its own host (cafe.steampowered.com) and
+    // addressed its pages as index.php?area=cafe/<page>. It is kept here as a
+    // self-contained application under cafe/, so hand the whole area=cafe/...
+    // family over to it. Its templates reference their assets relatively
+    // ("includes/css/...", "img/..."), which only resolve from inside cafe/,
+    // so this redirects rather than including: the browser then asks for
+    // cafe/index.php and every relative path in the page lines up.
+    if (preg_match('~^cafe/([A-Za-z0-9_]+)$~', (string)$_GET['area'], $m)) {
+        $qs = $_GET;
+        unset($qs['area']);
+        // area is appended unencoded so the address bar keeps the historic
+        // "?area=cafe/cafeHome" spelling instead of "?area=cafe%2FcafeHome".
+        $url = cms_root_path() . '/cafe/index.php?area=cafe/' . $m[1];
+        if ($qs) {
+            $url .= '&' . http_build_query($qs);
+        }
+        header('Location: ' . $url, true, 302);
+        exit;
+    }
+    // Hyphens are kept: getHalf-Life2.php is a real page.
+    $area = preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['area']);
+    // 2007+ sites linked the network stats page as area=stats; it is the same
+    // page as area=status (and status/status.html, rewritten in .htaccess).
+    if ($area === 'stats') {
+        $area = 'status';
+    }
+    // Footers of 2003-2005 link the privacy policy as area=privacy; the page
+    // is the custom page "policy".
+    if ($area === 'privacy') {
+        $area = 'policy';
+    }
+    // Storefront areas of 2006-2011 that are other names for pages the CMS
+    // already has (docs/page_audit). Parameters are carried over to the
+    // names the target page reads.
+    switch (strtolower($area)) {
+        case 'app':                        // area=app&AppId=N (2008+)
+            $area = 'game';
+            break;
+        case 'sub':                        // area=sub&SubId=N (2008+)
+            $area = 'package';
+            break;
+        case 'agegate':                    // age check in front of a game/package page
+        case 'agecheck':
+        case 'gotsteam':                   // "Got Steam?" landing: area=gotsteam&id=<appid>
+            if ($area === 'gotsteam' && !isset($_GET['AppId']) && isset($_GET['id'])) {
+                $_GET['AppId'] = $_GET['id'];
+            }
+            $area = isset($_GET['SubId']) && !isset($_GET['AppId']) ? 'package' : 'game';
+            break;
+        case 'manual':                     // area=manual&appid=N: the game page lists the manual link
+            if (!isset($_GET['AppId']) && isset($_GET['productid'])) {
+                $_GET['AppId'] = $_GET['productid'];
+            }
+            $area = 'game';
+            break;
+        case 'pub':                        // area=pub&pubid=<publisher>
+            $_GET['publisher'] = $_GET['pubid'] ?? $_GET['PubId'] ?? '';
+            $area = 'search';
+            break;
+        case 'find':
+            $area = 'search';
+            break;
+        case 'genre':                      // area=genre&genre=N
+            $area = 'all';
+            break;
+        case 'freestuff':
+            $area = 'free';
+            break;
+        case 'movies':
+            $area = 'media';
+            break;
+        case 'main':
+            $area = 'store';
+            break;
+        case 'getsteam':
+            $area = 'getsteamnow';
+            break;
+        // Mangled links that were archived often enough to matter
+        // ("for" / "dodF" / "gets" glued onto the area name).
+        case 'forunews':
+        case 'dodfnews':
+        case 'getsnews':
+            $area = 'news';
+            break;
+        case 'forusubscriber_agreement':
+            $area = 'subscriber_agreement';
+            break;
+        case 'posts':                      // news posts: area=posts&id=N
+            $area = 'news';
+            break;
+        case 'archives':                   // area=archives&date=<month>
+            require __DIR__ . '/news_archive.php';
+            exit;
+        case 'forums':
+            // 2003-2006 have a "Forums" page of their own (custom page);
+            // later themes linked straight to the board.
+            if (!cms_get_custom_page('forums', cms_get_current_theme())) {
+                require __DIR__ . '/forums_redirect.php';
+                exit;
+            }
+            break;
+    }
+    // Translated agreements: area=subscriber_agreement_<language>
+    if (preg_match('/^subscriber_agreement_([a-z]+)$/i', $area, $sam)) {
+        $_GET['lang'] = strtolower($sam[1]);
+        $area = 'subscriber_agreement';
+    }
+    // Tournament license pages: custom pages with live calendars / signup form.
+    if (in_array(strtolower($area), ['tourney_limited', 'tourney_calendar', 'tourney_limited_signup'], true)) {
+        require __DIR__ . '/' . strtolower($area) . '.php';
+        exit;
+    }
+    // Per-product news lists: area=productnews_CSS, productnews_CS, ...
+    if (stripos($area, 'productnews_') === 0) {
+        require __DIR__ . '/productnews.php';
+        exit;
+    }
+    // 2008+ Steam Hardware Survey (hwsurvey/ and its detail pages).
+    if ($area === 'hwsurvey') {
+        require __DIR__ . '/hwsurvey.php';
+        exit;
+    }
+    // Stats-section pages (content server stats, hardware survey, CS:S weapons
+    // market, Episode One/Two and TF2 gameplay stats). One dispatcher picks the
+    // era-correct page; see stats_pages.php.
+    if (in_array($area, ['content_stats', 'survey', 'csmarket', 'csmarket_algorithm',
+            'ep1_stats', 'ep2_stats', 'ep2_achievements', 'tf2_stats', 'tf2_achievements'], true)) {
+        $stats_page = $area;
+        require __DIR__ . '/stats_pages.php';
+        exit;
+    }
 } else {
     // Render the home page when no specific area is requested
     require 'home.php';
@@ -37,6 +176,12 @@ if(in_array($area,['store','browse','search','game','package','all','media','fre
 }
 
 // if a specific FAQ entry was requested, render it from the database
+// A single-number id (area=faq&id=1050915492) or a section keyword
+// (area=faq&section=basics) selects one FAQ category; faq.php filters to it.
+if ($area === 'faq' && (isset($_GET['section']) || (isset($_GET['id']) && ctype_digit((string)$_GET['id'])))) {
+    include __DIR__ . '/faq.php';
+    exit;
+}
 if($area === 'faq' && isset($_GET['id'])){
     $parts = array_map('intval', explode(',', preg_replace('/[^0-9,]/','',$_GET['id'])));
     if(count($parts) === 4){
@@ -46,6 +191,9 @@ if($area === 'faq' && isset($_GET['id'])){
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if($row){
             $page_title = 'FAQ';
+            // FAQ bodies keep the period site's root-absolute links
+            // (/?area=..., /status/status.html); finalize anchors them.
+            ob_start();
             include 'cms/header.php';
             echo "<div class=\"content\" id=\"container\">";
             echo '<h1>FREQUENTLY ASKED QUESTIONS</h1><div class="narrower">';
@@ -57,19 +205,40 @@ if($area === 'faq' && isset($_GET['id'])){
             }
             echo '</div></div>';
             include 'cms/footer.php';
+            echo cms_finalize_public_html(ob_get_clean(), cms_get_current_theme());
             exit;
         }
+    }
+    // Entry not in faq_content (several 2005 cafe answers were never
+    // archived): show its category's question list instead of a 404.
+    if (count($parts) >= 1 && $parts[0] > 0) {
+        $_GET['id'] = (string)$parts[0];
+        include __DIR__ . '/faq.php';
+        exit;
     }
     $area = 'notfound';
 }
 
 $theme = cms_get_current_theme(); // Use safer function that ensures non-empty theme
 $page = cms_get_custom_page($area,$theme);
+// The area before the parameter-specific renames below (app_<id>,
+// faq_section_<name>, dormant_account_<name>, ...): when no page exists for
+// the renamed form, the area's own script handles the parameter itself.
+$baseArea = $area;
 if($page){
     $page_title = $page['title'];
     $content = $page['content'];
     $tpl = cms_theme_layout($page['template'], $theme);
-    cms_render_template($tpl, ['page_title'=>$page_title,'content'=>$content]);
+    $vars = ['page_title'=>$page_title,'content'=>$content];
+    // 2007_v1/2007_v2 keep their 2006-style content CSS (styles_content.css)
+    // only under storefront/; render theme layouts with that asset scope so
+    // the stylesheet resolves (same rule as error.php).
+    if (strpos(str_replace('\\', '/', $tpl), '/themes/' . $theme . '/') !== false
+        && !is_file(__DIR__ . "/themes/$theme/css/styles_content.css")
+        && is_file(__DIR__ . "/themes/$theme/storefront/css/styles_content.css")) {
+        $vars['theme_subdir'] = 'storefront';
+    }
+    cms_render_template($tpl, $vars);
     exit;
 }
 if (isset($_GET['tab'])) {
@@ -148,7 +317,18 @@ if (file_exists($area.".php")) {
         include $area.".php";
         exit;
 }
+if ($area !== $baseArea && $baseArea !== '' && file_exists($baseArea.".php")) {
+        include $baseArea.".php";
+        exit;
+}
+if ($area !== $baseArea && $baseArea !== '' && ($basePage = cms_get_custom_page($baseArea, $theme))) {
+        cms_render_template(cms_theme_layout($basePage['template'], $theme),
+            ['page_title' => $basePage['title'], 'content' => $basePage['content']]);
+        exit;
+}
 
-header('Location: error.php');
+// Unknown area: show the not-found page in place (as the period site did)
+// rather than redirecting to error.php.
+include __DIR__ . '/error.php';
 exit;
 ?>

@@ -1,17 +1,35 @@
-<html><head>
-<title>{{ app_name_caps }} Update History</title>
-<link href="css/style.css" rel="stylesheet" type="text/css">
-<script language="JavaScript" src="js/script.js" type="text/JavaScript"></script><style type="text/css" id="operaUserStyle"></style>
-<meta content="0" http-equiv="Expires">
-<meta content="no-cache" http-equiv="Pragma">
-<meta content="no-cache" http-equiv="Cache-Control">
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+
+<head>
+<title>{{ app_name }} Update History</title>
+<link href="{{ THEME_URL }}/css/style.css" rel="stylesheet" type="text/css">
+<script language="JavaScript" type="text/JavaScript" src="{{ THEME_URL }}/js/script.js"></script>
+<META HTTP-EQUIV="Expires" CONTENT="0">
+<META HTTP-EQUIV="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">
 </head>
+
 <body>
-<div class="headerimg"><a href="platform/update_history/index.php?skin={{skin}}&id={{ id }}" target="_new"><img align="absmiddle" alt="Open this page in a new window" border="0" height="18" src="ie_dark.gif" title="Open this page in a new window" width="17"></a></div>
-<b>UPDATE NEWS - {{ app_name_caps }}</b>
-<div class="header" style="padding-top: 5px; padding-bottom: 5px;">Latest update: {{ latest_update_date }}</div>
+
+<div class="headerimg"><a href="{{ BASE }}/platform/update_history/{{ self_url }}" target="_new"><img align="absmiddle" border="0" width="17" height="18" src="{{ THEME_URL }}/images/ie_dark.gif" title="Open this page in a new window" alt="Open this page in a new window"></a></div>
+
+{% if header_image %}
+<img src="./images/{{ header_image }}"><br>
+{% else %}
+<B>UPDATE NEWS - {{ app_name_caps }}</B>
+{% endif %}
+
+<div class="header" style="padding-top: 5px; padding-bottom: 5px;">Latest update: {{ latest_update_date_v1 }}</div>
+
 <span class="note">
+
 <hr align="left" style="width: 100%;"></span>
 <div style="padding-bottom: 5px;"><strong style="color: #eeeeee;">Full Change History:</strong></div>
-{{ platform_update_news() }}
-</body></html>
+
+{{ platform_update_news('branch') }}
+
+</body>
+
+</html>

@@ -1,0 +1,75 @@
+<?php
+// Large Capsule Clone configuration
+return [
+    // milliseconds between auto-advances (Flash used setInterval with 'duration')
+    'duration' => 5000,
+    // slide click-through targets; default '#' if not provided
+    'links' => [
+        1 => '#',
+        2 => '#',
+        3 => '#',
+        4 => '#',
+        5 => '#',
+        6 => '#',
+        7 => '#',
+        8 => '#',
+        9 => '#',
+        10 => '#',
+        11 => '#',
+        12 => '#',
+        13 => '#',
+        14 => '#',
+        15 => '#',
+        16 => '#',
+        17 => '#',
+        18 => '#',
+        19 => '#',
+        20 => '#'
+    ],
+    // optional per-slide titles (left, bottom line)
+    'titles' => [
+        1 => 'Slide 1',
+        2 => 'Slide 2',
+        3 => 'Slide 3',
+        4 => 'Slide 4',
+        5 => 'Slide 5',
+        6 => 'Slide 6',
+        7 => 'Slide 7',
+        8 => 'Slide 8',
+        9 => 'Slide 9',
+        10 => 'Slide 10',
+        11 => 'Slide 11',
+        12 => 'Slide 12',
+        13 => 'Slide 13',
+        14 => 'Slide 14',
+        15 => 'Slide 15',
+        16 => 'Slide 16',
+        17 => 'Slide 17',
+        18 => 'Slide 18',
+        19 => 'Slide 19',
+        20 => 'Slide 20'
+    ],
+    // optional per-slide prices (top-right, small)
+    'prices' => [
+        1 => '',
+        2 => '',
+        3 => '',
+        4 => '',
+        5 => '',
+        6 => '',
+        7 => '',
+        8 => '',
+        9 => '',
+        10 => '',
+        11 => '',
+        12 => '',
+        13 => '',
+        14 => '',
+        15 => '',
+        16 => '',
+        17 => '',
+        18 => '',
+        19 => '',
+        20 => ''
+    ],
+];

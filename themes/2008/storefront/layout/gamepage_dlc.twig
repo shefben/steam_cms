@@ -1,0 +1,22 @@
+{#
+  2008/2009 DLC / expansion product page.
+
+  Same skeleton as a game page. The v4 store told the buyer which base game
+  was needed: when the archived page carried the notice in its purchase note
+  ("This Downloadable Content requires the base game ...") product_layout
+  already prints it; otherwise the older "messageRequiredApp" line is shown,
+  linking to the base game. DLC pages had no "Not yet reviewed" metascore box.
+#}
+{% extends "product_layout.twig" %}
+{% block purchase_main %}
+	{% if game.parent and not game.purchase_note %}
+		<div class="messageRequiredApp">
+		{% if v4_late %}
+			{{ game.title }} requires the original game <a href="index.php?area=game&amp;AppId={{ game.parent.appid }}">{{ game.parent.title }}</a> to play.
+		{% else %}
+			This game requires the Steam version of the <a href="index.php?area=game&amp;AppId={{ game.parent.appid }}">{{ game.parent.title }}</a> to play.
+		{% endif %}
+		</div>
+	{% endif %}
+{{ parent() }}
+{% endblock %}

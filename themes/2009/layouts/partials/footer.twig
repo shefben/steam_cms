@@ -1,0 +1,20 @@
+{#
+  2009 v4 footer, from archived_steampowered/2009/index.html (November 2009,
+  21 languages).
+  Rendered by footer(); the copyright and legal text in the middle is this
+  theme's theme_footers row (legal), editable under Admin > Header & Footer.
+#}
+{% set v4_langs = [['czech','Czech'],['danish','Danish'],['dutch','Dutch'],['english','English'],['finnish','Finnish'],['french','French'],['german','German'],['hungarian','Hungarian'],['italian','Italian'],['japanese','Japanese'],['korean','Korean'],['norwegian','Norwegian'],['polish','Polish'],['portuguese','Portuguese'],['romanian','Romanian'],['russian','Russian'],['schinese','Simplified Chinese'],['tchinese','Traditional Chinese'],['spanish','Spanish'],['swedish','Swedish'],['thai','Thai']] %}
+<div id="footer">
+<div id="footer_logo"><a href="http://www.valvesoftware.com"><img alt="Valve Software" border="0" src="{{ root }}/themes/{{ theme }}/images/logo_valve_footer.jpg"/></a></div>
+<div id="footer_text">
+<form action="{{ root }}/index.php">
+<select name="l" onchange="submit();" style="width: 200px;">
+{% for l in v4_langs %}
+<option id="l_{{ l[0] }}" value="{{ l[0] }}"{{ l[0] == 'english' ? ' selected' }}>{{ l[1] }}</option>
+{% endfor %}
+</select><br>
+</form>
+{{ legal|raw }}
+</div>
+</div>

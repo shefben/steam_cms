@@ -1,0 +1,120 @@
+{#
+  v5 global header + store header, as store.steampowered.com printed them.
+  era 2010: STORE/Community/NEWS/FORUMS/ABOUT/SUPPORT/STATS, "Login | language",
+            tabs Featured Items, Genres, Demos, Videos, Mac.
+  era 2011: + Install Steam button, cart button, Free to Play genre,
+            "Recommended For You" tab.
+  era 2012: late-2012/2013 header - FORUMS dropped from the menu, "Games" flyout
+            (with Mac OS X), Software, Demos, Recommended and NEWS tabs.
+  Optional: v5_background (page_bg_generated art of the product); v5_home
+  (store front home: "Featured Items" tab active).
+#}
+{% if era == 2010 %}
+	{% set v5_genres = [['Action','Action'],['Adventure','Adventure'],['Strategy','Strategy'],['RPG','RPG'],['Indie','Indie'],['Massively Multiplayer','Massively Multiplayer'],['Casual','Casual'],['Family','Family Games'],['Simulation','Simulation'],['Racing','Racing'],['Sports','Sports']] %}
+{% elseif era == 2011 %}
+	{% set v5_genres = [['Free to Play','Free to Play'],['Action','Action'],['Adventure','Adventure'],['Strategy','Strategy'],['RPG','RPG'],['Indie','Indie'],['Massively Multiplayer','Massively Multiplayer'],['Casual','Casual'],['Family','Family'],['Simulation','Simulation'],['Racing','Racing'],['Sports','Sports']] %}
+{% else %}
+	{% set v5_genres = [['Free to Play','Free to Play'],['Action','Action'],['Adventure','Adventure'],['Strategy','Strategy'],['RPG','RPG'],['Indie','Indie'],['Massively Multiplayer','Massively Multiplayer'],['Casual','Casual'],['Simulation','Simulation'],['Racing','Racing'],['Sports','Sports']] %}
+{% endif %}
+{# global header: links from theme_headers, markup in layouts/partials/header.twig #}
+{{ header() }}
+
+{% if v5_background is defined and v5_background %}
+	<div id="game_background_holder"><div id="game_background"><img src="{{ v5_background }}"></div></div>
+{% endif %}
+<div id="store_header">
+	<div class="content">
+		<div id="store_controls">
+			<div id="cart_status_data">
+{% if era >= 2011 %}
+				<div class="store_header_btn_green store_header_btn" id="store_header_cart_btn" style="display: none;">
+					<div class="store_header_btn_caps store_header_btn_leftcap"></div>
+					<div class="store_header_btn_caps store_header_btn_rightcap"></div>
+					<a id="cart_link" class="store_header_btn_content" href="index.php?area=cart">
+						Cart								(<span id="cart_item_count_value">0</span>)
+					</a>
+				</div>
+{% endif %}
+			</div>
+		</div>
+		<div id="store_nav_area">
+			<div class="store_nav_leftcap"></div>
+			<div class="store_nav_bg">
+				<div class="store_nav">
+{% if era >= 2012 %}
+					<a class="tab {{ v5_home|default(false) ? 'active' }}" href="index.php?area=store">
+						<span>Featured Items							</span></a>
+					<div class="tab " id="genre_tab" onmouseover="FlyoutMenu( 'genre_tab', 'genre_flyout', 'left', 'bottom' );" onmouseout="HideFlyoutMenu( event, 'genre_tab', 'genre_flyout' );">
+						<span class="pulldown">Games<span></span></span>
+					</div>
+{% else %}
+					<a class="tab {{ v5_home|default(false) ? 'active' }}" href="index.php?area=store">
+						Featured Items						</a>
+					<div class="tab " id="genre_tab" onmouseover="FlyoutMenu( 'genre_tab', 'genre_flyout', 'left', 'bottom' );" onmouseout="HideFlyoutMenu( event, 'genre_tab', 'genre_flyout' );">
+						<div class="pulldown">Genres</div>
+					</div>
+{% endif %}
+					<div class="popup_block" id="genre_flyout" style="display: none;" onmouseout="HideFlyoutMenu( event, 'genre_tab', 'genre_flyout' );">
+						<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>						<div class="popup_body popup_menu shadow_content">
+{% for g in v5_genres %}
+							<a class="popup_menu_item" href="index.php?area=search&amp;advanced=1&amp;genre={{ g[0]|url_encode }}">
+								<h5>{{ g[1] }}</h5>
+							</a>
+{% endfor %}
+{% if era >= 2012 %}
+							<div class="hr"></div>
+							<a class="popup_menu_item" href="index.php?area=browse&amp;platform=mac">
+								Mac OS X										</a>
+{% endif %}
+						</div>
+					</div>
+{% if era >= 2012 %}
+					<a class="tab " href="index.php?area=search&amp;advanced=1&amp;genre=Software">
+						<span>Software</span>
+					</a>
+					<a class="tab " href="index.php?area=free">
+						<span>Demos</span>
+					</a>
+					<a class="tab " href="index.php?area=store&amp;tab=recommended">
+						<span>Recommended</span>
+					</a>
+					<a class="tab " href="index.php?area=news">
+						<span>NEWS</span>
+					</a>
+{% else %}
+					<a class="tab " href="index.php?area=free">
+						Demos						</a>
+					<a class="tab " href="index.php?area=media">
+						Videos						</a>
+					<a class="tab " href="index.php?area=browse&amp;platform=mac">
+						<img class="platform_small" src="images/v5/platforms/platform_mac_16.png" width="16" height="16" style="vertical-align: text-bottom;"> Mac						</a>
+{% if era == 2011 %}
+					<a class="tab " href="index.php?area=store&amp;tab=recommended">
+						Recommended For You							</a>
+{% endif %}
+{% endif %}
+
+					<div id="store_search">
+						<form id="searchform" name="searchform" method="get" action="index.php" onsubmit="return SearchSuggestCheckTerm(this);">
+						<input type="hidden" name="area" value="search">
+						<div class="searchbox">
+							<input id="store_nav_search_term" name="term" type="text" class="default" value="search the store" size="22" autocomplete="off">
+							<a href="#" id="store_search_link" onclick="var form = $(this).up('form'); if ( form.onsubmit() ) form.submit(); return false;"><img src="images/blank.gif"></a>
+						</div>
+						</form>
+					</div>
+					<div id="searchterm_options" class="search_suggest popup_block" style="display: none;">
+						<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>							<div class="popup_body shadow_content" style="border-top: none;">
+							<div id="search_suggestion_contents">
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="store_nav_rightcap"></div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	var g_SteamID = 0;
+</script>

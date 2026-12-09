@@ -1,0 +1,47 @@
+STEAM URL / PATH INVENTORY — ORGANIZED BY THEME
+==============================================================================
+Generated: 2026-12-02T17:22:10.479937+00:00
+Capture collection window: 2002-01-01 through 2010-12-31, inclusive UTC.
+Theme range: 2001-01-01 through 2014-09-22; portions outside the collection window were NOT COLLECTED.
+
+DATE AND COVERAGE RULES
+- These are the user's theme labels, assigned by exact capture date in UTC, with both endpoints inclusive. They are not claims that an archived page's visual design was inspected or matched the theme.
+- The supplied start '2001' is read as 2001-01-01. The supplied invalid date 2009-11-31 is corrected to 2009-11-30.
+- No new archive collection was performed for this regrouping. 2001 was not collected. The 2011 theme contains only the collected 2010-07-28 through 2010-12-31 portion. The 2012 theme is entirely outside the collected window. Uncollected is different from no captures found.
+- store.steampowered.com remains PARTIAL: only selected scopes were retrieved because broad queries repeatedly failed. Do not treat an omitted path or an empty theme as evidence of historical absence.
+- The other three named hosts exhausted the available collected CDX pagination for 2002-2010. This is an observed archive inventory, not proof of every URL that ever existed. Captures do not establish creation dates, continuous availability, or endpoint functionality.
+
+IDENTITY AND PARAMETER RULES
+One entry per theme and normalized host/path combines every collected capture in that theme, including different calendar months. The same path can recur in different themes. All raw query parameter names observed for that path in that theme appear once in its schematic URL. {value} is a placeholder; names in a union need not have co-occurred in a single request. The union is not a validated request. Query strings come from the original URL, never CDX urlkey.
+Names and values retain case, percent escapes and '+' spelling. Queries split on '&' and only the first '=' per segment. Key-only, assigned-empty and repeated-name forms are retained; empty '&' segments are counted. Raw HTML-like names such as amp;id are not repaired or assumed server-supported.
+Value lists show every distinct value/form up to 250 for routing/locale selectors action, area, cc, client, cmd, country, do, l, lang, language, size, skin, sort_by, sort_last, sort_order, tab, view. This display decision alone decodes names and ignores case. Other names show all values/forms up to 10. Larger sets show the distinct total and first five plus last five in raw lexical order; all names are still included. Full raw values remain recoverable from the source evidence.
+Host spelling is lowercased, one terminal DNS dot is removed, and a single leading www is grouped only for the four requested hosts. Observed authorities are retained; grouping does not prove functional equivalence. Scheme variants and default ports (:80 for HTTP, :443 for HTTPS) combine; nondefault ports stay distinct. An empty path becomes '/'; other path case, escaping and slash differences remain distinct. The schematic scheme comes from a representative capture: prefer 2xx, then 3xx, then 4xx/5xx, then other status, with the earliest in the best class. No status/MIME/asset filtering is applied.
+CDX does not reveal POST body fields or request methods. The beta HTML form supplement separately records declared POST controls and targets, tied to each source page's capture date. These fields are not inserted into query unions. Proof URLs identify indexed captures; replay availability is not guaranteed.
+
+This file is one theme from Steam_URL_Path_Inventory_By_Theme.txt. The master contains the full cross-theme index, source coverage table and preserved beta form annex.
+
+
+## 2012
+Inclusive theme dates: 2012-08-15 through 2014-09-22 (UTC).
+NOT COLLECTED: this entire theme falls outside the existing 2002-2010 capture collection. The zero below is not a result of querying this period and does not establish absence.
+Theme total: 0 host/path entries; 0 unique capture tuples.
+
+### beta.valvesoftware.com
+Counts: 0 host/path entries; 0 unique capture tuples.
+
+  No data collected for this period.
+
+### steampowered.com
+Counts: 0 host/path entries; 0 unique capture tuples.
+
+  No data collected for this period.
+
+### storefront.steampowered.com
+Counts: 0 host/path entries; 0 unique capture tuples.
+
+  No data collected for this period.
+
+### store.steampowered.com
+Counts: 0 host/path entries; 0 unique capture tuples.
+
+  No data collected for this period.

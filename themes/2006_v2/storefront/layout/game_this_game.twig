@@ -1,0 +1,6 @@
+{# "This Game" capsule linking a demo / trailer back to the game it belongs to. #}
+{% set this_game_img = parent_game ? (parent_game.capsule_url ?: parent_game.header_url) : null %}
+{% if parent_game %}
+<div><div class="usr_edit_right_header"><div style="float:left; ">This Game</div></div><a class="rightLink_game" href="index.php?area=game&amp;AppId={{ parent_game.appid }}&amp;"><span class="rightLink_gameTitle">{% if this_game_img %}<img alt="{{ parent_game.title }}" border="0" height="83" src="{{ this_game_img }}" title="{{ parent_game.title }}" width="222"/>{% else %}{{ parent_game.title }}{% endif %}</span></a> <div class="rightCol_2_Hr"></div>
+<br class="not_in_ie"/></div>
+{% endif %}

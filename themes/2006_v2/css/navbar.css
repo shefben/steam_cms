@@ -2,7 +2,17 @@
     background: #000000;
     margin: 0;
     width: 80%;
-    padding: 30px 0 9px;
+    /* Bottom padding is 12px, not the archived 9px, to make the black bar 51px
+       tall and flush with .globalHeadBar_logo beside it.
+
+       The archived markup put a newline between every nav item, and those
+       whitespace text nodes contributed the containing block's 10px strut to
+       the line box, making it 12px instead of the 9px the 8px nav text needs.
+       cms_render_header() emits the items with no whitespace between them, so
+       the bar came out 48px and left a 3px notch against the 51px logo block.
+       Padding the difference below the text keeps the nav buttons where they
+       are instead of pushing them down. */
+    padding: 30px 0 12px;
     float: left;
 }
 
@@ -12,12 +22,6 @@
     width: 20%;
     padding: 4px 0 9px;
     float: left;
-}
-
-.globalHeadBar_logo img {
-    display: block;
-    width: 165px;
-    height: 38px;
 }
 
 .globalNavItem {

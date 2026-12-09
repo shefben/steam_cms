@@ -704,18 +704,23 @@ a:hover.rightLink_game {
 	font-size: 9px;
 	display:block;
 	margin: 0px 0px 0px 0px;
-	padding: 6px 0px 1px 0px;
+	padding: 6px 0px 1px 11px;
 	text-transform: none;
-	width: 132px !important;
-	width: 147px;
+	width: 121px !important;
+	width: 143px;
 	color: #6F9FC8;
 	text-decoration:none;
 	background-image: url('img/btn_right_wd.jpg');
+	/* The 304x24 strip is flat #232323 and was painted from 11px in, so the
+	   left gutter and the tail of the 155px column stayed page-black and the
+	   row read as banded instead of grey. Paint the whole row in the strip's
+	   own colour and indent the text clear of the column edge. */
+	background-color: #232323;
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
 	background-repeat: no-repeat;
-	background-position: 11px;
+	background-position: 0px;
 }
 a:hover.rightLink_find {
 	color: #FFFFFF;
@@ -738,9 +743,14 @@ a:hover.rightLink_find {
 	font-size: 9px;
 	display:block;
 	margin: 0px 0px 0px 0px;
-	padding: 7px 0px 0px 0px;
-	width:295px !important;
-	width:310px;
+		/* Indent the headline clear of the column edge, matching the Find links.
+	   The 295px content width drops by the same 11px so the block keeps its
+	   old 295/310 footprint and the news area still scrolls at 315px. The
+	   paragraph below keeps its own 10px margin, so body copy stays stepped
+	   in from the headline exactly as far as it was. */
+	padding: 7px 0px 0px 11px;
+	width:284px !important;
+	width:299px;
 	text-transform: none;
 	color: #6F9FC8;
 	text-decoration:none;

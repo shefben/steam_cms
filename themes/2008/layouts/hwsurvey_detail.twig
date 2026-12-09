@@ -1,0 +1,85 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+{#
+  Steam Hardware Survey detail page (hwsurvey/videocard|directx|processormfg|cpus/),
+  from archived_steampowered/2008/hwsurvey/<page>/index.html: each section
+  lists the current survey's items with up to four earlier months and the
+  change since the last one. Data: cms_hws_detail() (cms/hwsurvey.php).
+#}
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<title>Steam Hardware Survey</title>
+	<link href="{{ hws_assets }}/css/styles_hwsurvey_global.css" rel="stylesheet" type="text/css">
+	<link href="{{ hws_assets }}/css/styles_hwsurvey.css" rel="stylesheet" type="text/css">
+	<link href="header.css" rel="stylesheet" type="text/css">
+	<script type="text/javascript" src="header.js"></script>
+</head>
+<body>
+<!-- Header -->
+{{ header() }}
+<div id="cart_status_row">
+<center>
+		<div id="cart_status_center">
+			<div id="cart_status_data">
+				{{ cart_status() }}&nbsp;
+			</div>
+		</div>
+</center>
+</div>
+<!-- End Header -->
+{% set img = hws_assets ~ '/images/hwsurvey' %}
+{% set icon = { nvidia: 'hws_nvidia.gif', ati: 'hws_ati.gif', intel: 'hws_intel.gif', s3: 'hws_s3.gif' } %}
+<div id="hws_main">
+<center>
+	<div id="hws_header"><img src="{{ img }}/hws_header.jpg" width="698" height="7" border="0"></div>
+	<div id="hws_body_base">
+		<div id="hws_body">
+			<h1>Steam Hardware Survey{{ has_data ? ': ' ~ month_title }}</h1>
+			<a class="backLink" href="{{ hws_root }}/hwsurvey/">&lt;&lt; Back to Overview</a>
+{% if has_data %}
+			<div id="main_stats_header">
+				<div id="substats_sort"><form method="GET" action="{{ hws_root }}/hwsurvey/{{ page }}/">Sort by: <select name="sort">
+				<option value="pct"{{ sort == 'pct' ? ' selected="selected"' }}>Percent Share</option>
+				<option value="chg"{{ sort == 'chg' ? ' selected="selected"' }}>% Change this month</option>
+				<option value="name"{{ sort == 'name' ? ' selected="selected"' }}>Item Name</option></select><input type="submit" value="Sort"></form></div>
+				<h1>{{ heading|raw }}</h1>
+			</div>
+			<div id="sub_stats">
+{% for s in sections %}
+				<div class="substats_col_left col_header">{{ s.title }}</div>
+{% for m in s.month_names %}
+{% if loop.last %}
+				<div class="substats_col_month_last_pct"><strong>{{ m }}</strong></div><div class="substats_col_month_last_chg">&nbsp;</div>
+{% else %}
+				<div class="substats_col_month">{{ m }}</div>
+{% endif %}
+{% endfor %}
+				<div class="stats_hr_white"><img src="{{ img }}/hws_stats_hr_white.gif" width="604" height="1" border="0"></div>
+{% for r in s.rows %}
+				<div class="substats_col_left">{% if r.vendor %}<img src="{{ img }}/{{ icon[r.vendor] }}" border="0"> {% endif %}{{ r.label }}</div>
+{% for h in r.history %}
+				<div class="substats_col_month">{{ h }}</div>
+{% endfor %}
+				<div class="substats_col_month_last_pct"><strong>{{ r.now }}</strong></div>
+				<div class="substats_col_month_last_chg"> {% if r.change.text %}<span class="{{ r.change.class }}">{{ r.change.text }}</span>{% endif %}</div>
+				<div class="stats_hr_white"><img src="{{ img }}/hws_stats_hr_white.gif" width="604" height="1" border="0"></div>
+{% endfor %}
+			<br clear="all">
+			<br clear="all">
+{% endfor %}
+			</div>
+			<div id="main_stats_footer"><img src="{{ img }}/hws_main_stats_footer.gif" width="655" height="4" border="0"></div>
+{% else %}
+			<p>No survey results have been collected yet.</p>
+{% endif %}
+
+			<br clear="all">
+			<br clear="all">
+		</div>
+	</div>
+	<div id="hws_footer"><img src="{{ img }}/hws_footer.gif" width="698" height="7" border="0"></div>
+
+</center></div>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+{% extends "game_layout.twig" %}
+{% block purchase_area %}
+{% if own_is_free %}
+<div><br/><a class="detail_purchase" href="steam://install/{{ game.appid }}">
+<table background="img/btn_purchase.jpg" border="0" cellpadding="0" cellspacing="0" height="62" onmouseout="this.style.background='url(img/btn_purchase.jpg)'" onmouseover="this.style.background='url(img/btn_install_over.jpg)'" style="cursor:pointer; " width="460">
+<tr>
+<td align="center" width="40"><img border="0" height="24" src="img/ico/ico_install.gif" width="24"/></td>
+<td align="left"><span class="detail_purchaseSuper">click to install </span><br/>
+<span class="detail_installTitle">{{ game.title }}</span></td>
+<td align="right">&nbsp;</td>
+</tr>
+</table>
+</a>
+</div>
+{% endif %}
+{% if (own and own_is_self and not own_is_free) or pkgs %}
+<div><h1><br/>Purchase Options</h1>
+{% if own and own_is_self and not own_is_free %}
+<a class="detail_purchase" href="steam://purchase/{{ own.subid ?: game.appid }}">
+<table background="img/btn_purchase.jpg" border="0" cellpadding="0" cellspacing="0" height="62" onmouseout="this.style.background='url(img/btn_purchase.jpg)'" onmouseover="this.style.background='url(img/btn_purchase_over.jpg)'" style="cursor:pointer; " width="460">
+<tr>
+<td align="center" width="40"><img border="0" height="24" src="img/ico/ico_box_one.gif" width="24"/></td>
+<td align="left"><span class="detail_purchaseSuper">click to purchase</span><br/>
+<span class="detail_purchaseTitle">{{ game.title }}</span></td>
+<td align="right"><span class="detail_purchaseCost">{{ own.price_display }}</span><br/>
+<span class="detail_purchaseTax" style="text-transform: uppercase;">+tax</span></td>
+</tr>
+</table>
+</a>
+<br/>
+{% endif %}
+{% for package in pkgs %}
+<a class="detail_purchase" href="{% if package.subid %}steam://purchase/{{ package.subid }}{% else %}#{% endif %}">
+<table background="img/btn_purchase_pkg.jpg" border="0" cellpadding="0" cellspacing="0" height="62" onmouseout="this.style.background='url(img/btn_purchase_pkg.jpg)'" onmouseover="this.style.background='url(img/btn_purchase_pkg_over.jpg)'" style="cursor:pointer; " width="460">
+<tr>
+<td align="center" class="detail_pkg_num" width="40">{{ package.items ? package.items|length }}</td>
+<td align="left"><span class="detail_purchaseSuper">click to purchase as part of</span><br/>
+<span class="detail_purchaseTitle">{{ package.title }}</span></td>
+<td align="right"><span class="detail_purchaseCost">{{ package.price_display }}</span><br/>
+<span class="detail_purchaseTax" style="text-transform: uppercase;">+tax</span></td>
+</tr>
+</table>
+</a>
+<div class="detail_pkg_bg"><table border="0" cellpadding="0" cellspacing="0" width="450">
+<tr>
+<td class="detail_purchaseSuper">{% if package.items %}{{ package.items|length }} <!-- number -->items included{% endif %}</td>
+<td align="right">{% if package.subid %}<a class="detail_pkg_link" href="index.php?area=package&amp;SubId={{ package.subid }}&amp;"><img border="0" height="7" src="img/ico/ico_arrow_yellow.gif" width="7"/> Package Details</a>{% endif %} </td>
+</tr>
+</table>
+</div>
+<br/>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

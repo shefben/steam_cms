@@ -1,0 +1,90 @@
+{#
+  2004 in-client store package offer (archived_steampowered/2004/storefront/packs.php
+  with the sub_N.php price boxes). The 2004 store had no package detail page:
+  every package was a capsule on the PACKAGE OFFERS tab, so a package request
+  renders that tab holding this package's capsule.
+#}
+{% set store = BASE ~ '/storefront/' %}
+{% set has_adj = package.price_adjustments is not empty %}
+{% set final = package.cost_to_you ?: package.price_display %}
+<html>
+
+<head>
+	<title>Browse Games</title>
+	<link rel="stylesheet" type="text/css" href="storefront.css">
+	<script language=JavaScript>
+	<!--
+
+	//Disable right mouse click Script
+	//By Maximus (maximus@nsimail.com) w/ mods by DynamicDrive
+	//For full source code, visit http://www.dynamicdrive.com
+
+	var message="Function Disabled!";
+
+	///////////////////////////////////
+	function clickIE4(){
+		if (event.button==2){
+			return false;
+		}
+	}
+
+	function clickNS4(e){
+		if (document.layers||document.getElementById&&!document.all){
+			if (e.which==2||e.which==3){
+				return false;
+			}
+		}
+	}
+
+	if (document.layers){
+		document.captureEvents(Event.MOUSEDOWN);
+		document.onmousedown=clickNS4;
+	}
+	else if (document.all&&!document.getElementById){
+		document.onmousedown=clickIE4;
+	}
+
+	document.oncontextmenu=new Function("return false")
+	// -->
+	</script>
+</head>
+
+<body>
+
+<table bgcolor="black" width="100%" cellspacing="0">
+<tr><td>&nbsp;</td></tr>
+<tr>
+	<td width="100%" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+	<td nowrap class="tab_active">PACKAGE OFFERS</td>
+	<td nowrap width="10" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+	<td nowrap class="tab_enabled"
+		onMouseOver="this.style.color='#BDBE52'"
+		onMouseOut="this.style.color='white'"
+		onClick="window.open('{{ store }}games.php?s=&i=&a=&l=english&ver=0', '_top');"
+		style="cursor: hand;"
+		>INDIVIDUAL GAMES</td>
+	<td nowrap width="10" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+	<td nowrap class="tab_enabled"
+		onMouseOver="this.style.color='#BDBE52'"
+		onMouseOut="this.style.color='white'"
+		onClick="window.open('{{ store }}3rdparty.php?s=&i=&a=&l=english&ver=0', '_top');"
+		style="cursor: hand;"
+		>THIRD-PARTY GAMES</td>
+	<td nowrap width="20" style="border-bottom: 2px Solid #889180;">&nbsp;</td>
+</tr>
+</table>
+
+{% include '_package_capsule.twig' with {
+    cap_title: package.title,
+    cap_subid: package.subid,
+    cap_items: package.items|map(i => i.name),
+    cap_note: package.description,
+    cap_price: has_adj ? package.price_display : final,
+    cap_final: final,
+    cap_adjustments: package.price_adjustments,
+    cap_image: package.capsule_url,
+    cap_desc_width: ''
+} %}
+
+</body>
+</html>

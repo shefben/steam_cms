@@ -5,28 +5,23 @@ $admin_header = ob_get_clean();
 cms_require_permission('manage_pages');
 $db = cms_get_db();
 
-// Get current theme and available versions
-$theme = cms_get_setting('theme', '2004');
-$availableVersions = [];
-$defaultVersion = '';
-
-if ($theme === '2003_v2') {
-    $availableVersions = [
-        'v1' => 'Version 1',
-        'v2' => 'Version 2', 
-        'v3' => 'Version 3'
-    ];
-    $defaultVersion = 'v2';
-} elseif ($theme === '2004') {
-    $availableVersions = [
-        'v1' => 'Version 1',
-        'v2' => 'Version 2',
-        'v3' => 'Version 3'
-    ];
-    $defaultVersion = 'v3';
-}
+// Current theme and the page versions it offers. Discovered through the shared
+// context helper so the rows saved here are the rows getsteamnow.php reads: the
+// list was hard-coded for 2003_v2 and 2004, so for any other theme this screen
+// had no versions and every save wrote page_version='' - settings the front end
+// never looked up. $theme is the theme that owns the configuration, which for a
+// theme without its own downloadpage templates is 2004, the template set it
+// actually renders.
+$siteTheme = cms_get_setting('theme', '2004');
+$ctx = cms_download_page_context($siteTheme);
+$theme = $ctx['config_theme'];
+$availableVersions = $ctx['versions'];
+$defaultVersion = $ctx['default'];
 
 $selectedVersion = $_GET['version'] ?? $defaultVersion;
+if (!isset($availableVersions[$selectedVersion])) {
+    $selectedVersion = $defaultVersion;
+}
 
 // Render type options based on theme and version
 function getRenderOptions($theme, $version) {
@@ -46,6 +41,13 @@ function getRenderOptions($theme, $version) {
         $floating = [
             'single_link' => 'Single link',
             'title_no_size_mirrors_links' => 'Title (no size) w/ mirrors as links'
+        ];
+    } elseif ($theme === '2006_v2') {
+        // 2006 has no floating box; its second region is the storefront
+        // sidebar, where links are arrow-prefixed .rightLink anchors.
+        $floating = [
+            'right_link' => 'Sidebar link (blue arrow)',
+            'right_link_mirrors' => 'Sidebar heading w/ one arrow link per mirror'
         ];
     }
 

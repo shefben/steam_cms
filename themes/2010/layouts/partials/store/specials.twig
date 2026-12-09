@@ -1,0 +1,20 @@
+{# 2010 right-column Specials block. #}
+<div class="block">
+<div class="block_header">
+<div>Specials</div>
+</div>
+<div class="block_content block_content_inner">
+{% for c in items %}
+<div class="special_block">
+<div class="special_tiny_cap">
+<a href="{{ c.url }}" title="{{ c.name }}">
+<img src="{{ c.image ?: c.img_tiny }}"/>
+</a>
+</div>
+<div class="discount_block discount_block_inline"> {% if c.discount_pct %}<div class="discount_pct">-{{ c.discount_pct }}%</div> {% endif %}<div class="discount_prices"> {% if c.original_price %}<div class="discount_original_price">{{ c.original_price }}</div> {% endif %}<div class="discount_final_price">{{ c.final_price }}</div> </div> </div> </div>
+{% endfor %}
+<a class="linkbar" href="index.php?area=search&amp;specials=1">
+<div class="rightblock">{{ total }}</div>
+See All Specials						</a>
+</div>
+</div>

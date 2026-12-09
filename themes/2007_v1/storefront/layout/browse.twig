@@ -1,0 +1,57 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<title>{{ page_title|default('Steam: Browse Games') }}</title>
+<link href="storefront.css" rel="stylesheet" type="text/css"/>
+<link href="styles_global.css" rel="stylesheet" type="text/css"/>
+<link href="styles_capsules.css" rel="stylesheet" type="text/css"/>
+<link href="styles_content.css" rel="stylesheet" type="text/css"/>
+<script src="javascript.js" type="text/javascript"></script>
+</head>
+<body>
+{{ header(true) }}
+{% set account_query = s ? '&amp;s=' ~ (s|url_encode) : '' %}
+<center>
+<div class="contentBG_2">
+<div class="headerBG_2">
+<div class="leftMenu_2">{{ store_sidebar() }}</div>
+<div class="leftCol_browse">
+<table background="images/headers/header_browse.jpg" cellpadding="0" cellspacing="0" width="462">
+<tr><td height="105" width="462"><span class="leftCol_news_header">&nbsp;Browse Games </span></td></tr>
+</table>
+<br/>
+<h2>By Category </h2>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;category=2{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_singleplayer.gif" width="24"/>&nbsp;&nbsp;&nbsp;Single-player</a>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;category=4{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_locked.gif" width="24"/>&nbsp;&nbsp;&nbsp;Pre-Release (Coming Soon)</a><br clear="all"/>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;category=1{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_multiplayer.gif" width="24"/>&nbsp;&nbsp;&nbsp;Multi-player</a>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;category=10{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_demos.gif" width="24"/>&nbsp;&nbsp;&nbsp;Demos</a><br clear="all"/>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;category=3{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_new.gif" width="24"/>&nbsp;&nbsp;&nbsp;New releases</a>
+<a class="btn_browse" href="index.php?area=media{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_film.gif" width="24"/>&nbsp;&nbsp;&nbsp;Trailers &amp; Videos</a><br clear="all"/>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;category=7{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_mods_hl1.gif" width="24"/>&nbsp;&nbsp;&nbsp;Mods (require HL1)</a>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;category=6{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_mods_hl2.gif" width="24"/>&nbsp;&nbsp;&nbsp;Mods (require HL2)</a><br clear="all"/>
+<br/>
+<h2>By Price </h2>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;price=0-0{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_new.gif" width="24"/>&nbsp;&nbsp;&nbsp;Free</a>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;price=100-1000{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_1.gif" width="32"/>&nbsp; - &nbsp;<img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_10.gif" width="32"/></a><br clear="all"/>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;price=1000-2000{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_10.gif" width="32"/>&nbsp; - &nbsp;<img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_20.gif" width="32"/></a>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;price=2000-3000{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_20.gif" width="32"/>&nbsp; - &nbsp;<img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_30.gif" width="32"/></a><br clear="all"/>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;price=3000-4000{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_30.gif" width="32"/>&nbsp; - &nbsp;<img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_40.gif" width="32"/></a>
+<a class="btn_browse" href="index.php?area=search&amp;browse=1&amp;price=4000-5000{{ account_query|raw }}"><img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_40.gif" width="32"/>&nbsp; - &nbsp;<img align="absmiddle" border="0" height="24" src="images/ico/ico_browse_50.gif" width="32"/></a><br clear="all"/>
+<br/>
+<h2>By Genre</h2>
+<a class="btn_browse" href="index.php?area=all&amp;genre=1{{ account_query|raw }}"><img align="absmiddle" border="0" src="gfx/genres/1/browse.gif"/>&nbsp;&nbsp;&nbsp;Action</a><a class="btn_browse" href="index.php?area=all&amp;genre=4{{ account_query|raw }}"><img align="absmiddle" border="0" src="gfx/genres/4/browse.gif"/>&nbsp;&nbsp;&nbsp;Casual</a><a class="btn_browse" href="index.php?area=all&amp;genre=23{{ account_query|raw }}"><img align="absmiddle" border="0" src="gfx/genres/23/browse.gif"/>&nbsp;&nbsp;&nbsp;Indie</a><a class="btn_browse" href="index.php?area=all&amp;genre=9{{ account_query|raw }}"><img align="absmiddle" border="0" src="gfx/genres/9/browse.gif"/>&nbsp;&nbsp;&nbsp;Racing</a><a class="btn_browse" href="index.php?area=all&amp;genre=3{{ account_query|raw }}"><img align="absmiddle" border="0" src="gfx/genres/3/browse.gif"/>&nbsp;&nbsp;&nbsp;RPG</a><a class="btn_browse" href="index.php?area=all&amp;genre=2{{ account_query|raw }}"><img align="absmiddle" border="0" src="gfx/genres/2/browse.gif"/>&nbsp;&nbsp;&nbsp;Strategy</a>
+</div>
+<div class="rightCol_2">
+<div class="rightCol_2_top_soon" style="text-transform: uppercase;">Developers</div>
+{% for developer in developers %}
+<a class="rightLink" href="index.php?area=search&amp;browse=1&amp;developer={{ developer.name|url_encode }}{{ account_query|raw }}"><img border="0" height="11" src="images/ico/ico_arrow_grey.gif" width="28"/>&nbsp;&nbsp;{{ developer.name }}</a>
+{% endfor %}
+</div>
+<br clear="all"/>
+</div>
+</div>
+{{ footer() }}
+</center>
+</body>
+</html>

@@ -1,0 +1,78 @@
+{% extends "game_layout.twig" %}
+{% block brand_area %}
+<div class="detail_brandArea" style="background-color: #424242;"><div id="lrgVideoContainer">{% if game.header_url %}<img src="{{ game.header_url }}"/>{% endif %}</div>
+<script type="text/javascript">
+var so = new SWFObject("vid_lrg.swf?fileID=gfx/apps/{{ game.appid }}/{% if parent_game %}&gameID={{ parent_game.appid }}{% endif %}&refText= Click to learn more about game. &actText= click to watch ", "movieLrg", "460", "375", "8", "#424242");
+so.write("lrgVideoContainer");
+</script>
+</div>
+{% endblock %}
+{% block purchase_area %}
+<div><br/><div class="purchaseArea_top"><span id="img_purchaseArea_top"><img border="0" height="9" src="img/trans.gif" width="462"/></span></div>
+<div class="purchaseArea_main">
+<div class="purchaseArea_content">
+<span class="purchaseArea_title">{{ game.title }}</span><br/>
+<span class="purchaseArea_inclusions"></span>
+</div>
+<br clear="all"/>
+</div>
+<div class="purchaseArea_buttons">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align="right">
+<table border="0" cellpadding="0" cellspacing="0">
+<tr>
+<td>
+<table border="0" cellpadding="0" cellspacing="0" class="btn" onclick="location.href='steam://run/{{ game.appid }}';" onmouseout="this.className='btn'; window.status='';" onmouseover="this.className='btn_ovr'; window.status='steam://run/{{ game.appid }}';">
+<tr>
+<td width="12"><img height="25" src="img/game/btn_media_left.gif" width="12"/></td>
+<td class="btn_media_bg">Watch HD video</td>
+<td width="21"><img height="25" src="img/game/btn_media_right.gif" width="21"/></td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</div>
+</div>
+{% endblock %}
+{% block about %}{% endblock %}
+{% block rcol_header %}
+<div class="rightCol_2_top_media" style="display: block"></div>
+{% endblock %}
+{% block video_highlight %}
+{% include "game_this_game.twig" %}
+{% endblock %}
+{% block details_label %}Media Details{% endblock %}
+{% block details_people %}
+{% if game.developers %}<strong>Producer :</strong> {% for d in game.developers %}{% if d.website and 'steampowered.com' not in d.website %}<a href="{{ d.website }}" target="_blank">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}<br/>{% endif %}
+{% endblock %}
+{% block details_specs %}
+{% if game.video.resolution ?? null %}
+<div><div class="rightCol_2_specBox">
+<table cellpadding="0" cellspacing="0">
+<tr>
+<td><img align="absmiddle" height="16" src="img/ico/ico_res.gif" width="26"/>&nbsp;&nbsp;</td>
+<td><strong>Resolution : </strong>{{ game.video.resolution }}</td>
+</tr>
+</table>
+</div>
+</div>
+{% endif %}
+{% if game.video.length ?? null %}
+<div><div class="rightCol_2_specBox">
+<table cellpadding="0" cellspacing="0">
+<tr>
+<td><img align="absmiddle" height="16" src="img/ico/ico_len.gif" width="26"/>&nbsp;&nbsp;</td>
+<td><strong>Length : </strong>{{ game.video.length }}</td>
+</tr>
+</table>
+</div>
+</div>
+{% endif %}
+{% endblock %}
+{% block sysreq %}{% endblock %}
+{% block awards %}{% endblock %}

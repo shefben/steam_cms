@@ -1,0 +1,339 @@
+{#
+  v5 package page (store.steampowered.com/sub/N, 2010-2013).
+
+  era 2010/2011 - "Items included:" tab block with the header art on top, the
+      pricing breakdown (Individual price / Package price / each price
+      adjustment / Cost to you / You save) under the list, then the purchase
+      box, "About the Game" and legal text.
+  era 2012      - (late 2011 onwards) header art in #package_header_container,
+      purchase box first, "Items included in this bundle", the breakdown
+      as "Price of individual games / Bundle cost" plus the green savings bar,
+      then the purchase box again.
+  Right column: Share links and "Package Details" (metascore-free: the archive
+  keeps no package metascore), languages with the package language note, DRM,
+  rating, feature icons and the related-news link.
+#}
+{% set era = 2011 %}
+{% import _self as v5 %}
+{# archived store links inside product HTML -> CMS routes #}
+{% set relink = {'http://store.steampowered.com/app/': 'index.php?area=game&amp;AppId=', 'https://store.steampowered.com/app/': 'index.php?area=game&amp;AppId=', 'http://store.steampowered.com/sub/': 'index.php?area=package&amp;SubId=', 'https://store.steampowered.com/sub/': 'index.php?area=package&amp;SubId='} %}
+{% set s = package %}
+{% set app_link = 'index.php?area=game&AppId=' %}
+{% set items = games|default(s.items) %}
+{% set icons_ok = ['ico_singlePlayer','ico_multiPlayer','ico_coop','ico_vac','ico_hdr','ico_cc','ico_commentary','ico_stats','ico_sdk','ico_editor','ico_controller','ico_mod_hl','ico_mod_hl2','ico_demo','ico_achievements','ico_cloud','ico_leaderboards','ico_dlc','ico_cards','ico_partial_controller','ico_workshop'] %}
+{% set usd = s.currency|default('USD') in ['USD', ''] %}
+{# pricing: package price, the price actually charged and the discount v5 printed in the purchase box #}
+{% set pkg_price = s.price_display %}
+{% set pay = s.cost_to_you ?: s.price_display %}
+{% set pay_n = usd ? (pay|split(' ')|last)|replace({'$': '', ',': ''})|trim : '' %}
+{% set pkg_n = usd ? (pkg_price|split(' ')|first)|replace({'$': '', ',': ''})|trim : '' %}
+{% set disc_pct = (s.price_adjustments and pay_n is not empty and pkg_n is not empty and pkg_n * 1 > 0 and pay_n * 1 < pkg_n * 1) ? ((1 - pay_n / pkg_n) * 100)|round : 0 %}
+{% set rating_img = null %}
+{% if s.rating in ['E', 'E10+', 'T', 'M', 'RP', 'EC', 'AO'] %}
+	{% set rating_img = 'images/ratings/esrb_' ~ (s.rating|lower|replace({'+': ''})) ~ '.gif' %}
+{% endif %}
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+{% include '_v5_head.twig' with {v5_title: s.title ~ ' on Steam'} %}
+</head>
+
+<body>
+
+{% include '_v5_header.twig' with {v5_background: s.images.page_background[0]|default(null)} %}
+<!-- Main Background -->
+<div id="main">
+<div id="main_content">
+
+	<div class="page_title_area game_title_area">
+		<div class="breadcrumbs">
+			<div class="blockbg">
+				<a href="index.php?area=search&amp;term=">All Games</a>
+			</div>
+			<div style="clear: left;"></div>
+		</div>
+		<div class="game_name">
+			<div class="blockbg">
+				{{ s.title }}				</div>
+			<div style="clear: left;"></div>
+		</div>
+	</div>
+
+	<!-- Center Column -->
+	<div class="leftcol game_description_column">
+{% if era >= 2012 %}
+{% if s.header_url %}
+		<div id="package_header_container">
+			<img class="package_header" src="{{ s.header_url }}" alt="{{ s.title }}" >
+		</div>
+{% endif %}
+{{ v5.purchase(s, pay, pkg_price, disc_pct, true, era) }}
+		<!-- Tab Section -->
+		<h2  class="no_margin">Items included in this bundle</h2>
+		<!-- List Items -->
+{{ v5.items(items, era, app_link) }}
+		<!-- End List Items -->
+		<!-- Pricing breakdown -->
+		<div class="package_totals_area package_info_block_content">
+{% if s.individual_total %}
+			<div class="package_totals_row">
+				<div class="price">{{ s.individual_total }}</div>
+				Price of individual games:				</div>
+{% endif %}
+			<div class="package_totals_row">
+				<div class="price">{{ pkg_price }}</div>
+				Bundle cost:				</div>
+{% for adj in s.price_adjustments %}
+			<div class="package_totals_row">
+				<div class="price">{{ adj.amount }}</div>
+				{{ adj.label }}:				</div>
+{% endfor %}
+{% if s.you_save %}
+			<div id="package_savings_bar">
+				<div class="savings">{{ s.you_save }}</div>
+				<div class="message">Here's what you save by buying this bundle</div>
+			</div>
+{% endif %}
+		</div>
+		<!-- End Pricing breakdown -->
+{{ v5.purchase(s, pay, pkg_price, disc_pct, false, era) }}
+{% else %}
+		<!-- Tab Section -->
+		<div class="block package_info_block">
+			<div id="global_area_tabs_ctn_pkg" class="tab_page">
+				<div class="package_info_block_content">
+{% if s.header_url %}
+					<img class="package_header" src="{{ s.header_url }}" alt="{{ s.title }}" >
+{% endif %}
+					Items included:
+				</div>
+				<!-- List Items -->
+{{ v5.items(items, era, app_link) }}
+				<!-- End List Items -->
+			</div>
+			<!-- Pricing breakdown -->
+			<div class="package_totals_area package_info_block_content">
+{% if s.individual_total %}
+				<div class="package_totals_row">
+					<div class="price">{{ s.individual_total }}</div>
+					Individual price:
+				</div>
+{% endif %}
+				<div class="package_totals_row">
+					<div class="price">{{ pkg_price }}</div>
+					Package price:
+				</div>
+{% for adj in s.price_adjustments %}
+				<div class="package_totals_row">
+					<div class="price">{{ adj.amount }}</div>
+					{{ adj.label }}:
+				</div>
+{% endfor %}
+				<div class="package_totals_rule"></div>
+				<div class="package_totals_row total">
+					<div class="price">{{ pay }}</div>
+					Cost to you:
+				</div>
+{% if s.you_save %}
+				<div class="package_totals_row savings">
+					<div class="price">{{ s.you_save }}</div>
+					You save<!-- $0.xx -->:
+				</div>
+{% endif %}
+			</div>
+			<!-- End Pricing breakdown -->
+		</div>
+		<!-- End Tab Section -->
+{{ v5.purchase(s, pay, pkg_price, disc_pct, true, era) }}
+		<br>
+{% endif %}
+		<div id="col_package_content">
+{% if s.description %}
+			<div id="game_area_description" class="game_area_description">
+				<h2>About the Game</h2>
+				{{ s.description|replace(relink)|raw }}
+			</div>
+{% endif %}
+{% if s.legal %}
+			<div id="game_area_legal">
+				{% if s.legal|trim starts with '<p' %}{{ s.legal|replace(relink)|raw }}{% else %}<p>{{ s.legal|replace(relink)|raw }}</p>{% endif %}
+			</div>
+{% endif %}
+		</div>
+	</div>
+	<!-- End Center Column -->
+
+	<!-- Right Column -->
+	<div class="rightcol">
+		<div class="block">
+			<div class="block_content block_content_inner">
+				{{ v5.share(s.subid, era) }}
+			</div>
+		</div>
+		<div class="block game_details">
+			<div class="block_header">
+				<h4>Package Details</h4>
+			</div>
+			<div class="block_content block_content_inner">
+				<div class="details_block">
+					<p>
+					<b>Title:</b> {{ s.title }} <br>
+{% if s.genres %}
+					<b>Genre:</b> {% for ge in s.genres %}<a href="index.php?area=search&amp;advanced=1&amp;genre={{ ge|url_encode }}">{{ ge }}</a>{% if not loop.last %}, {% endif %}{% endfor %}<br>
+{% endif %}
+{% if s.developers %}
+					<b>Developer:</b> {% for d in s.developers %}<a href="index.php?area=search&amp;developer={{ d.name|url_encode }}">{{ d.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}<br>
+{% endif %}
+{% if s.publishers %}
+					<b>Publisher:</b> {% for p in s.publishers %}<a href="index.php?area=search&amp;publisher={{ p.name|url_encode }}">{{ p.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}<br>
+{% endif %}
+{% if s.release_date %}
+					<b>Release Date:</b> {{ s.release_date|date('M j, Y') }}<br>
+{% endif %}
+{% if s.languages %}
+					<span class="language_list">
+					<b>Languages:</b> {{ s.languages_text }} {% if s.language_note %}<br><i>{{ s.language_note|raw }}</i>{% endif %}
+					</span>
+{% endif %}
+{% if s.drm_note %}
+					<br><b>3rd-party DRM:</b> {{ s.drm_note|raw }}
+{% endif %}
+					</p>
+				</div>
+{% if rating_img %}
+				<div class="game_rating_area details_block">
+{% if s.rating_descriptors %}
+					<table cellpadding="0" cellspacing="0">
+					<tr>
+						<td valign="top"><p><img src="{{ rating_img }}"></p></td>
+						<td width="10"></td>
+						<td valign="top"><p id="descriptorText">{% for dsc in s.rating_descriptors %}{{ dsc }}{% if not loop.last %}<br>
+{% endif %}{% endfor %}</p></td>
+					</tr>
+					</table>
+{% else %}
+					<p><img src="{{ rating_img }}"></p>
+{% endif %}
+{% if s.rating_notice %}
+					<p>{{ s.rating_notice }}</p>
+{% endif %}
+				</div>
+{% endif %}
+{% if s.features %}
+				<div class="details_block">
+{% for f in s.features %}
+					<div class="game_area_details_specs">
+						<div class="icon">{% if f.icon in icons_ok %}<img src="images/ico/{{ f.icon }}{{ f.icon == 'ico_workshop' ? '.png' : '.gif' }}" align="top" />{% endif %}</div>
+						<div class="name">{{ f.name }}</div>
+					</div>
+{% endfor %}
+				</div>
+{% endif %}
+				<ul id="game_area_media_list">
+					<a class="linkbar" href="index.php?area=news&amp;AppId={{ (items|first).appid|default('') }}">
+						<div class="rightblock"><img src="images/ico/link_news.gif" width="16" height="16" border="0" align="top" /></div>
+						Read related news						</a>
+				</ul>
+			</div>
+		</div>
+	</div>
+	<!-- End Right Column -->
+
+	<div style="clear: both;"></div>
+	<div class="hover" id="global_hover" style="display: none; left: 0px; top: 0px;">
+		<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="images/blank.gif"></div>			<div class="hover_box shadow_content">
+			<div class="content" id="global_hover_content">
+			</div>
+		</div>
+{% if era == 2010 %}
+		<div class="hover_arrow"></div>
+{% else %}
+		<div class="hover_arrow_left"></div>
+		<div class="hover_arrow_right"></div>
+{% endif %}
+	</div>
+</div>
+</div>
+<!-- End Main Background -->
+
+{% include '_v5_footer.twig' %}
+
+</body>
+</html>
+{# ======================================================================== #}
+{% macro purchase(s, pay, pkg_price, disc_pct, with_form, era) %}
+		<!-- Purchase area -->
+		<div id="game_area_purchase">
+			<div class="game_area_purchase_game">
+{% if with_form %}
+				<form name="add_to_cart_{{ s.subid }}" action="steam://purchase/{{ s.subid }}" method="POST">
+					<input type="hidden" name="action" value="add_to_cart">
+					<input type="hidden" name="subid" value="{{ s.subid }}">
+				</form>
+{% endif %}
+				<h1>Buy {{ s.title }}</h1>
+{% if s.purchase_offer %}
+				<p>{{ s.purchase_offer|raw }}</p>
+{% endif %}
+				<div class="game_purchase_action game_purchase_action_bg">
+{% if disc_pct > 0 %}
+					<div class="discount_block game_purchase_discount">		<div class="discount_pct">-{{ disc_pct }}%</div>		<div class="discount_prices">			<div class="discount_original_price">{{ pkg_price }}</div>			<div class="discount_final_price">{{ pay }}</div>		</div>	</div>
+{% elseif pay %}
+					<div class="game_purchase_price price">
+						{{ pay }}							</div>
+{% endif %}
+					<div class="btn_addtocart">
+						<div class="btn_addtocart_left"></div>
+						<a class="btn_addtocart_content" href="javascript:addToCart( {{ s.subid }});">
+							Add to Cart								</a>
+						<div class="btn_addtocart_right"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- End Purchase area -->
+{% endmacro %}
+
+{% macro items(items, era, app_link) %}
+{% for it in items %}
+{% set prices = it.price_display|trim|split(' ') %}
+		<div class="tab_row {{ loop.index is odd ? 'even' : 'odd' }}{{ era >= 2012 and loop.last ? ' last' : '' }}">
+			<div class="tab_overlay">
+				<a href="{{ app_link }}{{ it.appid }}">
+					<img src="images/blank.gif">
+				</a>
+			</div>
+			<div class="tab_item_img">{% if it.capsule_url %}<img src="{{ it.capsule_url }}" alt="Buy {{ it.name }}">{% endif %}</div>
+			<div class="tab_desc">
+				<h4>{{ it.name }}</h4>
+				<p>{% if 'mac' in it.platforms|default([]) %}<img class="platform_img" title="Buy it once.  Play it on Mac or PC." src="images/v5/platforms/platform_steamplay.png" width="123" height="22">{% else %}<img class="platform_img" src="images/v5/platforms/platform_win.png" width="22" height="22">{% endif %}{% if it.release_date %} Released {{ it.release_date|date('M j, Y') }}{% endif %}</p>
+			</div>
+{% if prices|length == 2 and (prices[0] starts with '$') and (prices[1] starts with '$') %}
+{% set o = prices[0]|replace({'$': '', ',': ''}) %}
+{% set f = prices[1]|replace({'$': '', ',': ''}) %}
+{% if o * 1 > 0 %}
+			<div class="tab_discount discount_pct">
+				-{{ ((1 - f / o) * 100)|round }}%
+			</div>
+{% endif %}
+			<div class="tab_price">
+				<span style="color: #626366 ;"><strike>{{ prices[0] }}</strike></span><br>{{ prices[1] }}							</div>
+{% else %}
+			<div class="tab_price">
+				{{ it.price_display }}							</div>
+{% endif %}
+		</div>
+{% endfor %}
+{% endmacro %}
+
+{% macro share(subid, era) %}
+{% if era == 2010 %}
+{% set nets = [['buzz','Google Buzz'],['digg','Digg'],['twitter','Twitter'],['facebook','Facebook']] %}
+{% elseif era == 2011 %}
+{% set nets = [['facebook','Facebook'],['twitter','Twitter'],['reddit','Reddit'],['digg','Digg'],['buzz','Google Buzz']] %}
+{% else %}
+{% set nets = [['facebook','Facebook'],['twitter','Twitter'],['reddit','Reddit']] %}
+{% endif %}
+<div class="share">Share:{% for n in nets %}&nbsp; <a href="#" title="Share on {{ n[1] }}"><img src="images/v5/social/{{ n[0] }}.gif"></a>{% endfor %}</div>
+{% endmacro %}

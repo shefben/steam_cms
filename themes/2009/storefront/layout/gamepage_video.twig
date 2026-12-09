@@ -1,0 +1,195 @@
+{#
+  2008/2009 video (trailer) page.
+
+  2008 (v4_late false): the trailer plays in a 460x375 player in the narrow
+  centre column, the purchase box offers the HD download ("Watch ..."), and the
+  details column shows a "This Game" capsule, the details paragraph and the
+  resolution / playtime rows.
+  2009 (v4_late true): a 704x422 player across the page with a "Now Watching"
+  bar, "Download Fullscreen HD version" below it, and in the details column the
+  game's details followed by a separate "Video details" block.
+#}
+{% extends "v4_layout.twig" %}
+{% import "v4_macros.twig" as v4 %}
+{% block head_title %}{{ game.title }} on Steam{% endblock %}
+{% block extra_css %}
+<link href="styles_game.css" rel="stylesheet" type="text/css"/>
+{% endblock %}
+{% block head_scripts %}
+{{ parent() }}
+<script src="swfobject.js" type="text/javascript"></script>
+{% endblock %}
+{% block page_content %}
+{% set video = game.video ?: {} %}
+{% set this_game %}
+	{% if parent_game %}
+		<div id="game_area_details"{% if v4_late %} style="margin-bottom:6px;"{% endif %}>
+			<h2>This Game</h2>
+			<a href="index.php?area=game&amp;AppId={{ parent_game.appid }}"><img src="{{ BASE }}/images/gfx/apps/{{ parent_game.appid }}/capsule_231x87.jpg"{% if parent_game.header_url %} onerror="this.onerror=null;this.src='{{ parent_game.header_url }}';"{% endif %} border="0" width="222" height="83" alt="{{ parent_game.title }}" /></a>
+		</div>
+	{% endif %}
+{% endset %}
+{% set player_vars %}
+				var flashvars = {
+					BASE_URL: "{{ BASE }}/",
+					APP_GFX_URL: "{{ BASE }}/images/",
+					fileID: "gfx/apps/{{ game.appid }}/",
+					gameID: "{{ parent_game ? parent_game.appid : game.appid }}",
+					refText: "Click to learn more about this game.",
+					actText: "click to watch",
+					urlparams: "",
+					clientLanguage: "english"
+				};
+				var params = {
+					wmode: "Transparent",
+					allowscriptaccess: "always"
+				};
+{% endset %}
+{% if v4_late %}
+	<!-- Center Column -->
+	<div id="col_center_video">
+		<div id="video_area_header" style="height:422px;">
+			<div id="lrgVideoContainer">
+				<p>If you wish to watch the flash video, you will need to <a href="http://www.adobe.com/go/getflashplayer" target="_blank">Download</a> the Flash plugin.</p>
+			</div>
+			<script type="text/javascript">
+{{ player_vars }}
+				swfobject.embedSWF("{{ THEME_URL }}/swf/vid_huge.swf", "lrgVideoContainer", "704", "422", "8", "_1", flashvars, params);
+			</script>
+		</div>
+	</div>
+	<div id="now_watching">&nbsp;&nbsp;&nbsp;&nbsp;<strong>Now Watching:</strong> {{ game.title }}</div>
+	<div id="sub_col_center_demo">
+
+		<div id="game_area_purchase" style="margin:0;">
+			<div class="game_area_purchase_game">
+				<h1>Download Fullscreen HD version</h1>
+				<div class="game_area_purchase_button">
+					<a href="javascript:popup('{{ BASE }}/index.php?area=getsteamnow&amp;app={{ game.appid }}', 550, 230, 0, 0);" class="btn_blue">Download HD video</a>
+				</div>
+				<br clear="all">
+			</div>
+			<br clear="all">
+		</div>
+		<!-- game_area_purchase -->
+
+	{% if game.description %}
+		<div id="game_area_description" class="game_area_description">
+			<h2>About this video</h2>
+			<p>{{ game.description|raw }}</p>
+		</div>
+	{% endif %}
+
+	</div>
+	<!-- End Center Column -->
+
+	<!-- Right Column -->
+	<div id="col_right_game">
+{{ this_game }}
+		<div id="game_area_details">
+		{% if game.metascore %}
+			<div id="game_area_metascore">{{ game.metascore }}</div>
+			{% if game.metascore_url %}
+			<div id="game_area_metalink"><a href="{{ game.metascore_url }}" target="_blank">Read Critic Reviews</a> <img src="images/ico/iconExternalLink.gif" border="0" align="bottom"></div>
+			{% endif %}
+		{% endif %}
+			<p>
+			<b>Title:</b> {{ parent_game ? parent_game.title : game.title }}<br>
+		{% if game.genres %}
+			<b>Genre:</b> {{ v4.genre_links(game) }}<br>
+		{% endif %}
+		{% if game.developers %}
+			<b>Developer:</b> {{ v4.developer_links(game) }}<br>
+		{% endif %}
+		{% if game.publishers %}
+			<b>Publisher:</b> {{ v4.publisher_links(game) }}<br>
+		{% endif %}
+			<b>Languages:</b> {{ v4.languages(game) }}
+			</p>
+
+			{{ v4.rating_box(game.rating_image, game.rating_descriptors, game.rating_notice) }}
+
+			<div id="video_area_details"><h2>Video details</h2>
+			<p>
+			{% if game.release_date %}<b>Release Date:</b> {{ v4.date(game.release_date) }}<br>{% endif %}
+			<b>Languages:</b> {{ game.languages_text ?: 'English' }}<br>
+			{% if video.resolution %}<b>Download Resolution:</b> {{ video.resolution }}<br>{% endif %}
+			{% if video.length %}<b>Playtime:</b> {{ video.length }}<br>{% endif %}
+			</p>
+			</div>
+
+			<ul id="game_area_media_list">
+			</ul>
+		</div>
+		<br>
+	</div>
+	<!-- End Right Column -->
+{% else %}
+	<!-- Center Column -->
+	<div id="col_center_demo">
+		<div id="game_area_header" style="height:375px;">
+			<div id="lrgVideoContainer">
+				<p>If you wish to watch the flash video, you will need to <a href="http://www.adobe.com/go/getflashplayer" target="_blank">Download</a> the Flash plugin.</p>
+			</div>
+			<script type="text/javascript">
+{{ player_vars }}
+				swfobject.embedSWF("{{ THEME_URL }}/swf/vid_lrg.swf", "lrgVideoContainer", "460", "375", "8", "_1", flashvars, params);
+			</script>
+		</div>
+
+		<div id="game_area_purchase">
+			<div class="game_area_purchase_game">
+				<h1>Watch {{ game.title }}</h1>
+				<div class="game_area_purchase_button">
+					<a href="javascript:popup('{{ BASE }}/index.php?area=getsteamnow&amp;app={{ game.appid }}', 550, 230, 0, 0);" class="btn_blue">Watch HD video</a>
+				</div>
+				<br clear="all">
+			</div>
+			<br clear="all">
+		</div>
+		<!-- game_area_purchase -->
+
+	{% if game.description %}
+		<div id="game_area_description" class="game_area_description">
+			<h2>About this video</h2>
+			<p>{{ game.description|raw }}</p>
+		</div>
+	{% endif %}
+
+	</div>
+	<!-- End Center Column -->
+
+	<!-- Right Column -->
+	<div id="col_right_game">
+{{ this_game }}
+		<div id="game_area_details"><h2>Game Details</h2>
+			<p>
+			<b>Title:</b> {{ game.title }}<br>
+		{% if game.genres %}
+			<b>Genre:</b> {{ v4.genre_links(game) }}<br>
+		{% endif %}
+		{% if game.developers %}
+			<b>Developer:</b> {{ v4.developer_links(game) }}<br>
+		{% endif %}
+		{% if game.publishers %}
+			<b>Publisher:</b> {{ v4.publisher_links(game) }}<br>
+		{% endif %}
+		{% if game.release_date %}
+			<b>Release Date:</b> {{ v4.date(game.release_date) }}<br>
+		{% endif %}
+			<b>Languages:</b> {{ game.languages_text ?: 'English' }}
+			</p>
+		{% if video.resolution %}
+			<div class="game_area_details_specs"><img src="images/ico/ico_res.gif"> &nbsp;{{ video.resolution }}</div>
+		{% endif %}
+		{% if video.length %}
+			<div class="game_area_details_specs"><img src="images/ico/ico_len.gif"> &nbsp;{{ video.length }}</div>
+		{% endif %}
+			<ul id="game_area_media_list">
+			</ul>
+		</div>
+		<br>
+	</div>
+	<!-- End Right Column -->
+{% endif %}
+{% endblock %}

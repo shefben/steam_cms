@@ -1,0 +1,127 @@
+{% extends "v4_layout.twig" %}
+{% block head_title %}Advanced search on Steam{% endblock %}
+{% block extra_css %}
+<link href="styles_search.css" rel="stylesheet" type="text/css"/>
+<link href="styles_news.css" rel="stylesheet" type="text/css"/>
+<link href="styles_tabs.css" rel="stylesheet" type="text/css"/>
+{% endblock %}
+{% block head_scripts %}{% endblock %}
+{% block page_content %}
+<!-- Steam News header -->
+<div id="news_area_header">
+	<h1>Advanced search</h1>
+	<h2>Find it. Play it. Love it.</h2>
+</div>
+<!-- End Steam News header -->
+
+<!-- Center Column -->
+<div id="col_search_content">
+
+<!-- Tab Section -->
+	<div id="global_area_tabs_search">
+
+	<form action="index.php" id="advsearchform" name="advsearchform" method="GET">
+	<input type="hidden" name="area" value="search"/>
+	<input type="hidden" name="advanced" value="1"/>
+	<input type="hidden" name="adv" value="0"/>
+	<img src="images/findAdvHead.gif" width="717" height="4" border="0"/><table width="717" cellpadding="0" cellspacing="5" border="0" bgcolor="#2f3130">
+		<tr>
+			<td width="196" align="left" valign="middle"><span class="advFindHeader">Advanced search options</span></td>
+			<td width="511" align="right" valign="bottom"><a class="advFindBasic" href="index.php?area=search&amp;">Basic search</a></td>
+		</tr>
+		<tr>
+			<td colspan="2" width="707" bgcolor="#232323"><table width="707" cellspacing="0" cellpadding="0" border="0">
+				<tr bgcolor="#232323">
+					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">Title contains:</span></td>
+					<td width="511" height="40" align="left" valign="middle">
+						<input onfocus="if(this.value=='enter search term'){this.value=''}" onblur="if(this.value==''){this.value='enter search term'}" type="text" id="term" name="term" value="{{ search.term|default('enter search term') }}" maxlength="64" style="width: 200px">
+					</td>
+				</tr>
+				<tr bgcolor="#2f3130">
+					<td colspan="2" width="707" height="5" bgcolor="#2f3130"><img src="images/trans.gif" width="707" height="5" border="0"/></td>
+				</tr>
+				<tr bgcolor="#232323">
+					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">Search for:</span></td>
+					<td width="511" height="40" align="left" valign="middle">
+						<input type="radio" name="category1" id="category1_" value=""{% if not search.category1 %} checked="checked"{% endif %}/>
+							<label for="category1_">All</label> &nbsp;
+						<input type="radio" name="category1" id="category1_998" value="998"{% if search.category1 == '998' %} checked="checked"{% endif %}/>
+							<label for="category1_998"> Games</label> &nbsp;
+						<input type="radio" name="category1" id="category1_999" value="999"{% if search.category1 == '999' %} checked="checked"{% endif %}/>
+							<label for="category1_999">Videos/Trailers</label> &nbsp;
+						<input type="radio" name="category1" id="category1_10" value="10"{% if search.category1 == '10' %} checked="checked"{% endif %}/>
+							<label for="category1_10">Demos</label> &nbsp;
+						<input type="radio" name="category1" id="category1_997" value="997"{% if search.category1 == '997' %} checked="checked"{% endif %}/>
+							<label for="category1_997">Mods</label>
+					</td>
+				</tr>
+				<tr bgcolor="#2f3130">
+					<td colspan="2" width="707" height="5" bgcolor="#2f3130"><img src="images/trans.gif" width="707" height="5" border="0"/></td>
+				</tr>
+				<tr bgcolor="#232323">
+					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">Developed by:</span></td>
+					<td width="511" height="40" align="left" valign="middle">
+						<select class="dropdown" name="developer"><option value="">--</option>
+						{% for dev in developers %}<option value="{{ dev.name|url_encode }}"{% if search.developer == dev.name %} selected="selected"{% endif %}>{{ dev.name }}</option>
+						{% endfor %}</select>
+					</td>
+				</tr>
+				<tr bgcolor="#2f3130">
+					<td colspan="2" width="707" height="5" bgcolor="#2f3130"><img src="images/trans.gif" width="707" height="5" border="0"/></td>
+				</tr>
+				<tr bgcolor="#232323">
+					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">Published by:</span></td>
+					<td width="511" height="40" align="left" valign="middle">
+						<select class="dropdown" name="publisher"><option value="">--</option>
+						{% for pub in publishers %}<option value="{{ pub|url_encode }}"{% if search.publisher == pub %} selected="selected"{% endif %}>{{ pub }}</option>
+						{% endfor %}</select>
+					</td>
+				</tr>
+				<tr bgcolor="#2f3130">
+					<td colspan="2" width="707" height="5" bgcolor="#2f3130"><img src="images/trans.gif" width="707" height="5" border="0"/></td>
+				</tr>
+				<tr bgcolor="#232323">
+					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">In category:</span></td>
+					<td width="511" height="40" align="left" valign="middle">
+						<select class="dropdown" name="category2"><option value="">--</option>
+						{% for cat in categories %}<option value="{{ cat.id }}"{% if search.category2 == cat.id~"" %} selected="selected"{% endif %}>{{ cat.name }}</option>
+						{% endfor %}</select>
+					</td>
+				</tr>
+				<tr bgcolor="#2f3130">
+					<td colspan="2" width="707" height="5" bgcolor="#2f3130"><img src="images/trans.gif" width="707" height="5" border="0"/></td>
+				</tr>
+				<tr bgcolor="#232323">
+					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">In genre:</span></td>
+					<td width="511" height="40" align="left" valign="middle">
+						<select class="dropdown" name="genre"><option value="">--</option>
+						{% for genre in genres %}<option value="{{ genre|url_encode }}"{% if search.genre == genre %} selected="selected"{% endif %}>{{ genre }}</option>
+						{% endfor %}</select>
+					</td>
+				</tr>
+				<tr bgcolor="#2f3130">
+					<td colspan="2" width="707" height="5" bgcolor="#2f3130"><img src="images/trans.gif" width="707" height="5" border="0"/></td>
+				</tr>
+				<tr bgcolor="#232323">
+					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">Price range:</span></td>
+					<td width="511" height="40" align="left" valign="middle">
+						$<input type="text" size="1" name="priceLow" id="priceLow" class="price" value="{{ search.priceLow|default('') }}"/> - $<input type="text" size="1" name="priceHigh" id="priceHigh" class="price" value="{{ search.priceHigh|default('') }}"/>				</td>
+				</tr>
+			</table></td>
+		</tr>
+	</table>
+	<table border="0" background="images/findAdvFoot.gif" width="717" height="40" cellpadding="5" cellspacing="0">
+		<tr>
+			<td width="717" align="right" valign="middle">
+				<input type="submit" class="btn_search" value="Advanced Search"/>&nbsp;&nbsp;&nbsp;&nbsp;
+			</td>
+		</tr>
+	</table>
+	</form>
+
+	</div>
+	<!-- End Tab Section -->
+
+</div>
+<!-- End Center Column -->
+{% endblock %}

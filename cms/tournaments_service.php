@@ -126,26 +126,20 @@ final class TournamentsService
     /**
      * @return array{eventsByDay: array<string, list<array<string,mixed>>>, allEvents: list<array<string,mixed>>}
      */
-    private function fetchCalendarEvents(\DateTimeImmutable $start, \DateTimeImmutable $end): array
+    public function fetchCalendarEvents(\DateTimeImmutable $start, \DateTimeImmutable $end): array
     {
+        // Every approved, listed event that overlaps the range.
         $stmt = $this->db->prepare(
             'SELECT * FROM tournaments
              WHERE status = "approved"
                AND show_on_calendar = 1
-               AND (
-                    (start_date BETWEEN :start_from AND :start_to)
-                    OR (end_date BETWEEN :end_from AND :end_to)
-                    OR (start_date <= :range_start AND end_date >= :range_end)
-               )
+               AND start_date <= :range_end
+               AND end_date >= :range_start
              ORDER BY start_date, title'
         );
         $stmt->execute([
-            ':start_from' => $start->format('Y-m-d'),
-            ':start_to' => $end->format('Y-m-d'),
-            ':end_from' => $start->format('Y-m-d'),
-            ':end_to' => $end->format('Y-m-d'),
             ':range_start' => $start->format('Y-m-d'),
-            ':range_end' => $start->format('Y-m-d'),
+            ':range_end' => $end->format('Y-m-d'),
         ]);
 
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -970,6 +964,11 @@ final class TournamentsService
         }
         if (isset($flags['show_on_calendar'])) {
             $fields['show_on_calendar'] = $flags['show_on_calendar'] ? 1 : 0;
+        } elseif ($status === 'approved') {
+            // No explicit choice: list it if the organizer asked to be on the calendar.
+            $req = $this->db->prepare('SELECT requested_calendar_listing FROM tournaments WHERE id = ?');
+            $req->execute([$id]);
+            $fields['show_on_calendar'] = (int) $req->fetchColumn() === 1 ? 1 : 0;
         }
         if (isset($flags['show_on_sidebar'])) {
             $fields['show_on_sidebar'] = $flags['show_on_sidebar'] ? 1 : 0;
@@ -1104,21 +1103,4 @@ function cms_tournaments_service(): TournamentsService
     }
     $service = new TournamentsService(cms_get_db());
     return $service;
-}
-
-function cms_tournament_template(string $name, string $theme): string
-{
-    $name = preg_replace('/\.twig$/', '', $name);
-    $paths = [
-        __DIR__ . '/../themes/' . $theme . '/templates/' . $name . '.twig',
-        __DIR__ . '/../themes/' . $theme . '/layout/' . $name . '.twig',
-        __DIR__ . '/../themes/' . $theme . '/layouts/' . $name . '.twig',
-        __DIR__ . '/../themes/2004/templates/' . $name . '.twig',
-    ];
-    foreach ($paths as $path) {
-        if (is_file($path)) {
-            return $path;
-        }
-    }
-    throw new \RuntimeException('Tournament template "' . $name . '" not found for theme ' . $theme);
 }

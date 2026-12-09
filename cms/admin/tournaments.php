@@ -53,16 +53,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $targetView = isset($_POST['view']) ? (int) $_POST['view'] : null;
+    // Status/detail changes alter the public tournament calendars.
+    require_once __DIR__ . '/../full_page_cache.php';
+    cms_clear_fullpage_cache('~tourney_~i');
 
     if (isset($_POST['bulk_action'])) {
         $action = $_POST['bulk_action'];
         $selected = array_map('intval', $_POST['selected'] ?? []);
         $notes = trim($_POST['bulk_notes'] ?? '');
-        $flags = [
+        // Ticked flags are set; unticked ones keep each entry's own value (an
+        // approved entry without a Calendar tick is listed if it asked to be).
+        $flags = array_filter([
             'show_on_calendar' => isset($_POST['bulk_show_on_calendar']),
             'show_on_sidebar' => isset($_POST['bulk_show_on_sidebar']),
             'show_on_landing' => isset($_POST['bulk_show_on_landing']),
-        ];
+        ]);
 
         if ($selected === []) {
             $_SESSION['tournament_admin_errors'][] = 'Select at least one submission before applying a bulk action.';
@@ -172,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'timezone' => trim($_POST['timezone'] ?? '') ?: null,
             'event_email' => trim($_POST['event_email'] ?? '') ?: null,
             'event_website' => trim($_POST['event_website'] ?? '') ?: null,
-            'lan_or_online' => $_POST['lan_or_online'] !== '' ? $_POST['lan_or_online'] : null,
+            'lan_or_online' => ($_POST['lan_or_online'] ?? '') !== '' ? $_POST['lan_or_online'] : null,
             'expected_participants' => $expectedParticipants !== '' ? (int) $expectedParticipants : null,
             'show_on_calendar' => isset($_POST['show_on_calendar']),
             'show_on_sidebar' => isset($_POST['show_on_sidebar']),
@@ -497,7 +502,7 @@ $statusLabels = [
                         <div class="form-group">
                             <label>Display Flags on Status Change</label>
                             <div>
-                                <label><input type="checkbox" name="status_show_on_calendar" <?php if ((int) $selectedTournament['show_on_calendar'] === 1) echo 'checked'; ?>> Calendar</label>
+                                <label><input type="checkbox" name="status_show_on_calendar" <?php if ((int) $selectedTournament['show_on_calendar'] === 1 || ($selectedTournament['status'] === 'pending' && (int) $selectedTournament['requested_calendar_listing'] === 1)) echo 'checked'; ?>> Calendar</label>
                                 <label style="margin-left:12px;"><input type="checkbox" name="status_show_on_sidebar" <?php if ((int) $selectedTournament['show_on_sidebar'] === 1) echo 'checked'; ?>> Sidebar</label>
                                 <label style="margin-left:12px;"><input type="checkbox" name="status_show_on_landing" <?php if ((int) $selectedTournament['show_on_landing'] === 1) echo 'checked'; ?>> Landing</label>
                             </div>

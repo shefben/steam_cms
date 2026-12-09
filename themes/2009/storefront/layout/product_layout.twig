@@ -1,0 +1,382 @@
+{#
+  Shared product-page body for the v4 storefront (game / DLC / demo / mod).
+
+  Mirrors the archived store.steampowered.com/app/N pages of 2008 - spring 2010
+  (tools/storefront_grabber/wayback_store_pre2014, app_page_sources.layout='v4'):
+  a centre column with header art, five screenshot thumbs, the purchase box(es),
+  reviews, "About the Game", system requirements and legal text, next to a
+  details column with videos, the metascore box, the details paragraph, ESRB box,
+  feature rows and the link list.
+
+  v4_late (set in v4_layout.twig) switches the parts the store changed during
+  2009: the combined video box with separate demo button, the demo purchase box
+  and DLC list on game pages, the achievements block and capitalised link labels.
+  The v4 store never printed platforms, a language grid or Mac requirements.
+
+  Child templates override: center_id, purchase_main, purchase_related,
+  right_top and details_heading.
+#}
+{% extends "v4_layout.twig" %}
+{% import "v4_macros.twig" as v4 %}
+{% block head_title %}{{ game.title }} on Steam{% endblock %}
+{% block extra_css %}
+<link href="styles_game.css" rel="stylesheet" type="text/css"/>
+{% endblock %}
+{% block head_scripts %}
+{{ parent() }}
+<script src="swfobject.js" type="text/javascript"></script>
+{% endblock %}
+{% block page_content %}
+{% set own = game.own_package %}
+{% set kind = game.kind %}
+	<!-- Center Column -->
+	{# the store used the narrower demo background whenever there were no screenshots #}
+	<div id="{% block center_id %}{{ screenshots ? 'col_center_game' : 'col_center_demo' }}{% endblock %}">
+
+	{% if game.header_url %}
+		<div id="game_area_header">
+			<img src="{{ game.header_url }}" alt="{{ game.title }}">
+		</div>
+	{% endif %}
+
+	{% if screenshots %}
+		<div id="game_area_screenshots">
+		{% for shot in screenshots|slice(0, 5) %}
+			<img src="{{ shot.thumb }}" alt="{{ game.title }}" width="80" onClick="screenshot_popup('{{ BASE }}/storefront/images.php?appid={{ game.appid }}&amp;id={{ shot.id }}', 0, 0);" style="cursor: pointer;">
+		{% endfor %}
+
+			<br clear="all">
+			<br>
+			<a href="javascript:screenshot_popup('{{ BASE }}/storefront/images.php?appid={{ game.appid }}', 800, 635, 0, 0);" class="btn_blue">View all {{ screenshots|length }} screenshots</a>
+		</div>
+	{% endif %}
+
+	<div id="game_area_purchase">
+	{% if game.purchase_note %}
+		<div id="purchase_note">{{ game.purchase_note|raw }}</div>
+	{% endif %}
+{% block purchase_main %}
+	{% if game.release_state == 'coming_soon' and not own %}
+		<div id="game_area_comingsoon">
+			<h1>Available: {{ game.release_date ? v4.date(game.release_date) : 'Coming Soon' }}</h1>
+		</div>
+	{% endif %}
+	{% if v4_late and game.demos %}
+		{% set demo = game.demos|first %}
+		<div class="game_area_purchase_game">
+			<div class="game_area_purchase_price">Free Demo</div>
+			<h1>{{ demo.title }}</h1>
+			<div class="game_area_purchase_button">
+				<a href="javascript:popup('{{ BASE }}/index.php?area=getsteamnow&amp;app={{ demo.appid }}', 550, 230, 0, 0);" class="btn_green">Install Demo</a>
+			</div>
+			<br clear="all">
+		</div>
+	{% endif %}
+	{% if own %}
+		<div class="game_area_purchase_game">
+			<div class="game_area_purchase_price">{{ v4.price(own.price_display) }}</div>
+			<h1>{{ own.name starts with 'Buy ' or own.name starts with 'Pre-Purchase ' ? own.name : (game.release_state == 'prerelease' ? 'Pre-Purchase ' : 'Buy ') ~ own.name }}</h1>
+		{% if game.purchase_offer %}
+			<p>{{ game.purchase_offer|raw }}</p>
+		{% endif %}
+			<div class="game_area_purchase_button">
+			{% if own.subid %}
+				<a class="btn_yellow" href="steam://purchase/{{ own.subid }}">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a>
+			{% endif %}
+			</div>
+			<br clear="all">
+		</div>
+	{% endif %}
+{% endblock %}
+{% block purchase_related %}
+	{% if game.package %}
+		<h2>Packages that include this game</h2>
+		{% for p in game.package %}
+		<div class="game_area_purchase_game">
+			<div class="game_area_purchase_price">{{ v4.price(p.price_display) }}</div>
+			<h1>{{ p.name starts with 'Buy ' or p.name starts with 'Pre-Purchase ' ? p.name : 'Buy ' ~ p.name }}</h1>
+			<div class="game_area_purchase_button">
+			{% if p.subid %}
+				<a href="index.php?area=package&amp;SubId={{ p.subid }}" class="btn_blue">Package info</a>
+				<a class="btn_yellow" href="steam://purchase/{{ p.subid }}">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a>
+			{% endif %}
+			</div>
+			<br clear="all">
+		</div>
+		{% endfor %}
+	{% endif %}
+	{% if v4_late and game.dlc %}
+		<div class="game_area_dlc_section">
+			<h2>Downloadable Content For This Game</h2>
+			{% for d in game.dlc %}
+			<div class="game_area_dlc_row_{{ loop.index is odd ? 'odd' : 'even' }}">
+				<div class="game_area_dlc_row_overlay">
+					<a href="index.php?area=game&amp;AppId={{ d.appid }}">
+						<img src="images/blank.gif">
+					</a>
+				</div>
+				<div class="game_area_dlc_price">{{ v4.price(d.price_display) }}</div>
+				<div class="game_area_dlc_name">
+					<a href="index.php?area=game&amp;AppId={{ d.appid }}">{{ d.title }}</a>
+				</div>
+				<div style="clear: both;"></div>
+			</div>
+			{% endfor %}
+			{% set first_dlc = game.dlc|filter(d => d.subid)|first %}
+			{% if first_dlc %}
+			<div class="game_area_dlc_purchase_all_button">
+				<a href="steam://purchase/{{ first_dlc.subid }}" class="btn_yellow">Add all DLC to Cart</a>
+			</div>
+			{% endif %}
+			<div style="clear: both;"></div>
+		</div>
+	{% endif %}
+{% endblock %}
+		<br clear="all">
+	</div>
+	<!-- game_area_purchase -->
+
+	{% if game.promo %}
+	<div class="game_area_description">
+		{{ game.promo|raw }}
+		<br><br>
+	</div>
+	{% endif %}
+
+	{% if game.press_reviews %}
+	<div id="game_area_reviews" class="game_area_description">
+		<h2>Reviews</h2>
+		<p>
+		{% for r in game.press_reviews %}
+			{% if r.quote starts with '"' or r.quote starts with '“' %}
+			{% if not loop.first %}<br /><br />{% endif %}<strong>{{ r.quote }}</strong>
+			{% else %}
+			<br />{% if r.url %}<a href="{{ r.url }}" target="_blank">{{ r.quote }}</a>{% else %}{{ r.quote }}{% endif %}
+			{% endif %}
+			{% if r.source %} - {{ r.source }}{% endif %}
+		{% endfor %}
+		</p>
+	</div>
+	{% endif %}
+
+	{% if game.description %}
+	<div id="game_area_description" class="game_area_description">
+		<h2>About the Game</h2>
+		<p>{{ game.description|raw }}</p>
+	</div>
+	{% endif %}
+
+	{{ v4.sysreq(game.sysreq) }}
+
+	{% if game.legal %}
+	<div id="game_area_legal">
+		{{ game.legal|raw }}
+	</div>
+	{% endif %}
+
+	</div>
+	<!-- End Center Column -->
+
+	<!-- Right Column -->
+	<div id="col_right_game">
+
+{% block right_top %}
+	{% set trailers = game.trailers %}
+	{% set demos = game.demos %}
+	{% if v4_late %}
+		{% if trailers %}
+		{% set highlight = trailers|first %}
+		<div id="game_area_media">
+			<div id="VideoHighlight">
+				<div class="rightCol_2_vid" id="videoContainer">
+					<p>If you wish to watch the trailer for this game, you will need to <a href="http://www.adobe.com/go/getflashplayer" target="_blank">Download</a>  the Flash plugin.</p>
+				</div>
+				<script type="text/javascript">
+				var flashvars = {
+					BASE_URL: "{{ BASE }}/",
+					APP_GFX_URL: "{{ BASE }}/images/",
+					clientLanguage: "english",
+					fileID: "gfx/apps/{{ highlight.appid }}/",
+					title: "Click to watch the low-res trailer"
+				};
+				var params = {
+					wmode: "Transparent",
+					allowscriptaccess: "always"
+				};
+				swfobject.embedSWF( '{{ THEME_URL }}/swf/vid_ctn.swf', 'videoContainer', '223', '190', '8', false, flashvars, params );
+				</script>
+			</div>
+			<div class="game_area_media_arrow"></div>
+			<div class="game_area_media_btn" style="height: 15px; border-top: none;" onClick="location.href='index.php?area=game&amp;AppId={{ highlight.appid }}';">
+				<a href="index.php?area=game&amp;AppId={{ highlight.appid }}"><img src="images/ico/ico_film.gif" width="28" height="17" border="0" align="left" alt="" > &nbsp; {{ highlight.title }}</a><br>
+			</div>
+			<div id="media_list_visible">
+			{% for t in trailers|slice(1, 1) %}
+				<div class="game_area_media_btn" style="height: 15px;" onClick="location.href='index.php?area=game&amp;AppId={{ t.appid }}';">
+					<a href="index.php?area=game&amp;AppId={{ t.appid }}"><img src="images/ico/ico_film.gif" width="28" height="17" border="0" align="left" alt="" > &nbsp; {{ t.title }}</a><br>
+				</div>
+			{% endfor %}
+			</div>
+			{% if trailers|length > 2 %}
+			<div id="media_extended" style="display: none;">
+			{% for t in trailers|slice(2) %}
+				<div class="game_area_media_btn" style="height: 15px;" onClick="location.href='index.php?area=game&amp;AppId={{ t.appid }}';">
+					<a href="index.php?area=game&amp;AppId={{ t.appid }}"><img src="images/ico/ico_film.gif" width="28" height="17" border="0" align="left" alt="" > &nbsp; {{ t.title }}</a><br>
+				</div>
+			{% endfor %}
+			</div>
+			<span id="showMedia"><a href="javascript:showMediaExtended(1)">View all {{ trailers|length }} videos</a></span>
+			<span id="hideMedia" style="display:none"><a href="javascript:showMediaExtended(0)">Hide videos</a></span>
+			<script language="javascript">
+			function showMediaExtended( bShow )
+			{
+				document.getElementById( 'media_extended' ).style.display = bShow ? '' : 'none';
+				document.getElementById( 'showMedia' ).style.display = bShow ? 'none' : '';
+				document.getElementById( 'hideMedia' ).style.display = bShow ? '' : 'none';
+			}
+			</script>
+			{% endif %}
+		</div>
+		{% endif %}
+		{% if demos %}
+		<div id="game_area_demos">
+		{% for d in demos %}
+			<div class="game_area_demo_btn" style="height: 15px;" onClick="location.href='index.php?area=game&amp;AppId={{ d.appid }}';">
+				<a href="index.php?area=game&amp;AppId={{ d.appid }}"><img src="images/ico/ico_mouse.gif" width="28" height="17" border="0" align="left" alt="" > &nbsp; Official demo</a>
+			</div>
+		{% endfor %}
+		</div>
+		{% endif %}
+	{% else %}
+		{% if trailers %}
+		<div id="VideoHighlight">
+			<h2>Video Highlight</h2>
+			<div class="rightCol_2_vid" id="videoContainer">
+				<p>If you wish to watch the trailer for this game, you will need to <a href="http://www.adobe.com/go/getflashplayer" target="_blank">Download</a>  the Flash plugin.</p>
+			</div>
+			<script type="text/javascript">
+			var flashvars = {
+				BASE_URL: "{{ BASE }}/",
+				APP_GFX_URL: "{{ BASE }}/images/",
+				clientLanguage: "english",
+				fileID: "gfx/apps/{{ (trailers|first).appid }}/",
+				title: "Click to watch the low-res trailer"
+			};
+			var params = {
+				wmode: "Transparent",
+				allowscriptaccess: "always"
+			};
+			swfobject.embedSWF( '{{ THEME_URL }}/swf/vid_ctn.swf', 'videoContainer', '223', '190', '8', false, flashvars, params );
+			</script>
+		</div>
+		{% endif %}
+		{% if trailers or demos %}
+		<div id="game_area_media">
+			<h2>Videos+Demos</h2>
+		{% for t in trailers %}
+			<div class="game_area_media_btn" style="height: 15px;" onClick="location.href='index.php?area=game&amp;AppId={{ t.appid }}';">
+				<a href="index.php?area=game&amp;AppId={{ t.appid }}"><img src="images/ico/ico_film.gif" width="28" height="17" border="0" align="left" alt="" > &nbsp; {{ t.title }}</a><br>
+			</div>
+		{% endfor %}
+		{% for d in demos %}
+			<div class="game_area_media_btn" style="height: 15px;" onClick="location.href='index.php?area=game&amp;AppId={{ d.appid }}';">
+				<a href="index.php?area=game&amp;AppId={{ d.appid }}"><img src="images/ico/ico_mouse.gif" width="28" height="17" border="0" align="left" alt="" > &nbsp; Official demo</a><br>
+			</div>
+		{% endfor %}
+		</div>
+		{% endif %}
+	{% endif %}
+{% endblock %}
+
+		<div id="game_area_details"><h2>{% block details_heading %}Game Details{% endblock %}</h2>
+		{% if game.metascore %}
+			<div id="game_area_metascore">{{ game.metascore }}</div>
+			{% if game.metascore_url %}
+			<div id="game_area_metalink"><a href="{{ game.metascore_url }}" target="_blank">Read Critic Reviews</a> <img src="images/ico/iconExternalLink.gif" border="0" align="bottom"></div>
+			{% endif %}
+		{% elseif kind == 'game' %}
+			<div id="game_area_metascore">NA</div>
+			<div id="game_area_metalink">Not yet reviewed.</div>
+		{% endif %}
+			<p>
+			<b>Title:</b> {{ game.title }}<br>
+		{% if game.genres %}
+			<b>Genre:</b> {{ v4.genre_links(game) }}<br>
+		{% endif %}
+		{% if game.developers %}
+			<b>Developer:</b> {{ v4.developer_links(game) }}<br>
+		{% endif %}
+		{% if game.publishers %}
+			<b>Publisher:</b> {{ v4.publisher_links(game) }}<br>
+		{% endif %}
+		{% if game.release_date %}
+			<b>Release Date:</b> {{ v4.date(game.release_date) }}<br>
+		{% endif %}
+			<b>Languages:</b> {{ v4.languages(game) }}
+		{% if game.drm_note %}
+			<br><b>3rd-party DRM:</b> {{ game.drm_note|nl2br }}
+		{% endif %}
+			</p>
+
+			{{ v4.rating_box(game.rating_image, game.rating_descriptors, game.rating_notice) }}
+
+		{% if v4_late and game.achievement_count %}
+			<div class="communitylink_achievementblock">
+				<div class="communitylink_achievement_inner">
+					<div class="communitylink_image_holder">
+					{% for a in game.achievement_icons|slice(0, 6) %}
+						<img class="communitylink_achievement" title="{{ a.title }}" src="{{ a.url }}">
+					{% endfor %}
+					</div>
+					Includes {{ game.achievement_count }} Steam Achievements<br>
+					<a href="http://steamcommunity.com/stats/{{ game.appid }}/achievements">View Achievements</a>
+				</div>
+			</div>
+		{% endif %}
+
+			{{ v4.specs(game.features, game.source) }}
+		{% if kind == 'mod' and not (game.features|filter(f => f.icon starts with 'ico_mod_')) %}
+			<div class="game_area_details_specs"><img src="images/ico/{{ game.mod_engine == 'hl2' ? 'ico_mod_hl2' : 'ico_mod_hl' }}.gif" align="top" /> &nbsp;{{ game.mod_engine == 'hl2' ? 'Mods (require HL2)' : 'Mods (require HL1)' }}</div>
+		{% endif %}
+
+			{% set l = game.links %}
+			{% set store_item = kind == 'game' %}
+			<ul id="game_area_media_list">
+			{% if l.website is defined %}
+				<li><a href="{{ l.website.url }}" target="_blank"><img src="images/ico/link_web.gif" width="16" height="16" border="0" align="top" alt="{{ v4_late ? 'Visit' : 'visit' }} the website" >&nbsp;&nbsp;{{ v4_late ? 'Visit' : 'visit' }} the website</a><img src="images/ico/iconExternalLink.gif" border="0" align="bottom"></li>
+			{% endif %}
+			{% if l.forum is defined %}
+				<li><a href="{{ l.forum.url }}" target="_blank"><img src="images/ico/link_forums.gif" width="16" height="16" border="0" align="top" alt="{{ v4_late ? 'Visit' : 'visit' }} the forums" >&nbsp;&nbsp;{{ v4_late ? 'Visit' : 'visit' }} the forums</a><img src="images/ico/iconExternalLink.gif" border="0" align="bottom"></li>
+			{% endif %}
+			{% if l.manual is defined %}
+				<li><a href="{{ l.manual.url }}" target="_blank"><img src="images/ico/link_manual.gif" width="16" height="16" border="0" align="top" alt="{{ v4_late ? 'View' : 'view' }} the manual" >&nbsp;&nbsp;{{ v4_late ? 'View' : 'view' }} the manual</a><img src="images/ico/iconExternalLink.gif" border="0" align="bottom"></li>
+			{% endif %}
+			{% if store_item or l.update_history is defined %}
+				<li><a href="index.php?area=news&amp;AppId={{ game.appid }}&amp;filter=updates"><img src="images/ico/link_history.gif" width="16" height="16" border="0" align="top" alt="View update history ">&nbsp;&nbsp;View update history </a></li>
+			{% endif %}
+			{% if store_item or l.news is defined %}
+				<li><a href="index.php?area=news&amp;AppId={{ game.appid }}"><img src="images/ico/link_news.gif" width="16" height="16" border="0" align="top" alt="Read related news">&nbsp;&nbsp;Read related news </a></li>
+			{% endif %}
+			</ul>
+		</div>
+
+	{% set awards = game.awards|filter(a => not a.is_heading and (a.image_url or (a.text and a.text != 'Awards' and not (a.text starts with 'Awards ')))) %}
+	{% if awards %}
+		<div id="game_area_awards"><h2>Awards</h2>
+			<div id="AwardsDefault">
+			{% set seen = [] %}
+			{% for a in awards %}
+				{% set key = a.image_url ?: a.text %}
+				{% if key not in seen %}
+				{% if seen %}<br /><br />{% endif %}
+				{% if a.image_url %}<img src="{{ v4.award_src(a.image_url) }}" width="120px" border="0" alt="">{% else %}{{ a.text }}{% endif %}
+				{% set seen = seen|merge([key]) %}
+				{% endif %}
+			{% endfor %}
+			</div>
+		</div>
+	{% endif %}
+		<br>
+	</div>
+	<!-- End Right Column -->
+{% endblock %}

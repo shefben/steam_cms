@@ -5,25 +5,20 @@ cms_require_permission('manage_pages');
 $theme = cms_get_setting('theme','2004');
 $db = cms_get_db();
 
-$versions = [];
-$defaultVer = '';
-if ($theme === '2003_v2') {
-    $versions = [
-        '2003_v2_v1' => 'Version 1',
-        '2003_v2_v2' => 'Version 2',
-        '2003_v2_v3' => 'Version 3'
-    ];
-    $defaultVer = '2003_v2_v2';
-} elseif ($theme === '2004') {
-    $versions = [
-        '2004_v1' => 'Version 1',
-        '2004_v2' => 'Version 2',
-        '2004_v3' => 'Version 3'
-    ];
-    $defaultVer = '2004_v3';
+// Versions come from cms_download_page_context() so this screen, the download
+// file manager and getsteamnow.php all agree on which stored rows belong to the
+// active theme. The list used to be hard-coded for 2003_v2 and 2004 only, which
+// left every other theme with no versions, no radio buttons and no editable
+// system requirements - the page simply had nothing on it.
+$ctx        = cms_download_page_context($theme);
+$configTheme = $ctx['config_theme'];
+$versions   = [];
+foreach ($ctx['versions'] as $v => $label) {
+    $versions[$configTheme . '_' . $v] = $label;
 }
-$settingKey = 'download_page_' . $theme;
-$current = cms_get_setting($settingKey, $defaultVer);
+$defaultVer = $configTheme . '_' . $ctx['default'];
+$settingKey = $ctx['setting_key'];
+$current    = $ctx['version_key'];
 
 if (isset($_POST['save_type']) && isset($_POST['download_version'])) {
     $sel = $_POST['download_version'];
@@ -86,14 +81,19 @@ $firstVer = key($verNums);
 <form method="post">
 <div style="display:flex;gap:20px;">
 <?php foreach ($versions as $ver => $label):
-    $thumb = $ver;
-    if ($theme === '2003_v2' || $theme === '2004') {
-        $thumb = preg_replace('/_v(\d+)$/', '_dlv$1', $ver);
-    }
+    // Thumbnails are named <theme>_dlv<n>.png. Only the 2003_v2 and 2004 sets
+    // were ever drawn, so fall back to the label alone rather than a broken
+    // image for themes that have none yet.
+    $thumb = preg_replace('/_v(\d+)$/', '_dlv$1', $ver);
+    $thumbFile = __DIR__ . '/images/downloadpage_thumbnails/' . $thumb . '.png';
     ?>
     <label style="text-align:center;">
         <input type="radio" name="download_version" value="<?php echo $ver; ?>" <?php echo $ver == $current ? 'checked' : ''; ?>><br>
-        <img src="images/downloadpage_thumbnails/<?php echo $thumb; ?>.png" alt="<?php echo $label; ?>">
+        <?php if (is_file($thumbFile)): ?>
+        <img src="images/downloadpage_thumbnails/<?php echo $thumb; ?>.png" alt="<?php echo htmlspecialchars($label); ?>">
+        <?php else: ?>
+        <span style="display:inline-block;padding:20px 14px;border:1px solid #ccc;background:#f6f6f6;"><?php echo htmlspecialchars($label); ?></span>
+        <?php endif; ?>
     </label>
 <?php endforeach; ?>
 </div>

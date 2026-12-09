@@ -1,0 +1,28 @@
+{#
+  2008/2009 demo product page.
+
+  The archived demo pages have a "Free Demo" box with an Install Demo button
+  in place of the purchase rows, and open the details column with a
+  "This Game" capsule linking to the full game. Everything else is the shared
+  product skeleton.
+#}
+{% extends "product_layout.twig" %}
+{% block purchase_main %}
+		<div class="game_area_purchase_game">
+			<div class="game_area_purchase_price">Free Demo</div>
+			<h1>{{ game.title }}</h1>
+			<div class="game_area_purchase_button">
+				<a href="javascript:popup('{{ BASE }}/index.php?area=getsteamnow&amp;app={{ game.appid }}', 550, 230, 0, 0);" class="btn_green">Install Demo</a>
+			</div>
+			<br clear="all">
+		</div>
+{% endblock %}
+{% block purchase_related %}{% endblock %}
+{% block right_top %}
+	{% if parent_game %}
+		<div id="game_area_details">
+			<h2>This Game</h2>
+			<a href="index.php?area=game&amp;AppId={{ parent_game.appid }}"><img src="{{ BASE }}/images/gfx/apps/{{ parent_game.appid }}/capsule_231x87.jpg"{% if parent_game.header_url %} onerror="this.onerror=null;this.src='{{ parent_game.header_url }}';"{% endif %} border="0" width="222" height="83" alt="{{ parent_game.title }}" /></a>
+		</div>
+	{% endif %}
+{% endblock %}

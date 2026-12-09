@@ -366,17 +366,22 @@ a:hover {
 	font-size: 9px;
 	display:block;
 	margin: 0px 0px 0px 0px;
-	padding: 6px 0px 1px 0px;
+	padding: 6px 0px 1px 11px;
 	text-transform: none;
-	width: 132px !important;
-	width: 147px;
+	width: 121px !important;
+	width: 143px;
 	text-decoration:none;
 	background-image: url('img/btn_right_wd.jpg');
+	/* The 304x24 strip is flat #232323 and was painted from 11px in, so the
+	   left gutter and the tail of the 155px column stayed page-black and the
+	   row read as banded instead of grey. Paint the whole row in the strip's
+	   own colour and indent the text clear of the column edge. */
+	background-color: #232323;
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
 	background-repeat: no-repeat;
-	background-position: 11px;
+	background-position: 0px;
 }
 .rightLink_find { color: #6F9FC8; }
 .rightLink_browse { color: #8BC53F; }

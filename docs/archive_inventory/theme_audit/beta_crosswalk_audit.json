@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "mapped_inspected_payload_captures": 14,
+  "uninspected_payload_captures": 4,
+  "theme_form_instances_checked": 5,
+  "capture_dates_content_evidence_basis_and_payload_digests": "all retained",
+  "form_targets_names_values_submission_rules_meanings": "all retained",
+  "html_url_references": "all retained",
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/beta_context/beta_form_evidence.json",
+      "bytes": 395544,
+      "sha256": "6adb64efe6344e6bafc96031af51ef0db8ec9acfd1813879ae37fd3d9ad1e1a8"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/beta_capture_themes.json",
+      "bytes": 132497,
+      "sha256": "6b59028a9a5d2ac1e600f2011d4b73473e914ef85f493cbb19d033fb5e98a089"
+    }
+  ]
+}

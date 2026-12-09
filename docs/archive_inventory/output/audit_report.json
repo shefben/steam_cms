@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "audited_utc": "2026-12-02T16:01:47.018388+00:00",
+  "seconds": 25.46,
+  "raw_root": "/workspace/scratch/d42e42f14a6a/archive_inventory/raw",
+  "output_root": "/workspace/scratch/d42e42f14a6a/archive_inventory/output",
+  "database": "/workspace/scratch/d42e42f14a6a/archive_inventory/output/inventory.sqlite3",
+  "report_summary_sha256": "3360db4a0a3968494246b6468c5a5a05bcd1da9b500cfabda813dbe27d686fed",
+  "reported_coverage": "partial or unverified downloaded CDX snapshot",
+  "coverage_note": "Aggregation audit only; source pagination and archive completeness are not independently established here.",
+  "snapshot_raw_rows": 712209,
+  "unique_capture_tuples": 683611,
+  "duplicate_rows": 28594,
+  "monthly_routes": 53762,
+  "unique_host_paths": 17389,
+  "parameter_name_groups": 7546,
+  "parameter_value_form_groups": 98845,
+  "excluded_authorities": {
+    "www..steampowered.com": 1,
+    ".steampowered.com": 2,
+    "www.steampowered..com": 1
+  },
+  "outside_window_rows": 0,
+  "logged_malformed_rows_skipped": 0,
+  "logged_invalid_pages_skipped": 0,
+  "malformed_issue_count": 0,
+  "max_names_in_union": 64,
+  "max_canonical_url_chars": 1312,
+  "max_report_line_chars": 1314,
+  "months_verified": 108,
+  "checks": [
+    "snapshot page hashes",
+    "independent raw tuple deduplication",
+    "all normalized monthly routes",
+    "all status counts and capture spans",
+    "all raw query-name unions",
+    "all raw parameter value/form sets",
+    "parameter occurrence/capture/repeat/blank/key-only counts",
+    "all representative proof selections and links",
+    "all capped value selections",
+    "DNS-dot and www alias grouping",
+    "108 chronological month sections and reconciled totals",
+    "escaped excluded original URL appendix",
+    "separate beta form annex"
+  ],
+  "file_sizes": {
+    "inventory.sqlite3": 364449792,
+    "merged_routes.jsonl.gz": 2837081,
+    "exclusions_and_issues.jsonl.gz": 488,
+    "summary.json": 108038,
+    "Steam_URL_Path_Inventory_2002-2010.txt": 39795233
+  }
+}

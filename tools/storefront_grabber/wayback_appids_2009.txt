@@ -193,7 +193,7 @@ https://web.archive.org/web/20091227115636id_/http://store.steampowered.com:80/a
 https://web.archive.org/web/20091227102920id_/http://store.steampowered.com:80/app/15270
 https://web.archive.org/web/20091227150122id_/http://store.steampowered.com:80/app/15280
 https://web.archive.org/web/20091227192849id_/http://store.steampowered.com:80/app/15290
-https://web.archive.org/web/20090106202846id_/http://store.steampowered.com/app/15300
+https://web.archive.org/web/20100203191437id_/http://store.steampowered.com/app/15300
 https://web.archive.org/web/20091227071524id_/http://store.steampowered.com:80/app/15310
 https://web.archive.org/web/20091227113217id_/http://store.steampowered.com:80/app/15320
 https://web.archive.org/web/20091227071534id_/http://store.steampowered.com:80/app/15350
@@ -2021,3 +2021,7 @@ https://web.archive.org/web/20091226191725id_/http://store.steampowered.com:80/a
 https://web.archive.org/web/20091216212450id_/http://store.steampowered.com:80/app/5534
 https://web.archive.org/web/20091226191730id_/http://store.steampowered.com:80/app/6830?cc=us
 https://web.archive.org/web/20091226191735id_/http://store.steampowered.com:80/app/6840?cc=us
+https://web.archive.org/web/20100307031012id_/http://store.steampowered.com/app/9480
+https://web.archive.org/web/20091230103936id_/http://store.steampowered.com:80/app/15100
+https://web.archive.org/web/20100104083438id_/http://store.steampowered.com/app/15120
+https://web.archive.org/web/20100104083744id_/http://store.steampowered.com/app/15390

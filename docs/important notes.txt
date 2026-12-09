@@ -1,0 +1,2 @@
+2005 storefront game pages shows a black bar with 'coming soon' under the header image for pre-orders.
+file:///F:/development/steam/stmsrvemu-public/emulator/files/webroot/2004_cms/archived_steampowered/2005/storefront/product_page_with_discount.html

@@ -22,16 +22,21 @@ CREATE TABLE IF NOT EXISTS games (
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Developers table
+-- website holds the store link the product page gives for the studio
+-- (/search/?developer=... or /developer/<name>/), which the grabber used to
+-- write to a developer_urls table that was never defined here.
 CREATE TABLE IF NOT EXISTS developers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL UNIQUE,
+    website VARCHAR(500) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Publishers table  
+-- Publishers table
 CREATE TABLE IF NOT EXISTS publishers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL UNIQUE,
+    website VARCHAR(500) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -74,6 +79,12 @@ CREATE TABLE IF NOT EXISTS languages (
 CREATE TABLE IF NOT EXISTS game_languages (
     app_id INT,
     language_id INT,
+    -- How far the localization goes, as the product page's own qualifier
+    -- said: "German (text only)", "(Subtitles)", "(full audio)", or the
+    -- asterisk its "* = full audio support" footnote defines. Most rows are
+    -- 'unknown' because the page only qualifies a language once a title
+    -- ships more than one audio track.
+    audio_support ENUM('unknown','full','subtitles','text_only') NOT NULL DEFAULT 'unknown',
     PRIMARY KEY (app_id, language_id),
     FOREIGN KEY (app_id) REFERENCES games(app_id) ON DELETE CASCADE,
     FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE CASCADE
@@ -166,16 +177,92 @@ CREATE TABLE IF NOT EXISTS game_trailers (
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Trailer languages table
+-- Links shown on a trailer's own product page: the project website, the
+-- forum, and the producer's site. media_links cannot hold these because its
+-- app_id references games(app_id) and a trailer has no games row.
+CREATE TABLE IF NOT EXISTS trailer_links (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    trailer_app_id INT NOT NULL,
+    link_type VARCHAR(50) NOT NULL, -- 'website', 'forum', 'producer_website', ...
+    url TEXT NOT NULL,
+    title VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (trailer_app_id) REFERENCES trailers(trailer_app_id) ON DELETE CASCADE,
+    INDEX idx_trailer_type (trailer_app_id, link_type)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS trailer_languages (
     trailer_app_id INT,
     language_id INT,
+    -- How far the localization goes, as the product page's own qualifier
+    -- said: "German (text only)", "(Subtitles)", "(full audio)", or the
+    -- asterisk its "* = full audio support" footnote defines. Most rows are
+    -- 'unknown' because the page only qualifies a language once a title
+    -- ships more than one audio track.
+    audio_support ENUM('unknown','full','subtitles','text_only') NOT NULL DEFAULT 'unknown',
     PRIMARY KEY (trailer_app_id, language_id),
     FOREIGN KEY (trailer_app_id) REFERENCES trailers(trailer_app_id) ON DELETE CASCADE,
     FOREIGN KEY (language_id) REFERENCES languages(id) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- Genres. The product pages list genres, not the categories table above, and
+-- the grabber has always written these two - they were simply never defined
+-- here, so loading a generated dump failed on the first genre insert.
+CREATE TABLE IF NOT EXISTS genres (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS game_genres (
+    app_id INT,
+    genre_id INT,
+    PRIMARY KEY (app_id, genre_id),
+    FOREIGN KEY (app_id) REFERENCES games(app_id) ON DELETE CASCADE,
+    FOREIGN KEY (genre_id) REFERENCES genres(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Steam's own numeric id for a screenshot, kept alongside the filename so the
+-- image.php?id=N and area=screenshots&id=N links in the archived pages still
+-- resolve.
+CREATE TABLE IF NOT EXISTS screenshot_ids (
+    app_id INT,
+    image_id VARCHAR(32),
+    PRIMARY KEY (app_id, image_id),
+    FOREIGN KEY (app_id) REFERENCES games(app_id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Purchase note shown under the packages on a product page.
+CREATE TABLE IF NOT EXISTS game_purchase_notes (
+    app_id INT PRIMARY KEY,
+    note_html TEXT NOT NULL,
+    FOREIGN KEY (app_id) REFERENCES games(app_id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- App-to-app relations: a demo's parent game, a media page's subject, and so
+-- on. related_app_id has no foreign key on purpose, because the related app
+-- is often outside the crawled set.
+CREATE TABLE IF NOT EXISTS game_related (
+    app_id INT,
+    related_app_id INT,
+    relation_type VARCHAR(50),
+    PRIMARY KEY (app_id, related_app_id, relation_type),
+    FOREIGN KEY (app_id) REFERENCES games(app_id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- A media/video page recorded under the game it belongs to (2008/2009 layout).
+CREATE TABLE IF NOT EXISTS game_media (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    app_id INT NOT NULL,
+    media_type VARCHAR(50) NOT NULL,
+    description_html TEXT NULL,
+    capsule_image_filename VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (app_id) REFERENCES games(app_id) ON DELETE CASCADE,
+    INDEX idx_app_media (app_id, media_type)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- Insert some common languages
-INSERT IGNORE INTO languages (name, code) VALUES 
+INSERT IGNORE INTO languages (name, code) VALUES
 ('English', 'en'),
 ('French', 'fr'),
 ('German', 'de'),
@@ -193,4 +280,9 @@ INSERT IGNORE INTO languages (name, code) VALUES
 ('Norwegian', 'no'),
 ('Danish', 'da'),
 ('Finnish', 'fi'),
-('Thai', 'th');
+('Thai', 'th'),
+-- Present in the 2008/2009 captures but missing from this list, so every
+-- game_languages row naming one resolved to a NULL id.
+('Czech', 'cs'),
+('Hungarian', 'hu'),
+('Slovak', 'sk');

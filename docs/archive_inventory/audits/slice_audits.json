@@ -1,0 +1,44 @@
+[
+  {
+    "name": "storefront_assets",
+    "host": "storefront.steampowered.com",
+    "url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com%2Fv%2Fgfx%2Fapps%2F2450%2F&matchType=prefix&from=20020101000000&to=20101231235959&output=json&limit=10000&showResumeKey=true",
+    "seconds": 34.71,
+    "raw_rows": 8,
+    "unique_rows": 8,
+    "collection_unique_rows_for_slice": 8,
+    "continuation_remains": false,
+    "missing_from_collection": 0,
+    "missing_from_audit": 0,
+    "equal_sets": true,
+    "sha256": "a3f79bef2f616d8a66b5ca823dd130f938fc714a97ea1f367ac4c41bc0c797a2"
+  },
+  {
+    "name": "storefront_tail",
+    "host": "storefront.steampowered.com",
+    "url": "https://web.archive.org/cdx/search/cdx?url=storefront.steampowered.com%2Fwebicon.png&matchType=exact&from=20020101000000&to=20101231235959&output=json&limit=10000&showResumeKey=true",
+    "seconds": 5.03,
+    "raw_rows": 1,
+    "unique_rows": 1,
+    "collection_unique_rows_for_slice": 1,
+    "continuation_remains": false,
+    "missing_from_collection": 0,
+    "missing_from_audit": 0,
+    "equal_sets": true,
+    "sha256": "467f67980539b7d547b267a6515fdcff9e561625df37125400c19f4828c2ff92"
+  },
+  {
+    "name": "main_update",
+    "host": "steampowered.com",
+    "url": "https://web.archive.org/cdx/search/cdx?url=steampowered.com%2Fplatform%2Fupdate_history%2Findex.php%3Fid%3D925%26skin%3D0&matchType=exact&from=20020101000000&to=20101231235959&output=json&limit=10000&showResumeKey=true",
+    "seconds": 5.12,
+    "raw_rows": 9,
+    "unique_rows": 9,
+    "collection_unique_rows_for_slice": 9,
+    "continuation_remains": false,
+    "missing_from_collection": 0,
+    "missing_from_audit": 0,
+    "equal_sets": true,
+    "sha256": "e7e02f4eeb80ab304d9fb3556d28b8bb2d098dc4623820ba7ef7f45efb9a133f"
+  }
+]

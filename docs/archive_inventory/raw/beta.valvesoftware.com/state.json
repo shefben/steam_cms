@@ -1,0 +1,67 @@
+{
+  "host": "beta.valvesoftware.com",
+  "from": "20020101000000",
+  "to": "20101231235959",
+  "started_utc": "2026-12-02T15:04:36.586252+00:00",
+  "complete": true,
+  "pages": [
+    {
+      "page": 0,
+      "filename": "page_000000.json.gz",
+      "retrieved_utc": "2026-12-02T15:05:18.894798+00:00",
+      "query_url": "https://web.archive.org/cdx/search/cdx?url=beta.valvesoftware.com&matchType=host&from=20020101000000&to=20101231235959&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=10000&showResumeKey=true",
+      "rows": 174,
+      "bytes": 28340,
+      "sha256": "05b6b93a5484deb2065c6aa2e3a110169ea7325efadf60160b245738f78a1174",
+      "resume_in": null,
+      "resume_out": null,
+      "first": [
+        "com,valvesoftware,beta)/",
+        "20020118185329",
+        "http://beta.valvesoftware.com:80/"
+      ],
+      "last": [
+        "com,valvesoftware,beta)/thankyou.htm",
+        "20020305215308",
+        "http://beta.valvesoftware.com:80/thankyou.htm"
+      ],
+      "seconds": 27.06,
+      "response_headers": {
+        "server": "envoy",
+        "date": "Wed, 02 Dec 2026 15:05:18 GMT",
+        "content-type": "application/json",
+        "server-timing": "exclusion.robots;dur=0.104504, exclusion.robots.policy;dur=0.090977, esindex;dur=0.010634",
+        "x-app-server": "wwwb-app208-dc8",
+        "x-ts": "200",
+        "x-tr": "20020",
+        "set-cookie": "wb-cdx-SERVER=wwwb-app208; path=/",
+        "x-location": "cdx",
+        "x-rl": "0",
+        "x-na": "0",
+        "x-page-cache": "BYPASS",
+        "x-nid": "Charter Communications Inc",
+        "referrer-policy": "no-referrer-when-downgrade",
+        "permissions-policy": "interest-cohort=()",
+        "x-sd": "0",
+        "x-be": "wb_cdx_pygwb",
+        "x-envoy-upstream-service-time": "23581",
+        "connection": "close",
+        "transfer-encoding": "chunked"
+      }
+    }
+  ],
+  "row_count": 174,
+  "next_resume_key": null,
+  "errors": [
+    {
+      "time": "2026-12-02T15:04:46.836099+00:00",
+      "page": 0,
+      "attempt": 1,
+      "error": "HTTPError: HTTP Error 503: Service Unavailable",
+      "seconds": 10.25
+    }
+  ],
+  "method": "CDX host; no status/MIME/collapse filters",
+  "updated_utc": "2026-12-02T15:05:18.894855+00:00",
+  "completion_basis": "No resume key in final valid response"
+}

@@ -1,0 +1,26 @@
+{#
+  2008 v4 footer, from archived_steampowered/2008 (index.html / game_page.html).
+  Rendered by footer(); the copyright and legal text in the middle is this
+  theme's theme_footers row (legal), editable under Admin > Header & Footer.
+#}
+<div id="footer">
+<div id="footer_logo"><a href="http://www.valvesoftware.com"><img alt="Valve Software" border="0" src="{{ root }}/themes/{{ theme }}/images/logo_valve_footer.jpg"/></a></div>
+<div id="footer_text">
+<form action="{{ root }}/index.php">
+<select name="l" onchange="submit();" style="width: 200px;">
+<option value="english" selected>English</option>
+<option value="french">French</option>
+<option value="german">German</option>
+<option value="spanish">Spanish</option>
+<option value="italian">Italian</option>
+<option value="japanese">Japanese</option>
+<option value="korean">Korean</option>
+<option value="portuguese">Portuguese</option>
+<option value="russian">Russian</option>
+<option value="schinese">Simplified Chinese</option>
+<option value="tchinese">Traditional Chinese</option>
+</select><br>
+</form>
+{{ legal|raw }}
+</div>
+</div>

@@ -1,0 +1,115 @@
+{#
+  Small helpers shared by the v4 (store.steampowered.com 2008 - spring 2010)
+  product and package templates. Each mirrors one fragment of the archived
+  pages (tools/storefront_grabber/wayback_store_pre2014, layout 'v4').
+#}
+
+{# "$9.99" -> $9.99; "$9.99 $7.49" (was / now) -> struck-out original + sale price #}
+{% macro price(display) %}{% set d = display|default('')|trim %}{% if d matches '/^\\S*\\d\\S*\\s+\\S*\\d\\S*$/' %}{% set parts = d|split(' ') %}<span style="color: #888888;"><strike>{{ parts|first }}</strike></span> {{ parts|last }}{% else %}{{ d }}{% endif %}{% endmacro %}
+
+{# "Mar 2, 2010" - the v4 date style #}
+{% macro date(value) %}{% if value %}{{ value|date('M j, Y') }}{% endif %}{% endmacro %}
+
+{# Languages line: "English<strong>*</strong>, French, ..." plus the full-audio footnote #}
+{% macro languages(p) %}{% for l in p.languages %}{{ l.name }}{% if p.languages_has_audio_note and l.full_audio == 1 %}<strong>*</strong>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% if p.languages_has_audio_note %}<br><br><strong>*</strong> languages with full audio support<br>{% endif %}{% endmacro %}
+
+{# Developer / publisher / genre links, pointed at this CMS's search and genre pages #}
+{% macro genre_links(p) %}{% for g in p.genres %}<a href="index.php?area=genre&amp;type={{ g|url_encode }}">{{ g }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+{% macro developer_links(p) %}{% for d in p.developers %}<a href="index.php?area=search&amp;developer={{ d.name|url_encode }}">{{ d.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+{% macro publisher_links(p) %}{% for d in p.publishers %}<a href="index.php?area=search&amp;publisher={{ d.name|url_encode }}">{{ d.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+
+{# ESRB box: image alone, or image + descriptor column #}
+{% macro rating_box(image, descriptors, notice) %}
+{% if image %}
+	{% if descriptors or notice %}
+			<table cellpadding="0" cellspacing="0">
+			<tr>
+				<td valign="top"><p><img src="{{ image }}"></p></td>
+				<td width="10"></td>
+				<td valign="top"><p id="descriptorText">{% if descriptors %}{% for d in descriptors %}{{ d }}<br>
+{% endfor %}{% else %}{{ notice|raw }}{% endif %}</p></td>
+			</tr>
+			</table>
+	{% else %}
+			<p><img src="{{ image }}"></p>
+	{% endif %}
+{% endif %}
+{% endmacro %}
+
+{# ESRB art for a rating string ("M", "E10+") - packages carry no rating_image #}
+{% macro esrb_image(rating, base) %}{% set slug = rating|default('')|lower|replace({'+': 'plus', ' ': ''}) %}{% set slug = slug == 'e10plus' ? 'e10' : slug %}{% if slug in ['e', 'e10', 't', 'm'] %}{{ base }}/images/ratings/esrb_{{ slug }}.gif{% endif %}{% endmacro %}
+
+{# Feature rows of the details column. Only the categories the v4 store had
+   are printed; later ones (trading cards, workshop, "full/partial controller
+   support", online/local split of multi-player and co-op, VR, ...) came with
+   the 2010+ stores. Pages captured in another language keep their own names. #}
+{% macro specs(features, source) %}
+{% set v4_names = ['single-player', 'multi-player', 'co-op', 'mmo', 'game demo', 'downloadable content',
+	'mods (require hl1)', 'mods (require hl2)', 'steam achievements', 'controller enabled', 'captions available',
+	'steam cloud', 'stats', 'steam leaderboards', 'includes level editor', 'includes source sdk',
+	'commentary available', 'hdr available', 'valve anti-cheat enabled'] %}
+{% set foreign = source and source.page_language and source.page_language != 'english' %}
+{% for f in features|filter(f => foreign or f.name|lower in v4_names) %}
+			<div class="game_area_details_specs"><img src="images/ico/{{ f.icon }}.gif" align="top" /> &nbsp;{{ f.name }}</div>
+{% endfor %}
+{% endmacro %}
+
+{# One requirements column ("Minimum:" / "Recommended:") built from the labelled lines #}
+{% macro sysreq_list(block) %}
+					<ul>
+{% for l in block.lines %}
+					<li><strong>{{ l.label }}:</strong> {{ l.value }}</li>
+{% endfor %}
+{% if block.other_notes %}
+					<li>{{ block.other_notes|nl2br }}</li>
+{% endif %}
+					</ul>
+{% endmacro %}
+
+{# System requirements section: two columns when both blocks are itemised,
+   one full-width list when only one is, the one-line "Minimum: ..." form when
+   the page only had prose. #}
+{% macro sysreq(req) %}
+{% set min = req.minimum %}
+{% set rec = req.recommended %}
+{% if min or rec %}
+	<div id="game_area_sys_req" class="game_area_description">
+		<h2>System Requirements</h2>
+{% if min and rec and min.lines and rec.lines %}
+		<div id="game_area_sys_req_leftCol">
+			<ul>
+				<p><strong>Minimum:</strong></p>
+{{ _self.sysreq_list(min) }}
+			</ul>
+		</div>
+		<div id="game_area_sys_req_rightCol">
+			<ul>
+				<p><strong>Recommended:</strong></p>
+{{ _self.sysreq_list(rec) }}
+			</ul>
+		</div>
+{% elseif (min and min.lines and not rec) or (rec and rec.lines and not min) %}
+		<div id="game_area_sys_req_full">
+			<ul>
+{{ _self.sysreq_list(min ?: rec) }}
+			</ul>
+		</div>
+{% else %}
+		<div id="game_area_sys_req_full">
+			<ul>
+{% if min %}
+				<p><strong>Minimum: </strong>{{ min.text }}</p>
+{% endif %}
+{% if rec %}
+				<p><strong>Recommended: </strong>{{ rec.text }}</p>
+{% endif %}
+			</ul>
+		</div>
+{% endif %}
+		<br clear="all">
+	</div>
+{% endif %}
+{% endmacro %}
+
+{# Award art was served from /v/img/awards/; those files ship with the theme #}
+{% macro award_src(url) %}{% if '/img/awards/' in url %}images/awards/{{ url|split('/')|last }}{% else %}{{ url }}{% endif %}{% endmacro %}

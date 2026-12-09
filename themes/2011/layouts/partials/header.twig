@@ -1,0 +1,43 @@
+{#
+  2011 v5 global header, from archived_steampowered/2011/index.html.
+  Rendered by header(); the menu items come from the theme_headers table.
+  URLs are root-absolute so the bar also works outside the CMS root.
+#}
+{% set v5_langs = [['czech','čeština (Czech)'],['danish','Dansk (Danish)'],['dutch','Nederlands (Dutch)'],['finnish','Suomi (Finnish)'],['french','Français (French)'],['german','Deutsch (German)'],['hungarian','magyar (Hungarian)'],['italian','Italiano (Italian)'],['japanese','日本語 (Japanese)'],['koreana','한국어 (Korean)'],['norwegian','Norsk (Norwegian)'],['polish','Polski (Polish)'],['portuguese','Português (Portuguese)'],['russian','Русский (Russian)'],['romanian','Română (Romanian)'],['schinese','简体中文 (Simplified Chinese)'],['spanish','Español (Spanish)'],['swedish','Svenska (Swedish)'],['tchinese','繁體中文 (Traditional Chinese)'],['thai','ไทย (Thai)']] %}
+<div id="global_header">
+	<div class="content">
+		<div class="logo">
+			<span id="logo_holder">
+				<a href="{{ root }}/index.php">
+					<img src="{{ logo }}" width="176" height="44">
+				</a>
+			</span>
+		</div>
+{% for b in buttons %}
+		<a class="menuitem{{ b.active ? ' active' : ' ' }}" href="{{ b.url }}">
+			{% if b.active %}<div class="activebg">&nbsp;</div>{% endif %}			{{ b.text }}		</a>
+{% endfor %}
+		<div id="global_actions">
+			<div id="global_action_menu">
+				<div class="header_installsteam_btn header_installsteam_btn_green">
+					<div class="header_installsteam_btn_leftcap"></div>
+					<div class="header_installsteam_btn_rightcap"></div>
+					<a class="header_installsteam_btn_content" href="{{ root }}/index.php?area=about">
+						Install Steam					</a>
+				</div>
+				<a class="global_action_link" href="{{ root }}/index.php?area=login">login</a>
+				&nbsp;|&nbsp;
+				<span class="pulldown global_action_link" id="language_pulldown" onclick="ShowMenu( this, 'language_dropdown', 'right' );">language</span>
+				<div class="popup_block" id="language_dropdown" style="display: none;">
+					<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepopupfix"><img class="iepopupfix_img" src="{{ root }}/images/blank.gif"></div>					<div class="popup_body popup_menu shadow_content">
+{% for l in v5_langs %}
+						<a class="popup_menu_item tight" href="?l={{ l[0] }}">
+							<h5>{{ l[1] }}</h5>
+						</a>
+{% endfor %}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

@@ -1,0 +1,97 @@
+{% extends "game_layout.twig" %}
+{% block purchase_area %}
+{% if own_is_free or (own and own_is_self) or pkgs %}
+<div><br/>
+{% if own_is_free or (own and own_is_self) %}
+<div class="purchaseArea_top"><span id="img_purchaseArea_top"><img border="0" height="9" src="img/trans.gif" width="462"/></span></div>
+<div class="purchaseArea_main">
+{% if not own_is_free %}<div class="purchaseArea_price"><span class="purchaseArea_price_norm"></span><br/>{{ own.price_display }}</div>{% endif %}
+<div class="purchaseArea_content">
+<span class="purchaseArea_title">{{ game.title }}</span><br/>
+<span class="purchaseArea_inclusions">{% if own and own.items|length > 1 %}Includes: {{ own.items|map(i => i.name)|join(', ') }}{% endif %}</span>
+</div>
+<br clear="all"/>
+</div>
+<div class="purchaseArea_buttons">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align="right">
+<table border="0" cellpadding="0" cellspacing="0">
+<tr>
+<td>
+{% if own_is_free %}
+<table border="0" cellpadding="0" cellspacing="0" class="btn" onclick="location.href='steam://install/{{ game.appid }}';" onmouseout="this.className='btn'; window.status='';" onmouseover="this.className='btn_ovr'; window.status='steam://install/{{ game.appid }}';">
+<tr>
+<td width="12"><img height="25" src="img/game/btn_demo_left.gif" width="12"/></td>
+<td class="btn_demo_bg">Install Game</td>
+<td width="21"><img height="25" src="img/game/btn_demo_right.gif" width="21"/></td>
+</tr>
+</table>
+{% else %}
+<table border="0" cellpadding="0" cellspacing="0" class="btn" onclick="location.href='steam://purchase/{{ own.subid ?: game.appid }}';" onmouseout="this.className='btn'; window.status='';" onmouseover="this.className='btn_ovr'; window.status='steam://purchase/{{ own.subid ?: game.appid }}';">
+<tr>
+<td width="12"><img border="0" height="25" src="img/game/btn_purchase_left.gif" width="12"/></td>
+<td class="btn_purchase_bg">Purchase</td>
+<td width="21"><img border="0" height="25" src="img/game/btn_purchase_right.gif" width="21"/></td>
+</tr>
+</table>
+{% endif %}
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</div>
+<br/>
+{% endif %}
+{% if pkgs %}
+<br/><div class="usr_edit_main_header" id="packages"><div style="float:left; ">Packages that include this game</div> <div class="usr_edit_right_control"></div></div><br/>
+{% for package in pkgs %}
+<div class="purchaseArea_top"><span id="img_purchaseArea_top"><img border="0" height="9" src="img/trans.gif" width="462"/></span></div>
+<div class="purchaseArea_main">
+<div class="purchaseArea_price"><span class="purchaseArea_price_norm"></span><br/>{{ package.price_display }}</div>
+<div class="purchaseArea_content">
+<span class="purchaseArea_title">{{ package.title }}</span><br/>
+<span class="purchaseArea_inclusions">{% if package.items %}Includes: {{ package.items|map(i => i.name)|join(', ') }}{% endif %}</span>
+</div>
+<br clear="all"/>
+</div>
+<div class="purchaseArea_buttons">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align="right">
+<table border="0" cellpadding="0" cellspacing="0">
+<tr>
+{% if package.subid %}
+<td>
+<table border="0" cellpadding="0" cellspacing="0" class="btn_pkg" onclick="location.href='index.php?area=package&amp;SubId={{ package.subid }}&amp;';" onmouseout="this.className='btn_pkg'; window.status='';" onmouseover="this.className='btn_pkg_ovr'; window.status='{{ package.title|e('js') }} Package Details';">
+<tr>
+<td width="26"><img height="25" src="img/game/btn_info_left.gif" width="26"/></td>
+<td class="btn_info_bg">Package Details</td>
+<td width="17"><img height="25" src="img/game/btn_info_right.gif" width="17"/></td>
+</tr>
+</table>
+</td>
+<td>
+<table border="0" cellpadding="0" cellspacing="0" class="btn" onclick="location.href='steam://purchase/{{ package.subid }}';" onmouseout="this.className='btn'; window.status='';" onmouseover="this.className='btn_ovr'; window.status='steam://purchase/{{ package.subid }}';">
+<tr>
+<td width="12"><img border="0" height="25" src="img/game/btn_purchase_left.gif" width="12"/></td>
+<td class="btn_purchase_bg">Purchase</td>
+<td width="21"><img height="25" src="img/game/btn_purchase_right.gif" width="21"/></td>
+</tr>
+</table>
+</td>
+{% endif %}
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</div>
+<br/>
+{% endfor %}
+{% endif %}
+</div>
+{% endif %}
+{% endblock %}

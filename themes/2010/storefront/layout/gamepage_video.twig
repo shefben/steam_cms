@@ -1,0 +1,190 @@
+{#
+  v5 video page (store.steampowered.com/video/<game>/<movie>, 2010-2013).
+
+  On the v5 store a trailer had no product page of its own: its app page
+  became the game's video page - the game title, a 940x529 player with the
+  download/resolution bar, the strip of the game's movies, a "This Game" box
+  and "More about this game" details. Only this movie is in the archive record
+  (the game's other movies and the "More <genre> videos" carousels are not), so
+  the strip holds just this one.
+#}
+{% set era = 2010 %}
+{% set g = game %}
+{% set app_link = 'index.php?area=game&AppId=' %}
+{% set parent = parent_game %}
+{% set game_title = parent ? parent.title : g.title %}
+{% set movie_url = g.video.url|default((g.movies|first).url|default('')) %}
+{% set movie_id = g.appid %}
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+{% include '_v5_head.twig' with {v5_title: game_title ~ ' on Steam', v5_extra_css: ['styles_gamev5.css', 'styles_video.css']} %}
+</head>
+
+<body>
+
+{% include '_v5_header.twig' with {v5_background: g.page_background_url} %}
+<!-- Main Background -->
+<div id="main">
+<div id="main_content">
+
+	<h2 class="pageheader">{{ game_title }}</h2>
+
+	<div id="video_player_ctn">
+		<div class="video_player_overflow">
+			<div id="video_player_area">
+				<div class="highlight_player_item highlight_movie" id="highlight_movie_{{ movie_id }}" style="">
+					<div class="flash_ctn">
+						<div id="movie_{{ movie_id }}" class="highlight_flash_player_notice" style="display: none; padding-top: 200px;">
+							<p>You will need to <a href="http://www.adobe.com/go/getflashplayer" target="_blank">Install</a> the latest Flash plugin to view this page properly.</p>
+						</div>
+					</div>
+					<div class="video_info_bar three_lines">
+{% if g.video.resolution|default(null) %}
+						<div class="video_download_options">
+							<a href="javascript:showGotSteamModal('gotSteamModal', 'steam://run/{{ movie_id }}', '{{ g.title|e('js') }}')" class="download_btn">
+								<div class="download_btn_left"></div><div class="download_btn_right"></div>
+								{{ g.video.resolution }}							</a>
+							<span class="video_download_label">DOWNLOAD:</span>
+						</div>
+{% endif %}
+						<div class="video_info_with_languages">
+							<span class="title">{{ g.title }}</span><br>
+{% if g.languages %}
+							<span class="video_available_languages">
+								You are watching this video in:							<span class="selected_language">{{ (g.languages|first).name }}</span>
+							</span>
+{% endif %}
+						</div>
+					</div>
+				</div>
+				<script type="text/javascript">
+					var rgMovieFlashvars = {
+						'movie_{{ movie_id }}': {
+							FILENAME: "{{ movie_url|e('js') }}",
+							MOVIE_NAME: "{{ g.title|url_encode }}"
+						},
+						'' : ''
+					};
+					var rgCommonFlashVars = {
+						clientLanguage: "english",
+						capsuleSize: "huge",
+						STAGE_WIDTH: 940,
+						STAGE_HEIGHT: 529,
+						AUTO_PLAY: "true",
+						ALLOW_JSPAUSE: "true",
+						TRACK_MUTE: "false",
+						CHECKBOX_AUTOPLAY_SHOW: "false"
+					};
+				</script>
+			</div>
+			<div id="video_strip">
+				<div id="video_strip_scroll" style="width: 122px;">
+					<div class="highlight_selector"></div>
+					<div class="highlight_strip_item highlight_strip_movie focus" id="thumb_movie_{{ movie_id }}">
+						{% if g.capsule_url %}<img class="movie_thumb" src="{{ g.capsule_url }}">{% endif %}
+						<div class="highlight_movie_marker"></div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="slider" id="video_slider">
+					<div class="slider_bg">
+					</div>
+					<div class="handle selected">
+					</div>
+				</div>
+			</div>
+		</div>
+		<script type="text/javascript">
+			Event.observe( document, 'dom:loaded', function() {
+				new HighlightPlayer( {
+					elemPlayerArea: 'video_player_area',
+					elemStrip: 'video_strip',
+					elemStripScroll: 'video_strip_scroll',
+					elemSlider: 'video_slider',
+					elemContainer: 'video_player_ctn',
+					rgMovieFlashvars: rgMovieFlashvars,
+					rgScreenshotURLs: {},
+					rgDefaultMovieFlashvars: rgCommonFlashVars
+				} );
+			} );
+		</script>
+	</div>
+
+	<div class="leftcol">
+		<div class="block">
+			<div class="block_header"><div>This Game</div></div>
+			<div class="block_content block_content_inner">
+{% if parent and parent.capsule_url %}
+				<div class="video_about_game_capsule">
+					<a href="{{ app_link }}{{ parent.appid }}">
+						<img class="small_cap_img" src="{{ parent.capsule_url }}">
+					</a>
+				</div>
+{% endif %}
+				<div class="video_about_game_text">
+					<div class="title">
+{% if parent %}
+						<a class="applink" href="{{ app_link }}{{ parent.appid }}">{{ parent.title }}</a>
+{% else %}
+						{{ g.title }}
+{% endif %}
+					</div>
+					<div class="release_details">
+						{% if g.genres %}{{ g.genres|first }} -
+						{% endif %}{% if g.release_date %}Available: {{ g.release_date|date('M Y') }}{% endif %}
+					</div>
+{% if g.short_description or g.description %}
+					<p>{{ (g.short_description ?: g.description)|striptags|raw }}</p>
+{% endif %}
+				</div>
+				<div style="clear: left;"></div>
+			</div>
+		</div>
+	</div>
+
+	<div class="rightcol">
+		<div class="block game_details">
+			<div class="block_header"><div>More about this game</div></div>
+			<div class="block_content block_content_inner">
+				<div class="details_block">
+					<b>Title:</b> {{ game_title }}<br>
+{% if g.genres %}
+					<b>Genre:</b> {% for ge in g.genres %}<a href="index.php?area=search&amp;advanced=1&amp;genre={{ ge|url_encode }}">{{ ge }}</a>{% if not loop.last %}, {% endif %}{% endfor %}<br>
+{% endif %}
+{% if g.developers %}
+					<b>Developer:</b>
+					{% for d in g.developers %}<a href="index.php?area=search&amp;developer={{ d.name|url_encode }}">{{ d.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+
+					<br>
+{% endif %}
+{% if g.publishers %}
+					<b>Publisher:</b> {% for p in g.publishers %}<a href="index.php?area=search&amp;publisher={{ p.name|url_encode }}">{{ p.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}<br>
+{% endif %}
+{% if g.release_date %}
+					<b>Release Date:</b> {{ g.release_date|date('F Y') }}<br>
+{% endif %}
+{% if g.languages %}
+					<b>Languages:</b> {{ g.languages_text }}
+{% endif %}
+				</div>
+{% if g.rating_image %}
+				<div class="game_rating_area details_block">
+					<p><img src="{{ g.rating_image }}"></p>
+				</div>
+{% endif %}
+			</div>
+		</div>
+	</div>
+
+	<div style="clear: both;"></div>
+</div>
+</div>
+<!-- End Main Background -->
+
+{% include '_v5_footer.twig' %}
+
+</body>
+</html>

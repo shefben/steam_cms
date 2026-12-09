@@ -1,4 +1,8 @@
 <?php
+// PERFORMANCE: serve anonymous visitors from the full-page cache instead of
+// re-rendering this page on every request (require_once, so entry points that
+// include this file after index.php already started the cache are unaffected).
+require_once __DIR__ . '/public_cache_bootstrap.php';
 require_once __DIR__.'/cms/template_engine.php';
 $db = cms_get_db();
 $theme = cms_get_setting('theme','2004');
@@ -71,7 +75,7 @@ if ($use_sidebar) {
 } else {
     // 2003-2005 format: narrower layout with <h3> month headers and <ul><li> article lists
     $content = '<h1>STEAM NEWS</h1>';
-    $content .= '<h2>ARCHIVED <em>VALVE NEWS</em></h2><img src="/img/Graphic_box.jpg" height="6" width="24" alt=""><br><br>';
+    $content .= '<h2>ARCHIVED <em>VALVE NEWS</em></h2><img src="./images/Graphic_box.jpg" height="6" width="24" alt=""><br><br>';
     $content .= '<div class="narrower">';
 
     $current = '';

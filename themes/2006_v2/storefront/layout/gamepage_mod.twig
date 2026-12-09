@@ -1,0 +1,19 @@
+{% extends "game_layout.twig" %}
+{% block purchase_area %}
+{% if game.website_url %}
+<div><br/><table background="img/btn_purchase.jpg" border="0" cellpadding="0" cellspacing="0" height="62" onclick="window.open('{{ game.website_url|e('js') }}', '_blank');" onmouseout="this.style.background='url(img/btn_purchase.jpg)'" onmouseover="this.style.background='url(img/btn_install_over.jpg)'" style="cursor:pointer; " width="460">
+<tr>
+<td align="center" width="40"><img border="0" height="24" src="img/ico/ico_goMod.gif" width="24"/></td>
+<td align="left"><span class="detail_purchaseSuper">click to visit the website </span><br/>
+<span class="detail_installTitle">{{ game.title }}</span></td>
+<td align="right">&nbsp;</td>
+</tr>
+</table>
+<br/>
+</div>
+{% endif %}
+{% endblock %}
+{% block about %}
+<div><h1>About the Game</h1>
+<p>{{ game.description|raw }}</p><br/><br/><span style="color: #909090;">The link provided here is for a third party site that is not owned or operated by Valve. This third party site may contain software and other content provided by third parties, other than Valve, that is designed to work in conjunction with the Steam Software (e.g. mods for Valve game products). Valve does not screen such Third Party Content available on Steam or through other sources. Valve does not assume any responsibility or liability for any Third Party Content made available via Steam.</span></div>
+{% endblock %}

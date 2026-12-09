@@ -1,5 +1,6 @@
 <?php
-require_once 'includes/db.php';
+require_once __DIR__ . '/cms/bootstrap.php';
+$pdo = cms_get_db();
 
 // Check if form was submitted
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

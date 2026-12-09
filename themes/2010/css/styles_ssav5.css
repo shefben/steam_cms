@@ -1,0 +1,93 @@
+#main {
+	position: relative;
+}
+.page_title_area {
+	padding-top: 16px;
+}
+.page_name {
+	position: relative;
+	font-size: 30px;
+	color: #d6d7d8;
+	margin-bottom: 16px;
+	overflow: hidden;
+}
+
+.page_name .blockbg {
+	height: 40px;
+}
+
+#ssa_popup_box > h2 {
+	font-size:19px;
+	font-weight:bold;
+	background-color:#8bb9e0;
+	color:#262626;
+	display:inline;
+	padding:3px;
+}
+
+#ssa_box {
+	width:860px;
+	background-color:#262626;
+	border: 1px solid #4d4b49;
+	padding:35px 20px 35px 20px;
+	color: #d6d7d8;
+}
+
+#ssa_popup_box {
+	width:450px;
+	height:466px;
+	background-color:#262626;
+	border: 1px solid #4d4b49;
+	padding:16px;
+	color: #b0aeac;
+	margin: 0px auto;
+}
+
+#ssa_body {
+	border:solid #4d4d49 1px;
+	padding-top:6px;
+	margin-top:10px;
+	padding:6px 7px 6px 7px;
+}
+
+#ssa_body p {
+	margin:9px 0px;
+}
+
+#ssa_popup_box > p {
+	margin:6px 0px 3px 0px;
+}
+
+#priv_and_sub {
+	margin-top:10px;
+}
+
+#close_button {
+	float:right;
+}
+
+#privacy_link {
+	margin-left:16px;
+	padding-top:8px;
+}
+
+/*
+     FILE ARCHIVED ON 16:49:34 May 14, 2011 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 06:25:28 Dec 27, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.437
+  exclusion.robots: 0.014
+  exclusion.robots.policy: 0.007
+  esindex: 0.007
+  cdx.remote: 5.11
+  LoadShardBlock: 94.591 (3)
+  PetaboxLoader3.datanode: 141.91 (4)
+  load_resource: 158.489
+  PetaboxLoader3.resolve: 81.124
+*/

@@ -2496,6 +2496,202 @@ $insertArray[] = [
     date('Y-m-d H:i:s')
 ];
 
+// index.php?area=policy - Valve Privacy Policy (rev. Aug 10 2004)
+// Source: web.archive.org/web/20051124042323/http://www.valvesoftware.com/privacy.htm
+$privacy_policy_html = <<<'HTML'
+<h1>Privacy Policy</h1><br>
+<div class="narrower">
+Valve<sup>&reg;</sup> respects the privacy of its online visitors and users of its products.  Valve recognizes the importance of protecting any information collected from users and has adopted this privacy policy that guides how Valve gathers, stores, and uses information from the use of Valve products and online sites by users.  <br>
+<br>
+This policy is current as of its last revision date.  However, please note that this policy may be amended from time to time to reflect changes and additions to the privacy policy.  Please check back for the most current version before relying on any of the provisions in this privacy policy.<br>
+<br>
+<b>Collection and Use of Information<br>
+</b>By using Valve's online sites and products, users agree that Valve may collect aggregate information, individual information, and personally identifiable information, as defined below.  Valve may share aggregate information and individual information with other parties.   Valve shall not share personally identifiable information with other parties, except as described in the policy below.  <br>
+<br>
+&quot;Aggregate information&quot; is information that describes the habits, usage patterns, and demographics of users as a group but does not describe or reveal the identity of any particular user. <br>
+<br>
+&quot;Individual information&quot; is information about a user that is presented in a form distinguishable from information relating to other users but not in a form that personally identifies any user or enables the recipient to communicate directly with any user unless agreed to by the user in advance of such communication.  This information may be used to improve Valve's products and online sites, for internal marketing studies, or simply to collect demographic information about Valve's users.<br>
+<br>
+Valve may use customer contact information provided by users to send information about Valve, including news about product updates, contests, events, and other promotional materials, but only if the users agree to receive such communications.  Except in the cases described below, Valve will not share personally identifiable information with any third party unless the user agrees to such disclosure in advance.  &quot;Personally identifiable information&quot; consists of a user's name, email address, physical address, or other data about the user that enables the recipient to personally identify the user.  While Valve collects personally identifiable information on a voluntary basis, for certain products and online sites, Valve's collection of personally identifiable information may be a requirement for access to the product or site.  Personally identifiable information will be processed and stored by Valve in databases situated in the United States.  Valve may allow third parties performing services under contract with Valve to access stored information but such access shall only be to the extent necessary to provide those services.  In those instances, the third party will be bound by the terms of this privacy policy.  In some situations, personally identifiable information you input in connection with Steam may be made available to other users of Steam.  For example, during registration of Steam, Valve collects a user's email address and nickname, and at the user's option, first and last name.  Some of this information is searchable and available to other users within Steam.  Valve has no obligation to keep the privacy of personally identifiable information that a user makes available to other users via Steam or other Valve software, such as in multiplayer or other public functions. <br>
+<br>
+Personally identifiable information protected under this privacy policy and collected from users may be done in conjunction with associates under agreement with Valve.  If an associate of Valve is collecting such personally identifiable information within one of our products or online sites, Valve will make users aware of this at the time the information is gathered.  For example, product registration data for Half-Life is collected by Sierra Entertainment.  If a user does not want to provide this information, the user may choose to opt out of providing this information.  Additionally, if providing the information is a requirement of usage, the user may decline to use that particular service or product.  When possible, Valve will make a reasonable effort to direct users to the privacy polices of these associates.  Valve's privacy policy does not extend to associates of Valve.<br>
+<br>
+Furthermore, external websites and companies with links to and from Valve's online sites and products may collect personal information about users.  Valve's privacy policy does not extend to these external websites and companies.  Please refer directly to these companies and websites regarding their privacy policies.<br>
+<br>
+Valve may release personally identifiable information to comply with court orders or laws that require us to disclose such information<br>
+<br>
+<b>Children Under The Age of 13<br>
+</b>Valve will not knowingly collect personally identifiable information from any person age 12 and under.  Valve encourages parents to instruct their children to never give out personal information when online.  Parents who are concerned about the transfer of personal information from their children may contact us at privacy@valvesoftware.com to obtain a record of any information held by Valve and have it removed at their request.<br>
+<br>
+<b>Cookies and Other Information on a User's Machine<br>
+</b>Cookies are bits of electronic information that can be transferred to a user's hard drive to customize a person's usage of a product or online site, keep records of a user's access to an online site or product, or store information needed by the user on a regular basis. Use of cookies is typically associated with websites. Valve does not use cookies on their websites; however, Valve does store information on a user's hard drive that is used in conjunction with online play of Valve products. This includes a unique authorization key or CD-Key that is either entered by the user or downloaded automatically during product registration. This authorization key is used to identify a user as valid and allow access to Valve's products. Information regarding Steam billing, your Steam account, your Internet connection and the Valve software installed on your computer are uploaded to the server in connection with your use of Steam and Valve software. Valve software automatically generates and submits to Valve bug reports upon a crash or other fault in the Valve software. This automatically generated bug report information may include information about other software or hardware on a user's system. Valve does not associate and store the automatically generated bug report information with personally identifiable information. Any bug reporting information manually submitted by users (e.g. through Valve's Bug Reporter form) is associated and stored with personally identifiable information. Users should also be aware that game play information disclosed during multiplayer game play (e.g. player name and current player statistics) is public information and may be displayed to other users.<br>
+<br>
+<b>Chat Forums, Etc. <br>
+</b>From time to time, Valve's online products may provide chat forums, bulletin boards, or instant messaging tools to users.  Any information that is disclosed in chat forums or bulletin boards is public information, and users who message one another may not know each other personally.  Users should exercise caution when deciding to disclose personal information in such chat forums.<br>
+<br>
+<b>Choice/Opt-out</b><br>
+Valve gives users the option of discontinuing receipt of promotional email communications from Valve.  Instructions for discontinuing receipt of promotional email communications from Valve will be provided in such subsequent email communications to users.<br>
+<br>
+<b>Storage and Security of Information</b><br>
+Personally identifiable information will be processed and stored by Valve in databases hosted in the United States.  Valve has taken reasonable steps to protect the information users share with us, including, but not limited to, setup of processes, equipment and software to avoid unauthorized access or disclosure of this information.  <br>
+<br>
+<b>Corrections, Updates and Removal of Information</b><br>
+If you are concerned about the accuracy of personal information maintained by Valve or would like your personal information removed from Valve's records, please contact us by emailing privacy@valvesoftware.com for review, update, or removal of personal information.<br>
+<br>
+<b>Contacting Valve</b> <br>
+If you have any questions about this privacy statement, or the privacy practices of Valve, please contact us by emailing <a href="mailto:privacy@valvesoftware.com">privacy@valvesoftware.com</a>.<br>
+<br>
+<i>Revision Date: August 10, 2004</i><br>
+<br>
+</div>
+HTML;
+$insertArray[] = [
+    'policy',
+    null,
+    'Privacy Policy',
+    $privacy_policy_html,
+    null,
+    "default.twig",
+    null,
+    date('Y-m-d H:i:s'),
+    date('Y-m-d H:i:s')
+];
+
+// index.php?area=legal - About Valve
+// Source: web.archive.org/web/20060718190148/https://www.valvesoftware.com/about.html
+// Images use ./images/ (shared across all themes, bypasses theme path rewrite).
+$about_valve_html = <<<'HTML'
+<h1>About Valve<sup>&reg;</sup></h1>
+<br>
+<div class="narrower">
+<img align="absmiddle" width="13" height="18" src="./images/arrow.gif" alt=""> <a href="https://web.archive.org/web/2006/http://www.valvesoftware.com/business.html" title="Join the Valve Developer Community">Technology licensing</a> - The Source&trade; engine, the SDK, and Steam<br>
+<br>
+<img align="absmiddle" width="13" height="18" src="./images/arrow.gif" alt=""> <a href="index.php?area=cybercafes" title="For caf&eacute; owners">Cyber caf&eacute;</a> information for owners of gaming venues<br>
+<br>
+<img align="absmiddle" width="13" height="18" src="./images/arrow.gif" alt=""> <a href="https://web.archive.org/web/2006/http://www.valvesoftware.com/awards.html" title="Honoraria">Various awards</a> we're proud to have won<br>
+<br>
+<img align="absmiddle" width="13" height="18" src="./images/arrow.gif" alt=""> <a href="https://web.archive.org/web/2006/http://www.valvesoftware.com/people.html" title="Our crew">The people</a> who make up the Valve team<br>
+<br><hr><br>
+<img width="352" height="274" src="./images/valve_head2.gif" alt="Valve"><br>
+Valve is an entertainment software and technology company founded in 1996 and based in Bellevue, Washington. The company's debut title, Half-Life, has won over 50 Game of the Year Awards and was named "Best PC Game Ever" in the November 1999, October 2001, and April 2005 issues of PC Gamer, the world's best-selling PC games magazine.<br>
+<br>
+The company's portfolio of entertainment properties includes Half-Life&reg;, Counter-Strike&trade;, Day of Defeat&reg;, and Team Fortress&reg;. Valve's catalog of products accounts for over 20 million retail units sold worldwide, and over 80% of the PC online action market.<br>
+<br>
+In addition to producing best selling entertainment titles, Valve is a developer of leading-edge technologies, such as the Source&trade; game engine and Steam, a broadband platform for the delivery and management of digital content.<br>
+<br>
+Today, Valve is composed of over 70 of the industry's leading artists, programmers, and writers. In the company's nine-year history, it has risen from "unlikely new entry" to industry leader, producing a string of best selling and critically acclaimed PC entertainment products and technologies.<br>
+<br>
+</div>
+HTML;
+$insertArray[] = [
+    'legal',
+    null,
+    'About Valve',
+    $about_valve_html,
+    null,
+    "default.twig",
+    null,
+    date('Y-m-d H:i:s'),
+    date('Y-m-d H:i:s')
+];
+
+// index.php?area=e3_movies - Half-Life 2 E3 2003 movies
+// Source: web.archive.org/web/20040510231143/http://www.steampowered.com/index.php?area=e3_movies
+// Images use ./images/ (shared across all themes, bypasses theme path rewrite).
+$e3_movies_html = <<<'HTML'
+<h1>Half-Life 2: E3 2003</h1>
+<h2>MOVIES<em> FROM THE ELECTRONIC ENTERTAINMENT EXPO</em></h2><img src="./images/Graphic_box.jpg" height="6" width="24" alt=""><br>
+<br>
+<div class="narrower">
+
+Half-Life 2 debuted last year at E3, and won <a href="https://web.archive.org/web/20040510231143/http://www.gamecriticsawards.com/past.html">Best of Show, Best PC Game, Best Action Game, and Special Commendation for Graphics</a>. On this page you can download video footage (captured directly from the game engine) showing all of the gameplay demos from the 2003 E3 booth.<br><br>
+<nobr>
+<img style="border:6px solid black;" width="180" height="100" src="./images/hl2_movie1.jpg"> &nbsp;
+<img style="border:6px solid black;" width="180" height="100" src="./images/hl2_movie2.jpg"> &nbsp;
+<img style="border:6px solid black;" width="180" height="100" src="./images/hl2_movie3.jpg">
+</nobr><br>
+<br>
+These files are high-resolution, so they are pretty large. A <a href="https://web.archive.org/web/20040510231143/http://bitconjurer.org/BitTorrent/download.html">BitTorrent</a> client is needed to download them, so please install that first.<br><br>
+
+<table width="480">
+<tbody><tr>
+<td><a href="/torrents/HL2-G-Man.exe.torrent">The GMan</a> (70MB)</td>
+<td><a href="/torrents/HL2-Docks.exe.torrent">Docks</a> (50MB)</td>
+</tr><tr>
+<td><a href="/torrents/HL2-Kleiner's_Lab.exe.torrent">Kleiner's Lab</a> (85MB)</td>
+<td><a href="/torrents/HL2-Traptown.exe.torrent">Traptown</a> (190MB)</td>
+</tr><tr>
+<td><a href="/torrents/HL2-Tunnels.exe.torrent">Tunnels</a> (100MB)</td>
+<td><a href="/torrents/HL2-Bugbait.exe.torrent">Bugbait</a> (170MB)</td>
+</tr><tr>
+<td><a href="/torrents/HL2-Barricade.exe.torrent">Barricade</a> (120MB)</td>
+<td><a href="/torrents/HL2-Coastline.exe.torrent">Coastline</a> (170MB)</td>
+</tr><tr>
+<td><a href="/torrents/HL2-Striders.exe.torrent">Striders</a> (150MB)</td>
+<td><a href="/torrents/HL2-Psyche.exe.torrent">Psyche</a> (16MB)</td>
+</tr>
+</tbody></table>
+<br><br>
+Note that these movies are in Bink .exe format. If your computer has trouble playing the movies, you may want to download the <a href="https://web.archive.org/web/20040510231143/http://www.radgametools.com/bnkdown.htm">the RAD video tools</a> and try different playback settings.
+
+</div>
+HTML;
+$insertArray[] = [
+    'e3_movies',
+    null,
+    'Half-Life 2 E3 Movies',
+    $e3_movies_html,
+    null,
+    "default.twig",
+    null,
+    date('Y-m-d H:i:s'),
+    date('Y-m-d H:i:s')
+];
+
+// index.php?area=invalid_area - also the "page not found" body for the
+// 2003_v2 - 2005_v2 themes (error.php renders it for those themes only).
+// Source: web.archive.org/web/20050109105539/https://www.steampowered.com/index.php?area=invalid_area
+// Images use ./images/ (shared across all themes, bypasses theme path rewrite).
+$invalid_area_html = <<<'HTML'
+<h1>INVALID AREA</h1>
+<h2>PERHAPS  <em>YOU MISTYPED?</em></h2><img src="./images/Graphic_box.jpg" height="6" width="24" alt=""><br>
+<div class="narrower">
+<br>
+Please select an option from the top menu.
+
+</div>
+HTML;
+$insertArray[] = [
+    'invalid_area',
+    null,
+    'Invalid Area',
+    $invalid_area_html,
+    '2003_v2,2004,2005_v1,2005_v2',
+    "default.twig",
+    null,
+    date('Y-m-d H:i:s'),
+    date('Y-m-d H:i:s')
+];
+
+// Page-not-found body for the 2006_v1 - 2007_v2 themes (error.php renders it
+// through themes/2006_v1/layouts/error.twig, which draws the orange "Error"
+// title bar from the page title).
+// Source: archived_steampowered/2006/v1/error.html
+$page_not_found_html = <<<'HTML'
+<span class="normal_text">The page you requested could not be found.<br/><br/><a href="javascript:history.back();" onclick="history.back(); return false;">Click here</a> to go back.</span>
+HTML;
+$insertArray[] = [
+    'page_not_found',
+    null,
+    'Error',
+    $page_not_found_html,
+    '2006_v1,2006_v2,2007_v1,2007_v2',
+    "error.twig",
+    null,
+    date('Y-m-d H:i:s'),
+    date('Y-m-d H:i:s')
+];
+
 $stmtcp = $pdo->prepare(
     'INSERT IGNORE INTO custom_pages
     (slug, page_name, title, content, theme, template, header_image, created, updated, status)

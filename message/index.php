@@ -49,12 +49,19 @@ if ($gid === null || !preg_match('/^\d+$/', $gid)) {
 
 try {
     $db = cms_get_db();
-    $stmt = $db->prepare('SELECT HTML FROM MarketingMessages WHERE GID = ? LIMIT 1');
+    // The messages live in the emulator's database (the same table the CM
+    // server sends the GIDs from), not in the CMS one.
+    $stmt = $db->prepare('SELECT HTML FROM stmserver.MarketingMessages WHERE GID = ? LIMIT 1');
     $stmt->execute([$gid]);
     $html = $stmt->fetchColumn();
 
-    if ($html !== false && $html !== null) {
-        // Output the raw HTML content
+    // Rows whose archive fetch failed only hold a "FAILED TO FETCH" comment.
+    if (is_string($html) && $html !== '' && strpos(ltrim($html), '<!-- FAILED TO FETCH') !== 0) {
+        // Assets are named /marketing/<GID>/assets|images/...; they are kept in
+        // this folder's <GID>/ subfolder, so point them there (works whether
+        // the CMS is the web root or mounted under a path).
+        $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/message/index.php')), '/');
+        $html = preg_replace('#(["\'(])/marketing/(\d+)/#', '$1' . $base . '/$2/', $html);
         header('Content-Type: text/html; charset=utf-8');
         echo $html;
         exit;

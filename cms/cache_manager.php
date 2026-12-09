@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/cache.php';
+require_once __DIR__ . '/asset_cache.php';
+require_once __DIR__ . '/full_page_cache.php';
 /**
  * SteamCMS Cache Manager
  *
@@ -309,6 +311,21 @@ function cms_clear_selective_cache(string $context): int
     // Clear filesystem cache since content changed
     if (class_exists('FilesystemCache')) {
         FilesystemCache::clearAll();
+    }
+
+    // Drop the persistent asset URL manifest whenever theme or template assets
+    // change, otherwise a newly added/removed image keeps its old resolved path.
+    if (function_exists('cms_asset_cache_clear')
+        && (in_array('*', $namespaces, true)
+            || in_array('theme', $namespaces, true)
+            || in_array('templates', $namespaces, true)
+            || in_array('storefront', $namespaces, true))) {
+        $cleared += cms_asset_cache_clear();
+    }
+
+    // Content changed, so cached public HTML is stale.
+    if (function_exists('cms_clear_fullpage_cache')) {
+        $cleared += cms_clear_fullpage_cache();
     }
 
     // Reset request-level sidebar caches when sidebar content changes

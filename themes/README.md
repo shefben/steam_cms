@@ -24,12 +24,11 @@ The template engine exposes a set of Twig functions used to render dynamic conte
 | Tag | Arguments / Types | Description & Usage |
 |-----|-------------------|---------------------|
 | `header(withButtons=true)` | – | Render the theme header including the navigation buttons. Used at the top of every layout. |
-| `footer()` | – | Output the theme footer. Placed at the bottom of layouts. |
+| `footer(plain)` | `plain` (bool, positional) | Output the theme footer: the `theme_footers` text, wrapped in `layouts/partials/footer.twig` when the theme has one. `footer(true)` prints the text only. |
 | `nav_buttons(theme, style, spacer)` | `theme` (string), `style` (string), `spacer` (string) | Load navigation links. The active template decides which page-specific buttons to show. The spacer argument overrides the stored value. |
-| `news(type, count)` | `type` can be `full_article`, `partial_article`, `small_abstract`, `link_only`, `index_summary`, `index_summary_date`, `index_bodygreen`, `index_2006`, `index_brief`. `count` limits the number of items. | Generic news renderer. The helpers `news_index_brief`, `news_index_bodygreen` and `news_index_2006` call this with preset types. |
+| `news(type, count)` | `type` can be `full_article`, `partial_article`, `small_abstract`, `link_only`, `index_summary`, `index_summary_date`, `index_bodygreen`, `index_2006`, `index_brief`. `count` limits the number of items. | Generic news renderer. The helpers `news_index_brief` and `news_index_bodygreen` call this with preset types. |
 | `news_index_brief(count)` | – | Convenience wrapper for `news('index_brief', count)`. Appears on early home pages. |
 | `news_index_bodygreen(count)` | – | Wrapper for `news('index_bodygreen', count)`. |
-| `news_index_2006(count)` | – | Wrapper for `news('index_2006', count)` used by the 2006 themes. |
 | `join_steam_text()` | – | Returns the marketing text for the “Join Steam” section. |
 | `join_steam_block(style)` | `style` is `2006` or `2007` | Renders the full “Join Steam” promo block. Inserted near the top of the page. |
 | `categories_list()` | – | List of store categories linking to search results. Typically shown under the find list. |

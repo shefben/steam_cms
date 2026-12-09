@@ -1,69 +1,130 @@
 <?php
+/**
+ * Screenshot popup for the 2006-2009 storefronts.
+ *
+ * Two modes, matching the archived store.steampowered.com pages:
+ *   ?appid=N                -> /screenshot/app/N/   (thumbnail gallery)
+ *   ?appid=N&id=XXXXXXXXXX  -> /screenshot/view/ID/ (single image + prev/next)
+ *
+ * ?size=1024 (default) or ?size=800 picks the popup geometry and the widest
+ * full-size variant that fits.
+ */
 require_once __DIR__.'/../cms/template_engine.php';
 require_once __DIR__.'/../cms/db.php';
 
-$db = cms_get_db();
-$appid = (int)($_GET['appid'] ?? 0);
-$imageid = $_GET['id'] ?? '';
+$db      = cms_get_db();
+$appid   = (int)($_GET['appid'] ?? 0);
+$imageid = preg_replace('/[^A-Za-z0-9_.-]/', '', (string)($_GET['id'] ?? ''));
+$size    = ($_GET['size'] ?? '1024') === '800' ? '800' : '1024';
 
-$page_title = 'Missing Screenshot';
-$image_path = rtrim(cms_base_url(), '/') . '/images/err1.jpg';
-$image_title = 'This image ID does not exist in the list.';
+$canvas_w = $size === '800' ? 800 : 1024;
+$canvas_h = $size === '800' ? 600 : 768;
 
-if (!$appid || $imageid === '') {
-    $page_title = 'Invalid Request';
-    $image_title = 'Invalid Request: Missing ?id= from url.';
-} else {
-    $stmt = $db->prepare('SELECT name FROM store_apps WHERE appid=?');
-    $stmt->execute([$appid]);
-    $app = $stmt->fetch(PDO::FETCH_ASSOC);
+$base  = rtrim(cms_base_url(), '/');
+$icons = $base . '/images/icons/';
 
-    $images = [];
-    try {
-        $rows = cms_get_app_screenshots($appid);
-        if ($rows) {
-            $images = array_column(array_filter($rows, fn($r) => !$r['hidden']), 'filename');
+require_once __DIR__ . '/../cms/store_archive.php';
+$app = $appid > 0 ? cms_store_app($appid) : null;
+
+$title = $app['title'] ?? 'Missing Screenshot';
+// same archived order the product page uses
+$shots = $app ? $app['screenshots'] : [];
+
+// Locate the requested screenshot so prev/next can walk the same ordering the
+// gallery and the product page use.
+$index = -1;
+if ($imageid !== '') {
+    foreach ($shots as $i => $shot) {
+        if ($shot['id'] === $imageid) {
+            $index = $i;
+            break;
         }
-    } catch (Exception $e) {
-        $images = [];
-    }
-    if (!$images && $app) {
-        $stmt = $db->prepare('SELECT images FROM store_apps WHERE appid=?');
-        $stmt->execute([$appid]);
-        $images = json_decode($stmt->fetchColumn() ?: '[]', true);
-    }
-
-    if ($app && in_array($imageid, $images, true)) {
-        $page_title = $app['name'];
-        $image_path = cms_app_screenshot_url($appid, $imageid);
-        $image_title = $app['name'];
-    } elseif (is_numeric($appid)) {
-        $page_title = 'Missing Screenshot ' . $appid;
     }
 }
 
-?><html>
+$gallery_url = $base . '/storefront/images.php?appid=' . $appid . '&amp;size=' . $size;
+$view_url = function (int $i) use ($base, $appid, $shots, $size): string {
+    return $base . '/storefront/images.php?appid=' . $appid
+        . '&amp;id=' . rawurlencode($shots[$i]['id']) . '&amp;size=' . $size;
+};
 
+$h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
+
+header('Content-Type: text/html; charset=UTF-8');
+?><!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
 <head>
-	<title><?php echo htmlspecialchars($page_title); ?></title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title><?php echo $h($title); ?></title>
+<link href="<?php echo $h($base); ?>/storefront/styles_screenshots.css" rel="stylesheet" type="text/css">
 </head>
+<body bgcolor="#424242">
+<?php if ($index >= 0): ?>
+<div class="imgArea" title="<?php echo $h($title); ?>">
+<table width="<?php echo $canvas_w; ?>" height="<?php echo $canvas_h; ?>" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <td align="center" valign="middle" bgcolor="#000000" onclick="window.open('<?php echo $gallery_url; ?>', '_self' );">
+		<div class="imgBG" onclick="window.open('<?php echo $gallery_url; ?>', '_self' );">
+			<img src="<?php echo $h(cms_app_gfx_full_url($shots[$index], $size)); ?>" alt="<?php echo $h($title); ?>">
+		</div>
+	</td>
+  </tr>
+</table>
+</div>
 
-<body
-	leftmargin="0" topmargin="0" rightmargin="0" bottommargin="0"
-	marginwidth="0" marginheight="0"
-	bgcolor="#000000" text="#c0c0c0"
->
+<div id="Comment" class="Comment"></div>
 
-<table width="100%" border="0" cellspacing="0" cellpadding="0" align="center" style="width: 100%; height: 100%;">
+<table width="100%" cellpadding="0" cellspacing="0">
 <tr>
-	<td
-		width="100%"
-		height="100%"
-		align="center"
-		valign="middle"
-	><a href="" onClick="javascript:window.close();"><img src="<?php echo htmlspecialchars($image_path); ?>" title="<?php echo htmlspecialchars($image_title); ?>" alt="<?php echo htmlspecialchars($image_title); ?>" border="0"></a></td>
+	<td align="left" height="35" width="20%"><span class="btn_ssNav">
+	<?php if ($index > 0): ?>
+	<a href="<?php echo $view_url($index - 1); ?>">
+		<img src="<?php echo $h($icons); ?>ico_ss_prev.gif" border="0" align="absmiddle">&nbsp;&nbsp;previous	</a>
+	<?php else: ?>
+	<a style="color: #626262;">
+		<img src="<?php echo $h($icons); ?>ico_ss_prev.gif" border="0" align="absmiddle">&nbsp;&nbsp;previous	</a>
+	<?php endif; ?>
+	</span></td>
+	<td width="30%" height="35" align="right" valign="middle"><span class="gameTitle"><?php echo $h($title); ?></span>&nbsp;&nbsp;<br><span class="imageCount">(Showing<!-- results --> <?php echo $index + 1; ?> of <?php echo count($shots); ?>)</span>&nbsp;&nbsp;</td>
+	<td align="left" height="35" width="30%"><span class="btn_ssNav"><a href="<?php echo $gallery_url; ?>"><img src="<?php echo $h($icons); ?>ico_ss_thumbs.gif" border="0" align="absmiddle">&nbsp;</a></span></td>
+	<td align="right" height="35" width="20%"><span class="btn_ssNav">
+	<?php if ($index < count($shots) - 1): ?>
+	<a href="<?php echo $view_url($index + 1); ?>">
+		<img src="<?php echo $h($icons); ?>ico_ss_next.gif" border="0" align="absmiddle">&nbsp;&nbsp;next	</a>
+	<?php else: ?>
+	<a style="color: #626262;">
+		<img src="<?php echo $h($icons); ?>ico_ss_next.gif" border="0" align="absmiddle">&nbsp;&nbsp;next	</a>
+	<?php endif; ?>
+	</span></td>
 </tr>
 </table>
+<?php else: ?>
+<table width="<?php echo $canvas_w; ?>" height="<?php echo $canvas_h; ?>" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <td align="center" valign="top" bgcolor="#000000">
 
+		<table border="0" cellspacing="4" cellpadding="0" align="center">
+		<tr>
+<?php foreach ($shots as $i => $shot): ?>
+			<td width="110" height="110" align="center" valign="middle" style="cursor: pointer;" onmouseover="this.style.background='#323232';" onmouseout="this.style.background=''" onclick="location.href='<?php echo $view_url($i); ?>';">
+				<img src="<?php echo $h($shot['thumb']); ?>" border="0" alt="<?php echo $h($title); ?>">
+			</td>
+<?php endforeach; ?>
+<?php if (!$shots): ?>
+			<td align="center" valign="middle"><span class="gameTitle">No screenshots available.</span></td>
+<?php endif; ?>
+		</tr>
+		</table>
+	</td>
+  </tr>
+</table>
+
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+	<td height="35" align="left" valign="middle"><span class="gameTitle">&nbsp;&nbsp;<?php echo $h($title); ?></span></td>
+	<td align="right" height="35" width="20%" valign="middle"><span class="btn_ssNav"><a href="#" onclick="window.close(); return false;">close&nbsp;<img src="<?php echo $h($icons); ?>ico_ss_close.gif" border="0" align="absmiddle"></a></span></td>
+</tr>
+</table>
+<?php endif; ?>
 </body>
 </html>

@@ -74,6 +74,13 @@ $mysql_version = $db->query("SELECT VERSION()")->fetchColumn();
     <h2>Admin Dashboard</h2>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Admin dashboard providing an overview and quick links to CMS management pages.</p>
     <div class="stats">
+        <?php $active_theme = cms_get_setting('theme', '2004') ?: '2004'; ?>
+        <table class="data-table">
+            <tr><th colspan="2">Active Site Theme</th></tr>
+            <tr><td>Era</td><td><strong><?php echo htmlspecialchars(cms_theme_era_label($active_theme)); ?></strong></td></tr>
+            <tr><td>Template</td><td><?php echo htmlspecialchars($active_theme); ?></td></tr>
+            <tr><td colspan="2"><a href="theme.php">Change theme</a></td></tr>
+        </table>
         <table class="data-table">
             <tr><th colspan="2">Site Stats</th></tr>
             <tr><td>Total Visits</td><td><?php echo $total; ?></td></tr>

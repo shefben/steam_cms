@@ -1,0 +1,304 @@
+{#
+  2005 storefront app page body: everything inside the content column's
+  <span class="normal_text">. Structure copied from
+  archived_steampowered/2005/storefront/app_pages/app_*.php (plain pages),
+  app_900xx.php (third-party mods), product_page_preload.html and
+  product_page_with_metascore.html (early 2006).
+
+  Include parameters:
+    header_style  'plain' (default) | 'metascore'
+    req_heading   heading of the requirements block
+#}
+{% set header_style = header_style|default('plain') %}
+{% set req_heading = req_heading|default('system Requirements') %}
+{% set shots = (screenshots|default([]))|slice(0, 5) %}
+{% set desc = game.description ?: game.short_description %}
+{% set is_mod = game.kind == 'mod' %}
+{% set site_url = game.website_url ?: (game.links.website.url ?? '') %}
+{% set own = game.own_package %}
+{# 2005 printed "Purchase:" only for a package holding just this app (app_220: sub 36
+   "Half-Life 2"); a bundle - even one named after the app, like 2005's sub 7
+   "Counter-Strike" (CS + CZ) - went under "Purchase as part of:". The loader falls
+   back to the first package as own_package, so its contents decide here. A package
+   with no recorded contents (no SubId / admin-made) is the app's own row. #}
+{% set own_is_app = own and (not own.items or (own.items|length == 1 and own.items[0].appid == game.appid)) %}
+{% set part_of = own_is_app ? game.package : game.packages %}
+{% set is_free = not (game.price_value > 0) and (game.packages|filter(p => p.price_value > 0)|length) == 0 %}
+{% set show_trailer = game.show_trailer and game.trailer_url and (not game.movies or game.trailer_url != game.movies[0].url) %}
+{% set header_art = game.productheader_path and game.productheader_path matches '/productheader/i' ? game.productheader_path|split('/')|last : '' %}
+{% if is_mod %}
+<table width="600" cellpadding="0" cellspacing="0" bgcolor="#555555">
+<tr>
+	<td height="10" colspan="3"></td>
+</tr>
+<tr>
+	<td width="10"></td>
+	<td width="400" height="180" valign="top">
+
+	<span style="font-family: Arial; font-size: 26px; color: #ffffff;">{{ game.title }}</span>
+	<span style="font-family: Arial; font-size: 10px; color: #ffffff;"><br><br>
+{{ desc|raw }}
+	<br>
+{% if site_url %}
+	<br>
+	<a href="{{ site_url }}" target="_blank"><span style="color: #ffffff; text-decoration: underline;"><strong>Visit the {{ game.title }} web site</strong></span></a> <font face="Wingdings 3" style="font-family: Wingdings 3; font-size: 12px; color: Red;">}}</font>
+{% endif %}
+	</span>
+
+	</td>
+	<td width="190"></td>
+</tr>
+<tr>
+	<td height="10" colspan="3"></td>
+</tr>
+</table>
+{% elseif header_style == 'metascore' and header_art %}
+<style type="text/css">
+<!--
+.copy {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	color: #FFFFFF;
+	padding-right: 260px;
+	padding-left: 25px;
+	padding-bottom: 25px;
+	padding-top: 95px;
+}
+-->
+</style>
+<table background="apps/{{ header_art }}" cellpadding="0" cellspacing="0" height="220" width="600">
+<tr>
+{% if game.content_overlay and game.content_overlay.active %}
+<td class="copy" height="194" valign="bottom">{% if game.content_overlay.title %}<div class="title">{{ game.content_overlay.title }}</div>{% endif %}{% if game.content_overlay.content %}<div>{{ game.content_overlay.content|raw }}</div>{% endif %}</td>
+{% else %}
+<td class="copy" height="194" valign="top">{{ (game.short_description ?: desc)|raw }}</td>
+{% endif %}
+</tr>
+</table>
+{% else %}
+<table width="600" cellpadding="0" cellspacing="0" background="img/apps/placeholder.gif">
+ <tr><td class="game_description"><span style="font-family: Arial; font-size: 26px; color: #ffffff;">
+ {{ game.title }}
+ </span><br><br>
+ {{ desc|raw }}<br>
+{% if show_trailer or game.show_preload %}
+ <table cellpadding="0" cellspacing="0" width="100%"><tr>
+ <td>
+{% if show_trailer %}
+  <a href="{{ game.trailer_url }}" target="_blank"><span style="color: #ffffff; text-decoration: underline;"><strong>View the {{ game.title }} gameplay trailer</strong></span></a> <font face="Wingdings 3" style="font-family: Wingdings 3; font-size: 12px; color: Red;">}}</font>
+{% endif %}
+ </td>
+ <td align="right">
+{% if game.show_preload %}
+  <table cellpadding="0" cellspacing="0">
+  <tr>
+  <td height="20" width="5" background="img/tab_left_red.gif" nowrap></td>
+  <td bgcolor="#800000" nowrap align="center" background="img/tab_middle_red.gif"><a href="steam://preload/{{ game.appid }}" class="purchase_button">Pre-Load {{ game.title }} now!</a></td>
+  <td height="20" width="5" background="img/tab_right_red.gif" nowrap></td>
+  </tr>
+  </table>
+{% endif %}
+ </td>
+ </tr></table>
+{% endif %}
+ </td></tr></table>
+{% endif %}
+{% if header_style == 'metascore' and game.release_state in ['prerelease', 'coming_soon'] %}
+<table background="img/apps/metaCriticSpace.jpg" cellpadding="0" cellspacing="0" height="40" width="600">
+<tr>
+<td align="center" style="font-size: 18px; color: White;"><strong>Coming soon</strong></td>
+</tr>
+</table>
+{% elseif header_style == 'metascore' and game.metascore %}
+<table background="img/apps/metaCriticSpace.jpg" cellpadding="0" cellspacing="0" height="40" width="600">
+<tr>
+<td width="150"><img height="34" src="img/apps/metaCriticLogo.jpg" width="145"></td>
+<td class="metaCriticNumber" valign="bottom" width="75">{{ game.metascore }}<img align="top" class="metaCriticLink" height="26" src="img/apps/metaCriticBase.jpg" width="33"></td>
+<td class="metaCriticLink" valign="bottom">{% if game.metascore_url %}<a class="metaCriticLink" href="{{ game.metascore_url }}" target="_new">read reviews </a>{% endif %}</td>
+</tr>
+</table>
+{% endif %}
+{% if shots %}
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+	<td height="5"></td>
+</tr>
+<tr>
+	<td width="600" height="68" background="img/screenshots.jpg" valign="middle">
+		<table width="100%" cellpadding="0" cellspacing="0">
+		<tr>
+			<td width="84" nowrap></td>
+			<td width="100%">{% for shot in shots %}<a href="#" onClick="popup('{{ BASE }}/storefront/images.php?appid={{ game.appid }}&amp;id={{ shot.id|url_encode }}', 1034, 778, 0, 0); return false;"><img src="{{ shot.thumb }}" hspace="10" border="0" style="border: 1px Solid #5594a3;"></a>{% endfor %}</td>
+		</tr>
+		</table>
+	</td>
+</tr>
+</table>
+{% endif %}
+<div class="line_spacer"></div>
+
+<table width="600" cellpadding="0" cellspacing="0">
+<tr>
+	<td width="100%" colspan="6">
+		<table cellspacing="0" cellpadding="0" width="100%">		<tr>			<td nowrap><img width="50" height="50" src="img/icon_info.gif"></td>			<td nowrap>&nbsp;</td>			<td width="100%">To get this game or package, you need Steam. If you don't yet have it installed, click the button on the right to download Steam now.</td>			<td nowrap>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>			<td nowrap>				<table cellpadding="0" cellspacing="0" width="110">
+				<tr>
+					<td height="20" width="5" background="img/tab_left_black.gif" nowrap></td>
+					<td width="100%" bgcolor="#000000" nowrap align="center"><a href="{{ BASE }}/index.php?area=getsteamnow" class="get_steam_button">Get Steam Now</a></td>
+					<td height="20" width="5" background="img/tab_right_black.gif" nowrap></td>
+				</tr>
+				</table>
+			</td>		</tr>		</table>	</td>
+</tr>
+{% if is_mod %}
+<tr>
+	<td width="100%" colspan="6"><div class="line_spacer"></div></td>
+</tr>
+<tr>
+	<td width="100%" colspan="6"><span class="purchase_header">Try:</span></td>
+</tr>
+<tr>
+	<td width="100%" valign="top">
+		<span class="package_title">{{ game.title }}</span><br>
+		<span class="package_description">{{ game.short_description|raw }}</span><br>
+	</td>
+	<td nowrap valign="top" colspan="5">
+{% if site_url %}
+		<table cellpadding="0" cellspacing="0" width="110">
+		<tr>
+			<td height="20" width="5" background="img/tab_left_red.gif" nowrap></td>
+			<td width="100%" bgcolor="#800000" nowrap align="center"><a href="{{ site_url }}" class="purchase_button" target="_blank">Visit web site</a></td>
+			<td height="20" width="5" background="img/tab_right_red.gif" nowrap></td>
+		</tr>
+		</table>
+{% endif %}
+	</td>
+</tr>
+<tr>
+	<td width="100%" colspan="4" align="right"><span class="discount_text"></span></td>
+	<td width="100%" colspan="2"><span class="normal_text"></span></td>
+</tr>
+{% elseif game.kind == 'demo' or (is_free and game.kind != 'video') %}
+<tr>
+	<td width="100%" colspan="6"><div class="line_spacer"></div></td>
+</tr>
+<tr>
+	<td width="100%" colspan="6"><span class="purchase_header"></span></td>
+</tr>
+<tr>
+	<td width="100%" valign="top">
+		<span class="package_title">{{ game.title }}</span><br>
+	</td>
+	<td nowrap valign="middle" colspan="5">
+		<table cellpadding="0" cellspacing="0" width="110">
+		<tr>
+			<td height="20" width="5" background="img/tab_left_red.gif" nowrap></td>
+			<td width="100%" bgcolor="#800000" nowrap align="center"><a href="steam://install/{{ game.appid }}" class="purchase_button">Install Game</a></td>
+			<td height="20" width="5" background="img/tab_right_red.gif" nowrap></td>
+		</tr>
+		</table>
+	</td>
+</tr>
+{% elseif game.kind != 'video' %}
+{% if own_is_app or not game.packages %}
+{% set own_subid = own_is_app ? (own.subid ?: game.appid) : (game.primary_subid ?: game.appid) %}
+{% set own_price = own_is_app ? (own.price_display ?: (own.price ? '$' ~ own.price : '')) : (game.price_display ?: (game.price ? '$' ~ game.price : '')) %}
+<tr>
+	<td width="100%" colspan="6"><div class="line_spacer"></div></td>
+</tr>
+<tr>
+	<td width="100%" colspan="6"><span class="purchase_header">Purchase:</span></td>
+</tr>
+<tr>
+	<td width="100%" valign="top">
+		<span class="package_title">{{ own_is_app and own.title ? own.title : game.title }}</span><br>
+		<span class="package_description"></span><br>
+	</td>
+	<td nowrap valign="top"></td>
+	<td nowrap valign="top">&nbsp;</td>
+	<td nowrap align="right" valign="top"><span class="package_title">{{ own_price }}</span></td>
+	<td nowrap valign="top"><span class="normal_text">&nbsp;&nbsp;</span></td>
+	<td nowrap valign="top">
+		<table cellpadding="0" cellspacing="0" width="110">
+		<tr>
+			<td height="20" width="5" background="img/tab_left_red.gif" nowrap></td>
+			<td width="100%" bgcolor="#800000" nowrap align="center" background="img/tab_middle_red.gif"><a href="steam://purchase/{{ own_subid }}" class="purchase_button">{% if game.release_state == 'prerelease' %}Pre-order{% else %}Purchase{% endif %}</a></td>
+			<td height="20" width="5" background="img/tab_right_red.gif" nowrap></td>
+		</tr>
+		</table>
+	</td>
+</tr>
+<tr>
+	<td width="100%" colspan="4" align="right"><span class="discount_text">{% if game.discount and game.discount.active %}{{ game.discount.discount_label }}<span style="width: 100px;">{% if game.discount.discount_type == 'percentage' %}- {{ game.discount.discount_value }}%{% else %}- ${{ "%.2f"|format(game.discount.discount_value) }}{% endif %}</span><br>{% endif %}</span></td>
+	<td width="100%" colspan="2"><span class="normal_text"></span></td>
+</tr>
+{% endif %}
+{% for p in part_of %}
+<tr>
+	<td width="100%" colspan="6"><div class="line_spacer"></div></td>
+</tr>
+<tr>
+	<td width="100%" colspan="6"><span class="purchase_header">Purchase as part of:</span></td>
+</tr>
+<tr>
+	<td width="100%" valign="top">
+		<span class="package_title">{{ p.title }}</span><br>
+		<span class="package_description"></span><br>
+	</td>
+	<td nowrap valign="top">
+{% if p.subid %}
+		<table cellpadding="0" cellspacing="0" width="110">
+		<tr>
+			<td height="20" width="5" background="img/tab_left_gray.gif" nowrap></td>
+			<td width="100%" bgcolor="#dddddd" nowrap align="center" background="img/tab_middle_gray.gif"><a href="{{ BASE }}/index.php?area=package&amp;SubId={{ p.subid }}" class="details_button">Package Details</a></td>
+			<td height="20" width="5" background="img/tab_right_gray.gif" nowrap></td>
+		</tr>
+		</table>
+{% endif %}
+	</td>
+	<td nowrap valign="top">&nbsp;</td>
+	<td nowrap align="right" valign="top"><span class="package_title">{{ p.price_display ?: (p.price ? '$' ~ p.price : '') }}</span></td>
+	<td nowrap valign="top"><span class="normal_text">&nbsp;&nbsp;</span></td>
+	<td nowrap valign="top">
+{% if p.subid %}
+		<table cellpadding="0" cellspacing="0" width="110">
+		<tr>
+			<td height="20" width="5" background="img/tab_left_red.gif" nowrap></td>
+			<td width="100%" bgcolor="#800000" nowrap align="center" background="img/tab_middle_red.gif"><a href="steam://purchase/{{ p.subid }}" class="purchase_button">Purchase</a></td>
+			<td height="20" width="5" background="img/tab_right_red.gif" nowrap></td>
+		</tr>
+		</table>
+{% endif %}
+	</td>
+</tr>
+<tr>
+	<td width="100%" colspan="4" align="right"><span class="discount_text"></span></td>
+	<td width="100%" colspan="2"><span class="normal_text"></span></td>
+</tr>
+{% endfor %}
+{% endif %}
+<tr>
+	<td width="100%" colspan="6"><div class="line_spacer"></div></td>
+</tr>
+{% if is_mod %}
+<tr>
+	<td width="100%" colspan="6">
+		<table cellspacing="0" cellpadding="0" width="100%">		<tr>			<td width="100%"><span style="color:gray;">The link provided here is for a third party site that is not owned or operated by Valve. This third party site may contain software and other content provided by third parties, other than Valve, that is designed to work in conjunction with the Steam Software (e.g. mods for Valve game products). Valve does not screen such Third Party Content available on Steam or through other sources. Valve does not assume any responsibility or liability for any Third Party Content made available via Steam.</span></td>			<td nowrap>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>		</tr>		</table><br><br>&nbsp;	</td>
+</tr>
+{% elseif game.sysreq.minimum or game.sysreq.recommended %}
+<tr>
+	<td width="100%" colspan="6">
+		<table cellspacing="0" cellpadding="0" width="100%">		<tr>			<td width="100%">			<span class="purchase_header">{{ req_heading }}</span><br>			<span style="color:gray;">
+{% if game.sysreq.minimum %}
+ <br>
+ <b>Minimum:</b><br>
+ {{ game.sysreq.minimum.text|nl2br }}<br>
+{% endif %}
+{% if game.sysreq.recommended %}
+ <br>
+ <b>Recommended:</b><br>
+ {{ game.sysreq.recommended.text|nl2br }}<br>
+{% endif %}
+</span>			</td>			<td nowrap>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>		</tr>		</table><br><br>&nbsp;	</td>
+</tr>
+{% endif %}
+</table>

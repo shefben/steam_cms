@@ -23,7 +23,7 @@ https://web.archive.org/web/20091227231841id_/http://store.steampowered.com:80/s
 https://web.archive.org/web/20091227082958id_/http://store.steampowered.com:80/sub/333
 https://web.archive.org/web/20091212101343id_/http://store.steampowered.com:80/sub/363
 https://web.archive.org/web/20091228173928id_/http://store.steampowered.com:80/sub/364
-https://web.archive.org/web/20090108100239id_/http://store.steampowered.com/sub/368
+https://web.archive.org/web/20080914223821id_/http://store.steampowered.com:80/sub/368/
 https://web.archive.org/web/20091226122042id_/http://store.steampowered.com:80/sub/376
 https://web.archive.org/web/20090819021010id_/http://store.steampowered.com:80/sub/379
 https://web.archive.org/web/20090503055819id_/http://store.steampowered.com:80/sub/393
@@ -44,7 +44,7 @@ https://web.archive.org/web/20091231031534id_/http://store.steampowered.com:80/s
 https://web.archive.org/web/20081104074028id_/http://store.steampowered.com:80/sub/478
 https://web.archive.org/web/20081104130306id_/http://store.steampowered.com:80/sub/479
 https://web.archive.org/web/20081021084359id_/http://store.steampowered.com:80/sub/496
-https://web.archive.org/web/20081121040041id_/http://store.steampowered.com/sub/505
+https://web.archive.org/web/20080913073827id_/http://store.steampowered.com:80/sub/505/
 https://web.archive.org/web/20090802094451id_/http://store.steampowered.com:80/sub/506
 https://web.archive.org/web/20091218161217id_/http://store.steampowered.com:80/sub/539
 https://web.archive.org/web/20091227153120id_/http://store.steampowered.com:80/sub/552
@@ -67,7 +67,7 @@ https://web.archive.org/web/20091226122046id_/http://store.steampowered.com:80/s
 https://web.archive.org/web/20091228173658id_/http://store.steampowered.com:80/sub/806
 https://web.archive.org/web/20091215100304id_/http://store.steampowered.com:80/sub/812
 https://web.archive.org/web/20091212101656id_/http://store.steampowered.com:80/sub/817
-https://web.archive.org/web/20090108093153id_/http://store.steampowered.com/sub/819
+https://web.archive.org/web/20080914223913id_/http://store.steampowered.com:80/sub/819/
 https://web.archive.org/web/20091227160025id_/http://store.steampowered.com:80/sub/829
 https://web.archive.org/web/20090201103605id_/http://store.steampowered.com:80/sub/848
 https://web.archive.org/web/20091226110039id_/http://store.steampowered.com:80/sub/864
@@ -101,7 +101,7 @@ https://web.archive.org/web/20091212101028id_/http://store.steampowered.com:80/s
 https://web.archive.org/web/20090201021937id_/http://store.steampowered.com:80/sub/1255
 https://web.archive.org/web/20091228173347id_/http://store.steampowered.com:80/sub/1262
 https://web.archive.org/web/20090926194757id_/http://store.steampowered.com:80/sub/1263
-https://web.archive.org/web/20090318172056id_/http://store.steampowered.com:80/sub/1264
+https://web.archive.org/web/20090308153850id_/http://store.steampowered.com:80/sub/1264/
 https://web.archive.org/web/20091231150609id_/http://store.steampowered.com:80/sub/1265
 https://web.archive.org/web/20081230080732id_/http://store.steampowered.com:80/sub/1266
 https://web.archive.org/web/20090409070852id_/http://store.steampowered.com:80/sub/1267
@@ -149,7 +149,7 @@ https://web.archive.org/web/20090727042839id_/http://store.steampowered.com:80/s
 https://web.archive.org/web/20091228114534id_/http://store.steampowered.com:80/sub/1848
 https://web.archive.org/web/20091230182756id_/http://store.steampowered.com:80/sub/1849
 https://web.archive.org/web/20091227101512id_/http://store.steampowered.com:80/sub/1933
-https://web.archive.org/web/20091226191518id_/http://store.steampowered.com:80/sub/1940
+https://web.archive.org/web/20090805104903id_/http://store.steampowered.com:80/sub/1940/
 https://web.archive.org/web/20090810163912id_/http://store.steampowered.com:80/sub/1955
 https://web.archive.org/web/20090810011137id_/http://store.steampowered.com:80/sub/1956
 https://web.archive.org/web/20091224100626id_/http://store.steampowered.com:80/sub/1974
@@ -179,7 +179,7 @@ https://web.archive.org/web/20091209030203id_/http://store.steampowered.com:80/s
 https://web.archive.org/web/20091217051608id_/http://store.steampowered.com:80/sub/2392
 https://web.archive.org/web/20091230182827id_/http://store.steampowered.com:80/sub/2464
 https://web.archive.org/web/20091228144434id_/http://store.steampowered.com:80/sub/2487
-https://web.archive.org/web/20091224060405id_/http://store.steampowered.com:80/sub/2492
+https://web.archive.org/web/20100305041109id_/http://store.steampowered.com:80/sub/2492/
 https://web.archive.org/web/20091230182836id_/http://store.steampowered.com:80/sub/2520
 https://web.archive.org/web/20091130025302id_/http://store.steampowered.com:80/sub/2530
 https://web.archive.org/web/20091128210158id_/http://store.steampowered.com:80/sub/2532
@@ -192,7 +192,7 @@ https://web.archive.org/web/20091228142948id_/http://store.steampowered.com:80/s
 https://web.archive.org/web/20091224121145id_/http://store.steampowered.com:80/sub/2600
 https://web.archive.org/web/20091216163719id_/http://store.steampowered.com:80/sub/2601
 https://web.archive.org/web/20091213005122id_/http://store.steampowered.com:80/sub/2603
-https://web.archive.org/web/20091226184709id_/http://store.steampowered.com:80/sub/2607
+https://web.archive.org/web/20091218044613id_/http://store.steampowered.com:80/sub/2607/
 https://web.archive.org/web/20091214044854id_/http://store.steampowered.com:80/sub/2608
 https://web.archive.org/web/20091227191106id_/http://store.steampowered.com:80/sub/2631
 https://web.archive.org/web/20091226173650id_/http://store.steampowered.com:80/sub/2643

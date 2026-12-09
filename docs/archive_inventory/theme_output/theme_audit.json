@@ -1,0 +1,292 @@
+{
+  "status": "passed",
+  "generated_utc": "2026-12-02T17:23:35.040040+00:00",
+  "checks": [
+    {
+      "name": "All 16 date intervals and 32 exact inclusive edge timestamps are correct; no overlaps or gaps",
+      "status": "passed"
+    },
+    {
+      "name": "All 683,611 source signatures, retained capture fields, host/path identities and exact-date assignments preserved",
+      "status": "passed"
+    },
+    {
+      "name": "All 27,638 theme/path groups and their capture counts match independent source aggregation",
+      "status": "passed"
+    },
+    {
+      "name": "Every raw original query independently parsed; all names, values, forms, repeats, blank values and occurrence/capture counts match",
+      "status": "passed",
+      "parameter_name_groups": 2877,
+      "parameter_value_form_groups": 44965
+    },
+    {
+      "name": "All JSONL routes, all displayed parameter groups/values, exact schematic URLs and capture proof/provenance verified",
+      "status": "passed"
+    },
+    {
+      "name": "Every route and every parameter group is present in master text and exactly one corresponding per-theme file",
+      "status": "passed"
+    },
+    {
+      "name": "Date correction, uncollected portions, partial store coverage and date-based theme definition disclosed",
+      "status": "passed"
+    },
+    {
+      "name": "Summary totals, per-theme/host counts, date metadata and inherited source coverage all verified",
+      "status": "passed"
+    }
+  ],
+  "counts": {
+    "capture_tuples": 683611,
+    "theme_path_entries": 27638,
+    "distinct_host_paths": 17389,
+    "themes": {
+      "2002_v1": {
+        "capture_tuples": 22,
+        "path_entries": 13
+      },
+      "2002_v2": {
+        "capture_tuples": 413,
+        "path_entries": 92
+      },
+      "2003_v1": {
+        "capture_tuples": 500,
+        "path_entries": 96
+      },
+      "2003_v2": {
+        "capture_tuples": 2257,
+        "path_entries": 272
+      },
+      "2004": {
+        "capture_tuples": 7196,
+        "path_entries": 783
+      },
+      "2005_v1": {
+        "capture_tuples": 11560,
+        "path_entries": 450
+      },
+      "2005_v2": {
+        "capture_tuples": 17759,
+        "path_entries": 524
+      },
+      "2006_v1": {
+        "capture_tuples": 4977,
+        "path_entries": 436
+      },
+      "2006_v2": {
+        "capture_tuples": 12580,
+        "path_entries": 1062
+      },
+      "2007_v1": {
+        "capture_tuples": 17297,
+        "path_entries": 2882
+      },
+      "2007_v2": {
+        "capture_tuples": 211032,
+        "path_entries": 4359
+      },
+      "2008": {
+        "capture_tuples": 361415,
+        "path_entries": 5408
+      },
+      "2009": {
+        "capture_tuples": 11748,
+        "path_entries": 3839
+      },
+      "2010": {
+        "capture_tuples": 12525,
+        "path_entries": 3599
+      },
+      "2011": {
+        "capture_tuples": 12330,
+        "path_entries": 3823
+      },
+      "2012": {
+        "capture_tuples": 0,
+        "path_entries": 0
+      }
+    },
+    "parameter_name_groups": 2877,
+    "parameter_value_form_groups": 44965,
+    "distinct_route_query_forms": 254185,
+    "captures_with_nonempty_query": 550881
+  },
+  "files": {
+    "Steam_URL_Path_Inventory_By_Theme.txt": {
+      "bytes": 20932875,
+      "sha256": "245935c600e57a445e7d385f8089959a8675411faff65006f6fe338c103ac567"
+    },
+    "theme_summary.json": {
+      "bytes": 61729,
+      "sha256": "3d46f76943654a657176fa763592dffaf454db6129e3d1f6fa3027ef7c87fc1d"
+    },
+    "theme_routes.jsonl.gz": {
+      "bytes": 1430807,
+      "sha256": "578736e23f8c05086e08ed0ec16b410e81f5ef803bfd592bea93f7165d0860e9"
+    },
+    "themes/2002_v1.txt": {
+      "bytes": 28152,
+      "sha256": "81d576920eefd292a31853413bea00e5d0e8f99e752b864649e087d6ee0b12b1"
+    },
+    "themes/2002_v2.txt": {
+      "bytes": 88476,
+      "sha256": "7795d9fac54421db85b6e476940df3228a6da633fd273de229f06772af20f612"
+    },
+    "themes/2003_v1.txt": {
+      "bytes": 86011,
+      "sha256": "7038cf918a27658d6572990fc49923fad0cea416924a5abc4611f68f5a5afab9"
+    },
+    "themes/2003_v2.txt": {
+      "bytes": 201632,
+      "sha256": "c72d16bf365596e4eda9d4e2a245ee3572a9268c44b70c80d70834a88c962082"
+    },
+    "themes/2004.txt": {
+      "bytes": 576851,
+      "sha256": "a2d81666601151b1471f519d2b65ba37efe2ccb0add683e76054e11be4ab75eb"
+    },
+    "themes/2005_v1.txt": {
+      "bytes": 350520,
+      "sha256": "c8678ab37094e7fb75bf479bb4a7fd01fa7b16f38f608f212ef6dd0c306733ad"
+    },
+    "themes/2005_v2.txt": {
+      "bytes": 410104,
+      "sha256": "e6f877e648e9cc92b1b86de0bff0dcc2ceeea25b7d202e4a6d9b9de3868cead7"
+    },
+    "themes/2006_v1.txt": {
+      "bytes": 340459,
+      "sha256": "60115088ff5ffabc841e5f8d7284a3b2d738477370726fb1b4c9731d688e910b"
+    },
+    "themes/2006_v2.txt": {
+      "bytes": 806496,
+      "sha256": "982b465e3676433fa98de63fdd8451f70991824061b2b15c68239e6ec54a3cb8"
+    },
+    "themes/2007_v1.txt": {
+      "bytes": 2118119,
+      "sha256": "b7212a07cf4a233f27fc950ae9674ddb9c1615980a06dcaafa8a7a6fc7349774"
+    },
+    "themes/2007_v2.txt": {
+      "bytes": 3151190,
+      "sha256": "d336ec4b50f1da4a1268e71293740aeab734ae1b70aba266d8b2ff0634e247c9"
+    },
+    "themes/2008.txt": {
+      "bytes": 3743528,
+      "sha256": "83fa45d4cb161eeb9d4806da1e001f3d011f8eec5411686189ecdc44249e0e27"
+    },
+    "themes/2009.txt": {
+      "bytes": 2574240,
+      "sha256": "ead2277d825f233abbb6669d96b7d009f1b340b30a4a67271b41121746bff6be"
+    },
+    "themes/2010.txt": {
+      "bytes": 2500611,
+      "sha256": "65e7f2e2d18f2ed897fdff73ca495c9325fabf65b1d406c9821be39e59a07228"
+    },
+    "themes/2011.txt": {
+      "bytes": 2711107,
+      "sha256": "983e68cf985ffe9cc8a4b62b107118b485eb30e554e979a1b10cf4ece7ad89b1"
+    },
+    "themes/2012.txt": {
+      "bytes": 4580,
+      "sha256": "4a841b2646f30d515548432d05b816689c28fdd2ba81f51a0afbee0c29d3efb6"
+    }
+  },
+  "source_monthly_summary_sha256": "3360db4a0a3968494246b6468c5a5a05bcd1da9b500cfabda813dbe27d686fed",
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/Steam_URL_Path_Inventory_By_Theme.txt",
+      "bytes": 20932875,
+      "sha256": "245935c600e57a445e7d385f8089959a8675411faff65006f6fe338c103ac567"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/theme_summary.json",
+      "bytes": 61729,
+      "sha256": "3d46f76943654a657176fa763592dffaf454db6129e3d1f6fa3027ef7c87fc1d"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/theme_routes.jsonl.gz",
+      "bytes": 1430807,
+      "sha256": "578736e23f8c05086e08ed0ec16b410e81f5ef803bfd592bea93f7165d0860e9"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2002_v1.txt",
+      "bytes": 28152,
+      "sha256": "81d576920eefd292a31853413bea00e5d0e8f99e752b864649e087d6ee0b12b1"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2002_v2.txt",
+      "bytes": 88476,
+      "sha256": "7795d9fac54421db85b6e476940df3228a6da633fd273de229f06772af20f612"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2003_v1.txt",
+      "bytes": 86011,
+      "sha256": "7038cf918a27658d6572990fc49923fad0cea416924a5abc4611f68f5a5afab9"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2003_v2.txt",
+      "bytes": 201632,
+      "sha256": "c72d16bf365596e4eda9d4e2a245ee3572a9268c44b70c80d70834a88c962082"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2004.txt",
+      "bytes": 576851,
+      "sha256": "a2d81666601151b1471f519d2b65ba37efe2ccb0add683e76054e11be4ab75eb"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2005_v1.txt",
+      "bytes": 350520,
+      "sha256": "c8678ab37094e7fb75bf479bb4a7fd01fa7b16f38f608f212ef6dd0c306733ad"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2005_v2.txt",
+      "bytes": 410104,
+      "sha256": "e6f877e648e9cc92b1b86de0bff0dcc2ceeea25b7d202e4a6d9b9de3868cead7"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2006_v1.txt",
+      "bytes": 340459,
+      "sha256": "60115088ff5ffabc841e5f8d7284a3b2d738477370726fb1b4c9731d688e910b"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2006_v2.txt",
+      "bytes": 806496,
+      "sha256": "982b465e3676433fa98de63fdd8451f70991824061b2b15c68239e6ec54a3cb8"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2007_v1.txt",
+      "bytes": 2118119,
+      "sha256": "b7212a07cf4a233f27fc950ae9674ddb9c1615980a06dcaafa8a7a6fc7349774"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2007_v2.txt",
+      "bytes": 3151190,
+      "sha256": "d336ec4b50f1da4a1268e71293740aeab734ae1b70aba266d8b2ff0634e247c9"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2008.txt",
+      "bytes": 3743528,
+      "sha256": "83fa45d4cb161eeb9d4806da1e001f3d011f8eec5411686189ecdc44249e0e27"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2009.txt",
+      "bytes": 2574240,
+      "sha256": "ead2277d825f233abbb6669d96b7d009f1b340b30a4a67271b41121746bff6be"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2010.txt",
+      "bytes": 2500611,
+      "sha256": "65e7f2e2d18f2ed897fdff73ca495c9325fabf65b1d406c9821be39e59a07228"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2011.txt",
+      "bytes": 2711107,
+      "sha256": "983e68cf985ffe9cc8a4b62b107118b485eb30e554e979a1b10cf4ece7ad89b1"
+    },
+    {
+      "path": "/workspace/scratch/d42e42f14a6a/archive_inventory/theme_output/themes/2012.txt",
+      "bytes": 4580,
+      "sha256": "4a841b2646f30d515548432d05b816689c28fdd2ba81f51a0afbee0c29d3efb6"
+    }
+  ],
+  "auditor_source_sha256": "cc4a04be0809b49055c6509becdb82abd31211bc60dcedb8779e6268d0462ed9"
+}

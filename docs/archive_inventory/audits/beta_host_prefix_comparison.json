@@ -1,0 +1,11 @@
+{
+  "host": "beta.valvesoftware.com",
+  "comparison": "independent host versus wildcard/prefix CDX queries, same 2002-2010 range",
+  "host_rows": 174,
+  "prefix_rows": 174,
+  "unique_rows": 129,
+  "equal_capture_sets": true,
+  "host_sha256": "05b6b93a5484deb2065c6aa2e3a110169ea7325efadf60160b245738f78a1174",
+  "prefix_sha256": "05b6b93a5484deb2065c6aa2e3a110169ea7325efadf60160b245738f78a1174",
+  "prefix_query_url": "https://web.archive.org/cdx/search/cdx?url=beta.valvesoftware.com/*&from=2002&to=2010&output=json&limit=10000&showResumeKey=true"
+}

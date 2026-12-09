@@ -1,5 +1,7 @@
 RewriteEngine on
+# Missing /Steam/<path>/ messages: index.php shows the period "marketing
+# message is missing" notice. Relative target, so it works at / or /2004_cms/.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_URI} !\.[^/]+$
-RewriteRule ^(.*)$ /Steam/index.php?path=$1 [NC,L,QSA,BCTLS]
+RewriteRule ^(.*)$ index.php?path=$1 [NC,L,QSA,BCTLS]

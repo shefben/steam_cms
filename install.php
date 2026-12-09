@@ -1,6 +1,10 @@
 <?php
 session_start();
 
+// The installer is one of the few contexts allowed to run plugin schema DDL.
+// Front-end page views must never do it - see cms_plugin_ddl_allowed().
+define('CMS_ALLOW_PLUGIN_DDL', true);
+
 // The installer can run for a long time (esp. step that imports the 2.3GB
 // vBulletin dump). Disable PHP execution / input timeouts and raise memory
 // from inside the script so this works even if Apache hasn't been restarted
@@ -1363,6 +1367,11 @@ function get_historical_filter_sql($table_alias = \'\') {
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($step == 1) {
         $host = trim($_POST['host']);
+        // PERFORMANCE: never store "localhost" - on Windows the MySQL client
+        // tries ::1 first and each fresh connection then costs ~2 seconds.
+        if (strcasecmp($host, 'localhost') === 0) {
+            $host = '127.0.0.1';
+        }
         $dbPort = filter_input(INPUT_POST, 'port', FILTER_VALIDATE_INT);
         if (!$dbPort) {
             $dbPort = 3306;
@@ -1689,100 +1698,11 @@ CREATE TABLE `0405_storefront_packages` (
                 ('BetaSupport/support.htm', 'index.php?area=support', NOW()),
                 ('Faq/FAQ.htm', 'index.php?area=beta1faq', NOW()),
                 ('marketing/', 'steam/marketing/', NOW()),
-                ('steamid_instructions.html', 'index.php?area=steamid_instructions', NOW()),
-                ('autoupdate/', 'index.php?area=autoupdate', NOW()),
-                ('v/', '/', NOW()),
-                ('v2/', '/', NOW()),
-                ('v3/', '/', NOW()),
-                ('marketing/css_preload/', 'Marketing.php?t=css_preload', NOW()),
-                ('marketing/hl2_preload/', 'Marketing.php?t=hl2_preload', NOW()),
-                ('marketing/hl2_preload2/', 'Marketing.php?t=hl2_preload2', NOW()),
-                ('marketing/cz_pricechange/', 'Marketing.php?t=cz_pricechange', NOW()),
-                -- Marketing page redirects to dynamic PHP endpoint
-                ('steam/marketing/64bit/', '/steam/marketing/index.php?page=64bit', NOW()),
-                ('steam/marketing/April1.2005/', '/steam/marketing/index.php?page=April1.2005', NOW()),
-                ('steam/marketing/April14.2006/', '/steam/marketing/index.php?page=April14.2006', NOW()),
-                ('steam/marketing/April15.2005/', '/steam/marketing/index.php?page=April15.2005', NOW()),
-                ('steam/marketing/April21.2006/', '/steam/marketing/index.php?page=April21.2006', NOW()),
-                ('steam/marketing/April22.2005/', '/steam/marketing/index.php?page=April22.2005', NOW()),
-                ('steam/marketing/April28.2006/', '/steam/marketing/index.php?page=April28.2006', NOW()),
-                ('steam/marketing/April29.2005/', '/steam/marketing/index.php?page=April29.2005', NOW()),
-                ('steam/marketing/April7.2006/', '/steam/marketing/index.php?page=April7.2006', NOW()),
-                ('steam/marketing/April8.2005/', '/steam/marketing/index.php?page=April8.2005', NOW()),
-                ('steam/marketing/August12.2005/', '/steam/marketing/index.php?page=August12.2005', NOW()),
-                ('steam/marketing/August19.2005/', '/steam/marketing/index.php?page=August19.2005', NOW()),
-                ('steam/marketing/August26.2005/', '/steam/marketing/index.php?page=August26.2005', NOW()),
-                ('steam/marketing/August5.2005/', '/steam/marketing/index.php?page=August5.2005', NOW()),
-                ('steam/marketing/buy_hl2_1/', '/steam/marketing/index.php?page=buy_hl2_1', NOW()),
-                ('steam/marketing/buy_hl2_2/', '/steam/marketing/index.php?page=buy_hl2_2', NOW()),
-                ('steam/marketing/buy_hl2_3/', '/steam/marketing/index.php?page=buy_hl2_3', NOW()),
-                ('steam/marketing/Darwinia_02_prepurchase/', '/steam/marketing/index.php?page=Darwinia_02_prepurchase', NOW()),
-                ('steam/marketing/December16.2005/', '/steam/marketing/index.php?page=December16.2005', NOW()),
-                ('steam/marketing/December2.2005/', '/steam/marketing/index.php?page=December2.2005', NOW()),
-                ('steam/marketing/December23.2005/', '/steam/marketing/index.php?page=December23.2005', NOW()),
-                ('steam/marketing/December9.2005/', '/steam/marketing/index.php?page=December9.2005', NOW()),
-                ('steam/marketing/demo_released/', '/steam/marketing/index.php?page=demo_released', NOW()),
-                ('steam/marketing/DODS_preload1/', '/steam/marketing/index.php?page=DODS_preload1', NOW()),
-                ('steam/marketing/DODS_preload2/', '/steam/marketing/index.php?page=DODS_preload2', NOW()),
-                ('steam/marketing/Feb11.2005/', '/steam/marketing/index.php?page=Feb11.2005', NOW()),
-                ('steam/marketing/Feb17.2005/', '/steam/marketing/index.php?page=Feb17.2005', NOW()),
-                ('steam/marketing/Feb23.2005/', '/steam/marketing/index.php?page=Feb23.2005', NOW()),
-                ('steam/marketing/Feb3.2006/', '/steam/marketing/index.php?page=Feb3.2006', NOW()),
-                ('steam/marketing/Feb4.2005/', '/steam/marketing/index.php?page=Feb4.2005', NOW()),
-                ('steam/marketing/February10.2006/', '/steam/marketing/index.php?page=February10.2006', NOW()),
-                ('steam/marketing/February17.2006/', '/steam/marketing/index.php?page=February17.2006', NOW()),
-                ('steam/marketing/February24.2006/', '/steam/marketing/index.php?page=February24.2006', NOW()),
-                ('steam/marketing/HL2DM/', '/steam/marketing/index.php?page=HL2DM', NOW()),
-                ('steam/marketing/HL2LC_PlayItNow/', '/steam/marketing/index.php?page=HL2LC_PlayItNow', NOW()),
-                ('steam/marketing/Jan15.2005/', '/steam/marketing/index.php?page=Jan15.2005', NOW()),
-                ('steam/marketing/Jan19.2005/', '/steam/marketing/index.php?page=Jan19.2005', NOW()),
-                ('steam/marketing/Jan26.2005/', '/steam/marketing/index.php?page=Jan26.2005', NOW()),
-                ('steam/marketing/January13.2006/', '/steam/marketing/index.php?page=January13.2006', NOW()),
-                ('steam/marketing/January20.2006/', '/steam/marketing/index.php?page=January20.2006', NOW()),
-                ('steam/marketing/January27.2006/', '/steam/marketing/index.php?page=January27.2006', NOW()),
-                ('steam/marketing/January6.2006/', '/steam/marketing/index.php?page=January6.2006', NOW()),
-                ('steam/marketing/July1.2005/', '/steam/marketing/index.php?page=July1.2005', NOW()),
-                ('steam/marketing/July15.2005/', '/steam/marketing/index.php?page=July15.2005', NOW()),
-                ('steam/marketing/July22.2005/', '/steam/marketing/index.php?page=July22.2005', NOW()),
-                ('steam/marketing/July29.2005/', '/steam/marketing/index.php?page=July29.2005', NOW()),
-                ('steam/marketing/June10.2005/', '/steam/marketing/index.php?page=June10.2005', NOW()),
-                ('steam/marketing/June17.2005/', '/steam/marketing/index.php?page=June17.2005', NOW()),
-                ('steam/marketing/June24.2005/', '/steam/marketing/index.php?page=June24.2005', NOW()),
-                ('steam/marketing/June3.2005/', '/steam/marketing/index.php?page=June3.2005', NOW()),
-                ('steam/marketing/Mar10.2005/', '/steam/marketing/index.php?page=Mar10.2005', NOW()),
-                ('steam/marketing/Mar18.2005/', '/steam/marketing/index.php?page=Mar18.2005', NOW()),
-                ('steam/marketing/Mar2.2005/', '/steam/marketing/index.php?page=Mar2.2005', NOW()),
-                ('steam/marketing/Mar25.2005/', '/steam/marketing/index.php?page=Mar25.2005', NOW()),
-                ('steam/marketing/March03.2006/', '/steam/marketing/index.php?page=March03.2006', NOW()),
-                ('steam/marketing/March10.2006/', '/steam/marketing/index.php?page=March10.2006', NOW()),
-                ('steam/marketing/March17.2006/', '/steam/marketing/index.php?page=March17.2006', NOW()),
-                ('steam/marketing/March24.2006/', '/steam/marketing/index.php?page=March24.2006', NOW()),
-                ('steam/marketing/March31.2006/', '/steam/marketing/index.php?page=March31.2006', NOW()),
-                ('steam/marketing/May12.2005/', '/steam/marketing/index.php?page=May12.2005', NOW()),
-                ('steam/marketing/May20.2005/', '/steam/marketing/index.php?page=May20.2005', NOW()),
-                ('steam/marketing/May25.2006/', '/steam/marketing/index.php?page=May25.2006', NOW()),
-                ('steam/marketing/May27.2005/', '/steam/marketing/index.php?page=May27.2005', NOW()),
-                ('steam/marketing/May6.2005/', '/steam/marketing/index.php?page=May6.2005', NOW()),
-                ('steam/marketing/November11.2005/', '/steam/marketing/index.php?page=November11.2005', NOW()),
-                ('steam/marketing/November18.2005/', '/steam/marketing/index.php?page=November18.2005', NOW()),
-                ('steam/marketing/November23.2005/', '/steam/marketing/index.php?page=November23.2005', NOW()),
-                ('steam/marketing/November4.2005/', '/steam/marketing/index.php?page=November4.2005', NOW()),
-                ('steam/marketing/now_playing/', '/steam/marketing/index.php?page=now_playing', NOW()),
-                ('steam/marketing/October11.2005/', '/steam/marketing/index.php?page=October11.2005', NOW()),
-                ('steam/marketing/October14.2005/', '/steam/marketing/index.php?page=October14.2005', NOW()),
-                ('steam/marketing/October21.2005/', '/steam/marketing/index.php?page=October21.2005', NOW()),
-                ('steam/marketing/October28.2005/', '/steam/marketing/index.php?page=October28.2005', NOW()),
-                ('steam/marketing/RDKF_Preload/', '/steam/marketing/index.php?page=RDKF_Preload', NOW()),
-                ('steam/marketing/September16.2005/', '/steam/marketing/index.php?page=September16.2005', NOW()),
-                ('steam/marketing/September2.2005/', '/steam/marketing/index.php?page=September2.2005', NOW()),
-                ('steam/marketing/September23.2005/', '/steam/marketing/index.php?page=September23.2005', NOW()),
-                ('steam/marketing/September9.2005/', '/steam/marketing/index.php?page=September9.2005', NOW()),
-                ('steam/marketing/valve_store01/', '/steam/marketing/index.php?page=valve_store01', NOW()),
-                -- Case-insensitive Steam Marketing redirects
-                ('Steam/Marketing/', 'steam/marketing/', NOW()),
-                ('STEAM/MARKETING/', 'steam/marketing/', NOW()),
-                ('Steam/marketing/', 'steam/marketing/', NOW()),
-                ('steam/Marketing/', 'steam/marketing/', NOW())
+                ('steamid_instructions.html', 'index.php?area=steamid_instructions', NOW())
+                -- autoupdate/ is a static page (autoupdate/index.html).
+                -- The storefront folders (v/, v2/, v3/) and the archived
+                -- Steam marketing pages (Steam/Marketing/<page>/) are routed
+                -- by cms/update_htaccess.php and Steam/Marketing/.htaccess.
             ");
             $pdo->exec("
                 DROP TABLE IF EXISTS random_content;
@@ -2671,6 +2591,8 @@ ALTER TABLE product_discounts
                     // after install_phpbb_forum() further down.
                     'fix_forum_categories.sql',
                     'fix_topic_views.sql',
+                    // Run explicitly after install_custom_pages.php further down.
+                    'troubleshooter_seed.sql',
                 ], true)) {
                     continue;
                 }
@@ -2731,17 +2653,41 @@ ALTER TABLE product_discounts
             $pdo->exec("UPDATE news SET content = REPLACE(content, '\\n', '')");
 
             require_once 'sql/install_custom_pages.php';
+            // Archived static pages (sql/legacy_pages_*.php), see cms/legacy_paths.php
+            require_once 'sql/install_legacy_pages.php';
+            // Two /Steam/Marketing/ pages missing from install_steam_marketing.sql
+            require_once 'sql/install_marketing_extra.php';
+            // platform/update_history/<Game Name>.html -> appid map + posts only in those pages
+            require_once 'sql/install_platform_update_pages.php';
+            // Store front home slots of the 2009+ themes (cms/storefront_home.php)
+            require_once 'sql/install_storefront_home.php';
             require_once 'sql/install_support_page.php';
-            run_sql_file($pdo, __DIR__.'/troubleshooter_seed.sql');
+            run_sql_file($pdo, __DIR__.'/sql/troubleshooter_seed.sql');
             require_once 'sql/install_download_pages.php';
             require_once 'sql/install_download_files.php';
+            // Must come after both: it assigns per-theme visibility, location
+            // and render type to the files seeded above, and extends the
+            // render_type enum with the storefront sidebar link types.
+            require_once 'sql/fix_download_page_themes.php';
             require_once 'sql/install_game_stats.php';
+            // Stats-section pages (stats_pages.php): CS:S weapons market.
+            require_once 'sql/install_csmarket.php';
+            cms_install_csmarket($pdo);
             require_once 'sql/install_single_large_capsule.php';
+            // Must come after every capsule seeder: it repoints rows whose image_path
+            // names per-theme art that is not in the repo onto the shared app_capsules
+            // pool, so the capsules render instead of showing a broken image.
+            require_once 'sql/fix_capsule_image_paths.php';
             require_once 'sql/install_legacy_forms.php';
             require_once 'sql/install_cafe_directory_names.php';
             if (!empty($_POST['use_official_survey'])) {
                 run_sql_file($pdo, __DIR__.'/sql/install_official_survey_stats.sql');
             }
+            // 2008+ Steam Hardware Survey (hwsurvey/): Valve's published
+            // results when the official option is ticked, otherwise the
+            // emulator's own survey data (cms/hwsurvey.php).
+            $hwsurveyUseOfficial = !empty($_POST['use_official_survey']);
+            require_once 'sql/install_hwsurvey.php';
             // use first inserted content server as default network target
             try {
                 $res = $pdo->query("SELECT ip,port FROM content_servers ORDER BY id ASC LIMIT 1");
@@ -2833,6 +2779,7 @@ HTML;
                 ['file' => 'stats_management','label' => 'Stats Management','visible' => 1,'icon' => '📊'],
                 ['file' => 'game_stats.php','label' => 'Game Stats','visible' => 1, 'parent' => 'stats_management','icon' => '🎮'],
                 ['file' => 'survey_stats.php','label' => 'Survey Stats','visible' => 1, 'parent' => 'stats_management','icon' => '📈'],
+                ['file' => 'hwsurvey.php','label' => 'Hardware Survey (2008+)','visible' => 1, 'parent' => 'stats_management','icon' => '🖥️'],
                 ['file' => 'update_history.php','label' => 'Update History Management','visible' => 1,'icon' => '📜'],
                 ['file' => 'download_management','label' => 'Download Management','visible' => 1,'icon' => '📥'],
                 ['file' => 'download_files.php','label' => 'File Management','visible' => 1, 'parent' => 'download_management','icon' => '⬇️'],
@@ -2876,7 +2823,7 @@ HTML;
                 'footer_html' => $footer,
                 'favicon' => '/favicon.ico',
                 'error_html' => $error_html,
-                'nav_items' => json_encode($default_nav),
+                'nav_items' => json_encode((require_once 'sql/install_admin_nav_links.php') ? cms_admin_nav_add_missing($default_nav) : $default_nav),
                 'forum_base_url' => '/forum',
                 'forum_site_name' => 'Steam Support Forums',
                 'forum_admin_username' => 'admin',
@@ -2918,11 +2865,63 @@ HTML;
                     ['url' => 'index.php?area=status',        'text' => 'STATUS'],
                 ],
 
+                /* 2008/2009 v4 header bar (archived index.html) ------------ */
+                '2008' => [
+                    ['url' => 'index.php',                     'text' => 'Home'],
+                    ['url' => 'index.php?area=about',          'text' => 'What is Steam'],
+                    ['url' => 'https://steamcommunity.com/',   'text' => 'Community'],
+                    ['url' => 'index.php?area=news',           'text' => 'News'],
+                    ['url' => 'index.php?area=cafe/cafeHome',  'text' => 'Cyber Cafés'],
+                    ['url' => 'index.php?area=forums',         'text' => 'Forums'],
+                    ['url' => 'index.php?area=support',        'text' => 'Support'],
+                    ['url' => 'index.php?area=stats',          'text' => 'Stats'],
+                ],
+                '2009' => [
+                    ['url' => 'index.php',                     'text' => 'Home'],
+                    ['url' => 'index.php?area=about',          'text' => 'What is Steam?'],
+                    ['url' => 'https://steamcommunity.com/',   'text' => 'Community'],
+                    ['url' => 'index.php?area=news',           'text' => 'News'],
+                    ['url' => 'index.php?area=cafe/cafeHome',  'text' => 'Cyber Cafés'],
+                    ['url' => 'index.php?area=forums',         'text' => 'Forums'],
+                    ['url' => 'index.php?area=support',        'text' => 'Support'],
+                    ['url' => 'index.php?area=stats',          'text' => 'Stats'],
+                ],
+
+                /* 2010-2012 v5 global header (archived index.html) --------- */
+                '2010' => [
+                    ['url' => 'index.php',                     'text' => 'STORE'],
+                    ['url' => 'https://steamcommunity.com/',   'text' => 'Community'],
+                    ['url' => 'index.php?area=news',           'text' => 'NEWS'],
+                    ['url' => 'index.php?area=forums',         'text' => 'FORUMS'],
+                    ['url' => 'index.php?area=about',          'text' => 'ABOUT'],
+                    ['url' => 'index.php?area=support',        'text' => 'SUPPORT'],
+                    ['url' => 'index.php?area=stats',          'text' => 'STATS'],
+                ],
+                '2011' => [
+                    ['url' => 'index.php',                     'text' => 'STORE'],
+                    ['url' => 'https://steamcommunity.com/',   'text' => 'Community'],
+                    ['url' => 'index.php?area=news',           'text' => 'NEWS'],
+                    ['url' => 'index.php?area=forums',         'text' => 'FORUMS'],
+                    ['url' => 'index.php?area=about',          'text' => 'ABOUT'],
+                    ['url' => 'index.php?area=support',        'text' => 'SUPPORT'],
+                    ['url' => 'index.php?area=stats',          'text' => 'STATS'],
+                ],
+                '2012' => [
+                    ['url' => 'index.php',                     'text' => 'STORE'],
+                    ['url' => 'https://steamcommunity.com/',   'text' => 'Community'],
+                    ['url' => 'index.php?area=forums',         'text' => 'FORUMS'],
+                    ['url' => 'index.php?area=about',          'text' => 'ABOUT'],
+                    ['url' => 'index.php?area=support',        'text' => 'SUPPORT'],
+                    ['url' => 'index.php?area=stats',          'text' => 'STATS'],
+                ],
+
                 /* 2003_v1 → Support | Forums | Contact ------------------ */
                 '2003_v1' => [
-                    ['url' => 'support.php',   'text' => 'Support'],
+                    // As archived (2003/v1/index.html): Support -> support
+                    // index, Contact -> the contact block on the home page.
+                    ['url' => 'support/supportindex.html', 'text' => 'Support'],
                     ['url' => 'index.php?area=forums',    'text' => 'Forums'],
-                    ['url' => 'contact.php',   'text' => 'Contact'],
+                    ['url' => 'index.php#contactanchor2', 'text' => 'Contact'],
                 ],
 
                 /* 2002_v2 → Try Steam Now! | Steam Support Site | Valve Home */
@@ -2948,6 +2947,11 @@ HTML;
                 '2006_v2' => 'themes/2006_v2/images/logo_steam_header.jpg',
                 '2007_v1' => 'themes/2007_v1/images/logo_steam_header.jpg',
                 '2007_v2' => 'themes/2007_v2/images/logo_steam_header.jpg',
+                '2008'    => 'themes/2008/images/steamLogo.jpg',
+                '2009'    => 'themes/2009/storefront/images/steamLogo.jpg',
+                '2010'    => 'images/v5/globalheader_logo.png',
+                '2011'    => 'images/v5/globalheader_logo.png',
+                '2012'    => 'images/v5/globalheader_logo.png',
             ];
 
             /* -----------------------------------------------------------
@@ -3108,6 +3112,58 @@ $tfStmt->execute(['2007',<<<'HTML'
 </div>
 HTML]);
 
+// 2008+ footers: only the copyright/legal text lives here; the archived
+// structure around it (v4 logo + language picker, v5 flyout menus) is each
+// theme's layouts/partials/footer.twig, rendered by footer().
+$tfStmt->execute(['2008',<<<'HTML'
+<p>&copy; 2008 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.
+<a href="index.php?area=privacy">Privacy Policy</a>. <a href="index.php?area=legal">Legal</a>. <a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>.
+</p>
+<p>
+<br/>
+<a href="http://www.valvesoftware.com/about.html" target="_blank">About Valve</a> | <a href="http://www.valvesoftware.com/business/" target="_blank">Business Solutions</a> | <a href="http://www.valvesoftware.com/jobs.html" target="_blank">Jobs</a> | <a href="index.php?area=cybercafes">Cyber Caf&eacute;s</a>
+</p>
+HTML]);
+$tfStmt->execute(['2009',<<<'HTML'
+<p>&copy; 2009 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.
+<a href="index.php?area=privacy">Privacy Policy</a>. <a href="index.php?area=legal">Legal</a>. <a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>.
+</p>
+<p>
+<br/>
+<a href="http://www.valvesoftware.com/about.html" target="_blank">About Valve</a> | <a href="http://www.valvesoftware.com/business/" target="_blank">Business Solutions</a> | <a href="http://www.valvesoftware.com/jobs.html" target="_blank">Jobs</a> | <a href="index.php?area=cybercafes">Cyber Caf&eacute;s</a>
+</p>
+HTML]);
+$tfStmt->execute(['2010',<<<'HTML'
+<div>&copy; 2010 Valve Corporation.  All rights reserved.  All trademarks are property of their respective owners in the US and other countries.</div>
+<div class="valve_links">
+<a href="index.php?area=privacy">Privacy Policy</a>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="index.php?area=legal">Legal</a>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>
+</div>
+HTML]);
+$tfStmt->execute(['2011',<<<'HTML'
+<div>&copy; 2011 Valve Corporation.  All rights reserved.  All trademarks are property of their respective owners in the US and other countries.</div>
+<div class="valve_links">
+<a href="index.php?area=privacy">Privacy Policy</a>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="index.php?area=legal">Legal</a>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>
+</div>
+HTML]);
+$tfStmt->execute(['2012',<<<'HTML'
+<div>&copy; 2012 Valve Corporation.  All rights reserved.  All trademarks are property of their respective owners in the US and other countries.</div>
+<div class="valve_links">
+<a href="index.php?area=privacy">Privacy Policy</a>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="index.php?area=legal">Legal</a>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>
+</div>
+HTML]);
+
 $cafepromotion_html = <<<'HTML'
 <h1>APRIL CYBER CAFÉ PROMOTION</h1>
 <h2>VALVE&apos;S <em> OFFICIAL CYBER CAFÉ PROGRAM</em></h2><img src="./images/Graphic_box.jpg" height="6" width="24" alt=""><br>
@@ -3117,7 +3173,7 @@ During the month of April 2004, Valve is extending a special offer to Cyber Caf�
 This offer ends at 11:59 pm PST on April 30, 2004, is subject to change and is not available in every territory. For more information, please email <a href="mailto:cafe@valvesoftware.com">cafe@valvesoftware.com</a>.
 <br><br><br><br>&nbsp;
 HTML;
-$pageStmt->execute(['cybercafe_promotion',null,'Cybercafe Promotion',$cafepromotion_html,'2003_v2,2004','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+$pageStmt->execute(['cybercafe_promotion',null,'Cybercafe Promotion',$cafepromotion_html,'2003_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 $cybercafe_html = <<<'HTML'
 <h1>CYBER CAFÉS</h1>
@@ -3127,8 +3183,8 @@ $cybercafe_html = <<<'HTML'
 
 <strong><a href="index.php?area=cafe_setup" style="text-decoration: none;">Step-by-Step Instructions</a></strong><br>Read about <a href="index.php?area=cafe_setup">how to get your cafe up and running</a> with Steam.<br>
 <br>
-<strong><a href="index.php?area=faq§ion=cybercafe" style="text-decoration: none;">Frequently Asked Questions</a></strong><br>
-Check the <a href="index.php?area=faq§ion=cybercafe">FAQ</a> for info on cyber cafés, the official program, Steam, etc.<br>
+<strong><a href="index.php?area=faq&amp;section=cybercafe" style="text-decoration: none;">Frequently Asked Questions</a></strong><br>
+Check the <a href="index.php?area=faq&amp;section=cybercafe">FAQ</a> for info on cyber cafés, the official program, Steam, etc.<br>
 <br>
 <strong><a href="index.php?area=support" style="text-decoration: none;">Support</a></strong><br>
 Members can contact us via <a href="./cgi-bin/steampowered.cfg/php/enduser/entry.php">support</a> any time for assistance with Steam or any Steam game.<br>
@@ -3294,11 +3350,11 @@ $pageStmt->execute(['cybercafes',null,'Cyber Cafés',$cybercafe_html,'2005_v2','
 
 $cafesetup_html = <<<'HTML'
 <h1>CAFÉ SETUP INSTRUCTIONS</h1>
-<h2>HOW TO<em> GET UP AND RUNNING WITH STEAM</em></h2><img src="./image/Graphic_box.jpg" height="6" width="24" alt=""><br>
+<h2>HOW TO<em> GET UP AND RUNNING WITH STEAM</em></h2><img src="./images/Graphic_box.jpg" height="6" width="24" alt=""><br>
 <br>
 <div class="narrower">
 
-Here are instructions for setting up Steam in your café. Before you begin this process, you must be a member of the <a href="index.php?area=cybercafes">official Valve Cyber Café Program</a>. For additional information not covered here, please check the <a href="index.php?area=FAQ§ion=cybercafe">café section of our FAQ</a>.<br>
+Here are instructions for setting up Steam in your café. Before you begin this process, you must be a member of the <a href="index.php?area=cybercafes">official Valve Cyber Café Program</a>. For additional information not covered here, please check the <a href="index.php?area=FAQ&amp;section=cybercafe">café section of our FAQ</a>.<br>
 <br>
 <h3 style="text-transform:uppercase;">1. Download the Steam Installer (or use the supplied DVD-ROM)</h3>
 When you join the Cyber Café Program, we will send you a DVD-ROM containing the Steam installer. If you would rather not wait for that to arrive, you can download the Steam client installer from the <a href="index.php?area=getsteamnow">Get Steam Now</a> page on this site. If you choose to download this installer rather than using the DVD-ROM, be sure to save the installer to disk -- you'll need to use it on each licensed computer in your café.<br>
@@ -3311,18 +3367,18 @@ To make things simple, you will probably want to choose the same install locatio
 <h3 style="text-transform:uppercase;">3. Create an Account</h3>
 Follow these steps to create a Steam account:<br>
 <br>
-<img src="./image/square2.gif"> <strong>Email Address</strong><br>
+<img src="./images/square2.gif"> <strong>Email Address</strong><br>
 The first thing the Create Account wizard will ask you to do is enter a valid email address. Please note that for café Steam accounts, the address that you enter into this box does not actually need to be a valid email address. Instead, it should be an address like "computer1@the_name_of_your_cafe.com". Again, this does NOT need to be a valid email address -- it only needs to uniquely identify the specific machine in your café. The second machine on which you install Steam can use the address "computer2@the_name_of_your_cafe.com", and so on.<br>
 <br>
-<img src="./image/square2.gif"> <strong style="margin-bottom:4px;">Choose a Password and Secret Question &amp; Answer</strong><br>
+<img src="./images/square2.gif"> <strong style="margin-bottom:4px;">Choose a Password and Secret Question &amp; Answer</strong><br>
 The normal security concerns apply when choosing your Steam password. Note that it is possible to use the same password on all of the machines in your café (but obviously, somewhat less secure).<br>
 <br>
 As an added security feature for cyber cafés, Steam will require this password to be entered in order to log OUT. A customer in your café will therefore not be able to log out of Steam or log in as a different user. Also, Steam will run automatically when your computer starts up, and will log in to the Steam servers using the credentials you've supplied during account creation.<br>
 <br>
-<img src="./image/square2.gif"> <strong>Enter a Nickname</strong><br>
+<img src="./images/square2.gif"> <strong>Enter a Nickname</strong><br>
 When entering a "Nickname" for each of your café computers, you should again use the name of the computer ("computer1" or similar). It is not necessary to enter a First or Last name.<br>
 <br>
-<img src="./image/square2.gif"> <strong>Finished creating account</strong><br>
+<img src="./images/square2.gif"> <strong>Finished creating account</strong><br>
 That's it for account creation. All that's left is entering your Product Keys.<br>
 <br>
 <h3 style="text-transform:uppercase;">4. Enter Your Cyber Café Product Key</h3>
@@ -3388,7 +3444,7 @@ xxxxxx xxxxx xxxxx x xxx xxxxxxx xxxxxx xxx xxxxxx x xxxxxx xxxxxxx. xxxxxx xxxx
 <a href="index.php?area=getsteamnow"><img src="but_getsteamnow.gif" height="24" width="124" alt="get steam now"></a><br>
 HTML;
 
-$pageStmt->execute(['features',null,'Features',$features_html,'2003_v1,2003_v2,2004','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+$pageStmt->execute(['features',null,'Features',$features_html,'2003_v1,2003_v2,2004,2005_v1,2005_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 $onlineconduct_html = <<<'HTML'
 <h1>STEAM ONLINE CONDUCT</H1>
@@ -3426,7 +3482,7 @@ The Valve Half-Life 2 Map Contest (the "Contest") is sponsored by Valve Corporat
 <br>
 2.	Contest Dates.  Registration for the Contest begins at 12:00:01 a.m. Pacific Standard Time (PST) on December 1, 2004 and ends at 11:59:59 pm PST on January 15, 2005 (the "Contest Registration Period".)  All Contest registration forms and Contest Entries must be received by 11:59:59 pm PST on January 15, 2005.<br>
 <br>
-3.	How to Enter.  Visit <a href="https://web.archive.org/web/20051218104220/http://steampowered.com/?area=map_contest">http://steampowered.com/?area=map_contest</a> and follow the links to the Contest registration form.  Print out, complete and submit the Contest registration form before the end of the Contest Registration Period together with a Contest Entry meeting the requirements set forth in Section 4 of these Official Rules.  Submit your completed Contest registration form and Contest Entry to:<br>
+3.	How to Enter.  Visit <a href="index.php?area=map_contest">http://steampowered.com/?area=map_contest</a> and follow the links to the Contest registration form.  Print out, complete and submit the Contest registration form before the end of the Contest Registration Period together with a Contest Entry meeting the requirements set forth in Section 4 of these Official Rules.  Submit your completed Contest registration form and Contest Entry to:<br>
 <br>
 Half-Life 2 Map Contest<br>
 Valve Corporation<br>
@@ -3567,7 +3623,7 @@ For inquiries regarding business relationships such as becoming a content server
 </div>
 HTML;
 
-$pageStmt->execute(['contact',null,'Contact',$contact_html,'2003_v22004,2005_v1,2005_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+$pageStmt->execute(['contact',null,'Contact',$contact_html,'2003_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 
 $forums_html = <<<'HTML'
@@ -3611,10 +3667,10 @@ $steamidinstructions_html = <<<'HTML'
 	-->
 	</style>
 </head>
-<body bottommargin='\"20\"' leftmargin='\"20\"' marginheight='\"20\"' marginwidth='\"20\"' rightmargin='\"20\"' topmargin='\"20\"'>
-<table cellpadding='\"10\"' cellspacing='\"0\"' class='\"content\"' height='\"100%\"' width='\"100%\"'>
+<body bottommargin="20" leftmargin="20" marginheight="20" marginwidth="20" rightmargin="20" topmargin="20">
+<table cellpadding="10" cellspacing="0" class="content" height="100%" width="100%">
 <tr>
-<td #56634d;\"="" 1px="" align='\"left\"' solid="" style='\"border:' valign='\"top\"' width='\"100%\"'>
+<td style="border: 1px solid #56634d;" align="left" valign="top" width="100%">
 <h1>How to find your Steam User ID</h1>
 
 	Your Steam ID is your unique numeric identifier. It is the piece of identification that Steam uses to determine which games you own, whether you've ever cheated on a public game server, etc.<br/><br/>
@@ -3627,7 +3683,7 @@ $steamidinstructions_html = <<<'HTML'
 </html>
 HTML;
 
-$pageStmt->execute(['steamid_instructions',null,'SteamID instructions',$steamidinstructions_html,'2003_v2,2004,2005_v1,2005_v2','none.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+$pageStmt->execute(['steamid_instructions',null,'SteamID instructions',$steamidinstructions_html,null,'none.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 $ded_html = <<<'HTML'
 <!-- dedicated server -->
@@ -3646,7 +3702,7 @@ NOTE: This release includes only those files which have changed since the last d
 <a href="files/HLserver/mar22/czero_dedicated_server_linux_032204.tgz.torrent">Linux Dedicated Server Update</a><br>
 </div>
 HTML;
-$pageStmt->execute(['dedicated_server',null,'Dedicated Server update files',$ded_html,'2003_v1,2003_v2,2004,2005_v1,2005_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+$pageStmt->execute(['dedicated_server',null,'Dedicated Server update files',$ded_html,null,'default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 $css_html = <<<'HTML'
 <!-- CS:S Beta 1 FAQ -->
@@ -3685,7 +3741,7 @@ $css_html = <<<'HTML'
 <p>No.</p>
 </div>
 HTML;
-$pageStmt->execute(['css_b1',null,'Counter-Strike: Source Beta 1 FAQ',$css_html,'2003_v1,2003_v2,2004,2005_v1,2005_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+$pageStmt->execute(['css_b1',null,'Counter-Strike: Source Beta 1 FAQ',$css_html,null,'default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 $pricing_html = <<<'HTML'
 <h1>PRICING AND LICENSING</H1>
@@ -3940,7 +3996,7 @@ Any time you'd like to host a gaming tournament or other local event, just drop 
 </div>
 HTML;
 
-$pageStmt->execute(['cybercafe_program',null,'Cyber Café Program',$cafeprogram_html,'2003_v2,2004,2005_v1,2005_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+$pageStmt->execute(['cybercafe_program',null,'Cyber Café Program',$cafeprogram_html,null,'default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 
 $dirStmt = $pdo->prepare('INSERT INTO cafe_directory(url,name,phone,address,city_state,zip,ord) VALUES(?,?,?,?,?,?,?)');
@@ -5149,6 +5205,7 @@ $defaultCafes = [
             </div>
             <div class="form-group">
                 <label><input type="checkbox" name="use_official_survey" value="1"> Use official survey stats</label>
+                <small class="form-text text-muted">Shows Valve's published hardware survey results (2007 survey page; 2008-2009 Steam Hardware Survey). Unticked, the 2008+ Steam Hardware Survey is built from your server's own survey data.</small>
             </div>
             <div class="form-group">
                 <label><input type="checkbox" name="install_2004_forum_data" value="1" checked> Insert official 2004 forum data</label>

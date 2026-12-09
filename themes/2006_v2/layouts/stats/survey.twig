@@ -1,0 +1,71 @@
+{#
+  Steam Hardware Survey (status/survey.html), 2006_v2 and later.
+  Archive: archived_steampowered/status_pages/2007_survey_stats/survey_v2.html
+  Data: cms/stats/survey.php (survey_info / survey_categories / survey_entries).
+  2006_v1 has its own self-contained template (the old green capsule page).
+#}
+{% extends '_shell.twig' %}
+
+{% block title %}Valve - Survey Summary Data{% endblock %}
+
+{% block head %}
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="Valve - Survey Summary Data">
+	<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+	<meta name="AUTHOR" content="Valve Corporation">
+{% endblock %}
+
+{% block stylesheets %}
+	<link href="{{ stats_assets }}/survey/styles_content.css" rel="stylesheet" type="text/css">
+{% endblock %}
+
+{% block footer_width %}860{% endblock %}
+
+{% block body %}
+<div class="contentBG">
+
+	<div class="headerBG">
+	</div>
+
+		<div style="background-color:#4D5051; padding: 10px 20px 0px 25px;">
+			<img src="{{ stats_images }}/survey/ico_arrow_blue_l.gif"> <a href="{{ stats_url('home') }}">Stats Home</a><br>
+			<br>
+			Every few months we run a hardware survey on Steam. If you participate, the survey collects data about what kinds of computer hardware and system software you're using, and the results get sent to Steam.
+			The survey is incredibly helpful for us as game developers in that it ensures that we're making good decisions about what kinds of technology investments to make, and also gives people a way to compare their own current hardware setup to that of the community as a whole.
+			<br>
+			<br>
+		</div>
+
+
+		<!-- Main Content -->
+		<div class="leftCol_4">
+
+		<br>
+<!-- end header -->
+	<div class="content">
+
+{% if survey %}
+		<span style="float:right;">This survey began {{ survey.start_date }}. Last updated: {{ survey.last_updated }}</span>
+		<b>Unique Samples: {{ survey.unique_samples }}</b><br>
+{% endif %}
+		<br>
+		<hr>
+{% for cap in capsules %}
+
+		<div class="capsule" name="{{ cap.slug }}">
+		<b>{{ cap.title }}</b><br>
+<table>{% for row in cap.rows %}<tr><td width="200" align="right">{% if row.color %}<font color="{{ row.color }}">{{ row.label }}</font>{% else %}{{ row.label }}{% endif %}</td><td width="80" align="right">{{ row.count }}</td><td width="80" align="right">{{ row.percentage }}</td>{% if row.bars > 0 %}<td align="left" style="padding-left:12px;">{% for i in 1..row.bars %}<img src="{{ stats_images }}/survey/bit.png" alt="#">{% endfor %}</td>{% endif %}</tr>{% endfor %}</table>
+		</div>
+{% if not loop.last %}
+
+		<hr>
+{% endif %}
+{% endfor %}
+
+		<br><br>
+
+		</div>
+		</div>
+		</div>
+{% endblock %}

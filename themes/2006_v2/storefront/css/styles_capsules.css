@@ -1,14 +1,14 @@
 .contentBG_home_internal {
 	width: 910px;
 	background-attachment: scroll;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/img_contentBG_1.jpg);
+	background-image: url(../images/img_contentBG_1.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	text-align:left;
 }
 .headerBG_main_int {
 	background-attachment: scroll;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/img_headerBG_main_int.jpg);
+	background-image: url(../images/img_headerBG_main_int.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
 	min-height:79px;
@@ -230,10 +230,10 @@
 	padding: 0px;
 }
 .Gear {
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/img_home_gearArea.gif);
+	background-image: url(../images/img_home_gearArea.gif);
 }
 .Stuff {
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/img_home_freeStuffArea.gif);
+	background-image: url(../images/img_home_freeStuffArea.gif);
 }
 .GearTitle, .StuffTitle {
 	font-family: "trebuchet ms", "arial narrow", "helvetica narrow";
@@ -365,7 +365,7 @@ a:hover.capsuleArea_lg {
 	padding-bottom: 0px;
 	padding-left: 1px;
 	background-attachment: scroll;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/headers/header_home.jpg);
+	background-image: url(../images/headers/header_home.jpg);
 	background-position: left bottom;
 }
 .capsuleArea_header p {
@@ -391,7 +391,7 @@ a:hover.capsuleArea_lg {
 	font-weight: bold;
 	text-transform: uppercase;
 	color: #000000;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/btn_getSteam_slvr.gif);
+	background-image: url(../images/btn_getSteam_slvr.gif);
 	padding: 6px 0px 0px 0px;
 	margin: 10px 0px 0px 10px;
 	width: 218px;
@@ -404,7 +404,7 @@ a:hover.capsuleArea_lg {
 .contentBG_home {
 	width: 910px;
 	background-attachment: scroll;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/img_contentBG_1.jpg);
+	background-image: url(../images/img_contentBG_1.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	margin-top: 15px;
@@ -412,7 +412,7 @@ a:hover.capsuleArea_lg {
 }
 .headerBG_main {
 	background-attachment: scroll;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/img_headerBG_1.jpg);
+	background-image: url(../images/img_headerBG_1.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
 	height: 120px;
@@ -468,17 +468,22 @@ a:hover.capsuleArea_lg {
 	font-size: 9px;
 	display:block;
 	margin: 0px 0px 0px 0px;
-	padding: 6px 0px 1px 0px;
+	padding: 6px 0px 1px 11px;
 	text-transform: none;
-	width: 132px !important;
-	width: 147px;
+	width: 121px !important;
+	width: 143px;
 	text-decoration:none;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/btn_right_wd.jpg);
+	background-image: url(../images/btn_right_wd.jpg);
+	/* The 304x24 strip is flat #232323 and was painted from 11px in, so the
+	   left gutter and the tail of the 155px column stayed page-black and the
+	   row read as banded instead of grey. Paint the whole row in the strip's
+	   own colour and indent the text clear of the column edge. */
+	background-color: #232323;
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
 	background-repeat: no-repeat;
-	background-position: 11px;
+	background-position: 0px;
 }
 .rightLink_find {
 	color: #6F9FC8;
@@ -488,36 +493,41 @@ a:hover.capsuleArea_lg {
 }
 a:hover.rightLink_find, a:hover.rightLink_browse {
 	color: #FFFFFF;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/btn_right_wd.jpg);
+	background-image: url(../images/btn_right_wd.jpg);
 }
 .rightLink_find_gr {
 	font-family: Verdana, Arial, Helvetica, sans-serif;
 	font-size: 9px;
 	display:block;
 	margin: 0px 0px 0px 0px;
-	padding: 6px 0px 1px 0px;
+	padding: 6px 0px 1px 11px;
 	text-transform: none;
-	width: 132px !important;
-	width: 147px;
+	width: 121px !important;
+	width: 143px;
 	color: #8BC53F;
 	text-decoration:none;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/btn_right_wd.jpg);
+	background-image: url(../images/btn_right_wd.jpg);
+	/* The 304x24 strip is flat #232323 and was painted from 11px in, so the
+	   left gutter and the tail of the 155px column stayed page-black and the
+	   row read as banded instead of grey. Paint the whole row in the strip's
+	   own colour and indent the text clear of the column edge. */
+	background-color: #232323;
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
 	background-repeat: no-repeat;
-	background-position: 11px;
+	background-position: 0px;
 }
 a:hover.rightLink_find_gr {
 	color: #FFFFFF;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/btn_right_wd.jpg);
+	background-image: url(../images/btn_right_wd.jpg);
 }
 /* - */
 .rightFindMore {
 	margin: 0px 0px 10px 0px;
 	width: 310px;
 	height: 57px;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/img_rightFindMore.jpg);
+	background-image: url(../images/img_rightFindMore.jpg);
 	background-attachment: scroll;
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
@@ -545,7 +555,7 @@ a:hover.rightLink_find_gr {
 	text-transform: capitalize;
 	color: #6F9FC8;
 	text-decoration:none;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/btn_right_wd.jpg);
+	background-image: url(../images/btn_right_wd.jpg);
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
@@ -554,7 +564,7 @@ a:hover.rightLink_find_gr {
 }
 a:hover.rightLink {
 	color: #FFFFFF;
-	background-image: url(/web/20061218021204im_/http://www.steampowered.com/v/img/btn_right_wd.jpg);
+	background-image: url(../images/btn_right_wd.jpg);
 }
 .rightLink_newDate_gr {
 	color: #666666;

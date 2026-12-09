@@ -1,0 +1,31 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+{#
+  Stand-alone "steamworks" site (archived_steampowered/2008/steamworks).
+  Each archived page is a custom page rendered in this frame: the
+  common <head> of the site lives here, the page body (and any
+  page-specific scripts/styles) in the custom page content. Assets are
+  in images/minisites/steamworks2008/. Loaded for any theme via themes/_shared.
+#}
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>{{ page_title }}</title>
+<link href="/images/minisites/steamworks2008/main.css" rel="stylesheet" type="text/css"/>
+<link href="/images/minisites/steamworks2008/header.css" rel="stylesheet" type="text/css"/>
+<style type="text/css">
+#pageContainer, #mainbody, body, html {
+	min-height:100%;
+}
+</style>
+<!--[if lt IE 7]>
+<style type="text/css">
+#pageContainer {
+	height:100%;
+}
+</style>
+<![endif]-->
+</head>
+<body>
+{{ content|raw }}
+</body>
+</html>

@@ -1,0 +1,75 @@
+{#
+  2010 tab area: New releases / Top Sellers / Coming soon / Specials, ten
+  rows a page. The archived "next 10" links fetched further pages from the
+  store; here every page is printed and CmsPageTab() flips between them.
+#}
+{% set tab_ids = {tab_new: 'tab_1_content', tab_top: 'tab_2_content', tab_soon: 'tab_3_content', tab_specials: 'tab_discounts_content'} %}
+<div class="tabarea">
+<div class="tabbar">
+{% for t in tabs %}
+<div class="tab{{ loop.first ? ' active' }}" onclick="TabSelect( this, '{{ tab_ids[t.section] }}' );">{{ t.label }}</div>
+{% endfor %}
+  				<div style="clear: left;"></div>
+</div>
+<div class="tab_content_ctn">
+{% for t in tabs %}
+<div id="{{ tab_ids[t.section] }}"{{ not loop.first ? ' style="display: none;"' }}>
+{% for page in t.pages %}
+<div class="tab_page" id="tab_{{ t.key }}_page_{{ loop.index0 }}" style="height: 780px;{{ not loop.first ? ' display: none;' }}">
+<div class="v5"{% if loop.first %} id="tab_{{ t.key }}_items"{% endif %}>
+{% for c in page %}
+<div class="tab_row {{ loop.index is odd ? 'even' : 'odd' }}" id="tab_row_{{ t.key }}_{{ c.appid ?: c.subid }}">
+<div class="tab_overlay">
+<a href="{{ c.url }}">
+<img src="./images/blank.gif"/>
+</a>
+</div>
+<div class="tab_item_img">
+<img alt="{{ c.name }}" class="tiny_cap_img" src="{{ c.image ?: c.img_tiny }}"/>
+</div>
+<div class="tab_desc{{ c.discount_pct ? ' with_discount' }}">
+<h4>{{ c.name }}</h4>
+{% include '_platform.twig' %}{{ c.genre_text }}{% if c.release_text %}{{ c.genre_text ? ' - ' }}{{ c.is_released ? 'Released' : 'Release Date' }}: {{ c.release_text }}{% endif %}					</div>
+{% if c.discount_pct %}
+<div class="tab_discount discount_pct">
+-{{ c.discount_pct }}%
+</div>
+{% endif %}
+<div class="tab_price">
+{% if c.discount_pct %}<span style="color: #626366 ;"><strike>{{ c.original_price }}</strike></span><br/>{% endif %}{{ c.final_price }}									</div>
+<br clear="all"/>
+</div>
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+<div class="tab_page_link_holder">
+{% if t.total > per_tab %}
+<div class="tab_page_link tab_page_link_prev" id="tab_{{ t.key }}_prev" style="visibility: hidden;"><a href="javascript:CmsPageTab('{{ t.key }}', -1, {{ t.pages|length }})"><img src="./images/v5/ico_navArrow_up.gif"/> prev {{ per_tab }}</a></div>
+<div class="tab_page_link tab_page_link_next" id="tab_{{ t.key }}_next"><a href="javascript:CmsPageTab('{{ t.key }}', 1, {{ t.pages|length }})">next {{ per_tab }} <img src="./images/v5/ico_navArrow_down.gif"/></a></div>
+<div class="tab_page_count" id="tab_{{ t.key }}_count">
+<span id="tab_{{ t.key }}_count_start">1</span> - <span id="tab_{{ t.key }}_count_end">{{ min(per_tab, t.total) }}</span> of {{ t.total }}		</div>
+{% else %}
+ 
+{% endif %}
+<div style="clear: both;"></div>
+</div> </div>
+{% endfor %}
+</div>
+</div>
+<script type="text/javascript">
+var g_CmsTabPage = {};
+function CmsPageTab( key, delta, pages )
+{
+	var cur = g_CmsTabPage[key] || 0;
+	var next = Math.max( 0, Math.min( pages - 1, cur + delta ) );
+	$( 'tab_' + key + '_page_' + cur ).hide();
+	$( 'tab_' + key + '_page_' + next ).show();
+	g_CmsTabPage[key] = next;
+	$( 'tab_' + key + '_prev' ).style.visibility = next > 0 ? 'visible' : 'hidden';
+	$( 'tab_' + key + '_next' ).style.visibility = next < pages - 1 ? 'visible' : 'hidden';
+	var rows = $( 'tab_' + key + '_page_' + next ).select( '.tab_row' ).length;
+	$( 'tab_' + key + '_count_start' ).update( next * {{ per_tab }} + 1 );
+	$( 'tab_' + key + '_count_end' ).update( next * {{ per_tab }} + rows );
+}
+</script>

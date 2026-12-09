@@ -6,9 +6,11 @@ require_once __DIR__.'/cms/template_engine.php';
 require_once __DIR__.'/cms/db.php';
 $theme = cms_get_setting('theme', '2004');
 
-// 2006+ themes use a different stats layout (2002-2005 use the capsule style)
-$is2002to2005Theme = preg_match('/^(2002|2003|2004|2005)/', $theme);
-if (!$is2002to2005Theme) {
+// 2006_v2 and later use the newer stats layout; 2002 through 2006_v1 use
+// the 2004/2005 capsule-style network status page.
+$eraRank = cms_theme_era_rank($theme);
+$useOldStatusPage = $eraRank !== null && $eraRank < 20062;
+if (!$useOldStatusPage) {
     // Load game stats from database
     $gameStatsData = load_game_stats_data();
 

@@ -119,7 +119,7 @@
 	margin: 8px 0px 8px 0px;
 	height: 13px !important;
 	height: 53px;
-	background-image: url(/web/20061218021416im_/http://www.steampowered.com/v/img/img_search_results_bg.gif);
+	background-image: url(../images/img_search_results_bg.gif);
 	background-repeat: no-repeat;
 }
 .list_results_game {
@@ -135,7 +135,7 @@
 	margin: 8px 0px 8px 0px;
 	height: 156px !important;
 	height: 196px;
-	background-image: url(/web/20061218021416im_/http://www.steampowered.com/v/img/img_search_advanced_bg.gif);
+	background-image: url(../images/img_search_advanced_bg.gif);
 	background-repeat: no-repeat;
 }
 .list_results_advanced hr {

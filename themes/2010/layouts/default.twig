@@ -1,0 +1,56 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+{#
+  2010 (v5) page frame for ordinary pages and custom pages, from
+  archived_steampowered/2010/subscriber_agreement.html: global header, store
+  bar, page title area (breadcrumb + page name), one content box (#ssa_box
+  styling) and the v5 footer. The page itself is `content`.
+#}
+<html>
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<title>{{ page_title is defined and page_title ? page_title ~ ' - ' }}Steam</title>
+<link href="styles_storev5.css" rel="stylesheet" type="text/css"/>
+<!--[if lte IE 7]> <style type="text/css"> .iepoupfix{ display: block; } </style> <![endif]-->
+<link href="styles_ssav5.css" rel="stylesheet" type="text/css"/>
+<script src="js/prototype.js" type="text/javascript"></script>
+<script src="js/scriptaculous.js?load=effects,controls,slider" type="text/javascript"></script>
+<script src="js/javascript.js" type="text/javascript"></script>
+<script src="js/main.js" type="text/javascript"></script>
+<script src="js/header.js" type="text/javascript"></script>
+<script src="js/search.js" type="text/javascript"></script>
+<link href="rss.xml" rel="alternate" title="Steam RSS News Feed" type="application/rss+xml"/>
+{% block head %}{% endblock %}
+</head>
+<body>
+{{ store_header() }}
+<script type="text/javascript">
+	var g_SteamID = 0;
+</script>
+<div id="main">
+	<div id="main_content">
+		<div class="page_title_area">
+			<div class="breadcrumbs">
+				<div class="blockbg">
+					<a href="index.php">Home</a>
+				</div>
+				<div style="clear: left;"></div>
+			</div>
+			<div class="page_name">
+				<div class="blockbg">
+					{{ page_title|default('Steam')|striptags }}				</div>
+				<div style="clear: left;"></div>
+			</div>
+		</div>
+		<div id="ssa_box">
+			<div id="ssa_body">
+{% block page_content %}
+{{ content|default('')|raw }}
+{% endblock %}
+			</div>
+		</div>
+		<div style="clear: both"></div>
+	</div>
+</div>
+{{ footer() }}
+</body>
+</html>

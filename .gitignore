@@ -189,3 +189,16 @@ vendor/
 /forum/cache/production/url_generator.php.meta
 /forum/cache/production/url_matcher.php
 /forum/cache/production/url_matcher.php.meta
+
+# Local database snapshots contain account/private data and binary archives.
+/sql/legacy_snapshot/*_full_*.sql
+/sql/legacy_snapshot/*.sql.zst
+/tools/.wayback_cdx_cache/
+/sql/legacy_snapshot/dump-status.txt
+/sql/legacy_snapshot/dump-error.log
+
+# Map contest entry uploads (entrants' files, private)
+cms/private/
+
+# vBulletin forum import dump (2.3 GB) - over GitHub's 100 MB file limit, kept local only
+/scripts/historical_forum_vbulletin_import.sql

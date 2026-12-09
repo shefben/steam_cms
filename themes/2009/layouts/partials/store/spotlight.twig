@@ -1,0 +1,13 @@
+{# 2009 right-column spotlight. #}
+<div id="home_area_spotlight">
+<h2>Spotlight</h2>
+<div class="spotlight_img">
+<a href="{{ item.url }}">
+<img alt="{{ item.title ?: item.name }}" border="0" src="{{ item.image ?: item.img_small }}">
+</img></a>
+</div>
+<h3>{{ item.title ?: item.name }}</h3>
+<div class="spotlight_body">{{ item.content|raw }}</div>
+<h5>
+{% if item.discount_pct %}<span style="color: #888888;"><strike>{{ item.original_price }}</strike></span> {% endif %}{{ item.final_price }}			</h5>
+</div>
