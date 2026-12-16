@@ -362,9 +362,17 @@ function cms_store_app(int $appid): ?array
             'discount_percent' => $p['discount_percent'] !== null ? (int)$p['discount_percent'] : null,
         ];
     }
+    // Only packages that could be sold at the era end: a bundle such as The
+    // Orange Box or Valve Complete Pack is not offered on a 2006 store page.
+    require_once __DIR__ . '/storefront_home.php';
+    $packages = array_values(array_filter($packages,
+        static fn(array $p): bool => $p['subid'] === null || cms_store_sub_in_era($p['subid'])));
     if (!$packages && $cms) {
         foreach (cms_sa_rows('SELECT s.subid, s.name, s.price FROM subscriptions s JOIN subscription_apps sa ON s.subid=sa.subid
                               WHERE sa.appid=? ORDER BY s.price', [$appid]) as $p) {
+            if (!cms_store_sub_in_era((int)$p['subid'])) {
+                continue;                    // imported package not on the store yet
+            }
             $packages[] = ['subid' => (int)$p['subid'], 'name' => $p['name'], 'title' => $p['name'], 'items' => [],
                 'price' => cms_sa_price_number((float)$p['price']), 'price_value' => (float)$p['price'],
                 'price_display' => '$' . cms_sa_price_number((float)$p['price']), 'discount_percent' => null];

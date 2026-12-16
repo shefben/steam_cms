@@ -4,7 +4,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/../cms/template_engine.php';
 require_once __DIR__ . '/../cms/db.php';
 
+require_once __DIR__ . '/../cms/storefront_home.php'; // cms_store_era_where()
 $db = cms_get_db();
+$cms_era = cms_store_era_where();
 $tabMap = ['demos' => 'demo', 'videos' => 'video', 'mods' => 'mod'];
 $activeTab = isset($tabMap[$_GET['tab'] ?? '']) ? (string) $_GET['tab'] : 'demos';
 $contentType = $tabMap[$activeTab];
@@ -36,7 +38,7 @@ $stmt = $db->prepare(
     LEFT JOIN app_categories c_demo ON a.appid = c_demo.appid AND c_demo.category_id = 10
     LEFT JOIN app_categories c_mod1 ON a.appid = c_mod1.appid AND c_mod1.category_id = 7
     LEFT JOIN app_categories c_mod2 ON a.appid = c_mod2.appid AND c_mod2.category_id = 6
-    WHERE a.price <= 0.00 AND a.release_state = 'released'
+    WHERE a.price <= 0.00 AND a.release_state = 'released' AND {$cms_era}
     HAVING content_type = :content_type
     ORDER BY {$sortColumn} {$sortOrder}, a.appid ASC"
 );
@@ -112,7 +114,7 @@ $latestStmt = $db->query(
     LEFT JOIN app_categories c_demo ON a.appid = c_demo.appid AND c_demo.category_id = 10
     LEFT JOIN app_categories c_mod1 ON a.appid = c_mod1.appid AND c_mod1.category_id = 7
     LEFT JOIN app_categories c_mod2 ON a.appid = c_mod2.appid AND c_mod2.category_id = 6
-    WHERE a.price <= 0.00 AND a.release_state = 'released' AND a.release_date IS NOT NULL
+    WHERE a.price <= 0.00 AND a.release_state = 'released' AND a.release_date IS NOT NULL AND {$cms_era}
     ORDER BY a.release_date DESC
     LIMIT 10"
 );
@@ -133,7 +135,7 @@ $featuredStmt = $db->prepare(
      FROM store_apps a
      LEFT JOIN app_categories c_mod1 ON a.appid = c_mod1.appid AND c_mod1.category_id = 7
      LEFT JOIN app_categories c_mod2 ON a.appid = c_mod2.appid AND c_mod2.category_id = 6
-     WHERE a.price <= 0.00 AND a.release_state = 'released'
+     WHERE a.price <= 0.00 AND a.release_state = 'released' AND {$cms_era}
      HAVING content_type = :content_type
      ORDER BY a.release_date DESC, a.appid DESC
      LIMIT 1"

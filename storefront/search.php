@@ -71,7 +71,9 @@ $base_params = [
 ];
 
 // ------------------ Query Builder ------------------
-$where = [];
+require_once __DIR__ . '/../cms/storefront_home.php';
+// Only apps on the store in the theme's era (store_apps.store_since).
+$where = [cms_store_era_where()];
 $params = [];
 if($term !== ''){ $where[] = 'a.name LIKE ?'; $params[] = "%$term%"; }
 if($developer !== ''){ $where[] = 'a.developer=?'; $params[] = $developer; }
@@ -150,7 +152,9 @@ if ($browse == '1' && $category !== '') {
 // error_log("DEBUG: browse='$browse', category='$category', category_name='$category_name'");
 
 // Dropdown values - use cached versions
-$developers = cms_get_cached_developers();
+// Only developers / publishers with a released game on the store in this era.
+require_once __DIR__ . '/../cms/storefront_home.php';
+$developers = cms_store_era_developers();
 $categories = cms_get_cached_categories();
 $prices = [
   ''       => '-',
@@ -190,10 +194,9 @@ if (!empty($_GET['advanced'])) {
         }
     }
     if ($advanced_tpl) {
-        $publishers = $db->query('SELECT name FROM publishers ORDER BY name')->fetchAll(PDO::FETCH_COLUMN);
+        $publishers = cms_store_era_publishers();
         if (!$publishers) {
-            $publishers = $db->query("SELECT DISTINCT developer FROM store_apps WHERE developer<>'' AND developer<>'Unknown' ORDER BY developer")
-                ->fetchAll(PDO::FETCH_COLUMN);
+            $publishers = array_column(cms_store_era_developers(), 'name');
         }
         // Steam's 2009 genre list was a fixed set, not a per-catalog lookup.
         $genres = ['Action','Adventure','Strategy','Massively Multiplayer','RPG','Casual','Indie','Racing','Sports','Simulation'];

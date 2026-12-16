@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__.'/../cms/template_engine.php';
 require_once __DIR__.'/../cms/db.php';
+require_once __DIR__ . '/../cms/storefront_home.php';
 
 $db = cms_get_db();
 
@@ -16,7 +17,7 @@ $sort_direction = strtoupper($sort_order) === 'DESC' ? 'DESC' : 'ASC';
 // Media items are typically trailers, demos, videos - we'll filter for media content
 $sql = "SELECT appid, name, developer, price, availability, metacritic
         FROM store_apps
-        WHERE trailer_url IS NOT NULL AND trailer_url != ''
+        WHERE trailer_url IS NOT NULL AND trailer_url != '' AND " . cms_store_era_where('') . "
         ORDER BY $sort_field $sort_direction, name ASC";
 $media_items = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
@@ -58,6 +59,9 @@ $row_colors = ['#ffffff', '#f4f5f0'];
 $row_index = 0;
 
 foreach ($media_items as $item) {
+    // Archived catalog rows can lack a developer.
+    $item['name'] = (string)($item['name'] ?? '');
+    $item['developer'] = (string)($item['developer'] ?? '');
     $bgcolor = $row_colors[$row_index % 2];
     $row_index++;
     

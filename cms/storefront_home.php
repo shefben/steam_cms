@@ -32,9 +32,34 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/store_archive.php';
 
+/**
+ * STMServer's blob date as Y-m-d when the site follows it, else null.
+ *
+ * The emulator writes CDRDATE (m/d/Y) on start (utilities/database/cmsdb.py)
+ * and, when auto_theme is '1', also switches the theme to match. With that
+ * option on (Settings, or the Theme page), the storefront lists what was on
+ * the store on the blob date instead of up to the end of the theme's era.
+ */
+function cms_store_blob_date(): ?string
+{
+    if (cms_get_setting('auto_theme', '0') !== '1') {
+        return null;
+    }
+    $d = DateTime::createFromFormat('!m/d/Y', trim((string) cms_get_setting('CDRDATE', '')));
+    return $d ? $d->format('Y-m-d') : null;
+}
+
 /** Last day of the period a theme reproduces (theme setting era_date overrides). */
 function cms_sh_era_end(?string $theme = null): string
 {
+    // Following the emulator: the blob date is the "today" of the whole store.
+    // Only for the active theme; an explicit other theme keeps its own era.
+    if ($theme === null || $theme === cms_get_current_theme()) {
+        $blob = cms_store_blob_date();
+        if ($blob !== null) {
+            return $blob;
+        }
+    }
     $theme = $theme ?: cms_get_current_theme();
     $cfg = cms_get_theme_config($theme);
     if (!empty($cfg['era_date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $cfg['era_date'])) {
@@ -46,6 +71,130 @@ function cms_sh_era_end(?string $theme = null): string
         return $known[$theme];
     }
     return preg_match('/^(\d{4})/', $theme, $m) ? $m[1] . '-12-31' : date('Y-m-d');
+}
+
+/**
+ * SQL condition limiting store_apps rows to those listed in the theme's era.
+ *
+ * store_apps.store_since (set by sql/install_store_cms.php) is the first day an
+ * archived app was on the store; NULL marks curated rows, which are always
+ * listed. Returns '1=1' on a database without the column, so list pages keep
+ * working before the store catalog has been loaded.
+ */
+function cms_store_era_where(string $alias = 'a', ?string $theme = null): string
+{
+    static $hasColumn = null;
+    if ($hasColumn === null) {
+        try {
+            $hasColumn = (bool) cms_get_db()->query("SHOW COLUMNS FROM store_apps LIKE 'store_since'")->fetch();
+        } catch (PDOException $e) {
+            $hasColumn = false;
+        }
+    }
+    if (!$hasColumn) {
+        return '1=1';
+    }
+    $col = ($alias !== '' ? $alias . '.' : '') . 'store_since';
+    $end = cms_get_db()->quote(cms_sh_era_end($theme));
+    return "($col IS NULL OR $col <= $end)";
+}
+
+/**
+ * Developers with at least one released game on the store in the theme's era.
+ *
+ * The browse/search developer lists link to search&developer=<name>, which
+ * matches store_apps.developer, so the names come from there: listed in the
+ * era (cms_store_era_where) and released by its end. Archived rows carry a
+ * release date; curated rows only a release state and availability label.
+ *
+ * @return array<int, array{id: int|null, name: string}>
+ */
+function cms_store_era_developers(?string $theme = null): array
+{
+    $db = cms_get_db();
+    $end = $db->quote(cms_sh_era_end($theme));
+    $sql = "SELECT DISTINCT TRIM(a.developer) AS name
+            FROM store_apps a
+            WHERE TRIM(COALESCE(a.developer, '')) NOT IN ('', 'Unknown')
+              AND " . cms_store_era_where('a', $theme) . "
+              AND (CASE WHEN a.release_date IS NOT NULL THEN DATE(a.release_date) <= $end
+                        ELSE a.release_state = 'released'
+                             AND COALESCE(a.availability, '') NOT LIKE 'Coming soon%'
+                             AND COALESCE(a.availability, '') NOT LIKE 'Pre-order%' END)
+            ORDER BY name";
+    $ids = [];
+    try {
+        foreach ($db->query('SELECT id, name FROM store_developers') as $r) {
+            $ids[mb_strtolower(trim($r['name']))] ??= (int) $r['id'];
+        }
+    } catch (PDOException $e) {
+        // no developer table on this install: ids stay null
+    }
+    $out = [];
+    foreach ($db->query($sql)->fetchAll(PDO::FETCH_COLUMN) as $name) {
+        $out[] = ['id' => $ids[mb_strtolower($name)] ?? null, 'name' => $name];
+    }
+    return $out;
+}
+
+/**
+ * Publisher names with at least one released game on the store in the era,
+ * matched the way search.php filters (game_details.publisher_id).
+ *
+ * @return string[]
+ */
+function cms_store_era_publishers(?string $theme = null): array
+{
+    $db = cms_get_db();
+    $end = $db->quote(cms_sh_era_end($theme));
+    try {
+        return $db->query(
+            "SELECT DISTINCT p.name FROM publishers p
+             JOIN game_details d ON d.publisher_id = p.id
+             JOIN store_apps a ON a.appid = d.app_id
+             WHERE " . cms_store_era_where('a', $theme) . "
+               AND (d.release_date IS NULL OR d.release_date <= $end)
+             ORDER BY p.name")->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $e) {
+        return [];
+    }
+}
+
+/**
+ * Whether a package could be on the store at the era end: every app it holds
+ * that the catalog dates (store_apps.store_since) is listed by then. A bundle
+ * cannot be sold before its contents. Apps the catalog does not date (curated,
+ * unknown, or kept out of the lists as duplicates) do not hold it back.
+ */
+function cms_store_sub_in_era(int $subid, ?string $theme = null): bool
+{
+    static $memo = [];
+    $end = cms_sh_era_end($theme);
+    if (isset($memo[$end][$subid])) {
+        return $memo[$end][$subid];
+    }
+    try {
+        $db = cms_get_db();
+        $stmt = $db->prepare(
+            "SELECT COUNT(*) FROM sub_apps sa JOIN store_apps a ON a.appid = sa.app_id
+             WHERE sa.sub_id = ? AND a.store_since IS NOT NULL
+               AND a.store_since <> '9999-12-31' AND a.store_since > ?");
+        $stmt->execute([$subid, $end]);
+        $ok = (int) $stmt->fetchColumn() === 0;
+        if ($ok) {
+            // The package's own archived release date (Half-Life Complete:
+            // 2008-05-02). Some carry their oldest game's date instead (Valve
+            // Complete Pack: 1998); those only pass here, the contents check
+            // above still holds them back.
+            $stmt = $db->prepare('SELECT release_date FROM sub_dates WHERE sub_id = ?');
+            $stmt->execute([$subid]);
+            $released = $stmt->fetchColumn();
+            $ok = !$released || $released <= $end;
+        }
+    } catch (PDOException $e) {
+        $ok = true;                      // no catalog dating on this install
+    }
+    return $memo[$end][$subid] = $ok;
 }
 
 /** URL prefix of the CMS root ('' or '/2004_cms'). */

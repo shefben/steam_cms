@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__.'/../cms/template_engine.php';
 require_once __DIR__.'/../cms/db.php';
+require_once __DIR__ . '/../cms/storefront_home.php'; // cms_store_era_where()
 $db = cms_get_db();
 $lang = $_GET['l'] ?? 'english';
 $s    = $_GET['s'] ?? '';
@@ -8,8 +9,9 @@ $i    = $_GET['i'] ?? '';
 $a    = $_GET['a'] ?? '';
 // Use caching for frequently accessed data
 $categories = cms_get_cached_categories();
-$developers = cms_get_cached_developers(); 
-$apps = $db->query('SELECT * FROM store_apps ORDER BY name LIMIT 20')->fetchAll(PDO::FETCH_ASSOC);
+// Only developers with a released game on the store in this era.
+$developers = cms_store_era_developers();
+$apps = $db->query('SELECT * FROM store_apps a WHERE ' . cms_store_era_where() . ' ORDER BY name LIMIT 20')->fetchAll(PDO::FETCH_ASSOC);
 $owned_appids = cms_get_owned_appids(); // Persist ?s= ownership data before browse links are followed.
 $links = cms_store_sidebar_links();
 

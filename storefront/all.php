@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__.'/../cms/template_engine.php';
 require_once __DIR__.'/../cms/db.php';
+require_once __DIR__.'/../cms/storefront_home.php';
 
 $db = cms_get_db();
 
@@ -14,7 +15,8 @@ $sort_field = $valid_sorts[$sort_by] ?? 'name';
 $sort_direction = strtoupper($sort_order) === 'DESC' ? 'DESC' : 'ASC';
 
 $sql = "SELECT appid, name, developer, price, availability, metacritic
-        FROM store_apps 
+        FROM store_apps
+        WHERE " . cms_store_era_where('') . "
         ORDER BY $sort_field $sort_direction, name ASC";
 $apps = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
@@ -57,6 +59,10 @@ $row_index = 0;
 $owned_appids = cms_get_owned_appids();
 
 foreach ($apps as $app) {
+    // Archived catalog rows can lack a developer or availability.
+    $app['name'] = (string)($app['name'] ?? '');
+    $app['developer'] = (string)($app['developer'] ?? '');
+    $app['availability'] = (string)($app['availability'] ?? '');
     $bgcolor = $row_colors[$row_index % 2];
     $row_index++;
 

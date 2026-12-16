@@ -5,6 +5,15 @@ require_once 'admin_header.php';
 cms_require_permission('manage_settings');
 $site_title = cms_get_setting('site_title','Steam');
 $news_cdr_date_limit = cms_get_setting('news_cdr_date_limit','0');
+// STMServer blob date (CDRDATE, written by the emulator on start) driving the
+// theme and the storefront; same setting as the Theme page checkbox.
+require_once __DIR__ . '/../theme_config.php';
+$auto_theme = cms_get_setting('auto_theme','0');
+$cdr_date = trim((string)cms_get_setting('CDRDATE',''));
+$cdr_theme = $cdr_date !== '' ? cms_theme_for_cdr_date($cdr_date) : null;
+if ($cdr_theme !== null && !is_dir(dirname(__DIR__,2) . '/themes/' . $cdr_theme)) {
+    $cdr_theme = null;
+}
 $support_email = cms_get_setting('supportemail','');
 $smtp_host = cms_get_setting('smtp_host','');
 $smtp_port = cms_get_setting('smtp_port','');
@@ -51,6 +60,24 @@ if(isset($_POST['save'])){
     cms_set_setting('root_path',trim($_POST['root_path']));
     cms_set_setting('admin_theme',$_POST['admin_theme']);
     cms_set_setting('news_year_only', $_POST['news_year_only']);
+    $auto_error = '';
+    $want_auto = ($_POST['auto_theme'] ?? '0') === '1';
+    if ($want_auto && $cdr_theme === null) {
+        // Nothing to follow yet: leave the theme and storefront on manual.
+        $want_auto = false;
+        $auto_error = '&blob=missing';
+    }
+    if ($want_auto !== ($auto_theme === '1') || ($want_auto && cms_get_setting('theme','') !== $cdr_theme)) {
+        cms_set_setting('auto_theme', $want_auto ? '1' : '0');
+        if ($want_auto) {
+            cms_set_setting('theme', $cdr_theme);
+            require_once __DIR__ . '/../update_htaccess.php';
+            cms_update_htaccess();
+        }
+        // Storefront lists, game pages and cached pages all depend on it.
+        require_once __DIR__ . '/../cache_manager.php';
+        cms_clear_all_caches();
+    }
     if(isset($_POST['nav_items'])){
         $items = [];
         foreach($_POST['nav_items'] as $it){
@@ -74,11 +101,12 @@ if(isset($_POST['save'])){
     cms_admin_log('Updated site settings');
     // redirect to avoid mixed-theme output
     ob_end_clean();
-    header('Location: settings.php?saved=1');
+    header('Location: settings.php?saved=1' . $auto_error);
     exit;
 }
 ?>
 <?php if(isset($_GET['saved'])) echo '<p>Settings saved.</p>'; ?>
+<?php if(isset($_GET['blob'])) echo '<p style="color:#b00">STMServer has not written a usable blob date (CDRDATE) yet, so the theme and storefront stay on manual. Start STMServer with the CMS enabled first.</p>'; ?>
 <h2>Site Settings <?php echo cms_help_icon('settings','site'); ?></h2>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Configure general CMS settings.</p>
 <form method="post" enctype="multipart/form-data">
@@ -88,6 +116,15 @@ Use STMServer CDR Date to limit displayed news:
     <option value="1" <?php echo $news_cdr_date_limit==='1'?'selected':''; ?>>Enabled</option>
     <option value="0" <?php echo $news_cdr_date_limit==='0'?'selected':''; ?>>Disabled</option>
 </select><br><br>
+Use STMServer blob date for the website theme and storefront:
+<select name="auto_theme" title="When enabled, the theme switches to the one for the emulator's blob date, and the storefront only shows the games, packages and developers that were on the store on that date. STMServer updates it each time it starts.">
+    <option value="1" <?php echo $auto_theme==='1'?'selected':''; ?>>Enabled</option>
+    <option value="0" <?php echo $auto_theme!=='1'?'selected':''; ?>>Disabled</option>
+</select>
+<span style="color:#666"><?php echo $cdr_date !== ''
+    ? 'Blob date: ' . htmlspecialchars($cdr_date) . ($cdr_theme ? ' (theme ' . htmlspecialchars($cdr_theme) . ')' : ' (no matching theme)')
+    : 'No blob date from STMServer yet'; ?></span><br>
+<small style="color:#666">Disabled: the theme is chosen on the Theme page and the storefront shows everything up to the end of that theme's era.</small><br><br>
 Admin Theme: <select name="admin_theme" title="Color scheme for the admin panel">
 <?php foreach($themes as $t): ?>
 <option value="<?php echo htmlspecialchars($t); ?>" <?php echo $t==$admin_theme?'selected':''; ?>><?php echo htmlspecialchars($t); ?></option>

@@ -43,7 +43,7 @@ if(isset($_POST['ajax_auto_theme']) && isset($_SERVER['HTTP_X_REQUESTED_WITH']))
     cms_clear_all_caches();
     $response['success'] = true;
     $response['enabled'] = $enabled;
-    $response['message'] = $enabled ? 'Theme now follows the STMServer blob date: '.$response['theme'] : 'Theme selection is manual again';
+    $response['message'] = $enabled ? 'Theme and storefront now follow the STMServer blob date: '.$response['theme'] : 'Theme selection is manual again';
 
     echo json_encode($response);
     exit;
@@ -202,7 +202,7 @@ if(isset($_POST['upload']) && isset($_FILES['theme_zip']) && is_uploaded_file($_
 <h3>Available Themes</h3>
 <label class="auto-theme-checkbox-label">
     <input type="checkbox" id="auto-theme-checkbox" <?php echo $auto_theme === '1' ? 'checked' : ''; ?>>
-    utilize current stmserver blob date to determine theme
+    utilize current stmserver blob date to determine theme and storefront contents
 </label>
 <form id="theme-form">
     <table class="theme-table data-table">

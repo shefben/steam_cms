@@ -313,88 +313,9 @@ function ensureUtf8Encoding(string $sql): string
     return $sql;
 }
 
-/**
- * Load a large generated SQL dump statement by statement, streaming it.
- *
- * For the store archive dumps under tools/storefront_grabber/parsed_store_pages
- * (60+ MB, ~280k statements). run_sql_file() is unsuitable for them: it
- * rewrites any quoted value that looks like a date (normalizeSqlDates) and its
- * splitter counts BEGIN/END words, which appear in game descriptions. Here a
- * statement ends at a ';' that closes a line outside a quoted string; quotes
- * and backslash escapes are tracked across lines, "--" comment lines outside a
- * string are skipped, and statements are committed in batches.
- *
- * @return int number of statements executed
- */
-function install_run_sql_dump(PDO $pdo, string $file): int
-{
-    $fh = fopen($file, 'rb');
-    if ($fh === false) {
-        throw new RuntimeException("Cannot open $file");
-    }
-    $buffer = '';
-    $inString = false;
-    $quote = '';
-    $count = 0;
-    $pdo->beginTransaction();
-    try {
-        while (($line = fgets($fh)) !== false) {
-            if (!$inString && $buffer === '') {
-                $t = ltrim($line);
-                if ($t === '' || str_starts_with($t, '--')) {
-                    continue;
-                }
-            }
-            // Walk only the quote and backslash characters of the line.
-            $len = strlen($line);
-            $i = 0;
-            while (($i += strcspn($line, $inString ? $quote . '\\' : "'\"", $i)) < $len) {
-                $ch = $line[$i];
-                if ($ch === '\\') {
-                    $i += 2;            // skip the escaped character
-                    continue;
-                }
-                if ($inString) {
-                    $inString = false;  // '' inside a string re-opens on the next char
-                } else {
-                    $inString = true;
-                    $quote = $ch;
-                }
-                $i++;
-            }
-            $buffer .= $line;
-            if (!$inString && str_ends_with(rtrim($line), ';')) {
-                $stmt = trim($buffer);
-                $buffer = '';
-                $pdo->exec(substr($stmt, 0, -1));
-                if (++$count % 2000 === 0 && $pdo->inTransaction()) {
-                    $pdo->commit();
-                    $pdo->beginTransaction();
-                }
-                // DDL commits implicitly; reopen so later batches stay grouped.
-                if (!$pdo->inTransaction()) {
-                    $pdo->beginTransaction();
-                }
-            }
-        }
-        if (trim($buffer) !== '') {
-            $pdo->exec(rtrim(trim($buffer), ';'));
-            $count++;
-        }
-        if ($pdo->inTransaction()) {
-            $pdo->commit();
-        }
-    } catch (Throwable $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        fclose($fh);
-        // PDOException so the installer's catch (PDOException) reports it.
-        throw new PDOException(basename($file) . " (statement " . ($count + 1) . "): " . $e->getMessage(), 0, $e);
-    }
-    fclose($fh);
-    return $count;
-}
+// install_run_sql_dump(): streaming loader for the large generated dumps.
+require_once __DIR__ . "/sql/lib_sql_dump.php";
+
 
 /**
  * Execute SQL file with date normalization
@@ -2803,6 +2724,12 @@ ALTER TABLE product_discounts
             require_once 'sql/install_platform_update_pages.php';
             // Store front home slots of the 2009+ themes (cms/storefront_home.php)
             require_once 'sql/install_storefront_home.php';
+            // Archived store catalog into the CMS storefront tables (store_apps,
+            // subscriptions, ...) with per-app era dates. After the curated
+            // storefront rows (install_storefront.sql, the inline seed above)
+            // so INSERT IGNORE keeps them, and after the store archive dumps
+            // whose game_details release dates it uses.
+            require_once 'sql/install_store_cms.php';
             require_once 'sql/install_support_page.php';
             run_sql_file($pdo, __DIR__.'/sql/troubleshooter_seed.sql');
             require_once 'sql/install_download_pages.php';
