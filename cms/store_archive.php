@@ -1,7 +1,7 @@
 <?php
 /**
  * Storefront product data read from the archived-store tables
- * (tools/storefront_grabber/parsed_store_pages 01/02/03 SQL).
+ * (sql/store_archive/01-03 SQL, from tools/storefront_grabber).
  *
  *   cms_store_app(int $appid): ?array   everything an app / DLC / demo / mod / video page shows
  *   cms_store_sub(int $subid): ?array   everything a package (sub) page shows

@@ -2669,8 +2669,10 @@ ALTER TABLE product_discounts
             // nearly empty. Loaded right after the catalog schema it extends
             // (its ALTERs add columns to game_languages, subs, ...) and before
             // the remaining sql/ files, so mirror_subs_to_legacy.sql sees the
-            // imported subs. The dumps are not in git; skipped when absent.
-            $storeArchiveDir = __DIR__ . '/tools/storefront_grabber/parsed_store_pages';
+            // imported subs. Kept in sql/store_archive/ (copied there from the
+            // parser's parsed_store_pages/ output), out of the sql/*.sql glob
+            // above, which would run them through the wrong loader.
+            $storeArchiveDir = __DIR__ . '/sql/store_archive';
             $storeArchiveDumps = [];
             foreach (['01_developers_publishers.sql', '02_store_archive_apps.sql', '03_store_archive_subs.sql'] as $dump) {
                 if (is_file("$storeArchiveDir/$dump")) {

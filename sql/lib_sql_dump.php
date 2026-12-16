@@ -7,7 +7,7 @@ if (!function_exists("install_run_sql_dump")) {
 /**
  * Load a large generated SQL dump statement by statement, streaming it.
  *
- * For the store archive dumps under tools/storefront_grabber/parsed_store_pages
+ * For the store archive dumps in sql/store_archive/
  * (60+ MB, ~280k statements). run_sql_file() is unsuitable for them: it
  * rewrites any quoted value that looks like a date (normalizeSqlDates) and its
  * splitter counts BEGIN/END words, which appear in game descriptions. Here a

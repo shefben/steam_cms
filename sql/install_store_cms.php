@@ -2,8 +2,8 @@
 /**
  * Load the archived store catalog into the CMS storefront tables and date it.
  *
- * tools/storefront_grabber/parsed_store_pages/04_store_cms.sql (written by
- * parse_wayback_store_pages.py) fills store_apps, app_categories, app_links,
+ * sql/store_archive/04_store_cms.sql (written by
+ * tools/storefront_grabber/parse_wayback_store_pages.py) fills store_apps, app_categories, app_links,
  * store_free_items, subscriptions and subscription_apps from the archived
  * store pages. Every statement is INSERT IGNORE, so rows the site already has
  * (the hand-curated storefront from install_storefront.sql, or anything added
@@ -37,7 +37,7 @@ require_once __DIR__ . '/lib_sql_dump.php';
         echo $line . "\n";
     };
 
-    $dump = dirname(__DIR__) . '/tools/storefront_grabber/parsed_store_pages/04_store_cms.sql';
+    $dump = __DIR__ . '/store_archive/04_store_cms.sql';
     if (!is_file($dump)) {
         $say("  [store] 04_store_cms.sql not found, archived storefront catalog skipped: $dump");
         error_log("install: store catalog dump missing, skipped: $dump");
