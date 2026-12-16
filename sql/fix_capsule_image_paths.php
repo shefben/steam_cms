@@ -22,6 +22,14 @@
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     require_once __DIR__ . '/../cms/db.php';
     $pdo = cms_get_db();
+} elseif (!function_exists('cms_resolve_capsule_image')) {
+    // Run from install.php, which never loads cms/db.php: the resolver below
+    // lives there. db.php installs the CMS error/exception handlers when it
+    // loads; those log to the database through cms/config.php, which does not
+    // exist yet mid-install, so put the installer's own handlers back.
+    require_once __DIR__ . '/../cms/db.php';
+    restore_error_handler();
+    restore_exception_handler();
 }
 $say = static function (string $line): void {
     echo $line . "\n";

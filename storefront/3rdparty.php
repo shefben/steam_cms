@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__.'/../cms/db.php';
+require_once __DIR__.'/../cms/template_engine.php';
+cms_storefront_raw_page_begin(); // assets from themes/<theme>/storefront/
+?>
 <html>
 
 <head>

@@ -11,15 +11,14 @@
  *    platform/update_history/ or index.html gives the list of those pages.
  *
  * Two separate things decide the look:
- *  - The page version follows the blob date (CDRDATE), like the rest of the site:
- *      themes/platform/version_1  before 2006   (single green page, no skins)
- *      themes/platform/version_2  2006 - 2010   (skinned: styles_updateHistory_<skin>.css)
- *      themes/platform/version_3  2011 and later
+ *  - The page version follows the site theme:
+ *      themes/platform/version_1  2005_v2 and older  (green 2005 page; skin 2 = css/style_2.css, grey)
+ *      themes/platform/version_2  2006_v1 - 2010     (styles_updateHistory_<0|2>.css)
+ *      themes/platform/version_3  2011 and later     (skin 0 only)
  *  - skin is the client's UI skin, sent by SteamUI's web pages: 0 = the default
  *    Steam skin, 1-5 = its built-in alternates in the order SteamUI lists them
  *    (Dark Messiah, Flat - Grey, Flat - Ice, Flat - Obsidian, Flat - Sand).
- *    Only skins 0 and 2 (Flat - Grey) were archived; any other skin uses the
- *    skin 0 stylesheet.
+ *    Only skin 2 (Flat - Grey) has its own look; any other skin gets skin 0.
  * Only posts dated on or before the blob date are shown.
  */
 require_once __DIR__.'/../../cms/template_engine.php';
@@ -28,9 +27,18 @@ $skin = (int)preg_replace('/[^0-9]/', '', (string)($_GET['skin'] ?? '0'));
 
 $blob = DateTime::createFromFormat('!m/d/Y', (string)cms_get_setting('CDRDATE', ''));
 $blobDay = $blob ? $blob->format('Y-m-d') : date('Y-m-d');
-$version = $blobDay < '2006-01-01' ? 1 : ($blobDay < '2011-01-01' ? 2 : 3);
+// The page look follows the site theme: 2005_v2 and older get the green 2005
+// page, 2006_v1 - 2010 the skinned page, 2011+ the 2011 page. A theme that is
+// not year-named falls back to the blob date.
+$rank = cms_theme_era_rank(cms_get_current_theme());
+if ($rank === null) {
+    $rank = (int)substr($blobDay, 0, 4) * 10 + ($blobDay < substr($blobDay, 0, 4) . '-07-01' ? 1 : 2);
+}
+$version = $rank <= 20052 ? 1 : ($rank < 20110 ? 2 : 3);
 $theme = "platform/version_{$version}";
-$cssSkin = is_file(__DIR__ . "/../../themes/{$theme}/css/styles_updateHistory_{$skin}.css") ? $skin : 0;
+// Skins: version 1 and 2 have a grey skin 2 (Flat - Grey); everything else,
+// and every skin on the 2011 page, uses the default look.
+$cssSkin = ($version !== 3 && $skin === 2) ? 2 : 0;
 
 $db = cms_get_db();
 

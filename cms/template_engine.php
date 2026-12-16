@@ -1968,12 +1968,15 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
         }
     }
 
+    $isStorefront = ($vars['theme_subdir'] ?? '') === 'storefront';
+
     $pattern = '/(?:(?<attr>(?<![.\w])(?:src|href|background)=)(["\'])(?<path>[^"\']+)\2|url\((["\']?)(?<urlpath>[^)"\']+)\4\)|newImage\((["\'])(?<imgpath>[^"\']+)\6\))/i';
 
-    return preg_replace_callback($pattern, function ($m) use ($vars, $cssDir, $base_url, $theme, &$assetCache) {
+    $html = preg_replace_callback($pattern, function ($m) use ($vars, $cssDir, $base_url, $theme, $isStorefront, &$assetCache) {
         if (!empty($m['attr'])) {
             $path     = $m['path'];
-            $cacheKey = $theme . '|' . $path;
+            // storefront and site pages resolve the same name differently
+            $cacheKey = $theme . '|' . ($isStorefront ? 'sf|' : '') . $path;
             if (isset($assetCache[$cacheKey])) {
                 return $m['attr'] . '"' . $assetCache[$cacheKey] . '"';
             }
@@ -1999,6 +2002,20 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
                 }
                 $dir  = $cssDir;
                 $path = basename($path);
+                if ($isStorefront) {
+                    // Probe the theme's storefront folder for this stylesheet
+                    // (css/ or its root, as the 2004/2005 folders keep it)
+                    // instead of assuming storefront/css/ holds every sheet:
+                    // a miss there used to come back as
+                    // storefront/storefront/css/<name> and 404.
+                    $rel = cms_storefront_css_path($theme, $path, ($vars['theme_css_scope'] ?? 'storefront') === 'root');
+                    if ($rel === null) {
+                        $prefix = $base_url ? rtrim($base_url, '/') . '/' : '';
+                        return $m['attr'] . '"' . ($assetCache[$cacheKey] = $prefix . "themes/$theme/storefront/css/$path") . '"';
+                    }
+                    $path = cms_rewrite_css_file($theme, $rel, $vars['THEME_URL'], $base_url);
+                    return $m['attr'] . '"' . ($assetCache[$cacheKey] = $path) . '"';
+                }
                 $path = cms_rewrite_css_file($theme, ($dir ? $dir . '/' : '') . $path, $vars['THEME_URL'], $base_url);
                 return $m['attr'] . '"' . ($assetCache[$cacheKey] = $path) . '"';
             }
@@ -2034,6 +2051,11 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
                 $sub  = ($vars['theme_subdir'] ?? '') === 'storefront' ? 'storefront/' : '';
                 foreach (array_filter([
                     $sub ? "themes/$theme/$sub$path" : '',
+                    // archived markup also says site/javascript.js (or
+                    // site\javascript.js); the storefront folder keeps these
+                    // flat in js/, and pop.js at its root in 2004/2005
+                    $sub ? "themes/$theme/{$sub}js/" . basename(str_replace('\\', '/', $path)) : '',
+                    $sub ? "themes/$theme/$sub" . basename(str_replace('\\', '/', $path)) : '',
                     "themes/$theme/$path",
                     'includes/' . $path,
                 ]) as $candidate) {
@@ -2121,6 +2143,187 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
         $url  = cms_resolve_image($path, $theme, $vars['THEME_URL'], $base_url);
         return 'newImage(' . $m[6] . $url . $m[6] . ')';
     }, $html);
+
+    // Storefront pages also carry URLs the pass above leaves alone because
+    // they arrive already resolved: the header/footer partials and Twig
+    // helpers write root-absolute themes/<theme>/images/... paths, layouts
+    // name the root storefront/ and images/storefront/ copies, and 2007's
+    // free.twig points at themes/2006_v2/storefront/. Swap each one for the
+    // active theme's storefront copy when that copy exists.
+    if ($isStorefront) {
+        $html = cms_storefront_prefer_theme_assets($html, $theme, $base_url);
+    }
+    return $html;
+}
+
+/**
+ * Theme-relative path (as cms_rewrite_css_file() takes it) of the stylesheet
+ * $name for a storefront page, or null when the theme has no copy. The
+ * storefront folder wins - css/ in 2006+, its root in 2004/2005 - unless the
+ * page asked for the theme-root sheet ($rootFirst, search.php's
+ * theme_css_scope=root), in which case the storefront copy is the fallback.
+ */
+function cms_storefront_css_path(string $theme, string $name, bool $rootFirst = false): ?string
+{
+    $name       = basename($name);
+    $storefront = ["storefront/css/$name", "storefront/$name"];
+    $site       = ["css/$name", $name];
+    $dir        = dirname(__DIR__) . "/themes/$theme/";
+    foreach ($rootFirst ? array_merge($site, $storefront) : array_merge($storefront, $site) as $rel) {
+        if (cms_is_file($dir . $rel)) {
+            return $rel;
+        }
+    }
+    return null;
+}
+
+/**
+ * For the hand-written 2004 in-client store pages (storefront/packs.php,
+ * games.php, 3rdparty.php) that print HTML without the template engine:
+ * buffer the page and send it through cms_storefront_prefer_theme_assets(),
+ * so their storefront.css, /pop.js and /storefront/images/... references
+ * load from the active theme's storefront folder.
+ */
+function cms_storefront_raw_page_begin(): void
+{
+    $theme = cms_get_current_theme();
+    $base  = cms_base_url();
+    ob_start(static fn(string $html): string => cms_storefront_prefer_theme_assets($html, $theme, $base, 'storefront/'));
+}
+
+/**
+ * Webroot-relative paths at which the active theme's storefront folder would
+ * hold its own copy of the asset at webroot-relative $path, most specific
+ * first. Empty when $path already is in that folder or has no counterpart.
+ */
+function cms_storefront_asset_candidates(string $path, string $theme): array
+{
+    $sf   = "themes/$theme/storefront/";
+    $name = basename($path);
+    $out  = [];
+    if (preg_match('~^themes/([^/]+)/storefront/(.+)$~i', $path, $m)) {
+        if ($m[1] === $theme) {
+            return [];
+        }
+        $out[] = $sf . $m[2];                       // another theme's storefront copy
+    } elseif (preg_match('~^themes/[^/]+/(.+)$~i', $path, $m)) {
+        $out[] = $sf . $m[1];                       // themes/<t>/images/x -> storefront/images/x
+        if (preg_match('~^(?:images|img)/(.+)$~i', $m[1], $n)) {
+            $out[] = $sf . 'images/' . $n[1];
+            $out[] = $sf . 'images/img/' . $n[1];   // 2005_v1 nests img/ under images/
+            $out[] = $sf . 'img/' . $n[1];
+        }
+    } elseif (preg_match('~^storefront/(.+)$~i', $path, $m)) {
+        $out[] = $sf . $m[1];                       // the shared root storefront/ copies
+    } elseif (preg_match('~^images/storefront/(.+)$~i', $path, $m)) {
+        $out[] = $sf . 'images/' . $m[1];
+    } elseif (preg_match('~^images/icons/(.+)$~i', $path, $m)) {
+        $out[] = $sf . 'images/ico/' . $m[1];       // markup says ico/<name>
+        $out[] = $sf . 'images/icons/' . $m[1];
+    } elseif (preg_match('~^images/(.+)$~i', $path, $m)) {
+        $out[] = $sf . 'images/' . $m[1];
+    } elseif (preg_match('~^includes/(js|css)/(.+)$~i', $path, $m)) {
+        $out[] = $sf . strtolower($m[1]) . '/' . $m[2];
+    } elseif (preg_match('~^(?:img|gfx|backcatalog|minimum_req)/~i', $path)) {
+        $out[] = $sf . $path;
+    } elseif (strpos($path, '/') === false) {
+        $out[] = $sf . $path;                       // pop.js, storefront.css
+    } else {
+        // Anything else (css/<name> from a "./" root-forced stylesheet, the
+        // archive mirrors, ...) was placed there on purpose: leave it.
+        return [];
+    }
+    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if ($ext === 'css' || $ext === 'js') {
+        $out[] = $sf . $ext . '/' . $name;
+        $out[] = $sf . $name;
+    }
+    return array_values(array_unique($out));
+}
+
+/**
+ * The active theme's storefront copy of the asset at webroot-relative $path,
+ * as a webroot-relative path, or null when the theme does not ship one.
+ * Results go through the persistent asset manifest like cms_resolve_image().
+ */
+function cms_storefront_theme_asset(string $path, string $theme): ?string
+{
+    static $memo = [];
+    $key = 'sf|' . $path;
+    if (array_key_exists($theme . '|' . $key, $memo)) {
+        return $memo[$theme . '|' . $key];
+    }
+    $hit = cms_asset_cache_get($theme, $key);
+    if ($hit === null) {
+        $hit  = '';
+        $root = dirname(__DIR__) . '/';
+        foreach (cms_storefront_asset_candidates($path, $theme) as $candidate) {
+            if (cms_is_file($root . $candidate)) {
+                $hit = $candidate;
+                break;
+            }
+        }
+        cms_asset_cache_set($theme, $key, $hit);
+    }
+    return $memo[$theme . '|' . $key] = ($hit === '' ? null : $hit);
+}
+
+/**
+ * Point every local asset URL in a storefront page at the active theme's
+ * storefront folder (themes/<theme>/storefront/...) where it has a copy;
+ * anything it lacks keeps its resolved fallback URL. $relativeTo is the
+ * webroot-relative folder bare relative URLs are relative to ('storefront/'
+ * for the raw 2004 in-client pages); by default only URLs that name a
+ * themes/, storefront/, images/ or includes/ path are considered.
+ */
+function cms_storefront_prefer_theme_assets(string $html, string $theme, string $base_url, string $relativeTo = ''): string
+{
+    if ($theme === '' || !is_dir(dirname(__DIR__) . "/themes/$theme/storefront")) {
+        return $html;
+    }
+    $base   = rtrim($base_url, '/');
+    $assets = ['css', 'js', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'ico', 'webp'];
+    $map    = function (string $url) use ($theme, $base, $assets, $relativeTo): ?string {
+        if ($url === '' || preg_match('~^(?:[a-z][a-z0-9+.-]*:|//|#)~i', $url)) {
+            return null;
+        }
+        $suffix = '';
+        if (preg_match('~^([^?#]*)([?#].*)$~', $url, $m)) {
+            [$url, $suffix] = [$m[1], $m[2]];
+        }
+        if (!in_array(strtolower(pathinfo($url, PATHINFO_EXTENSION)), $assets, true)) {
+            return null;
+        }
+        if ($base !== '' && stripos($url, $base . '/') === 0) {
+            $path = substr($url, strlen($base) + 1);
+        } elseif ($url[0] === '/') {
+            $path = ltrim($url, '/');
+        } elseif (preg_match('~^(?:themes|storefront|images|includes)/~i', $url)) {
+            $path = $url;
+        } elseif ($relativeTo !== '') {
+            $path = rtrim($relativeTo, '/') . '/' . preg_replace('~^\./~', '', $url);
+        } else {
+            return null;
+        }
+        $hit = cms_storefront_theme_asset($path, $theme);
+        return $hit === null ? null : $base . '/' . $hit . $suffix;
+    };
+    return preg_replace_callback(
+        '/((?<![.\w])(?:src|href|background)=)(["\'])([^"\']+)\2|(url\(\s*)(["\']?)([^)"\']+)\5(\s*\))|(newImage\()(["\'])([^"\']+)\9(\))/i',
+        function ($m) use ($map) {
+            if ($m[1] !== '') {
+                $new = $map($m[3]);
+                return $new === null ? $m[0] : $m[1] . $m[2] . $new . $m[2];
+            }
+            if (($m[4] ?? '') !== '') {
+                $new = $map(trim($m[6]));
+                return $new === null ? $m[0] : $m[4] . $m[5] . $new . $m[5] . $m[7];
+            }
+            $new = $map($m[10]);
+            return $new === null ? $m[0] : $m[8] . $m[9] . $new . $m[9] . $m[11];
+        },
+        $html
+    ) ?? $html;
 }
 
 /**
@@ -2487,9 +2690,25 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
 
     if ($isStorefront) {
         // For storefront pages, check storefront images directory first
-        $storefrontFile = dirname(__DIR__) . "/themes/$theme/storefront/images/" . $path;
-        if (cms_is_file($storefrontFile)) {
-            $result = $theme_url . '/images/' . $path;
+        // images/ is where most of the storefront folder's art is, but the
+        // 2004/2005 folders also keep gfx/, img/ and backcatalog/ beside it
+        // and 2005_v1 nests img/ inside images/, so probe those before
+        // leaving the theme's storefront folder.
+        $storefrontDir = dirname(__DIR__) . "/themes/$theme/storefront/";
+        // probe without a cache-buster (v5/store_header_search.png?v=2)
+        $query = '';
+        if (preg_match('~^([^?#]*)([?#].*)$~', $path, $qm)) {
+            [$path, $query] = [$qm[1], $qm[2]];
+        }
+        $bare = preg_replace('~^img/~i', '', $path);
+        foreach (array_unique(['images/' . $path, 'images/img/' . $bare, 'img/' . $bare, $path, 'images/' . $bare]) as $rel) {
+            if (cms_is_file($storefrontDir . $rel)) {
+                $result = $theme_url . '/' . $rel;
+                break;
+            }
+        }
+        if ($result !== null) {
+            // found in the theme's storefront folder
         } else {
             // Fall back to theme images directory
             $themeFile = dirname(__DIR__) . "/themes/$theme/images/" . $path;
@@ -2510,10 +2729,13 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
                 // images/storefront/, and only the older themes carry a copy.
                 $result = rtrim($base_url, '/') . '/images/storefront/' . basename($path);
             } else {
-                // Always prefer theme path over root - attempt theme path even if file doesn't exist
-                $result = rtrim(str_replace('/storefront', '', $theme_url), '/') . '/images/' . $path;
+                // Missing everywhere: name the storefront folder's copy, which
+                // is where the asset belongs on a storefront page (it 404s
+                // either way; this keeps the 404 pointing at the right place).
+                $result = $theme_url . '/images/' . $path;
             }
         }
+        $result .= $query;
     } else {
         // Check theme images directory FIRST
         $themeFile = dirname(__DIR__) . "/themes/$theme/images/" . $path;

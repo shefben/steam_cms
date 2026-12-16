@@ -25,14 +25,14 @@ h2 {
 }
 .header {
 	height: 46px;
-	background-image: url('img/header_bg_2.jpg');
+	background-image: url('../images/header_bg_2.jpg');
 	background-repeat: repeat-x;
 	margin: 0px;
 	padding: 0px;
 }
 .headerImg {
 	background-attachment: scroll;
-	background-image: url('img/header_2.jpg');
+	background-image: url('../images/header_2.jpg');
 	background-repeat: no-repeat;
 	background-position: right top;
 	height: 46px;
@@ -43,7 +43,7 @@ h2 {
 }
 .extImg {
 	float: right;
-	background-image: url('img/extImg_2.jpg');
+	background-image: url('../images/extImg_2.jpg');
 	background-repeat: no-repeat;
 }
 .linky {

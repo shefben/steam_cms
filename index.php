@@ -146,6 +146,16 @@ if (isset($_GET['area'])) {
         require __DIR__ . '/productnews.php';
         exit;
     }
+    // 3rd-party mod players page (status/3rdparty_status.html). Only the
+    // 2002 - 2006_v2 sites had it; later themes get the not-found page.
+    if (strtolower($area) === 'thirdparty_status') {
+        $rank = cms_theme_era_rank((string)cms_get_setting('theme', '2004'));
+        if ($rank !== null && $rank <= 20062) {
+            require __DIR__ . '/thirdparty_status.php';
+            exit;
+        }
+        $area = 'notfound';
+    }
     // 2008+ Steam Hardware Survey (hwsurvey/ and its detail pages).
     if ($area === 'hwsurvey') {
         require __DIR__ . '/hwsurvey.php';

@@ -34,7 +34,7 @@ h2 {
 .extImg {
 	float: right;
 	margin:10px;
-	background-image: url('img/extImg_0.jpg');
+	background-image: url('../images/extImg_0.jpg');
 }
 .linky {
 	font-size: 11px;

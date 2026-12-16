@@ -339,6 +339,38 @@ function human_unit_format(int|float $n): string {
     return (string)number_format($n);
 }
 
+/**
+ * 3rd-party mod player counts for status/3rdparty_status.html: HL1 mods,
+ * Source mods and their total, one point per $step seconds over 48 hours
+ * ending at the current $step bucket. Seeded by that bucket, so the graph
+ * (cms/utilities/player_graph.php?series=3rdparty) and the page's
+ * current/min/max legend show the same numbers until the next bucket.
+ * Returns ['start'=>int, 'hl1'=>int[], 'source'=>int[], 'total'=>int[],
+ *          'minutes'=>int (player minutes per month)].
+ */
+function thirdparty_player_data(int $pts = 144, int $step = 1200): array {
+    $end   = intdiv(time(), $step) * $step;
+    $start = $end - $pts * $step;
+    mt_srand(intdiv($end, $step));
+    $hl1 = $src = $tot = [];
+    $h = mt_rand(3_000, 6_000);
+    $s = mt_rand(12_000, 20_000);
+    for ($i = 0; $i <= $pts; $i++) {
+        // Daily swing on top of a random walk: busiest in the evening (PST).
+        $hour  = (int)gmdate('G', $start + $i * $step - 8 * 3600);
+        $daily = sin(($hour - 14) / 24 * 2 * M_PI);
+        $h = max(800,   min(9_000,  $h + mt_rand(-250, 250)));
+        $s = max(5_000, min(28_000, $s + mt_rand(-700, 700)));
+        $hl1[] = (int)round($h * (1 + 0.25 * $daily));
+        $src[] = (int)round($s * (1 + 0.25 * $daily));
+        $tot[] = $hl1[$i] + $src[$i];
+    }
+    $minutes = mt_rand(900_000_000, 1_400_000_000);
+    mt_srand();   // later callers get unseeded numbers again
+    return ['start' => $start, 'hl1' => $hl1, 'source' => $src, 'total' => $tot,
+            'minutes' => $minutes];
+}
+
 /* ---------- unified getters ---------- */
 function player_data(int $pts, int $start, int $step, int $cap): array {
     /*if ((USE_DATABASE && ($_GET['source']??'')!=='rng') || ($_GET['source']??'')==='db') {

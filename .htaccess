@@ -3,6 +3,7 @@ RewriteEngine On
 RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
 RewriteRule ^(.*)$ - [E=CMS_BASE:%1]
 RewriteRule ^status/status\.html$ index.php?area=status [L,QSA]
+RewriteRule ^status/3rdparty_status\.html$ index.php?area=thirdparty_Status [NC,L,QSA]
 RewriteRule ^stats/?$ index.php?area=stats [L,QSA]
 RewriteRule ^stats/content/?$ index.php?area=content_stats [L,QSA]
 RewriteRule ^stats/csmarket/?(index\.(php|html))?$ index.php?area=csmarket [L,QSA]

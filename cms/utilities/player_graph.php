@@ -69,6 +69,22 @@ for ($j = 0; $j < 10; $j++) {
     $capArr[$k] += rand(200, 50000);
 }
 
+// ?series=3rdparty: the 3rd-party mod players graph (status/3rdparty_status.html).
+// Three lines like the original: HL1 mods (yellow), Source mods (cream) and the
+// total (red), from the same seeded data the page's legend uses.
+$thirdParty = null;
+if (($_GET['series'] ?? '') === '3rdparty') {
+    $thirdParty = thirdparty_player_data($PTS, $stepS);
+    $start  = $thirdParty['start'];
+    $CAP    = 40000;
+    $Y_TICKS = [0, 10000, 20000, 30000, 40000];
+    $usage  = [];
+    foreach ($thirdParty['hl1'] as $i => $v) {
+        $usage[] = ['t' => $start + $i * $stepS, 'v' => min($CAP, $v)];
+    }
+    $capArr = array_map(fn($v) => min($CAP, $v), $thirdParty['source']);
+}
+
 // ── PALETTE ─────────────────────────────────────────────────────
 $im       = imagecreatetruecolor($W, $H);
 $col_bg   = imagecolorallocate($im,  78,  88,  69); // #2C3329
@@ -171,6 +187,19 @@ for ($i = 0; $i < $PTS; $i++) {
     $z1 = $TM + $plotH*(1 - $usage[$i]['v']/$CAP);
     $z2 = $TM + $plotH*(1 - $usage[$i+1]['v']/$CAP);
     imageline($im, (int)$x1, (int)$z1, (int)$x2, (int)$z2, $col_use);
+}
+
+// 3rd-party total (red)
+if ($thirdParty) {
+    $col_tot = imagecolorallocate($im, 255, 34, 34); // #FF2222
+    $tot = array_map(fn($v) => min($CAP, $v), $thirdParty['total']);
+    for ($i = 0; $i < $PTS; $i++) {
+        $x1 = $LM + $i*($plotW/$PTS);
+        $x2 = $LM + ($i+1)*($plotW/$PTS);
+        $z1 = $TM + $plotH*(1 - $tot[$i]/$CAP);
+        $z2 = $TM + $plotH*(1 - $tot[$i+1]/$CAP);
+        imageline($im, (int)$x1, (int)$z1, (int)$x2, (int)$z2, $col_tot);
+    }
 }
 
 imagesetthickness($im, 1);

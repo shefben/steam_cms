@@ -314,6 +314,89 @@ function ensureUtf8Encoding(string $sql): string
 }
 
 /**
+ * Load a large generated SQL dump statement by statement, streaming it.
+ *
+ * For the store archive dumps under tools/storefront_grabber/parsed_store_pages
+ * (60+ MB, ~280k statements). run_sql_file() is unsuitable for them: it
+ * rewrites any quoted value that looks like a date (normalizeSqlDates) and its
+ * splitter counts BEGIN/END words, which appear in game descriptions. Here a
+ * statement ends at a ';' that closes a line outside a quoted string; quotes
+ * and backslash escapes are tracked across lines, "--" comment lines outside a
+ * string are skipped, and statements are committed in batches.
+ *
+ * @return int number of statements executed
+ */
+function install_run_sql_dump(PDO $pdo, string $file): int
+{
+    $fh = fopen($file, 'rb');
+    if ($fh === false) {
+        throw new RuntimeException("Cannot open $file");
+    }
+    $buffer = '';
+    $inString = false;
+    $quote = '';
+    $count = 0;
+    $pdo->beginTransaction();
+    try {
+        while (($line = fgets($fh)) !== false) {
+            if (!$inString && $buffer === '') {
+                $t = ltrim($line);
+                if ($t === '' || str_starts_with($t, '--')) {
+                    continue;
+                }
+            }
+            // Walk only the quote and backslash characters of the line.
+            $len = strlen($line);
+            $i = 0;
+            while (($i += strcspn($line, $inString ? $quote . '\\' : "'\"", $i)) < $len) {
+                $ch = $line[$i];
+                if ($ch === '\\') {
+                    $i += 2;            // skip the escaped character
+                    continue;
+                }
+                if ($inString) {
+                    $inString = false;  // '' inside a string re-opens on the next char
+                } else {
+                    $inString = true;
+                    $quote = $ch;
+                }
+                $i++;
+            }
+            $buffer .= $line;
+            if (!$inString && str_ends_with(rtrim($line), ';')) {
+                $stmt = trim($buffer);
+                $buffer = '';
+                $pdo->exec(substr($stmt, 0, -1));
+                if (++$count % 2000 === 0 && $pdo->inTransaction()) {
+                    $pdo->commit();
+                    $pdo->beginTransaction();
+                }
+                // DDL commits implicitly; reopen so later batches stay grouped.
+                if (!$pdo->inTransaction()) {
+                    $pdo->beginTransaction();
+                }
+            }
+        }
+        if (trim($buffer) !== '') {
+            $pdo->exec(rtrim(trim($buffer), ';'));
+            $count++;
+        }
+        if ($pdo->inTransaction()) {
+            $pdo->commit();
+        }
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        fclose($fh);
+        // PDOException so the installer's catch (PDOException) reports it.
+        throw new PDOException(basename($file) . " (statement " . ($count + 1) . "): " . $e->getMessage(), 0, $e);
+    }
+    fclose($fh);
+    return $count;
+}
+
+/**
  * Execute SQL file with date normalization
  */
 function run_sql_file(PDO $pdo, string $file): void
@@ -1404,6 +1487,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $errors[] = $e->getMessage();
         }
     } elseif ($step == 2 && isset($_SESSION['cms_install'])) {
+        // The phpBB installer and the sql/*.php seeders echo progress lines.
+        // Unbuffered, anything past php.ini's output_buffering (4 KB) is sent
+        // before the final header('Location: ...step=3') and the browser is
+        // left on a page of log text instead of the finish screen. Buffer it;
+        // on success it is discarded before the redirect, on failure it is
+        // printed above the error.
+        ob_start();
         // Disable execution timeout entirely — the vBulletin import alone can
         // run for a long time. The top-of-file ini_set already disables this,
         // but call again here to override any SAPI-level reset between requests.
@@ -2578,8 +2668,32 @@ ALTER TABLE product_discounts
             $mixedFiles = [];        // Files with both CREATE TABLE and INSERT INTO
             $dataOnlyFiles = [];     // Files with only INSERT INTO
 
+            // Load the storefront catalog schema first, in this order, before the
+            // classification below. Classification alone gets it wrong:
+            // - steam_games_2007_data.sql sorts before steam_games_2007_schema.sql
+            //   and carries its own older CREATE TABLE for developers/publishers
+            //   (no `website` column), which the schema's IF NOT EXISTS then skips;
+            // - steam_subs_2009_schema.sql is "schema only", so it ran before the
+            //   "mixed" steam_games_2007_schema.sql and its foreign keys to
+            //   developers/publishers failed;
+            // - migrate_games_schema_additions.sql ALTERs developers/publishers and
+            //   failed with "table doesn't exist" on a fresh database.
+            // The migration is idempotent (ADD COLUMN IF NOT EXISTS), so running it
+            // right after the schema is harmless and keeps it in step.
+            $priorityFiles = [];
+            foreach (['steam_games_2007_schema.sql', 'steam_subs_2009_schema.sql', 'migrate_games_schema_additions.sql'] as $first) {
+                $path = __DIR__ . '/sql/' . $first;
+                if (is_file($path)) {
+                    $priorityFiles[] = ['file' => $path, 'sql' => file_get_contents($path)];
+                }
+            }
+            $priorityNames = array_map(fn($f) => basename($f['file']), $priorityFiles);
+
             foreach ($sqlFiles as $file) {
                 $base = basename($file);
+                if (in_array($base, $priorityNames, true)) {
+                    continue;
+                }
                 // Skip files that are already loaded separately
                 if (in_array($base, [
                     'install_storefront.sql',
@@ -2593,6 +2707,10 @@ ALTER TABLE product_discounts
                     'fix_topic_views.sql',
                     // Run explicitly after install_custom_pages.php further down.
                     'troubleshooter_seed.sql',
+                    // Manual step: REPLACE INTO subscriptions would overwrite the
+                    // curated packages install_storefront.sql seeds with the
+                    // archive's 6,600+ subs. Run it by hand if that is wanted.
+                    'mirror_subs_to_legacy.sql',
                 ], true)) {
                     continue;
                 }
@@ -2623,7 +2741,31 @@ ALTER TABLE product_discounts
             // 1. Pure schema files (table definitions)
             // 2. Mixed files (tables + their data)
             // 3. Data-only files (data referencing previously created tables)
-            foreach (array_merge($schemaFiles, $mixedFiles, $dataOnlyFiles) as $fileData) {
+            // The archived store catalog (developers/publishers, app pages, package
+            // pages) parsed from the Wayback captures by
+            // tools/storefront_grabber/parse_wayback_store_pages.py. cms/store_archive.php
+            // renders game and package pages from it; without it those pages are
+            // nearly empty. Loaded right after the catalog schema it extends
+            // (its ALTERs add columns to game_languages, subs, ...) and before
+            // the remaining sql/ files, so mirror_subs_to_legacy.sql sees the
+            // imported subs. The dumps are not in git; skipped when absent.
+            $storeArchiveDir = __DIR__ . '/tools/storefront_grabber/parsed_store_pages';
+            $storeArchiveDumps = [];
+            foreach (['01_developers_publishers.sql', '02_store_archive_apps.sql', '03_store_archive_subs.sql'] as $dump) {
+                if (is_file("$storeArchiveDir/$dump")) {
+                    $storeArchiveDumps[] = "$storeArchiveDir/$dump";
+                } else {
+                    error_log("install: store archive dump missing, skipped: $storeArchiveDir/$dump");
+                }
+            }
+
+            foreach (array_merge($priorityFiles, [['store_archive' => true]], $schemaFiles, $mixedFiles, $dataOnlyFiles) as $fileData) {
+                if (!empty($fileData['store_archive'])) {
+                    foreach ($storeArchiveDumps as $dump) {
+                        install_run_sql_dump($pdo, $dump);
+                    }
+                    continue;
+                }
                 $sql = $fileData['sql'];
                 // Convert from detected encoding to UTF-8
                 $sql = ensureUtf8Encoding($sql);
@@ -2812,6 +2954,15 @@ HTML;
             ];
             $defaults = [
                 'theme' => '2004',
+                // STMServer writes CDRDATE (and theme) from its blob date when it
+                // starts with use_cms enabled (utilities/database/cmsdb.py). Until
+                // then the forum picks its style from this value
+                // (forum/includes/functions_steam_theme.php): with no CDRDATE it
+                // falls back to 2002_v1, whose era filter hides every archived
+                // forum, so a fresh board showed "No forums to display". A date
+                // inside the 2004 theme's era keeps the forum in step with the
+                // default theme above.
+                'CDRDATE' => '06/01/2004',
                 'admin_theme' => 'v2',
                 'site_title' => 'Steam',
                 'smtp_host' => '',
@@ -4919,6 +5070,18 @@ $defaultCafes = [
                     error_log('Forum tree rebuild error: ' . $e->getMessage());
                     echo "⚠ Forum tree rebuild failed: " . $e->getMessage() . "\n";
                 }
+
+                // phpBB caches each user's computed permissions in
+                // phpbb_users.user_permissions. Anonymous's copy is built during
+                // install_phpbb_forum(), before the forums and phpbb_acl_groups
+                // rows above exist, so guests saw "No forums to display" until
+                // the cache was reset by hand. Clear it for everyone; phpBB
+                // rebuilds it on the next request.
+                try {
+                    $pdo->exec("UPDATE phpbb_users SET user_permissions = '', user_perm_from = 0");
+                } catch (PDOException $e) {
+                    error_log('phpBB permission cache reset failed: ' . $e->getMessage());
+                }
             } catch (Exception $e) {
                 // Log phpBB installation errors and store in session to display on step 3
                 error_log('phpBB installation error: ' . $e->getMessage());
@@ -4973,6 +5136,9 @@ $defaultCafes = [
             $cfg = "<?php\nreturn " . var_export($cfgArray, true) . ";\n?>";
             file_put_contents(__DIR__ . '/cms/config.php', $cfg);
             unset($_SESSION['cms_install']);
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
             header('Location: install.php?step=3');
             exit;
         } catch (PDOException $e) {

@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__.'/../cms/db.php';
+require_once __DIR__.'/../cms/template_engine.php';
+cms_storefront_raw_page_begin(); // assets from themes/<theme>/storefront/
 $s = $_GET['s'] ?? '';
 $i = $_GET['i'] ?? '';
 $packages = cms_get_db()->query("SELECT * FROM `0405_storefront_packages` WHERE isHidden=0 ORDER BY subid")->fetchAll(PDO::FETCH_ASSOC);

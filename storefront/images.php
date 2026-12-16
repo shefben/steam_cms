@@ -50,6 +50,40 @@ $view_url = function (int $i) use ($base, $appid, $shots, $size): string {
 
 $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
 
+// The archived gallery wraps its 110px cells (cellspacing 4) inside the
+// 1024/800px canvas; one endless row made the page thousands of pixels wide.
+$per_row = max(1, intdiv($canvas_w - 4, 114));
+
+/**
+ * Full-size image for the viewer, scaled to fit the canvas. cms_app_gfx_full_url()
+ * only returns variants no wider than the canvas, so 2012+ apps (600x338 and
+ * 1920x1080 only) showed a small 600px image; prefer the smallest variant
+ * that fills the canvas and scale it down with width/height attributes.
+ *
+ * @return array{0:string,1:?int,2:?int} url, display width, display height
+ */
+$fit_full = function (array $shot) use ($canvas_w, $canvas_h, $size): array {
+    $best = null;
+    foreach ($shot['full'] ?? [] as $url) {
+        if (!preg_match('/\.(\d+)x(\d+)\.[a-z]+$/i', (string)$url, $m)) {
+            continue;
+        }
+        $w = (int)$m[1];
+        $hh = (int)$m[2];
+        $fills = $w >= $canvas_w || $hh >= $canvas_h;
+        $rank = [$fills ? 0 : 1, $fills ? $w : -$w];
+        if ($best === null || $rank < $best[3]) {
+            $best = [(string)$url, $w, $hh, $rank];
+        }
+    }
+    if ($best === null) {
+        return [cms_app_gfx_full_url($shot, $size), null, null];
+    }
+    [$url, $w, $hh] = $best;
+    $scale = min(1, $canvas_w / $w, $canvas_h / $hh);
+    return [$url, (int)round($w * $scale), (int)round($hh * $scale)];
+};
+
 header('Content-Type: text/html; charset=UTF-8');
 ?><!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html>
@@ -65,7 +99,8 @@ header('Content-Type: text/html; charset=UTF-8');
   <tr>
     <td align="center" valign="middle" bgcolor="#000000" onclick="window.open('<?php echo $gallery_url; ?>', '_self' );">
 		<div class="imgBG" onclick="window.open('<?php echo $gallery_url; ?>', '_self' );">
-			<img src="<?php echo $h(cms_app_gfx_full_url($shots[$index], $size)); ?>" alt="<?php echo $h($title); ?>">
+			<?php [$full_src, $full_w, $full_h] = $fit_full($shots[$index]); ?>
+			<img src="<?php echo $h($full_src); ?>"<?php if ($full_w): ?> width="<?php echo $full_w; ?>" height="<?php echo $full_h; ?>"<?php endif; ?> style="max-width: <?php echo $canvas_w; ?>px; max-height: <?php echo $canvas_h; ?>px;" alt="<?php echo $h($title); ?>">
 		</div>
 	</td>
   </tr>
@@ -106,8 +141,12 @@ header('Content-Type: text/html; charset=UTF-8');
 		<table border="0" cellspacing="4" cellpadding="0" align="center">
 		<tr>
 <?php foreach ($shots as $i => $shot): ?>
+<?php if ($i > 0 && $i % $per_row === 0): ?>
+		</tr>
+		<tr>
+<?php endif; ?>
 			<td width="110" height="110" align="center" valign="middle" style="cursor: pointer;" onmouseover="this.style.background='#323232';" onmouseout="this.style.background=''" onclick="location.href='<?php echo $view_url($i); ?>';">
-				<img src="<?php echo $h($shot['thumb']); ?>" border="0" alt="<?php echo $h($title); ?>">
+				<img src="<?php echo $h($shot['thumb']); ?>" border="0" style="max-width: 110px; max-height: 110px;" alt="<?php echo $h($title); ?>">
 			</td>
 <?php endforeach; ?>
 <?php if (!$shots): ?>
