@@ -12,7 +12,14 @@ if(isset($_POST['save_featured'])){
         'bottom_right'=>(int)$_POST['feat_bottom_right']
     ];
     cms_set_setting('store_featured', json_encode($featured));
+    cms_set_setting('store_featured_active', '1');
+    cms_clear_selective_cache('storefront');
 }
+if (isset($_POST['reset_featured'])) {
+    cms_set_setting('store_featured_active', '0');
+    cms_clear_selective_cache('storefront');
+}
+$featuredActive = cms_get_setting('store_featured_active', '0') === '1';
 
 // handle category updates
 if(isset($_POST['save_categories'])){
@@ -84,6 +91,9 @@ $sidebar_links = $db->query('SELECT * FROM store_sidebar_links ORDER BY ord,id')
 <form method="post" style="margin-top:10px">
   <fieldset style="border:1px solid #ccc;padding:10px;width:340px;">
     <legend>Featured Apps</legend>
+    <p style="margin:0 0 8px;font-size:12px;">The four featured capsules of the 2005 - 2007 storefront pages
+      (<?php echo $featuredActive ? '<strong>in use</strong> - these games replace the capsules set in Index Capsule Management' : 'not in use - the pages show their capsules; saving puts these picks in place'; ?>).
+      2008+ store fronts: <a href="storefront_home.php">Store Front Home</a>.</p>
     <?php $app_opts = $db->query('SELECT appid,name,images FROM store_apps ORDER BY name')->fetchAll(PDO::FETCH_ASSOC); ?>
     <div class="feat">
       <label>Top<br><input type="text" class="filter" data-select="ftop"><br>
@@ -113,7 +123,8 @@ $sidebar_links = $db->query('SELECT * FROM store_sidebar_links ORDER BY ord,id')
       </select></label>
       <img id="img_fbr" style="display:none;position:absolute;z-index:1000"/>
     </div>
-    <div style="clear:both"><input type="submit" name="save_featured" value="Save Featured" class="btn btn-primary"></div>
+    <div style="clear:both"><input type="submit" name="save_featured" value="Save Featured" class="btn btn-primary">
+      <?php if ($featuredActive): ?><input type="submit" name="reset_featured" value="Use the capsules instead" class="btn"><?php endif; ?></div>
   </fieldset>
 </form>
 </div>

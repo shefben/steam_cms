@@ -5,7 +5,7 @@
  * Returns HTML for the “Page Title” with inline styles.
  *
  * Font file is assumed to be at:
- *   <install_root>/includes/fonts/DINEngschriftStd.otf
+ *   <install_root>/includes/font/DINEngschriftStd.otf
  *
  * This script is assumed to live under:
  *   <install_root>/cms/utilities/
@@ -22,8 +22,8 @@ function render0203PageTitle(string $text): string
     $installRootUrl = preg_replace('#/cms/utilities$#', '', $thisUrlDir);
 
     // Build URLs
-    $fontUrl  = $installRootUrl . '/includes/fonts/DINEngschriftStd.otf';
-    $arrowUrl = $installRootUrl . '/includes/fonts/title_arrow.gif'; // adjust if your gif lives elsewhere
+    $fontUrl  = $installRootUrl . '/includes/font/DINEngschriftStd.otf';
+    $arrowUrl = $installRootUrl . '/includes/font/title_arrow.gif'; // adjust if your gif lives elsewhere
 
     // Escape for CSS/HTML contexts
     $fontUrlCss  = htmlspecialchars($fontUrl, ENT_QUOTES, 'UTF-8');

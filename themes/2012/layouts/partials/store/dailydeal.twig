@@ -1,0 +1,33 @@
+{# 2012 "Today's Deal" box (InitDailyDealTimer in js/main.js), from archived_steampowered/2011/index.html. #}
+<div class="block">
+	<div class="block_content nopad">
+		<div class="dailydeal">
+			<div class="title">TODAY'S DEAL</div>
+			<div class="timerlabel">Offer ends in</div>
+			<div class="timer" id="dailydeal_timer"></div>
+			<div class="cap">
+				<a href="{{ item.url }}"><img src="{{ item.image ?: item.img_header }}"></a>
+			</div>
+		</div>
+		<div class="dailydeal_content">
+			<div class="game_purchase_action" style="float: right;">
+				<div class="game_purchase_action_bg">
+{% if item.discount_pct %}					<div class="discount_block game_purchase_discount"><div class="discount_pct">-{{ item.discount_pct }}%</div><div class="discount_prices">{% if item.original_price %}<div class="discount_original_price">{{ item.original_price }}</div>{% endif %}<div class="discount_final_price">{{ item.final_price }}</div></div></div>
+{% else %}					<div class="game_purchase_price price">{{ item.final_price }}</div>
+{% endif %}
+					<div class="btn_addtocart">
+						<div class="btn_addtocart_left"></div>
+						<a class="btn_addtocart_content" href="{{ item.url }}">Add to Cart</a>
+						<div class="btn_addtocart_right"></div>
+					</div>
+				</div>
+			</div>
+			<div style="clear: right;"></div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+Event.observe( document, 'dom:loaded', function() {
+	InitDailyDealTimer( $('dailydeal_timer'), {{ ends_at }} );
+} );
+</script>

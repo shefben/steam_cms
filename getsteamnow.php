@@ -16,6 +16,13 @@ $GLOBALS['cms_html_title'] = cms_get_setting('getsteamnow_html_title', 'Steam - 
 
 $theme = cms_get_current_theme();
 
+// The v5 store (2010+) had no Get Steam Now page: "Install Steam" led to the
+// About page with its Install Steam Now box (archived_steampowered/2010/about.html).
+if ((cms_theme_era_rank($theme) ?? 0) >= 20100 && cms_get_custom_page('about', $theme)) {
+    header('Location: ' . cms_root_path() . '/index.php?area=about', true, 302);
+    exit;
+}
+
 // Which stored configuration this theme's download page runs on. The context
 // helper is shared with cms/admin/download_files.php and download_settings.php
 // so the panel always edits the rows this page reads; it also resolves the page

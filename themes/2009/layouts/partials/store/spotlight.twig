@@ -1,6 +1,6 @@
-{# 2009 right-column spotlight. #}
+{# v4 right-column spotlight. #}
 <div id="home_area_spotlight">
-<h2>Spotlight</h2>
+<h2>{{ title ?: 'Spotlight' }}</h2>
 <div class="spotlight_img">
 <a href="{{ item.url }}">
 <img alt="{{ item.title ?: item.name }}" border="0" src="{{ item.image ?: item.img_small }}">

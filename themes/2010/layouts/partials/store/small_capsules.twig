@@ -1,9 +1,11 @@
 {#
-  2010 featured small capsules (184x69), six a page, paged by
-  ScrollStaticSmallCaps(); `id` is win or mac (Featured PC / Mac Games tabs).
+  v5 featured small capsules (184x69), six a page, paged by
+  ScrollStaticSmallCaps(); one tab of capsule_tabs.twig. `id`: win / mac for
+  the archived Featured PC / Mac Games tabs, else the tab's slot; `hidden`:
+  not the first tab.
 #}
 {% set sid = 'sm_cap_' ~ id ~ '_scroll' %}
-<div id="small_cap_{{ id }}"{{ id == 'mac' ? ' style="display: none;"' : ' style=""' }}>
+<div id="small_cap_{{ id }}"{{ hidden ? ' style="display: none;"' : ' style=""' }}>
 <div class="block_content nopad">
 <div class="small_cap_pager">
 <div class="small_cap_scroll" id="{{ sid }}">

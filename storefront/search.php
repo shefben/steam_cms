@@ -236,6 +236,108 @@ function sort_link_func($label,$col,$base_params,$current,$order){
     return 'search.php?' . http_build_query($params, '', '&');
 }
 
+// 2009+ (v4 and v5 stores): the theme's own storefront/layout/search.twig, the
+// results list of archived_steampowered/2009/holiday_search.html and
+// 2010/search.html. Those pages listed the whole catalogue ("All") before any
+// criteria, 25 rows a page, every row a product with art, release date,
+// Metascore, type icon and (sale) price.
+$era_search_tpl = CMS_ROOT . "/themes/$theme/storefront/layout/search.twig";
+if ((cms_theme_era_rank($theme) ?? 0) >= 20090 && is_file($era_search_tpl)) {
+    $genre     = trim((string)($_GET['genre'] ?? ''));
+    $os        = (string)($_GET['os'] ?? '');
+    $metascore = (string)($_GET['metascore'] ?? '');
+    $kind      = (string)($_GET['category1'] ?? '');
+    $w = $where;
+    $p = $params;
+    if ($genre !== '') {
+        $w[] = 'a.appid IN (SELECT x.app_id FROM game_genres x JOIN genres g ON g.id = x.genre_id WHERE g.name = ?)';
+        $p[] = $genre;
+    }
+    if ($os === 'mac' || $os === 'steamplay') {
+        $w[] = "a.appid IN (SELECT app_id FROM app_platforms WHERE platform = 'mac')";
+    }
+    if (preg_match('/^(\d{2})-$/', $metascore, $mm)) {
+        $w[] = 'a.metacritic >= ?';
+        $p[] = (int)$mm[1];
+    }
+    // Item type radio / dropdown (archived ids: 998 games, 999 videos, 10 demos, 997 mods).
+    if ($kind === '999') {
+        $w[] = 'a.appid IN (SELECT trailer_app_id FROM trailers)';
+    } elseif ($kind === '10') {
+        $w[] = "a.appid IN (SELECT app_id FROM game_related WHERE relation_type = 'demo_of')";
+    } elseif ($kind === '997') {
+        $w[] = 'a.appid IN (SELECT appid FROM app_categories WHERE category_id IN (6, 7))';
+    } elseif ($kind === '998') {
+        $w[] = 'a.appid NOT IN (SELECT trailer_app_id FROM trailers)';
+        $w[] = "a.appid NOT IN (SELECT app_id FROM game_related WHERE relation_type = 'demo_of')";
+    }
+    $era_sort = ['Name' => 'name', 'Price' => 'price', 'Metascore' => 'metacritic',
+                 'Released' => 'released', 'Type' => 'is_mod'];
+    // No sort asked for: newest release first, as the archived "All" list
+    // ran, with titles not yet out by the era's end after them.
+    $order_sql = isset($_GET['sort_by'], $era_sort[$_GET['sort_by']])
+        ? $era_sort[$_GET['sort_by']] . ' ' . $sort_order . ', name'
+        : 'released IS NULL, released > ' . $db->quote(cms_sh_era_end()) . ', released DESC, name';
+    // The archived catalogue (game_details) carries the release dates the
+    // store printed; store_apps only has them for curated rows.
+    $stmt = $db->prepare('SELECT * FROM (SELECT a.appid, a.name, a.price, a.metacritic, '
+        . 'MAX(COALESCE(d.release_date, a.release_date)) AS released, '
+        . 'MAX(CASE WHEN ac.category_id IN (6, 7) THEN 1 ELSE 0 END) AS is_mod '
+        . 'FROM store_apps a LEFT JOIN game_details d ON d.app_id = a.appid '
+        . 'LEFT JOIN app_categories ac ON a.appid = ac.appid '
+        . 'WHERE ' . implode(' AND ', $w) . ' GROUP BY a.appid) t ORDER BY ' . $order_sql);
+    $stmt->execute($p);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $per   = 25;
+    $total = count($rows);
+    $pages = max(1, (int)ceil($total / $per));
+    $pg    = min($pages, max(1, (int)($_GET['page'] ?? 1)));
+    $slice = array_slice($rows, ($pg - 1) * $per, $per);
+    $results = cms_sh_products(array_map(static fn($r) => ['appid' => (int)$r['appid'], 'url' => ''], $slice));
+    foreach ($results as $n => &$r) {
+        $r['metascore'] = $slice[$n]['metacritic'] !== null && (int)$slice[$n]['metacritic'] > 0 ? (int)$slice[$n]['metacritic'] : '';
+        $r['type'] = $r['is_video'] ? 'vid' : ((int)$slice[$n]['is_mod'] ? 'mod' : 'app');
+    }
+    unset($r);
+
+    // Query string of the current criteria, for page and sort links.
+    $keep = array_filter([
+        'area' => 'search', 'term' => $term, 'category1' => $kind, 'os' => $os, 'developer' => $developer,
+        'genre' => $genre, 'category' => $category, 'publisher' => $publisher, 'price' => $price,
+        'metascore' => $metascore,
+    ], static fn($v) => $v !== '');
+    $publishers = cms_store_era_publishers();
+    $describe = $term !== '' ? $term : ($genre !== '' ? $genre : 'All');
+
+    cms_render_template($era_search_tpl, [
+        'results'     => $results,
+        'total'       => $total,
+        'page_no'     => $pg,
+        'pages'       => $pages,
+        'first'       => $total ? ($pg - 1) * $per + 1 : 0,
+        'last'        => min($total, $pg * $per),
+        'query'       => http_build_query($keep, '', '&'),
+        'sort_by'     => $_GET['sort_by'] ?? '',
+        'sort_order'  => $sort_order,
+        'description' => $describe,
+        'advanced'    => !empty($_GET['adv']) || $developer !== '' || $genre !== '' || $category !== ''
+                         || $publisher !== '' || $price !== '' || $metascore !== '',
+        'search'      => ['term' => $term, 'category1' => $kind, 'os' => $os, 'developer' => $developer,
+                          'genre' => $genre, 'category' => $category, 'publisher' => $publisher,
+                          'price' => $price, 'metascore' => $metascore],
+        'developers'  => array_column($developers, 'name'),
+        'publishers'  => $publishers,
+        'categories'  => $categories,
+        'genres'      => ['Action', 'Adventure', 'Strategy', 'RPG', 'Indie', 'Massively Multiplayer', 'Casual',
+                          'Family', 'Simulation', 'Racing', 'Sports', 'Free to Play'],
+        'links'       => $links,
+        'page_title'  => 'Search',
+        'theme_subdir' => 'storefront',
+    ]);
+    exit;
+}
+
 // Determine layout based on theme
 $layout = 'default.twig';
 if (in_array($theme, ['2005_v2', '2006_v1', '2006_v2'], true)) {

@@ -1,0 +1,28 @@
+{# 2012 "Community activity" box: players online from player_history, sign-in prompt. #}
+<div class="block">
+<div class="block_header"><h4>Community activity <span id="community_activity_note">(last 48 hours)</span></h4></div>
+<div class="block_content">
+<div class="block_content_inner">
+<a class="community_activity_link nohover" href="index.php?area=stats">
+<div class="chart_holder" style="float: left;">
+<img src="./images/stats/players.png"/>
+</div>
+<div class="chart_data" style="float: left;">
+<h2 class="blue">{{ players ?: '&nbsp;' }}</h2>
+<div class="labeltext">Gamers online</div>
+</div>
+<div style="clear: both;"></div>
+</a>
+</div>
+<div class="rule"></div>
+<div class="block_content_inner underlined_links">
+Sign in to see what games your friends have been playing.  Or create a free account to start building your own Steam Community.
+<div class="community_activity_signin_buttons">
+<a class="btn_checkout_green" href="index.php?area=login"><div class="leftcap"></div><div class="rightcap"></div><div class="text">Sign in</div></a>
+<div class="community_activity_or">or</div>
+<a class="btn_checkout_green" href="index.php?area=login"><div class="leftcap"></div><div class="rightcap"></div><div class="text">Join Steam</div></a>
+<div style="clear: left;"></div>
+</div>
+</div>
+</div>
+</div>

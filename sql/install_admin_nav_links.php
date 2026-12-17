@@ -17,6 +17,7 @@ const CMS_ADMIN_NAV_LINKS = [
     [['file' => 'performance.php', 'label' => 'Performance', 'visible' => 1, 'parent' => 'cms_settings', 'icon' => '⚡'], 'redirects.php'],
     [['file' => 'storefront.php', 'label' => 'Featured Items', 'visible' => 1, 'parent' => 'storefront', 'icon' => '⭐'], 'storefront_main.php'],
     [['file' => 'tabbed_capsule_management.php', 'label' => 'Tabbed Capsule Management', 'visible' => 1, 'parent' => 'index_management', 'icon' => '🗂️'], 'single_large_capsule.php'],
+    [['file' => 'storefront_home.php', 'label' => 'Store Front Home (2008+)', 'visible' => 1, 'parent' => 'index_management', 'icon' => '🏠'], 'capsule_management_2006.php'],
 ];
 
 function cms_admin_nav_add_missing(array $nav): array

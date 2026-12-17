@@ -1,14 +1,17 @@
 {#
-  2009 tab section: New releases / Top Sellers / Coming soon / Specials, ten
-  rows a page with the "prev 10 / next 10" pager (PageTab() in main.js pages
-  through server-side lists; here every page is printed and shown in turn).
-  Tab ids follow the archive: 1, 2, 4, 5.
+  v4 tab section (archived 2009: New releases / Top Sellers / Coming soon /
+  Specials; 2008: Top Rated instead of Specials), per_tab rows a page with
+  the "prev 10 / next 10" pager (PageTab() in main.js paged server-side
+  lists; here every page is printed and shown in turn). The tabs come from
+  the layout (cms/storefront_home_layout.php); t.dom keeps the archived ids
+  1 - 5 for the built-in tabs. SelectTab() is in index.twig.
 #}
-{% set tab_ids = {tab_new: 1, tab_top: 2, tab_soon: 4, tab_specials: 5} %}
+{% if title %}<div class="home_area_extras_header"><h2>{{ title }}</h2></div>{% endif %}
+<div id="global_area_tabs">
 <div>
 <ul id="main_tab_list">
 {% for t in tabs %}
-<li class="main_tab_off{{ loop.first ? ' main_tab_on' }}" id="tab_{{ tab_ids[t.section] }}_li"><span class="tab_link" id="tab_{{ tab_ids[t.section] }}" onclick="SelectTab( {{ tab_ids[t.section] }} );">{{ t.label }}</span></li>
+<li class="main_tab_off{{ loop.first ? ' main_tab_on' }}" id="tab_{{ t.dom }}_li"><span class="tab_link" id="tab_{{ t.dom }}" onclick="SelectTab( '{{ t.dom }}' );">{{ t.label }}</span></li>
 {% endfor %}
 </ul>
 </div>
@@ -19,9 +22,9 @@
 <div></div>
 <!-- End Extra empty div -->
 {% for t in tabs %}
-<div id="tab_{{ tab_ids[t.section] }}_content"{{ not loop.first ? ' style="display: none;"' }}>
+<div id="tab_{{ t.dom }}_content"{{ not loop.first ? ' style="display: none;"' }}>
 {% for page in t.pages %}
-<div class="tab_page" id="tab_{{ t.key }}_page_{{ loop.index0 }}" style="height: 570px;{{ not loop.first ? ' display: none;' }}">
+<div class="tab_page" id="tab_{{ t.key }}_page_{{ loop.index0 }}" style="height: {{ per_tab * 57 }}px;{{ not loop.first ? ' display: none;' }}">
 <div{% if loop.first %} id="tab_{{ t.key }}_items"{% endif %}>
 {% for c in page %}
 <div class="global_area_tabs_item">
@@ -43,8 +46,8 @@
 {% endfor %}
 {% if t.total > per_tab %}
 <div class="tab_page_link_holder">
-<div class="tab_page_link tab_page_link_prev" id="tab_{{ t.key }}_prev" style="visibility: hidden;"><a href="javascript:CmsPageTab('{{ t.key }}', -1, {{ t.pages|length }})"><img src="btn_up_small.gif"/> prev {{ per_tab }}</a></div>
-<div class="tab_page_link tab_page_link_next" id="tab_{{ t.key }}_next"><a href="javascript:CmsPageTab('{{ t.key }}', 1, {{ t.pages|length }})">next {{ per_tab }} <img src="btn_down_small.gif"/></a></div>
+<div class="tab_page_link tab_page_link_prev" id="tab_{{ t.key }}_prev" style="visibility: hidden;"><a href="javascript:CmsPageTab('{{ t.key }}', -1, {{ t.pages|length }}, {{ per_tab }})"><img src="btn_up_small.gif"/> prev {{ per_tab }}</a></div>
+<div class="tab_page_link tab_page_link_next" id="tab_{{ t.key }}_next"><a href="javascript:CmsPageTab('{{ t.key }}', 1, {{ t.pages|length }}, {{ per_tab }})">next {{ per_tab }} <img src="btn_down_small.gif"/></a></div>
 <div class="tab_page_count" id="tab_{{ t.key }}_count">1-{{ min(per_tab, t.total) }}</div>
 <div style="clear: both;"></div>
 </div>
@@ -55,8 +58,8 @@
 <!-- End List Items -->
 <script language="JavaScript">
 <!--
-var g_CmsTabPage = {};
-function CmsPageTab( key, delta, pages )
+var g_CmsTabPage = window.g_CmsTabPage || {};
+function CmsPageTab( key, delta, pages, per )
 {
 	var cur = g_CmsTabPage[key] || 0;
 	var next = Math.max( 0, Math.min( pages - 1, cur + delta ) );
@@ -66,7 +69,8 @@ function CmsPageTab( key, delta, pages )
 	document.getElementById( 'tab_' + key + '_prev' ).style.visibility = next > 0 ? 'visible' : 'hidden';
 	document.getElementById( 'tab_' + key + '_next' ).style.visibility = next < pages - 1 ? 'visible' : 'hidden';
 	var rows = document.getElementById( 'tab_' + key + '_page_' + next ).getElementsByTagName( 'h3' ).length;
-	document.getElementById( 'tab_' + key + '_count' ).innerHTML = ( next * {{ per_tab }} + 1 ) + '-' + ( next * {{ per_tab }} + rows );
+	document.getElementById( 'tab_' + key + '_count' ).innerHTML = ( next * per + 1 ) + '-' + ( next * per + rows );
 }
 //-->
 </script>
+</div>

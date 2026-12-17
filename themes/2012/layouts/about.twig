@@ -1,0 +1,31 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+{#
+  2012 (v5) "About Steam" page frame, from archived_steampowered/2011/about.html:
+  global header (no store bar), the page body (the custom page "about": quilt
+  background, monitor, Install Steam box, feature list) and the v5 footer.
+#}
+<html>
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<title>{{ page_title is defined and page_title ? page_title ~ ' - ' }}Steam</title>
+<link href="styles_storev5.css" rel="stylesheet" type="text/css"/>
+<!--[if lte IE 7]> <style type="text/css"> .iepoupfix{ display: block; } </style> <![endif]-->
+<link href="styles_aboutv5.css" rel="stylesheet" type="text/css"/>
+<script src="js/prototype.js" type="text/javascript"></script>
+<script src="js/scriptaculous.js?load=effects,controls,slider" type="text/javascript"></script>
+<script src="js/javascript.js" type="text/javascript"></script>
+<script src="js/main.js" type="text/javascript"></script>
+<script src="js/header.js" type="text/javascript"></script>
+<script src="js/search.js" type="text/javascript"></script>
+<link href="rss.xml" rel="alternate" title="Steam RSS News Feed" type="application/rss+xml"/>
+</head>
+<body>
+{{ header() }}
+<script type="text/javascript">
+	var g_SteamID = 0;
+	var g_bIsV5 = true;
+</script>
+{{ content|default('')|raw }}
+{{ footer() }}
+</body>
+</html>

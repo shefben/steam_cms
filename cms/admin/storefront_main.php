@@ -10,6 +10,16 @@ if ($is2006) {
     include 'admin_footer.php';
     return;
 }
+// 2008+ store fronts are built from storefront_home_items blocks; their
+// editor is Store Front Home (this legacy form only reaches 2004/2005 slots).
+if ((cms_theme_era_rank($theme) ?? 0) >= 20080) {
+    $to = 'storefront_home.php?theme=' . rawurlencode($theme);
+    echo '<p>The ' . htmlspecialchars(cms_theme_era_label($theme)) . ' store front home page is edited in '
+        . '<a href="' . htmlspecialchars($to) . '">Store Front Home</a>.</p>'
+        . '<script>location.replace(' . json_encode($to) . ');</script>';
+    include 'admin_footer.php';
+    return;
+}
 $positions = ['top1','top2','large','under1','under2','bottom1','bottom2'];
 $posMap = [
     'top1'=>1,

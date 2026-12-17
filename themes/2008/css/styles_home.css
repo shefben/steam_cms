@@ -1,179 +1,226 @@
-/* 2008 Steam Theme - Home Page Styles */
+/* Archived steampowered.com v4 store stylesheet (styles_home_6bea1f69.css, December 2008). */
+/* CSS Document */
 
-/* Left sidebar styles */
-#global_area_search {
-    background: url('../images/search_bg.gif') no-repeat;
-    height: 32px;
-    padding: 5px 10px;
-    margin-bottom: 15px;
+#home_area_steamPromo {
+	width: 897px;
+	height: 118px;
+	margin-left: 25px !important;
+	margin-left: 12px;
+	margin-top: 25px;
+	margin-bottom: 15px;
+	float: left;
+	background-image: url('steam_promo_1.jpg');
+	background-repeat: no-repeat;
 }
-
-#global_area_search form {
-    margin: 0;
-    padding: 0;
+#home_area_steamPromo_portal {
+	width: 897px;
+	height: 118px;
+	margin-left: 25px !important;
+	margin-left: 12px;
+	margin-top: 25px;
+	margin-bottom: 15px;
+	float: left;
+	background-image: url('steam_promo_2.jpg');
+	background-repeat: no-repeat;
+	cursor:pointer;
 }
-
-#global_area_search input[type="text"] {
-    width: 140px;
-    height: 18px;
-    border: 1px solid #2a3137;
-    background: #1e2328;
-    color: #c6d4df;
-    font-size: 11px;
-    padding: 2px 4px;
-    float: left;
+#home_area_steamPromo_getSteam {
+	width: 897px;
+	margin-left: 25px !important;
+	margin-left: 12px;
+	margin-bottom: 2px;
+	float: left;
 }
-
-#global_area_search img {
-    float: left;
-    margin-left: 2px;
-    cursor: pointer;
+#portalPromo_leftCol 
+{
+	width: 345px;
+	text-align:right;
+	float: left;
+	margin-top: 35px;
 }
-
-#global_area_browse, #global_area_freeloads, #home_area_news, #home_area_catalogs {
-    margin-bottom: 20px;
+#portalPromo_leftCol h1 
+{
+	font-size: 20px;
+	margin:0px;
+	padding:0px;
+	color: #FFFFFF;
 }
-
-#global_area_browse_list, #global_area_freeloads_list, #global_area_news_list, #global_area_catalogs_list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    background: #232832;
-    border: 1px solid #2a3137;
+#portalPromo_centerCol 
+{
+	width: 220px;
+	float: left;
 }
-
-#global_area_browse_list li, #global_area_freeloads_list li, #global_area_news_list li, #global_area_catalogs_list li {
-    border-bottom: 1px solid #2a3137;
-    padding: 0;
-    margin: 0;
+#portalPromo_rightCol 
+{
+	width: 310px;
+	float: left;
+	text-align:left;
+	margin-top: 45px;
 }
-
-#global_area_browse_list li:last-child, #global_area_freeloads_list li:last-child, #global_area_news_list li:last-child, #global_area_catalogs_list li:last-child {
-    border-bottom: none;
+#portalPromo_rightCol p 
+{
+	font-size:11px;
 }
-
-#global_area_browse_list a, #global_area_freeloads_list a, #global_area_news_list a, #global_area_catalogs_list a {
-    display: block;
-    padding: 6px 10px;
-    color: #8ba7cc;
-    text-decoration: none;
-    font-size: 11px;
+#portalPromo_rightCol p strong 
+{
+	color:#FFFFFF;
 }
-
-#global_area_browse_list a:hover, #global_area_freeloads_list a:hover, #global_area_news_list a:hover, #global_area_catalogs_list a:hover {
-    background: #2a3137;
-    color: #ffffff;
+/* ================================================================================================== */
+/* ---- [ Left Column ] ---- */
+#home_area_news {
+	margin-top: 35px;
 }
-
-#global_area_install_steam {
-    text-align: center;
-    margin: 20px 0;
+#home_area_catalogs {
+	margin-top: 35px;
 }
-
 #home_area_steam {
-    background: #232832;
-    border: 1px solid #2a3137;
-    padding: 15px;
-    text-align: center;
-    margin-top: 20px;
+	margin-top: 35px;
 }
 
-#home_area_steam p {
-    margin: 10px 0;
-    font-size: 11px;
-    line-height: 1.4;
-    color: #c6d4df;
+/* ================================================================================================== */
+/* ---- [ Right Column ] ---- */
+#home_area_spotlight {
+}
+#home_area_spotlight_img {
+	width: 223px;
+	height: 45px;
+}
+#home_area_spotlight h3 {
+	text-align: left;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 14px;
+	font-weight: bold;
+	color: #FFFFFF;
+	background-image: none;
+	text-transform: none;
+}
+#home_area_steam_news 
+{
+	margin-top: 0px;
+	margin-bottom: 45px;
+}
+#home_area_news_list li a 
+{
+	font-size: 9px;
+}
+#home_area_videos_list li a 
+{
+	font-size: 9px;
+}
+#home_area_demos_list li a 
+{
+	font-size: 9px;
+}
+/* ======================================================= */
+#home_area_videos {
+	margin-bottom: 45px;
+}
+#home_area_videos_banner {
+	width: 46px;
+	height: 46px;
+	float: left;
+	background-image: url('banner_video.gif');
+}
+/* ======================================================= */
+#home_area_demos {
+	margin-bottom: 45px;
+}
+#home_area_demos_banner {
+	width: 46px;
+	height: 46px;
+	float: left;
+	background-image: url('banner_demo.gif');
 }
 
-/* Large capsule area */
+/* ================================================================================================== */
+/* ---- [ Center Column ] ---- */
 #home_area_capsule_lrg {
-    background: #232832;
-    border: 1px solid #2a3137;
-    height: 300px;
-    margin-bottom: 15px;
-    text-align: center;
-    overflow: hidden;
+	width: 467px;
+	height: 225px;
+	background-color: #4A4945;
+	margin: 5px !important;
+	margin: 5px 5px 5px 2px;
+	float: left;
 }
-
-#capsule_large_content {
-    padding: 20px;
-    color: #c6d4df;
+#home_area_capsule_huge {
+	width: 467px;
+	height: 366px;
+	margin: 5px !important;
+	margin: 5px 5px 5px 2px;
+	float: left;
+	vertical-align:top;
 }
-
-/* Small capsules grid */
-.small_capsules_container {
-    background: #232832;
-    border: 1px solid #2a3137;
-    padding: 10px;
-    margin-bottom: 15px;
+.home_area_capsule_sm {
+	width: 231px;
+	margin-left: 5px !important;
+	margin-left: 3px;
+	float: left;
 }
-
-.small_capsule {
-    width: 120px;
-    height: 90px;
-    float: left;
-    margin: 5px;
-    background: #1e2328;
-    border: 1px solid #2a3137;
-    text-align: center;
-    cursor: pointer;
+.home_area_capsule_sm a
+{
+	color: #CFCBC2;
 }
-
-.small_capsule:hover {
-    border-color: #5c7e10;
+.home_area_capsule_sm a:hover
+{
+	color: #FFFFFF;
 }
-
-.small_capsule img {
-    margin-top: 10px;
+.home_area_capsule_sm img{
+	width: 231px;
+	height: 87px;
+	background-color: #000000;
 }
-
-.small_capsule_title {
-    font-size: 10px;
-    color: #8ba7cc;
-    padding: 5px 2px;
-    height: 20px;
-    overflow: hidden;
+.home_area_capsule_sm h4 {
+	margin: 0px;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	text-align: left;
+	font-weight: normal;
 }
-
-/* Right sidebar */
-#col_right {
-    background: #232832;
-    border: 1px solid #2a3137;
-    padding: 15px;
+.home_area_capsule_sm h5 {
+	margin: 0px;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	line-height:10px;
+	text-align: left;
+	font-weight: normal;
+	height: 10px;
 }
-
-/* Extras section */
-.extras_section {
-    background: #232832;
-    border: 1px solid #2a3137;
-    padding: 15px;
-    margin-top: 15px;
+#col_center_features h5 {
+	margin: 5px 0px 5px 5px;
+	font-family:"Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light, sans-serif;
+	font-size: 14px;
+	font-weight: bold;
+	color: #CFCBC2;
+	text-transform: uppercase;
 }
-
-.extras_section h2 {
-    color: #8ba7cc;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 10px;
-    border-bottom: 1px solid #2a3137;
-    padding-bottom: 5px;
+/* ======================== */
+/* ---- [ Web Comics ] ---- */
+.home_area_extras_header h2 {
+	background-image: url('h2_under.gif');
+	background-repeat: repeat-x;
+	background-position: bottom;
+	padding-bottom: 3px;
+	margin-top: 25px;
 }
-
-.extras_item {
-    margin: 10px 0;
-    padding: 5px 0;
-    border-bottom: 1px solid #2a3137;
+.home_area_extras_bg {
+	background-color:#2F3030;
+	height:65px;
+	margin: 2px 0px 2px 0px;
+	padding: 0px;
 }
-
-.extras_item:last-child {
-    border-bottom: none;
+.home_area_extras_bg img {
+	padding: 0px;
+	margin: 0px 10px 0px 0px;
 }
-
-.extras_item a {
-    color: #8ba7cc;
-    font-size: 11px;
+.home_area_extras_bg a {
+	margin-top: 0px;
+	padding-top: 8px;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-weight: bold;
+	color: #6EBCFF;
+	text-transform: none;
 }
-
-.extras_item a:hover {
-    color: #ffffff;
+.home_area_extras_bg a:hover {
+	color:#FFFFFF;
 }

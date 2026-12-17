@@ -1,7 +1,9 @@
 <?php
 /**
  * Single Large Capsule Management
- * Admin panel for managing large capsule entries for 2007-2010 themes
+ * Admin panel for managing large capsule entries of the 2007 themes (the
+ * single-large capsule types of Index Capsule Management embed them; the 2008+
+ * large capsules are edited in Store Front Home)
  * Supports up to 12 entries per theme with appid, image_path, description, url
  * Title and price are looked up from store_apps table
  */
@@ -11,7 +13,7 @@ cms_require_permission('manage_store');
 $db = cms_get_db();
 
 // Get available themes that support single large capsule
-$themes = ['2007_v1', '2007_v2', '2008', '2009', '2010'];
+$themes = ['2007_v1', '2007_v2'];
 $selectedTheme = $_GET['theme'] ?? $_POST['theme'] ?? $themes[0];
 
 // Handle AJAX requests

@@ -131,8 +131,8 @@ function cms_render_news($type,$count=null){
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $out = '';
     foreach ($rows as $row) {
-        $title  = htmlspecialchars($row['title']);
-        $author = htmlspecialchars($row['author']);
+        $title  = htmlspecialchars((string)$row['title']);
+        $author = htmlspecialchars((string)$row['author']);
         $format = cms_get_setting('news_date_format', 'long');
         // publish_date is now a Unix timestamp, use it directly
         $timestamp = is_numeric($row['publish_date']) ? (int)$row['publish_date'] : strtotime($row['publish_date']);

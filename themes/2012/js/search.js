@@ -1,18 +1,28 @@
-function EnableSearchSuggestions( elemTerm )
+
+var g_oSuggestParams;
+
+function EnableSearchSuggestions( elemTerm, navcontext, cc, l )
 {
 	elemTerm = $(elemTerm);
-	new Form.Element.DelayedObserver( elemTerm, 0.2, SearchTimeout ); 
+	new Form.Element.DelayedObserver( elemTerm, 0.4, SearchTimeout );
 	elemTerm.observe( 'keydown', SearchSuggestOnKeyDown.bindAsEventListener( null, elemTerm ) );
 	elemTerm.observe( 'click', SearchSuggestClearDefaultSearchText.bind( null, elemTerm ) );
 	elemTerm.observe( 'blur', SearchSuggestSetDefaultSearchText.bind( null, elemTerm ) );
+   	g_oSuggestParams = {
+		cc: cc,
+		l: l
+	}
 }
 function SearchTimeout( elem, value )
 {
 	if ( value )
 	{
+		var parameters = {term: value, f: 'games' };
+		Object.extend( parameters, g_oSuggestParams );
 		new Ajax.Updater( 'search_suggestion_contents', 'http://store.steampowered.com/search/suggest', 
 				{ 
-					parameters: { term: value, f: 'games' },
+					parameters: parameters,
+					method: 'GET',
 					onComplete: function() {
 						$('search_suggestion_contents').select('a.match').each( function (e) { e.observe( 'mouseover', SearchSuggestOnMouseOver.bindAsEventListener( null, e ) ); } ); 
 						ShowSuggestionsAsNecessary(); 
@@ -128,4 +138,3 @@ function SearchSuggestCheckTerm( theform )
 	}
 	return true;
 }
-

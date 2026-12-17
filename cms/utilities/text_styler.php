@@ -153,7 +153,7 @@ function render0203CatagoryBar(string $text): string
         $light  = htmlspecialchars(implode(' ', array_slice($words, $break)),          ENT_QUOTES, 'UTF-8');
     }
 $rootUrl = cms_install_root_url();
-$fontUrl = htmlspecialchars($rootUrl . '/includes/fonts/DINMittelschriftStd.otf', ENT_QUOTES, 'UTF-8');
+$fontUrl = htmlspecialchars($rootUrl . '/includes/font/DINMittelschriftStd.otf', ENT_QUOTES, 'UTF-8');
 
     // Inline-styled bar markup
     return '
@@ -186,7 +186,7 @@ $fontUrl = htmlspecialchars($rootUrl . '/includes/fonts/DINMittelschriftStd.otf'
 function render0203PageTitle(string $text): string
 {
 $rootUrl  = cms_install_root_url();
-$fontUrl  = htmlspecialchars($rootUrl . '/includes/fonts/DINEngschriftStd.otf', ENT_QUOTES, 'UTF-8');
+$fontUrl  = htmlspecialchars($rootUrl . '/includes/font/DINEngschriftStd.otf', ENT_QUOTES, 'UTF-8');
 $arrowUrl = htmlspecialchars($rootUrl . '/images/title_arrow.gif', ENT_QUOTES, 'UTF-8'); // change if gif lives elsewhere
 
     return '
@@ -273,7 +273,7 @@ function renderGetSteamNowButton(string $inputText): string
 
 // Locate a TrueType font.
 $fontPathCandidates = [
-    $rootFs . '/includes/fonts/DejaVuSans-Bold.ttf',
+    $rootFs . '/includes/font/DejaVuSans-Bold.ttf',
 ];
 
 $fontPath = null;

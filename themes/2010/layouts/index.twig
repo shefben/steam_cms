@@ -2,8 +2,7 @@
 {#
   2010 (v5) store front home, from archived_steampowered/2010/index.html
   (June 2010). The global header is header(), the store bar store_header()
-  (storefront/layout/_v5_header.twig), the footer footer(); every product
-  block is a store_* tag (cms/storefront_home.php) rendering
+  (storefront/layout/_v5_header.twig), the footer footer(); the three areas are store_home('top'|'main'|'side'): the sections laid out in Admin > Store Front Home (cms/storefront_home_layout.php), the archived page's by default, each rendering
   layouts/partials/store/<block>.twig with the slots in storefront_home_items,
   or era-dated picks when the theme has none.
 #}
@@ -32,111 +31,12 @@
 <div id="main">
 <div id="main_content">
 <div class="promo_area">
-{{ store_promo() }} </div>
+{{ store_home('top') }}</div>
 <div class="leftcol">
-{{ store_large_capsules(12) }}
-<div class="tabbar" style="position: relative;">
-<div class="tab active" onclick="TabSelect( this, 'small_cap_win' );">
-<img class="platform_small" height="16" src="./images/v5/platforms/platform_win_16.png" width="16"/> Featured PC Games				</div>
-<div class="tab" onclick="TabSelect( this, 'small_cap_mac' );">
-<img class="platform_small" height="16" src="./images/v5/platforms/platform_mac_16.png" width="16"/> Featured Mac Games				</div>
-  				<div style="clear: left;"></div>
-</div>
-<div class="block">
-{{ store_small_capsules(36, 'small') }}
-{{ store_small_capsules(36, 'small_mac') }}
-</div>
-{{ store_tabs(10, 30) }}
-{{ store_videos(9) }}
-{{ store_demos(9) }}
-{{ store_news(5, true) }}
+{{ store_home('main') }}
 </div>
 <div class="rightcol">
-{{ store_spotlight() }}
-{{ store_community_activity() }}
-{% set counts = store_price_counts() %}
-<div>
-<a class="btn_browse" href="index.php?area=search&amp;price=0,9.99">
-<h3><span class="currency">$</span>10</h3>
-<h5>{{ counts.under10 }} games under $10</h5>
-</a>
-<a class="btn_browse" href="index.php?area=search&amp;price=0,4.99">
-<h3><span class="currency">$</span>5</h3>
-<h5>{{ counts.under5 }} games under $5</h5>
-</a>
-<div style="clear: left;"></div>
-</div>
-{{ store_specials(3) }}
-<div class="block">
-<div class="block_header"><h4>Featured partners</h4></div>
-<div class="block_content">
-<div class="block_content_inner">
-{{ store_publisher_catalogs(60) }}
-<a class="linkbar" href="http://www.alienware.com/" target="_blank">
-<div class="rightblock"><img src="./images/ico/ico_alienware.png"/></div>
-Alienware - Gaming PCs					</a>
-</div>
-</div>
-</div>
-<div class="block">
-<div class="block_header"><h4>Gifting on Steam</h4></div>
-<div class="block_content">
-<div class="block_content_inner">
-<div class="inner_block_col_left">
-<img alt="Gifting on Steam" border="0" height="65" src="./images/home_area_extras_gifts.jpg" width="113"/>
-</div>
-<div class="inner_block_col_right" style="margin-bottom: 8px;">
-Gift purchasing is available on Steam. Simply indicate your purchase is a gift during checkout, write a little gift message for your friend, and we'll do the rest.					</div>
-<a class="linkbar" href="index.php?area=faq">
-<div class="rightblock"><img src="./images/ico/ico_faq.png"/></div>
-Frequently Asked Questions					</a>
-</div>
-</div>
-</div>
-<div class="block">
-<div class="block_header"><h4>Follow us everywhere</h4></div>
-<div class="block_content block_content_inner">
-<a class="linkbar" href="http://www.facebook.com/steam" target="_blank">
-<div class="rightblock"><img src="./images/v5/social/facebook.gif"/></div>
-Join us on Facebook				</a>
-<a class="linkbar" href="http://twitter.com/steam_games" target="_blank">
-<div class="rightblock"><img src="./images/v5/social/twitter.gif"/></div>
-Follow us on Twitter				</a>
-<a class="linkbar" href="rss.xml" target="_blank">
-<div class="rightblock"><img src="./images/v5/social/rss.gif"/></div>
-Subscribe to our news feed				</a>
-</div>
-</div>
-<div class="block">
-<div class="block_flipped_gradient"></div>
-<div class="block_content block_content_inner">
-<div id="home_install_steam">
-<a href="index.php?area=getsteamnow" id="home_install_steam_link">
-Install Steam Now						</a>
-</div>
-<div id="home_install_steam_desc">
-<p>Free 1.5 MB Download.</p>
-<a class="linkbar" href="index.php?area=about">
-<div class="rightblock"><img src="./images/v5/ico_steam.gif"/></div>
-More about Steam						</a>
-</div>
-</div>
-</div>
-<div class="block">
-<div class="block_header"><h4>Merchandise</h4></div>
-<div class="block_content">
-<div class="block_content_inner">
-<div class="inner_block_col_left">
-<a href="http://store.valvesoftware.com" target="_blank">
-<img alt="Merchandise" border="0" height="65" src="./images/home_area_extras_merch.jpg" width="113"/>
-</a>
-<a href="http://store.valvesoftware.com" target="_blank"> Valve store </a>
-</div>
-<div class="inner_block_col_right">
-Open 24/7, The Valve Store is your source for swagalicious apparel, posters, books, and collectibles for all your favorite Valve games.					</div>
-</div>
-</div>
-</div>
+{{ store_home('side') }}
 </div>
 <div style="clear: left;">
 </div>

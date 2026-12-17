@@ -5,7 +5,10 @@ cms_require_permission('manage_store');
 
 $theme       = cms_get_setting('theme', '2006_v1');
 $themes_all  = cms_get_themes();
-$themes      = array_values(array_filter($themes_all, fn($t) => (int)substr($t, 0, 4) >= 2006));
+// Only the 2006 / 2007 home pages render these sidebar sections
+// (custom_index_sidebar_configurations / sidebar_section); 2008+ sidebars are
+// part of the store front home template.
+$themes      = array_values(array_filter($themes_all, fn($t) => ($r = cms_theme_era_rank($t)) !== null && $r >= 20060 && $r < 20080));
 $csrf_token  = cms_get_csrf_token();
 $db          = cms_get_db();
 
@@ -98,6 +101,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
         exit;
     }
     $action = $_POST['action'] ?? '';
+    // Texts of the built-in Spotlight and Join Steam sections (settings).
+    if ($action === 'builtin_text') {
+        $key = (string)($_POST['key'] ?? '');
+        if (in_array($key, ['spotlight_content', 'join_steam_text'], true)) {
+            cms_set_setting($key, (string)($_POST['value'] ?? ''));
+            require_once __DIR__ . '/../cache_manager.php';
+            cms_clear_selective_cache('sidebar');
+            cms_admin_log('Index sidebar: edited ' . $key);
+            echo 'ok';
+        } else {
+            http_response_code(400);
+            echo 'unknown key';
+        }
+        exit;
+    }
     if ($action === 'insert_existing') {
         $source = $_POST['source'] ?? '';
         if (str_starts_with($source, 'builtin:')) {
@@ -225,6 +243,26 @@ require_once 'admin_header.php';
 <?php echo cms_get_sidebar_sections_html($theme, true); ?>
 </div>
 <button id="add-content" class="btn btn-primary">Add Content</button>
+<h3 style="margin-top:20px">Built-in section texts</h3>
+<table class="table" id="builtin-texts">
+<tr><th>Section</th><th>Text</th><th></th></tr>
+<?php foreach ([
+    'spotlight_content' => ['SPOTLIGHT', cms_get_setting('spotlight_content', '<p>Spotlight content</p>')],
+    'join_steam_text'   => ['Join Steam', cms_get_setting('join_steam_text', 'Join Steam for free and get games delivered straight to your desktop with automatic updates and a massive gaming community.')],
+] as $bk => [$blabel, $btext]): ?>
+<tr data-key="<?= $bk ?>"><td><?= htmlspecialchars($blabel) ?></td>
+<td class="builtin-value" style="max-width:520px;font-size:12px;"><?= htmlspecialchars(mb_strimwidth(strip_tags($btext), 0, 160, '...')) ?></td>
+<td><button type="button" class="btn btn-small builtin-edit">Edit</button>
+<textarea class="builtin-raw" style="display:none"><?= htmlspecialchars($btext) ?></textarea></td></tr>
+<?php endforeach; ?>
+</table>
+<div id="builtin-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1001;align-items:center;justify-content:center;">
+  <div style="background:#fff;color:#222;padding:14px;border-radius:6px;width:560px;max-width:94%;">
+    <h3 id="builtin-title" style="margin-top:0"></h3>
+    <textarea id="builtin-text" rows="8" style="width:100%;box-sizing:border-box;"></textarea>
+    <div style="text-align:right;margin-top:10px;"><button type="button" class="btn btn-primary" id="builtin-save">Save</button> <button type="button" class="btn" id="builtin-cancel">Cancel</button></div>
+  </div>
+</div>
 <div id="content-modal" style="display:none;" title="Add Content">
     <label for="action-select">Action</label>
     <select id="action-select">
@@ -321,6 +359,29 @@ function resetForm(){
     $('#collapsible-id-field').hide();
     $('#entries-container').empty();
 }
+$(function(){
+    var bkey = null;
+    function bclose(){ $('#builtin-overlay').hide(); bkey = null; }
+    $('#builtin-texts').on('click', '.builtin-edit', function(){
+        var $tr = $(this).closest('tr');
+        bkey = $tr.data('key');
+        $('#builtin-title').text('Edit ' + $tr.find('td:first').text());
+        $('#builtin-text').val($tr.find('.builtin-raw').val());
+        $('#builtin-overlay').css('display', 'flex');
+    });
+    $('#builtin-overlay').on('click', function(e){ if (e.target === this) { bclose(); } });
+    $('#builtin-cancel').on('click', bclose);
+    $('#builtin-save').on('click', function(){
+        var key = bkey, val = $('#builtin-text').val();
+        $.post('index_sidebar_management.php', {ajax:1, action:'builtin_text', key:key, value:val, csrf_token:CSRF_TOKEN}, function(){
+            var $tr = $('#builtin-texts tr[data-key="' + key + '"]');
+            $tr.find('.builtin-raw').val(val);
+            $tr.find('.builtin-value').text($('<div>').html(val).text().slice(0, 160));
+            bclose();
+            refreshPreview();
+        }).fail(function(){ alert('Save failed'); });
+    });
+});
 function refreshPreview(){
     $('#sidebar-preview').load('index_sidebar_management.php?ajax=1&fetch=html', setupPreview);
 }

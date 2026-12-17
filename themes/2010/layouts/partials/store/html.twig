@@ -1,0 +1,17 @@
+{#
+  v5 custom block (Gifting on Steam, Follow us everywhere, Merchandise ...):
+  the section's HTML in the archived block frame; above the columns or
+  without a title the HTML alone.
+#}
+{% if area == 'top' %}
+{{ content|raw }}
+{% else %}
+<div class="block">
+{% if title %}<div class="block_header"><h4>{{ title }}</h4></div>{% endif %}
+<div class="block_content">
+<div class="block_content_inner">
+{{ content|raw }}
+</div>
+</div>
+</div>
+{% endif %}

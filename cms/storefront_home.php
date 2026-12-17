@@ -1,6 +1,6 @@
 <?php
 /**
- * Store front home page blocks for the 2009 (v4) and 2010+ (v5) themes.
+ * Store front home page blocks for the 2008/2009 (v4) and 2010+ (v5) themes.
  *
  * Every block is a Twig tag (registered in cms_twig_env()) that gathers its
  * products here and renders the active theme's markup in
@@ -8,12 +8,17 @@
  * so the archived HTML of each era lives in the theme and the data comes
  * from the database:
  *
+ *   store_home(area)              every section of an area ('top', 'main', 'side') as laid
+ *                                 out in the admin (cms/storefront_home_layout.php); the
+ *                                 2008+ index.twig files use only this. The tags below
+ *                                 render one built-in section each.
  *   store_header(home)            the v5 store bar (storefront/layout/_v5_header.twig)
  *   store_promo()                 promo banner over the columns
  *   store_large_capsules(n)       v4 large capsule rotation / v5 main cluster
  *   store_small_capsules(n, sect) small capsules ('small', 'small_mac')
- *   store_tabs(n)                 New releases / Top Sellers / Coming soon / Specials
- *   store_spotlight()             spotlight box
+ *   store_tabs(n, max, which)     New releases / Top Sellers / (Top Rated) / Coming soon / Specials
+ *   store_spotlight(n)            spotlight box (n > 1: the 2011+ paged spotlight)
+ *   store_daily_deal()            2011+ "Today's Deal" box
  *   store_specials(n)             v5 right-column specials
  *   store_videos(n), store_demos(n)
  *   store_news(n, headlines)      Steam news up to the era date (headlines: no update posts)
@@ -363,7 +368,7 @@ function cms_sh_products(array $refs): array
         // List slots keep the name the archived page printed ("King Arthur
         // Trailer"); cluster and spotlight slots carry a headline instead.
         $slotTitle = trim((string)($ref['title'] ?? ''));
-        if ($slotTitle !== '' && ($title === '' || !in_array($ref['section'] ?? '', ['large', 'spotlight', 'promo'], true))) {
+        if ($slotTitle !== '' && ($title === '' || (empty($ref['headline']) && !in_array($ref['section'] ?? '', ['large', 'spotlight', 'promo'], true)))) {
             $title = $slotTitle;
         }
         $item['name'] = html_entity_decode($title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -442,54 +447,112 @@ function cms_sh_slots(string $section, ?string $theme = null): array
     return $all[$theme][$section] ?? [];
 }
 
+/** Automatic-pick source of the built-in slot names (storefront_home_items.section). */
+const CMS_SH_SLOT_SOURCES = [
+    'promo' => 'none', 'large' => 'new', 'small' => 'new', 'small_mac' => 'mac',
+    'tab_new' => 'new', 'tab_top' => 'top', 'tab_rated' => 'rated', 'tab_soon' => 'soon',
+    'tab_specials' => 'specials', 'spotlight' => 'top', 'special' => 'specials',
+    'dailydeal' => 'specials', 'demo' => 'demo', 'video' => 'video',
+];
+
+/** What a section or tab with no picked items is filled with (admin labels). */
+const CMS_SH_SOURCES = [
+    'none'      => 'Nothing - only the items picked here',
+    'new'       => 'New releases (last 12 months)',
+    'top'       => 'Top sellers (best rated, last 2 years)',
+    'rated'     => 'Top rated (all time)',
+    'soon'      => 'Coming soon (next 4 months)',
+    'specials'  => 'On sale',
+    'mac'       => 'Mac games',
+    'dlc'       => 'Downloadable content',
+    'free'      => 'Free to play',
+    'under10'   => 'Under $10',
+    'under5'    => 'Under $5',
+    'demo'      => 'Demos',
+    'video'     => 'Videos / trailers',
+    'genre'     => 'Genre (name below)',
+    'publisher' => 'Publisher (name below)',
+    'developer' => 'Developer (name below)',
+];
+
 /**
- * Automatic picks for a section when the theme has no rows: products dated
- * to the theme's era from the archived-store tables.
+ * Automatic picks for a slot when the theme has no rows: products dated to
+ * the theme's era from the archived-store tables. $section is a built-in
+ * slot name (its source is implied) or any slot when $source is given.
  */
-function cms_sh_auto(string $section, int $limit): array
+function cms_sh_auto(string $section, int $limit, ?string $source = null, string $param = ''): array
 {
+    $source = $source ?: (CMS_SH_SLOT_SOURCES[$section] ?? 'none');
     $db = cms_get_db();
     $end = cms_sh_era_end();
     $q = $db->quote($end);
+    $p = $db->quote(trim($param));
     $priced = "EXISTS (SELECT 1 FROM game_packages gp WHERE gp.app_id = d.app_id AND gp.price LIKE '$%')";
     $plain = "NOT EXISTS (SELECT 1 FROM game_related r WHERE r.app_id = d.app_id AND r.relation_type IN ('dlc_of','demo_of','mod_requires'))";
-    $sql = match ($section) {
-        'tab_new', 'small', 'large' => "SELECT d.app_id FROM game_details d WHERE d.release_date <= $q
+    $released = "d.release_date <= $q";
+    $money = "CAST(REPLACE(REPLACE(gp.price, '$', ''), ',', '') AS DECIMAL(10,2))";
+    $sql = match ($source) {
+        'new' => "SELECT d.app_id FROM game_details d WHERE $released
                 AND d.release_date > DATE_SUB($q, INTERVAL 1 YEAR) AND $priced AND $plain
                 ORDER BY d.release_date DESC, d.app_id DESC",
-        'tab_top', 'spotlight' => "SELECT d.app_id FROM game_details d JOIN games g ON g.app_id = d.app_id
-                WHERE d.release_date <= $q AND d.release_date > DATE_SUB($q, INTERVAL 2 YEAR) AND $priced AND $plain
+        'top' => "SELECT d.app_id FROM game_details d JOIN games g ON g.app_id = d.app_id
+                WHERE $released AND d.release_date > DATE_SUB($q, INTERVAL 2 YEAR) AND $priced AND $plain
                 ORDER BY g.metascore DESC, d.release_date DESC",
-        'tab_soon' => "SELECT d.app_id FROM game_details d WHERE d.release_date > $q
+        'rated' => "SELECT d.app_id FROM game_details d JOIN games g ON g.app_id = d.app_id
+                WHERE $released AND g.metascore IS NOT NULL AND $priced AND $plain
+                ORDER BY g.metascore DESC, d.release_date DESC",
+        'soon' => "SELECT d.app_id FROM game_details d WHERE d.release_date > $q
                 AND d.release_date <= DATE_ADD($q, INTERVAL 4 MONTH) AND $plain ORDER BY d.release_date, d.app_id",
-        'tab_specials', 'special' => "SELECT d.app_id FROM game_details d WHERE d.release_date <= $q AND $plain
+        'specials' => "SELECT d.app_id FROM game_details d WHERE $released AND $plain
                 AND EXISTS (SELECT 1 FROM game_packages gp WHERE gp.app_id = d.app_id AND gp.discount_percent > 0)
                 ORDER BY d.release_date DESC",
-        'small_mac' => "SELECT d.app_id FROM game_details d JOIN app_platforms p ON p.app_id = d.app_id AND p.platform = 'mac'
-                WHERE d.release_date <= $q AND $priced AND $plain ORDER BY d.release_date DESC",
+        'mac' => "SELECT d.app_id FROM game_details d JOIN app_platforms p ON p.app_id = d.app_id AND p.platform = 'mac'
+                WHERE $released AND $priced AND $plain ORDER BY d.release_date DESC",
+        'dlc' => "SELECT r.app_id FROM game_related r JOIN game_details d ON d.app_id = r.app_id
+                WHERE r.relation_type = 'dlc_of' AND $released ORDER BY d.release_date DESC, r.app_id DESC",
+        'free' => "SELECT d.app_id FROM game_details d WHERE $released AND $plain
+                AND EXISTS (SELECT 1 FROM game_packages gp WHERE gp.app_id = d.app_id AND gp.price IN ('Free to Play', 'Free'))
+                ORDER BY d.release_date DESC",
+        'under10', 'under5' => "SELECT d.app_id FROM game_details d JOIN games g ON g.app_id = d.app_id
+                WHERE $released AND $plain AND EXISTS (SELECT 1 FROM game_packages gp WHERE gp.app_id = d.app_id
+                AND gp.price LIKE '$%' AND $money > 0 AND $money < " . ($source === 'under5' ? 5 : 10) . ")
+                ORDER BY g.metascore DESC, d.release_date DESC",
+        'genre' => "SELECT d.app_id FROM game_details d JOIN game_genres x ON x.app_id = d.app_id
+                JOIN genres gn ON gn.id = x.genre_id AND gn.name = $p
+                WHERE $released AND $plain ORDER BY d.release_date DESC",
+        'publisher' => "SELECT d.app_id FROM game_details d JOIN game_publishers x ON x.app_id = d.app_id
+                JOIN publishers pb ON pb.id = x.publisher_id AND pb.name = $p
+                WHERE $released AND $plain ORDER BY d.release_date DESC",
+        'developer' => "SELECT d.app_id FROM game_details d JOIN store_apps a ON a.appid = d.app_id AND TRIM(a.developer) = $p
+                WHERE $released AND $plain ORDER BY d.release_date DESC",
         'demo' => "SELECT r.app_id FROM game_related r JOIN game_details d ON d.app_id = r.related_app_id
-                WHERE r.relation_type = 'demo_of' AND d.release_date <= $q ORDER BY d.release_date DESC",
+                WHERE r.relation_type = 'demo_of' AND $released ORDER BY d.release_date DESC",
         'video' => "SELECT trailer_app_id AS app_id FROM trailers WHERE release_date <= $q ORDER BY release_date DESC",
         default => null,
     };
-    if ($sql === null) {
+    if ($sql === null || (in_array($source, ['genre', 'publisher', 'developer'], true) && trim($param) === '')) {
         return [];
     }
     // Over-fetch: a product only fills a slot when it has art of that size.
     $ids = $db->query($sql . ' LIMIT ' . ($limit * 3))->fetchAll(PDO::FETCH_COLUMN);
-    return array_map(static fn($id) => ['appid' => (int)$id, 'subid' => null, 'image_path' => '', 'title' => '', 'content' => '', 'url' => ''], $ids);
+    $ids = array_values(array_unique(array_map('intval', $ids)));
+    return array_map(static fn($id) => ['appid' => $id, 'subid' => null, 'image_path' => '', 'title' => '', 'content' => '', 'url' => ''], $ids);
 }
 
-/** Products for a section: configured rows, else automatic picks; at most $limit. */
-function cms_sh_section(string $section, int $limit, ?string $needArt = null): array
+/**
+ * Products for a slot: configured rows, else automatic picks; at most $limit.
+ * $source / $param pick the automatic fill of a layout section or tab
+ * (CMS_SH_SOURCES); null uses the built-in slot's own.
+ */
+function cms_sh_section(string $section, int $limit, ?string $needArt = null, ?string $source = null, string $param = '', bool $headline = false): array
 {
     $rows = cms_sh_slots($section);
     $auto = !$rows;
     if ($auto) {
-        $rows = cms_sh_auto($section, $limit);
+        $rows = cms_sh_auto($section, $limit, $source, $param);
     }
     $items = cms_sh_products(array_map(static fn($r) => [
-        'section' => $section,
+        'section' => $section, 'headline' => $headline,
         'appid' => $r['appid'] ?? null, 'subid' => $r['subid'] ?? null, 'image_path' => $r['image_path'] ?? '',
         'title' => $r['title'] ?? '', 'content' => $r['content'] ?? '', 'url' => $r['url'] ?? '',
         'slot_price' => $r['price'] ?? '', 'slot_original_price' => $r['original_price'] ?? '',
@@ -517,71 +580,72 @@ function cms_sh_render(string $name, array $vars = []): string
 
 // ---------------------------------------------------------------------------- blocks
 
+// The legacy tags render one section of the layout system (cms/storefront_home_layout.php)
+// built from their arguments; index.twig of the 2008+ themes uses store_home() instead.
+
+function cms_sh_legacy(string $type, array $o = []): string
+{
+    return cms_sh_render_section(cms_sh_def($type, $o['area'] ?? 'main', $o));
+}
+
 function cms_store_promo(): string
 {
-    $items = cms_sh_section('promo', 1);
-    $items = array_values(array_filter($items, static fn($i) => $i['image'] !== '' || $i['img_header'] !== ''));
-    return $items ? cms_sh_render('promo', ['item' => $items[0]]) : '';
+    return cms_sh_legacy('promo', ['area' => 'top', 'slot' => 'promo']);
 }
 
 function cms_store_large_capsules(int $limit = 12): string
 {
-    $items = cms_sh_section('large', $limit, (cms_get_theme_config(cms_get_current_theme())['version'] ?? '') === 'v5' ? 'cluster' : 'large');
-    return $items ? cms_sh_render('large_capsules', ['items' => $items]) : '';
+    return cms_sh_legacy('large', ['slot' => 'large', 'item_limit' => $limit]);
 }
 
 function cms_store_small_capsules(int $limit = 4, string $section = 'small'): string
 {
-    $items = cms_sh_section($section, $limit, 'small');
-    return cms_sh_render('small_capsules', ['items' => $items, 'section' => $section, 'id' => $section === 'small_mac' ? 'mac' : 'win']);
+    return cms_sh_legacy('capsule_tabs', ['tabs' => [cms_sh_def_tab('', $section, $limit)]]);
 }
 
-function cms_store_tabs(int $perTab = 10, int $limit = 30): string
+/** $which: the tabs the theme's page had, in order (2008: new,top,rated,soon). */
+function cms_store_tabs(int $perTab = 10, int $limit = 30, string $which = 'new,top,soon,specials'): string
 {
+    $labels = ['new' => 'New releases', 'top' => 'Top Sellers', 'rated' => 'Top Rated', 'soon' => 'Coming soon', 'specials' => 'Specials'];
     $tabs = [];
-    foreach ([['tab_new', 'NewReleases', 'New releases'], ['tab_top', 'TopSellers', 'Top Sellers'],
-              ['tab_soon', 'ComingSoon', 'Coming soon'], ['tab_specials', 'Discounts', 'Specials']] as [$sect, $key, $label]) {
-        $items = cms_sh_section($sect, $limit, 'tiny');
-        $tabs[] = ['section' => $sect, 'key' => $key, 'label' => $label, 'items' => $items,
-                   'pages' => array_chunk($items, max(1, $perTab)), 'total' => count($items)];
+    foreach (explode(',', $which) as $k) {
+        if (isset($labels[$k = trim($k)])) {
+            $tabs[] = cms_sh_def_tab($labels[$k], 'tab_' . $k, $limit);
+        }
     }
-    return cms_sh_render('tabs', ['tabs' => $tabs, 'per_tab' => $perTab]);
+    return cms_sh_legacy('product_tabs', ['item_limit' => $limit, 'per_page' => $perTab, 'tabs' => $tabs]);
 }
 
-function cms_store_spotlight(): string
+/** Spotlight; $limit > 1 feeds the 2011+ paged spotlight. */
+function cms_store_spotlight(int $limit = 1): string
 {
-    $items = cms_sh_section('spotlight', 1, 'small');
-    return $items ? cms_sh_render('spotlight', ['item' => $items[0]]) : '';
+    return cms_sh_legacy('spotlight', ['area' => 'side', 'slot' => 'spotlight', 'item_limit' => $limit]);
+}
+
+/** 2011+ "Today's Deal" box: the theme's dailydeal row, else the first era-dated special with header art. */
+function cms_store_daily_deal(): string
+{
+    return cms_sh_legacy('dailydeal', ['area' => 'side', 'slot' => 'dailydeal']);
 }
 
 function cms_store_specials(int $limit = 3): string
 {
-    $items = cms_sh_section('special', $limit, 'tiny');
-    $total = count(cms_sh_slots('tab_specials')) ?: count($items);
-    return $items ? cms_sh_render('specials', ['items' => $items, 'total' => $total]) : '';
+    return cms_sh_legacy('specials', ['area' => 'side', 'title' => 'Specials', 'slot' => 'special', 'item_limit' => $limit]);
 }
 
 function cms_store_videos(int $limit = 5): string
 {
-    return cms_sh_render('videos', ['items' => cms_sh_section('video', $limit)]);
+    return cms_sh_legacy('videos', ['area' => 'side', 'slot' => 'video', 'item_limit' => $limit]);
 }
 
 function cms_store_demos(int $limit = 5): string
 {
-    return cms_sh_render('demos', ['items' => cms_sh_section('demo', $limit)]);
+    return cms_sh_legacy('demos', ['area' => 'side', 'slot' => 'demo', 'item_limit' => $limit]);
 }
 
-/** $headlinesOnly: leave out "Product Update" posts (the v5 "Steam Headlines" block did). */
 function cms_store_news(int $limit = 8, bool $headlinesOnly = false): string
 {
-    $end = strtotime(cms_sh_era_end() . ' 23:59:59');
-    $stmt = cms_get_db()->prepare("SELECT id, title, publish_at FROM news
-        WHERE status IN ('published','final') AND publish_at <= ?"
-        . ($headlinesOnly ? " AND category <> 'Product Update'" : '') . "
-        ORDER BY publish_at DESC, id DESC LIMIT " . max(1, $limit));
-    $stmt->execute([$end]);
-    $items = array_map(static fn($r) => $r + ['date_text' => date('M j, Y', (int)$r['publish_at'])], $stmt->fetchAll(PDO::FETCH_ASSOC));
-    return cms_sh_render('news', ['items' => $items]);
+    return cms_sh_legacy('news', ['area' => 'side', 'item_limit' => $limit]);
 }
 
 function cms_store_publisher_catalogs(int $limit = 40): string
@@ -635,3 +699,5 @@ function cms_store_header(bool $home = false): string
     $era = (int)substr($theme, 0, 4);
     return cms_twig_env($dir)->render('_v5_header.twig', ['era' => $era, 'v5_home' => $home, 'root' => cms_sh_root(), 'theme' => $theme]);
 }
+
+require_once __DIR__ . '/storefront_home_layout.php';

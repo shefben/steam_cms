@@ -1,12 +1,12 @@
-{# 2010 Videos strip: movie capsules three a page. #}
+{# v5 Videos strip: movie capsules three a page. #}
 <div class="block">
 <div class="block_header">
 <div class="right"><a href="index.php?area=media">See All</a></div>
-<div>Videos</div>
+<div>{{ title ?: 'Videos' }}</div>
 </div>
 <div class="block_content nopad">
 <div class="small_cap_pager onerowvideo">
-<div class="small_cap_scroll" id="sm_cap_videos_scroll">
+<div class="small_cap_scroll" id="sm_cap_videos{{ uid }}_scroll">
 {% for page in items|batch(3) %}
 <div class="small_cap_page onerowvideo">
 {% for v in page %}
@@ -27,16 +27,16 @@
 </div>
 </div>
 <div class="block_footer">
-<div class="right small_cap_scroll_btn" id="sm_cap_videos_scroll_next"{{ items|length <= 3 ? ' style="display: none;"' }}>
-<a href="javascript:ScrollStaticSmallCaps( 'sm_cap_videos_scroll', 1, 3, {{ items|length }} )">
+<div class="right small_cap_scroll_btn" id="sm_cap_videos{{ uid }}_scroll_next"{{ items|length <= 3 ? ' style="display: none;"' }}>
+<a href="javascript:ScrollStaticSmallCaps( 'sm_cap_videos{{ uid }}_scroll', 1, 3, {{ items|length }} )">
 Next 3 <img src="./images/v5/ico_navArrow_right.gif"/>
 </a>
 </div>
-<div class="left small_cap_scroll_btn" id="sm_cap_videos_scroll_prev" style="display: none;">
-<a href="javascript:ScrollStaticSmallCaps( 'sm_cap_videos_scroll', -1, 3, {{ items|length }} )">
+<div class="left small_cap_scroll_btn" id="sm_cap_videos{{ uid }}_scroll_prev" style="display: none;">
+<a href="javascript:ScrollStaticSmallCaps( 'sm_cap_videos{{ uid }}_scroll', -1, 3, {{ items|length }} )">
 <img src="./images/v5/ico_navArrow_left.gif"/> Prev 3				</a>
 </div>
 <div>
-<span id="sm_cap_videos_scroll_page_start">1</span> - <span id="sm_cap_videos_scroll_page_end">{{ min(3, items|length) }}</span> of {{ items|length }}			</div>
+<span id="sm_cap_videos{{ uid }}_scroll_page_start">1</span> - <span id="sm_cap_videos{{ uid }}_scroll_page_end">{{ min(3, items|length) }}</span> of {{ items|length }}			</div>
 </div>
 </div>

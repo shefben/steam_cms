@@ -56,16 +56,3 @@ function removeFromCart( gid )
 	{
 			}
 }
-
-function doLogin()
-{
-	try
-	{
-		document.forms['logon'].submit();
-	}
-	catch( e )
-	{
-		 
-	}
-}
-

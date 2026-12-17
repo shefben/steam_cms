@@ -1522,16 +1522,20 @@ function cms_twig_env(string $tpl_dir): Environment
             return cms_render_tab_switching_script();
         }, 'tab_switching_script'), ['is_safe' => ['html']]));
 
-        // 2009+ store front home blocks (cms/storefront_home.php); each renders
-        // the active theme's layouts/partials/store/<block>.twig.
+        // 2008+ store front home blocks (cms/storefront_home.php); each renders
+        // the active theme's layouts/partials/store/<block>.twig. store_home(area)
+        // renders an area's sections as laid out in the admin
+        // (cms/storefront_home_layout.php).
         require_once __DIR__ . '/storefront_home.php';
         foreach ([
+            'store_home'               => 'cms_store_home',
             'store_header'             => 'cms_store_header',
             'store_promo'              => 'cms_store_promo',
             'store_large_capsules'     => 'cms_store_large_capsules',
             'store_small_capsules'     => 'cms_store_small_capsules',
             'store_tabs'               => 'cms_store_tabs',
             'store_spotlight'          => 'cms_store_spotlight',
+            'store_daily_deal'         => 'cms_store_daily_deal',
             'store_specials'           => 'cms_store_specials',
             'store_videos'             => 'cms_store_videos',
             'store_demos'              => 'cms_store_demos',
@@ -1543,6 +1547,11 @@ function cms_twig_env(string $tpl_dir): Environment
         }
         $env->addFunction(new TwigFunction('store_price_counts', 'cms_store_price_counts'));
         $env->addFunction(new TwigFunction('store_era_end', 'cms_sh_era_end'));
+        // Steam installer download (setting steam_install_url, as Get Steam Now uses it).
+        $env->addFunction(new TwigFunction('steam_install_url', static function (): string {
+            $u = (string)cms_get_setting('steam_install_url', 'download/SteamInstall.exe');
+            return preg_match('~^(?:[a-z]+:)?//|^/~i', $u) ? $u : rtrim(cms_base_url(), '/') . '/' . ltrim($u, '/');
+        }));
 
         $env->registerUndefinedFunctionCallback(function (string $name) {
             if (str_starts_with($name, 'random_')) {
@@ -2813,8 +2822,9 @@ function cms_resolve_image(string $path, string $theme, string $theme_url, strin
 
 function cms_rewrite_css_urls(string $css, string $theme, string $theme_url, string $css_dir, string $base_url): string
 {
-    return preg_replace_callback('/url\((["\']?)([^"\)]*)\1\)/i', function ($m) use ($theme, $theme_url, $css_dir, $base_url) {
-        // "url( ../images/x.png )" - archived stylesheets pad the path with spaces
+    return preg_replace_callback('/url\(\s*(["\']?)([^"\')]*)\1\s*\)/i', function ($m) use ($theme, $theme_url, $css_dir, $base_url) {
+        // "url( ../images/x.png )" and "url('../images/x.png' )" - archived
+        // stylesheets pad the path with spaces, inside or outside the quotes
         $path = trim($m[2]);
         if (preg_match('~^(?:https?:)?//|^/~', $path)) {
             return $m[0];
@@ -2853,8 +2863,15 @@ function cms_rewrite_css_urls(string $css, string $theme, string $theme_url, str
             $path = preg_replace('~^(?:img|images)/~i', '', $clean);
             $path = preg_replace('~^storefront/~', '', $path);
             $path = ltrim($path, '/');
+            // Cache-busting queries ("store_header_search.png?v=2") are not
+            // part of the file name the resolver looks up.
+            $query = '';
+            if (($q = strpos($path, '?')) !== false) {
+                $query = substr($path, $q);
+                $path  = substr($path, 0, $q);
+            }
             $url  = cms_resolve_image($path, $theme, $theme_url, $base_url);
-            return 'url('.$m[1].$url.$m[1].')';
+            return 'url('.$m[1].$url.$query.$m[1].')';
         }
         if ($dir !== '' && !preg_match('~^(css|js|images)/~', $path)) {
             $path = $dir.'/'.$path;

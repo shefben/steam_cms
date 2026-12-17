@@ -1,0 +1,18 @@
+{#
+  v4 custom block: in the centre column the archived "extras" frame (Gifting
+  on Steam, Merchandise), in the right column a titled box, above the
+  columns the HTML alone.
+#}
+{% if area == 'top' %}
+<div style="width: 896px; margin: 0px auto;">{{ content|raw }}</div>
+{% elseif area == 'side' %}
+<div style="margin-bottom: 45px;">
+{% if title %}<h2>{{ title }}</h2>{% endif %}
+{{ content|raw }}
+</div>
+{% else %}
+{% if title %}<div class="home_area_extras_header"><h2>{{ title }}</h2></div>{% endif %}
+<div class="home_area_extras_bg" style="height: auto; min-height: 65px; overflow: hidden;">
+{{ content|raw }}
+</div>
+{% endif %}

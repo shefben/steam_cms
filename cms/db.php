@@ -899,6 +899,37 @@ function cms_get_featured_capsules(?string $theme = null): array
         }
     }
 
+    // Storefront > Featured Items (setting store_featured): once an admin has
+    // saved it (store_featured_active), a game picked for a position takes it
+    // over, with its own archived art of the slot's shape unless the capsule
+    // already there is the same game. The installer's default picks stay off,
+    // so a fresh site keeps the archived capsules.
+    $picked = cms_get_setting('store_featured_active', '0') === '1'
+        ? json_decode((string)cms_get_setting('store_featured', ''), true) : null;
+    if (is_array($picked)) {
+        $shapes = [
+            'top'          => ['capsule_616x353', 'capsule_467x181', 'header'],
+            'middle'       => ['capsule_616x353', 'capsule_467x181', 'header'],
+            'bottom_left'  => ['header_292x136', 'header', 'capsule_231x87'],
+            'bottom_right' => ['header_292x136', 'header', 'capsule_231x87'],
+        ];
+        foreach ($shapes as $position => $kinds) {
+            $appid = (int)($picked[$position] ?? 0);
+            if ($appid <= 0 || (int)($capsules[$position]['appid'] ?? 0) === $appid) {
+                continue;
+            }
+            $image = '';
+            foreach ($kinds as $kind) {
+                $hit = glob(dirname(__DIR__) . "/images/gfx/apps/$appid/$kind{,_*}.{jpg,png}", GLOB_BRACE) ?: [];
+                if ($hit) {
+                    $image = "gfx/apps/$appid/" . basename($hit[0]);
+                    break;
+                }
+            }
+            $capsules[$position] = ['appid' => $appid, 'image' => $image];
+        }
+    }
+
     return $capsules;
 }
 
@@ -1629,6 +1660,21 @@ function cms_header_buttons(string $theme): array {
     $base      = cms_base_url();
     $root_path = cms_root_path();
     $curArea   = (string)($_GET['area'] ?? '');
+    // Pages reached by their own script (news.php, support.php, ...) rather
+    // than index.php?area= light the same header item.
+    if ($curArea === '') {
+        $script  = strtolower(basename((string)($_SERVER['SCRIPT_NAME'] ?? '')));
+        $curArea = [
+            'news.php' => 'news', 'news_archive.php' => 'news', 'productnews.php' => 'news',
+            'support.php' => 'support', 'faq.php' => 'support', 'troubleshooter.php' => 'support',
+            'status.php' => 'stats', 'stats_pages.php' => 'stats', 'hwsurvey.php' => 'stats',
+            'forum.php' => 'forums', 'cybercafes.php' => 'cafe/cafeHome',
+        ][$script] ?? (str_contains((string)($_SERVER['SCRIPT_NAME'] ?? ''), '/storefront/') && $script !== 'index.php' ? 'search' : '');
+    }
+    // The v5 store (2010+) lit STORE on every store page - search, product,
+    // package and browse lists - not only the front page.
+    $storeAreas = ['search', 'game', 'package', 'browse', 'all', 'games', 'packs', '3rdparty', 'free', 'media', 'cart', 'genre', 'storefront'];
+    $storeLit   = (cms_theme_era_rank($theme) ?? 0) >= 20100 && in_array($curArea, $storeAreas, true);
     $resolve   = static function (string $u) use ($base, $root_path): string {
         $u = str_ireplace('{BASE}', $base, $u);
         if (strpos($u, '/') === 0) {
@@ -1652,7 +1698,7 @@ function cms_header_buttons(string $theme): array {
             'url'    => $resolve($url),
             'img'    => $b['img'] ? $resolve((string)$b['img']) : '',
             'bold'   => (int)$b['bold'],
-            'active' => $curArea === '' ? $isHome : (($q['area'] ?? null) === $curArea),
+            'active' => $curArea === '' || $storeLit ? $isHome : (($q['area'] ?? null) === $curArea),
         ];
     }
     return $out;

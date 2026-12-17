@@ -1,4 +1,11 @@
-{# 2009 right-column Steam News headlines. #}
+{# v4 right-column Steam News headlines (archived_steampowered/2009/index.html). #}
+<div id="home_area_steam_news">
+<h2>{{ title ?: 'Steam News' }}</h2>
+<ul id="home_area_news_list">
 {% for n in items %}
 <li><a href="index.php?area=news&amp;id={{ n.id }}">{{ n.title|raw }}</a></li>
 {% endfor %}
+</ul>
+<br/>
+<a class="btn_blue" href="index.php?area=news">View all news</a>
+</div>

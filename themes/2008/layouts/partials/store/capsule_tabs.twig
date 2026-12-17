@@ -1,0 +1,27 @@
+{#
+  v4 small capsules under the large capsule (archived: one row, no tabs).
+  Several tabs, or a labelled tab, get the v4 tab bar switched by
+  SelectTab() (index.twig).
+#}
+{% if title %}<div class="home_area_extras_header"><h2>{{ title }}</h2></div>{% endif %}
+{% if tabs|length > 1 or tabs[0].label %}
+<div class="cms_capsule_tabs">
+<ul id="main_tab_list">
+{% for t in tabs %}
+<li class="main_tab_off{{ loop.first ? ' main_tab_on' }}" id="tab_{{ t.dom }}_li"><span class="tab_link" id="tab_{{ t.dom }}" onclick="SelectTab( '{{ t.dom }}' );">{{ t.label }}</span></li>
+{% endfor %}
+</ul>
+<br clear="all"/>
+<div>
+{% for t in tabs %}
+<div id="tab_{{ t.dom }}_content"{{ not loop.first ? ' style="display: none;"' }}>
+{% include 'small_capsules.twig' with {items: t.items} %}
+<br clear="all"/>
+</div>
+{% endfor %}
+</div>
+</div>
+{% else %}
+{% include 'small_capsules.twig' with {items: tabs[0].items} %}
+<br clear="all"/>
+{% endif %}

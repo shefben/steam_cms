@@ -1,0 +1,162 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+{#
+  v5 store search (store.steampowered.com/search/), from
+  archived_steampowered/2010/search.html (June 2010): term, item type and OS
+  dselects, the Advanced Search Options box (Developer, Genre, Category,
+  Publisher, Price, Metascore), "showing x - y of n" with page links, sortable
+  column heads and 25 result rows. The archived page swapped results in over
+  Ajax (search/results); here every change reloads the page with the same
+  criteria. Data: storefront/search.php.
+#}
+{% set era = 2012 %}
+{% macro dselect(name, label, options, value, after) %}
+{% set current = label %}{% for v, t in options %}{% if v ~ '' == value ~ '' and value ~ '' != '' %}{% set current = t %}{% endif %}{% endfor %}
+			<div class="control{{ value ~ '' != '' ? ' withvalue' : ' ' }}" id="{{ name }}_control">
+				<div class="dselect_container" id="{{ name }}_dselect_container">
+					<input id="{{ name }}" type="hidden" name="{{ name }}" value="{{ value }}" onchange="OnSearchDselectChange( this, '{{ name }}' );">
+					<a class="trigger" id="{{ name }}_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( '{{ name }}');" onblur="DSelectOnBlur( '{{ name }}');" onclick="DSelectOnTriggerClick('{{ name }}');">{{ current }}</a>
+					<div class="dropcontainer">
+					<ul class="dropdownhidden" id="{{ name }}_droplist"><li class="emptyvalue"><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( '{{ name }}', 0, false );" id="" onclick="DHighlightItem( '{{ name }}', 0, true );">{{ label }}</a></li>{% for v, t in options %}<li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( '{{ name }}', {{ loop.index }}, false );" id="{{ v }}" onclick="DHighlightItem( '{{ name }}', {{ loop.index }}, true );">{{ t }}</a></li>{% endfor %}</ul>
+					</div>
+				</div><script language="javascript">Event.observe( $('{{ name }}_dselect_container'), 'keydown', HandleKeyDown );</script>{{ after|default('')|raw }}
+			</div>
+{% endmacro %}
+{% import _self as v5 %}
+{% set dev_opts = {} %}{% for d in developers %}{% set dev_opts = dev_opts|merge({(d): d}) %}{% endfor %}
+{% set pub_opts = {} %}{% for d in publishers %}{% set pub_opts = pub_opts|merge({(d): d}) %}{% endfor %}
+{% set genre_opts = {} %}{% for d in genres %}{% set genre_opts = genre_opts|merge({(d): d}) %}{% endfor %}
+{% set cat_opts = {} %}{% for c in categories %}{% set cat_opts = cat_opts|merge({(c.id ~ ''): c.name}) %}{% endfor %}
+{% set base = 'index.php?' ~ query %}
+<html>
+<head>
+{% include '_v5_head.twig' with {v5_title: 'Search', v5_extra_css: ['styles_searchv5.css']} %}
+<script type="text/javascript" src="js/dselect.js"></script>
+</head>
+<body>
+{% include '_v5_header.twig' %}
+<!-- Main Background -->
+<div id="main">
+	<div id="main_content" class="search_content">
+		<div class="search_rule"></div>
+		<form action="index.php" id="advsearchform" name="advsearchform" method="GET">
+		<input type="hidden" name="area" value="search">
+		<script type="text/javascript">
+			function DisplayAdvancedSearch()
+			{
+				new Effect.BlindUp( 'advanced_search_toggle', {duration: 0.25}  );
+				new Effect.BlindDown( 'advanced_search_ctn', {duration: 0.25} );
+			}
+			function OnSearchDselectChange( elem, name )
+			{
+				if ( elem.value )
+					$( name + '_control' ).addClassName( 'withvalue' );
+				else
+					$( name + '_control' ).removeClassName( 'withvalue' );
+				AjaxSearchResults();
+			}
+			function AjaxSearchResults()
+			{
+				var f = document.forms['advsearchform'];
+				f.elements['term'].value = ( f.elements['displayterm'].value == 'enter search term' ) ? '' : f.elements['displayterm'].value;
+				f.submit();
+			}
+		</script>
+		<div class="search_controls" id="default_search_controls">
+			<div class="control">
+				<input type="text" class="text" id="term" name="displayterm" value="{{ search.term ?: 'enter search term' }}" onfocus="if(this.value=='enter search term'){this.value=''}" onblur="if(this.value==''){this.value='enter search term'}" onkeypress="if((event.keyCode||event.which)==13){AjaxSearchResults();return false;}">
+				<input type="hidden" name="term" id="realterm" value="{{ search.term }}">
+			</div>
+{{ v5.dselect('category1', 'All Items', {'998': 'Games', '10': 'Demos', '997': 'Mods', '999': 'Videos'}, search.category1) }}
+{{ v5.dselect('os', 'Any OS', {'steamplay': 'Steam Play', 'win': 'PC', 'mac': 'Mac'}, search.os, '<div class="search_button"><input type="button" class="search_button" value="Search" onclick="AjaxSearchResults();"></div>') }}
+			<div style="clear: left;"></div>
+		</div>
+		<div id="advanced_search_toggle" style="overflow: visible; display: none;">
+			<div class="search_rule"></div>
+			<div style="float: right;">
+				<a href="javascript:DisplayAdvancedSearch();">Advanced search</a>
+			</div>
+			<div style="clear: right;"></div>
+		</div>
+		<div id="advanced_search_ctn" style="overflow: visible;">
+		<div class="search_controls" id="advanced_search_controls">
+			<div class="control">Advanced Search Options</div>
+			<div class="control">&nbsp;</div>
+			<div class="control" style="text-align: right;">&nbsp;</div>
+			<div style="clear: left;"></div>
+{{ v5.dselect('developer', 'Developer', dev_opts, search.developer) }}
+{{ v5.dselect('genre', 'Genre', genre_opts, search.genre) }}
+{{ v5.dselect('category', 'Category', cat_opts, search.category) }}
+			<div style="clear: left;"></div>
+{{ v5.dselect('publisher', 'Publisher', pub_opts, search.publisher) }}
+{{ v5.dselect('price', 'Price', {'0,4.99': 'Under $5', '0,9.99': 'Under $10', '0,0': 'Free'}, search.price) }}
+{{ v5.dselect('metascore', 'Metascore®', {'90-': '90+', '80-': '80+', '70-': '70+', '60-': '60+'}, search.metascore) }}
+			<div style="clear: left;"></div>
+		</div>
+		</div>
+		<input type="hidden" name="adv" value="{{ advanced ? 1 : 0 }}">
+		</form>
+		<div id="search_results">
+<h2 class="results_description">
+	{{ description }}</h2>
+<div class="search_rule"></div>
+<div class="search_pagination">
+	<div class="search_pagination_left">
+		showing {{ first }} - {{ last }} of {{ total }}	</div>
+	<div class="search_pagination_right">
+{% set pbase = base ~ '&sort_by=' ~ sort_by ~ '&sort_order=' ~ sort_order ~ '&page=' %}
+{% set shown = [] %}{% for n in 1..pages %}{% if n <= 3 or n == pages or (n >= page_no - 1 and n <= page_no + 1) %}{% set shown = shown|merge([n]) %}{% endif %}{% endfor %}
+		 Page: 
+{% for n in shown %}{% if not loop.first %}{% if n - shown[loop.index0 - 1] > 1 %}&nbsp;...&nbsp;{% else %}&nbsp;|&nbsp;{% endif %}{% endif %}{% if n == page_no %}{{ n }}{% else %}<a href="{{ pbase ~ n }}">{{ n }}</a>{% endif %}{% endfor %}
+{% if page_no < pages %}		&nbsp;<a href="{{ pbase ~ (page_no + 1) }}">&gt;&gt;</a>{% endif %}
+	</div>
+	<div style="clear: both;"></div>
+</div>
+<div id="search_header">
+	<div class="col search_price" onclick="location.href='{{ base }}&sort_by=Price&sort_order=ASC';">Price</div>
+	<div class="col search_type" onclick="location.href='{{ base }}&sort_by=Type&sort_order=ASC';">Type</div>
+	<div class="col search_metascore" onclick="location.href='{{ base }}&sort_by=Metascore&sort_order=DESC';">Metascore&reg;</div>
+	<div class="col search_released" onclick="location.href='{{ base }}&sort_by=Released&sort_order=DESC';">Released</div>
+	<div class="search_name" onclick="location.href='{{ base }}&sort_by=Name&sort_order=ASC';">Title</div>
+	<div style="clear: both;"></div>
+</div>
+<!-- List Items -->
+<div>
+	<!-- Extra empty div to hack around lame IE7 layout bug -->
+	<div></div>
+	<!-- End Extra empty div -->
+{% for r in results %}
+		<a href="{{ r.url }}" class="search_result_row {{ cycle(['even', 'odd'], loop.index0) }}">
+			<div class="col search_price">{% if r.original_price %}<span style="color: #888888;"><strike>{{ r.original_price }}</strike></span><br>{% endif %}{{ r.final_price }}</div>
+			<div class="col search_type"><img src="./images/icons/ico_type_{{ r.type }}.gif"></div>
+			<div class="col search_metascore">{{ r.metascore }}</div>
+			<div class="col search_released">{{ r.release_text }}</div>
+			<div class="col search_capsule"><img src="{{ r.img_tiny ?: './images/blank.gif' }}" alt="Buy {{ r.name }}" width="120" height="45"></div>
+			<div class="col search_name">
+				<h4>{{ r.name }}</h4>
+				<p>
+					{% if r.has_mac %}<img class="platform_img" src="./images/v5/platforms/platform_steamplay.png" width="123" height="22">{% else %}<img class="platform_img" src="./images/v5/platforms/platform_win.png" width="22" height="22">{% endif %}{{ r.genre_text }}{% if r.release_text %}{{ r.genre_text ? ' - ' }}Released: {{ r.release_text }}{% endif %}				</p>
+			</div>
+			<div style="clear: both;"></div>
+		</a>
+{% else %}
+		<div class="search_result_row even">No results were returned for that query.</div>
+{% endfor %}
+</div>
+<div class="search_pagination">
+	<div class="search_pagination_left">
+		showing {{ first }} - {{ last }} of {{ total }}	</div>
+	<div class="search_pagination_right">
+		 Page: 
+{% for n in shown %}{% if not loop.first %}{% if n - shown[loop.index0 - 1] > 1 %}&nbsp;...&nbsp;{% else %}&nbsp;|&nbsp;{% endif %}{% endif %}{% if n == page_no %}{{ n }}{% else %}<a href="{{ pbase ~ n }}">{{ n }}</a>{% endif %}{% endfor %}
+{% if page_no < pages %}		&nbsp;<a href="{{ pbase ~ (page_no + 1) }}">&gt;&gt;</a>{% endif %}
+	</div>
+	<div style="clear: both;"></div>
+</div>
+		</div>
+		<div style="clear: both;"></div>
+	</div>
+</div>
+<!-- End Main Background -->
+{% include '_v5_footer.twig' %}
+</body>
+</html>

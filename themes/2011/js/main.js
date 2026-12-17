@@ -1,108 +1,3 @@
-function addEvent(el, ev, fn, useCapture)
-{
-	if(el.addEventListener)
-	{
-		el.addEventListener(ev, fn, useCapture);
-	}
-	else if(el.attachEvent)
-	{
-		var ret = el.attachEvent("on"+ev, fn);
-		return ret;
-	}
-	else
-	{
-		el["on"+ev] = fn;
-	}
-}
-function getGoodElement(el,nn,cn,next)
-{
-	if(next == 1)
-	{
-		el = el.parentNode;
-	}
-	while(el.nodeName.toLowerCase() != nn && el.nodeName.toLowerCase() != "body")
-	{
-		el = el.parentNode;
-	}
-	thisClass = ' '+el.className+' ';
-	if(el.nodeName.toLowerCase() != "body" && thisClass.indexOf(' '+cn+' ') == -1)
-	{
-		return getGoodElement(el,nn,cn,1);
-	}
-	else if(thisClass.indexOf(' '+cn+' ') != -1)
-	{
-		return el;
-	}
-	return false;
-}
-function setupTabHover()
-{
-	if ( vIE() != 6 )
-	{
-		return;
-	}
-	var container = document.getElementById( 'global_area_tabs_ctn' ); 
-	if ( container == null )
-	{
-		container = document.getElementById( 'global_area_tabs_ctn_pkg' );
-	}
-	if ( container == null )
-	{
-		return;
-	}
-	
-	allDivs = container.getElementsByTagName( 'div' );
-	for( x = 0; x < allDivs.length; x++ )
-	{
-		div = allDivs[x];
-		thisClass = ' ' + div.className + ' ';
-		if ( thisClass.indexOf( ' global_area_tabs_item ' ) != -1 )
-		{
-			addEvent( div, 'mouseover', tabItemHighlight, false );
-			addEvent( div, 'mouseout', tabItemLolight, false );
-		}
-	}
-}
-var currentHigh = false;
-var waitEl = false;
-function tabItemHighlight()
-{
-	var srcEl = window.event ? window.event.srcElement : null;
-	if(!srcEl)
-	{
-		return;
-	}
-	div = getGoodElement( srcEl, 'div', 'global_area_tabs_item', 0 );
-	if(!div)
-	{
-		return;
-	}
-	div.className = 'global_area_tabs_item tabHighlight';
-	currentHigh = div;
-}
-function tabItemLolight( )
-{
-	var srcEl = window.event ? window.event.srcElement : null;
-	if(!srcEl)
-	{
-		return;
-	}
-	div = getGoodElement( srcEl, 'div', 'global_area_tabs_item', 0 );
-	if(!div)
-	{
-		return;
-	}
-	div.className = 'global_area_tabs_item';
-}
-function vIE()
-{
-	return (navigator.appName=='Microsoft Internet Explorer') ? parseFloat( ( new RegExp( "MSIE ([0-9]{1,}[.0-9]{0,})" ) ).exec( navigator.userAgent )[1] ) : -1;
-}
-
-
-addEvent(window, "load", setupTabHover, false);
-
-
 
 function GotFlashPopup()
 {
@@ -166,7 +61,10 @@ function TabCompletionClosure( tab, delta, max )
 
 function RollTab( tab, delta )
 {
-	new Effect.Move( $('tab_' + tab + '_items'), {y: -RowHeightForTab( tab ) * delta, afterFinish: TabScrollFinishClosure( tab, delta ) } );
+	var ydiff = -RowHeightForTab( tab ) * delta;
+	if ( $('tab_' + tab + '_items' ).hasClassName( 'summersale' ) )
+		ydiff = -(RowHeightForTab( tab ) + 6) * (delta / 2);
+	new Effect.Move( $('tab_' + tab + '_items'), {y: ydiff, afterFinish: TabScrollFinishClosure( tab, delta ) } );
 	Effect.ScrollTo( $('tab_' + tab + '_items').up('.tabarea' ), { afterFinish: TabScrollFinishClosure( tab, delta ) } );
 }
 
@@ -211,10 +109,51 @@ function TabSelect( elem, target )
 {
 	$(elem).siblings().invoke( 'removeClassName', 'active')
 	$(elem).addClassName( 'active' );
-	
+
+	if( target == "tab_1_content" )
+		target = GetDefaultTabSelection();
+
 	var tab_content = $(target);
 	tab_content.siblings().invoke( 'hide' );
 	tab_content.show();
+}
+
+function TabSelectStealth( target )
+{
+	var tab_content = $(target);
+	tab_content.siblings().invoke( 'hide' );
+	tab_content.show();
+
+	SetDefaultTabSelection( target );
+}
+
+function GetDefaultTabSelection()
+{
+	var cookies = document.cookie.split(";");
+	for( var i = 0; i < cookies.length; i++ )
+	{
+		var key = cookies[i].substr( 0, cookies[i].indexOf( "=" ) );
+		var value = cookies[i].substr( cookies[i].indexOf( "=" ) + 1 );
+		key = key.replace( /^\s+|\s+$/g, "" );
+
+		if( key == "store_newreleases_filter_dlc" )
+			return unescape( value );
+	}
+	return "tab_filtered_dlc_content";
+}
+
+function SetDefaultTabSelection( tab )
+{
+	var expirationDate = new Date();
+	expirationDate.setDate( expirationDate.getDate() + 365 );
+	var cookieValue = escape( tab ) + "; expires=" + expirationDate.toUTCString() + "; path=/";
+
+	document.cookie = "store_newreleases_filter_dlc=" + cookieValue;
+}
+
+function InitTabDefaults()
+{
+	TabSelectStealth( GetDefaultTabSelection() );
 }
 
 function ScrollSmallCaps( name, delta, pageSize, totalCount, params )
@@ -274,10 +213,44 @@ function ScrollStaticSmallCaps( targetid, delta, pageSize, totalCount )
 	UpdateSmallCapControl( targetid, delta, pageSize, totalCount );
 }
 
+function ScrollCarouselSmallCaps( targetid, delta, pageSize, totalCount )
+{
+	var elem = $( targetid );
+	if ( elem.effect )
+		return;
+	
+	if ( !elem.curPos ) 
+	{
+		elem.curPos = 0;
+	}
+	
+	elem.curPos += delta;
+	
+	var max = Math.ceil( totalCount / pageSize ) - 1;
+
+	var nextLink = targetid + '_next';
+	var prevLink = targetid + '_prev';
+	if ( elem.curPos >= max )
+		$(nextLink).addClassName('disabled');
+	else 
+		$(nextLink).removeClassName('disabled');
+	
+	if ( elem.curPos <= 0 )
+		$(prevLink).addClassName('disabled');
+	else
+		$(prevLink).removeClassName('disabled');
+				
+	
+	elem.effect = new Effect.Move( elem, {x: -808 * delta, afterFinish: function() { elem.effect = false; }, duration: 0.4 } );
+
+}
+
+
 function UpdateSmallCapControl( targetid, delta, pageSize, totalCount )
 {
 	var elem = $( targetid );
 	var max = Math.ceil( totalCount / pageSize ) - 1;
+	var width = $(elem.parentNode).getWidth();
 
 	var nextLink = targetid + '_next';
 	var prevLink = targetid + '_prev';
@@ -293,11 +266,13 @@ function UpdateSmallCapControl( targetid, delta, pageSize, totalCount )
 	
 	var pageStart = elem.curPos * pageSize + 1;
 	var pageEnd = pageStart + ( pageSize - 1 );
-	$( targetid + '_page_start' ).update( pageStart );
-	$( targetid + '_page_end' ).update( Math.min( pageEnd, totalCount ) );
+	if ( $( targetid + '_page_start' ) )
+		$( targetid + '_page_start' ).update( pageStart );
+	if ( $( targetid + '_page_end' ) )
+		$( targetid + '_page_end' ).update( Math.min( pageEnd, totalCount ) );
 	
 	
-	elem.effect = new Effect.Move( elem, {x: -614 * delta, afterFinish: function() { elem.effect = false; }, duration: 0.4 } );
+	elem.effect = new Effect.Move( elem, {x: -width * delta, afterFinish: function() { elem.effect = false; }, duration: 0.4 } );
 
 }
 
@@ -375,35 +350,35 @@ function RegisterPopupDismissal( dismissFunc, elemIgnore, bNoGuard )
 	
 }
 
-function ShowMenu( elemLink, elemPopup, align, valign )
+function ShowMenu( elemLink, elemPopup, align, valign, bLinkHasBorder )
 {
 	var elemLink = $(elemLink);
 	var elemPopup = $(elemPopup);
 	
-	AlignMenu( elemLink, elemPopup, align, valign );
+	AlignMenu( elemLink, elemPopup, align, valign, bLinkHasBorder );
 	
 	ShowWithFade( elemPopup );
 	elemLink.addClassName('focus');
 	RegisterPopupDismissal( function() { HideWithFade( elemPopup ); elemLink.removeClassName('focus'); }, elemPopup );
 }
 
-function RegisterFlyout( elemLink, elemPopup, align, valign )
+function RegisterFlyout( elemLink, elemPopup, align, valign, bLinkHasBorder )
 {
-	Event.observe( elemLink, 'mouseover', function(event) { FlyoutMenu( elemLink, elemPopup, align, valign ); } );
+	Event.observe( elemLink, 'mouseover', function(event) { FlyoutMenu( elemLink, elemPopup, align, valign, bLinkHasBorder ); } );
 	
 	Event.observe( elemLink, 'mouseout', HideFlyoutMenu.bindAsEventListener( null, elemLink, elemPopup ) );
 	Event.observe( elemPopup, 'mouseout', HideFlyoutMenu.bindAsEventListener( null, elemLink, elemPopup ) );
 
 }
 
-function FlyoutMenu( elemLink, elemPopup, align, valign )
+function FlyoutMenu( elemLink, elemPopup, align, valign, bLinkHasBorder )
 {
 	var elemLink = $(elemLink);
 	var elemPopup = $(elemPopup);
 	
 	if ( !elemPopup.visible() || elemPopup.hiding )
 	{
-		AlignMenu( elemLink, elemPopup, align, valign );
+		AlignMenu( elemLink, elemPopup, align, valign, bLinkHasBorder );
 		ShowWithFade( elemPopup );
 		elemLink.addClassName('focus');
 	}
@@ -423,7 +398,7 @@ function HideFlyoutMenu( event, elemLink, elemPopup )
 	elemLink.removeClassName('focus');
 }
 
-function AlignMenu( elemLink, elemPopup, align, valign )
+function AlignMenu( elemLink, elemPopup, align, valign, bLinkHasBorder )
 {
 	var align = align ? align : 'left';
 	
@@ -448,31 +423,77 @@ function AlignMenu( elemLink, elemPopup, align, valign )
 		}
 	}
 
+	var borderpx = bLinkHasBorder ? 1 : 0;
+	var shadowpx = 12;
+	var offsetLeft = 0;
 	if ( align == 'left' )
 	{
-		elemPopup.style.left = ( elemLink.positionedOffset()[0] - 13 ) + 'px';
-	} 
+		//elemPopup.style.left = ( elemLink.positionedOffset()[0] - 12 ) + 'px';
+		offsetLeft = -shadowpx - borderpx;
+	}
 	else if ( align == 'right' )
 	{
-		elemPopup.style.left = ( elemLink.positionedOffset()[0] + elemLink.getWidth() - elemPopup.getWidth() + 14 ) + 'px';
+		//elemPopup.style.left = ( elemLink.positionedOffset()[0] + elemLink.getWidth() - elemPopup.getWidth() + 13 ) + 'px';
+		offsetLeft = elemLink.getWidth() - elemPopup.getWidth() + shadowpx + borderpx;
 	}
-	
-	if ( valign == 'bottom' ) 
+	else if ( align == 'leftsubmenu' )
 	{
-		elemPopup.style.top = ( elemLink.positionedOffset()[1] + elemLink.getHeight() - 12 ) + 'px';
+		//elemPopup.style.left = ( elemLink.positionedOffset()[0] - elemPopup.getWidth() + 12 ) + 'px';
+		offsetLeft = -elemPopup.getWidth() + shadowpx - borderpx;
+	}
+	else if ( align == 'rightsubmenu' )
+	{
+		//elemPopup.style.left = ( elemLink.positionedOffset()[0] + elemLink.getWidth() - 12 ) + 'px';
+		offsetLeft = elemLink.getWidth()  - shadowpx + 2 * borderpx;
+	}
+
+	var offsetTop = 0;
+	if ( valign == 'bottom' )
+	{
+		//elemPopup.style.top = ( elemLink.positionedOffset()[1] + elemLink.getHeight() - 12 ) + 'px';
+		offsetTop = elemLink.getHeight() - 12;
 	}
 	else if ( valign == 'top' )
 	{
-		elemPopup.style.top = ( elemLink.positionedOffset()[1] - elemPopup.getHeight() + 12 ) + 'px';
+		//elemPopup.style.top = ( elemLink.positionedOffset()[1] - elemPopup.getHeight() + 12 ) + 'px';
+		offsetTop = -elemPopup.getHeight() + 12;
+	}
+	else if ( valign == 'bottomsubmenu' )
+	{
+		//elemPopup.style.top = ( elemLink.positionedOffset()[1] - 12 ) + 'px';
+		offsetTop = -shadowpx;
+	}
+
+
+	var bPopupHidden = !elemPopup.visible();
+
+	if ( bPopupHidden )
+	{
+		// IE can't do this with display: none elements
+		elemPopup.style.visibility = 'hidden';
+		elemPopup.show();
+	}
+
+	elemPopup.clonePosition( elemLink, { setWidth: false, setHeight: false, offsetLeft: offsetLeft, offsetTop: offsetTop } );
+
+	if ( bPopupHidden )
+	{
+		// restore visibility
+		elemPopup.hide();
+		elemPopup.style.visibility = 'visible';
 	}
 }
 
 function GameHover( elem, event, divHover, rgHoverData )
 {
 	if (!event) var event = window.event;
-    elem = $(elem);
+	elem = $(elem);
 	
 	var hover = $(divHover);
+	
+	if ( !hover )
+		return;
+	
 	if ( hover.hiding && hover.visible() && hover.target == elem )
 	{
 		ShowWithFade( hover );
@@ -500,25 +521,29 @@ function GameHover( elem, event, divHover, rgHoverData )
 		var targetId = strTargetPrefix + rgHoverData['id'];
 		var elemData = $( targetId );
 		var steamId = g_SteamID ? g_SteamID : 0;
+		var params = rgHoverData['params'] || {};
 		if ( !elemData && !elem.ajaxRequest )
 		{
 			window.setTimeout( function() { 
 				if ( elem.bWantsHover && !elem.ajaxRequest ) {
 					elem.ajaxRequest = new Ajax.Updater( hover.down('.content'),
 								'http://store.steampowered.com/' + strUrlTarget + rgHoverData['id'],
-								{ method: 'get', parameters: { u: ( steamId ? 1 : 0 ) }, insertion: 'bottom', onComplete: function() { ShowGameHover( elem, divHover, targetId ); } } );
+								{ method: 'get', parameters: { u: steamId }, insertion: 'bottom', onComplete: function() { ShowGameHover( elem, divHover, targetId, params ); } } );
 				}
 			}, 250 );
 		}
-		elem.timer = window.setTimeout( function() { elem.timer = false; elem.bReadyForHover = true; ShowGameHover( elem, divHover, targetId ); }, 500 );
+		elem.timer = window.setTimeout( function() { elem.timer = false; elem.bReadyForHover = true; ShowGameHover( elem, divHover, targetId, params ); }, 500 );
 	}
 }
 
 function HideGameHover( elem, event, divHover )
 {
+	
+	if ( !divHover )
+		return;
 	if (!event) var event = window.event;
 	var reltarget = (event.relatedTarget) ? event.relatedTarget : event.toElement;
-	if ( reltarget && ( $(reltarget).up( '#' + elem.id ) /* || $(reltarget).up( '#' + divHover.id ) */ ) )
+	if ( reltarget && ( $(reltarget).up( '#' + elem.identify() ) /* || $(reltarget).up( '#' + divHover.id ) */ ) )
 		return;
 	
 	if ( elem.timer )
@@ -535,15 +560,27 @@ function HideGameHover( elem, event, divHover )
 		HideWithFade( divHover );
 }
 
-function ShowGameHover( elem, divHover, targetContent )
+function ShowGameHover( elem, divHover, targetContent, params )
 {
 	if ( !$( targetContent ) || !elem.bWantsHover || !elem.bReadyForHover )
 		return;
 
 	$( targetContent ).siblings().invoke('hide');
 	$( targetContent ).show();
+	
+	var hover_toparea = $( targetContent ).down( '.hover_top_area' );
+	if ( params && params.top_area_content )
+	{
+		hover_toparea.update( params.top_area_content );
+		hover_toparea.show();
+	}
+	else if ( hover_toparea )
+	{
+		hover_toparea.hide();
+	}
 
 	var hover = $(divHover);
+	
 	//if ( true || !hover.target || hover.target != elem )
 	{
 		// "show" the hover, but not "visible", letting us do some positioning
@@ -552,20 +589,39 @@ function ShowGameHover( elem, divHover, targetContent )
 		
 		hover.clonePosition( elem, {setWidth: false, setHeight: false} );
 		var hover_box = hover.down( '.hover_box' );
-		var hover_arrow = hover.down( '.hover_arrow' );
+		var hover_arrow_left = hover.down( '.hover_arrow_left' );
+		var hover_arrow_right = hover.down( '.hover_arrow_right' );
 		
 		if ( Prototype.Browser.IE )
 		{
 						hover.style.paddingTop = '12px';
 			hover_box.style.marginTop = '0px';
 		}
+
+
+				
+		var hover_arrow = hover_arrow_left;
+		var boxRightViewport = elem.viewportOffset().left + parseInt( elem.getDimensions().width ) + hover_box.getWidth() + 14;
+		var nSpaceRight = document.viewport.getWidth() - boxRightViewport;
+		var nSpaceLeft = parseInt( hover.style.left ) - hover.getWidth();
+		if ( boxRightViewport > document.viewport.getWidth() && nSpaceLeft > nSpaceRight)
+		{
+						hover.style.left = ( parseInt( hover.style.left ) - hover.getWidth() + 8 ) + 'px';
+			hover_arrow = hover_arrow_right;
+			hover_arrow_left.hide();
+			hover_arrow_right.show();
+		}
+		else
+		{
+						hover.style.left = ( parseInt( hover.style.left ) + parseInt( elem.getDimensions().width ) - 8 ) + 'px';
+			hover_arrow_left.show();
+			hover_arrow_right.hide();
+		}
 		
 		var nTopAdjustment = 0;
 		
-						if ( !elem.hasClassName( 'small_cap' ) )
+						if ( elem.getDimensions().height < 98 )
 			nTopAdjustment =  elem.getDimensions().height / 2 - 49;
-
-		hover.style.left = ( parseInt( hover.style.left ) + parseInt( elem.getDimensions().width ) - 8 ) + 'px';
 		hover.style.top = ( ( parseInt( hover.style.top ) - 13 ) + nTopAdjustment ) + 'px';
 
 		var boxTopViewport = elem.viewportOffset().top + nTopAdjustment;
@@ -596,9 +652,12 @@ function ShowGameHover( elem, divHover, targetContent )
 		ShowWithFade( hover );
 }
 
-function AddToWishlist( appid, steamworksappid, divToHide, divToShowSuccess, divToShowError )
+function AddToWishlist( appid, steamworksappid, divToHide, divToShowSuccess, divToShowError, navref )
 {
-	new Ajax.Request( 'http://store.steampowered.com/friends/addtowishlist', {
+	var url = 'http://store.steampowered.com/friends/addtowishlist';
+	if ( navref )
+		MakeNavCookie( navref, url );
+	new Ajax.Request( url, {
 		method: 'post',
 		parameters: {appid: appid, steamworksappid: steamworksappid},
 		onSuccess: function( transport ) {
@@ -607,6 +666,66 @@ function AddToWishlist( appid, steamworksappid, divToHide, divToShowSuccess, div
 				$(divToShowSuccess).show();
 			else
 				$(divToShowError).show();
+		}
+	});
+}
+
+// unlike wishlists, the "divToHide" is only hidden on success
+function RecommendGame( appid, steamworksappid, comment, divBtn, onSuccessFunc, divToShowError, navref )
+{
+	$(divBtn).hide();
+	var url = 'http://store.steampowered.com/friends/recommendgame';
+	if ( navref )
+		MakeNavCookie( navref, url );
+	
+	new Ajax.Request( url, {
+		method: 'post',
+		parameters: {appid: appid, steamworksappid: steamworksappid, comment: comment},
+		onSuccess: function( transport ) {
+			if ( transport.responseJSON )
+			{
+				$(divToShowError).hide();
+				onSuccessFunc();
+			}
+			else
+			{
+				$(divBtn).show();
+				$(divToShowError).show();
+			}
+		}
+	});
+}
+
+//hide a game from being recommended
+function HideRecommendation( type, itemid, divBtn, elemContainer )
+{
+	var parameters = {};
+	
+	if ( type == 'app' )
+		parameters.appid = itemid;
+	else if ( type == 'sub' )
+		parameters.subid = itemid;
+	else
+	{
+		// invalid arguments
+		return false;
+	}
+	
+	$(divBtn).hide();
+	
+	new Ajax.Request( 'http://store.steampowered.com/recommended/ignorerecommendation/', {
+		method: 'post',
+		parameters: parameters,
+		onSuccess: function( transport ) {
+			if ( transport.responseJSON )
+			{
+				if ( $(elemContainer) )
+					$(elemContainer).update( '<div class="recommendation_ignored">Okay, we\'ll recommend something else here next time</div>' );
+			}
+			else
+			{
+				$(divBtn).show();
+			}
 		}
 	});
 }
@@ -637,3 +756,282 @@ function RegisterSteamOnWebPanelHiddenHandler( f )
 	g_OnWebPanelHiddenHandlers.push( f );
 }
 
+
+Event.observe( window, 'load', function() {
+	InstrumentLinks();
+} );
+
+function InstrumentLinks()
+{
+	$$('A').each(
+		function ( link ) {
+			if ( link.bIsInstrumented )
+				return;
+			
+			var navinfo = link.href.match( /[\?&]snr=[^&]*(&|$)/ ); 
+			if ( navinfo && !link.href.match( /^javascript/ ) )
+			{
+				link.bIsInstrumented = true;
+				Event.observe( link, 'click', InstrumentedLinkOnClick.bindAsEventListener( null, link ) );
+			}
+		}
+	);
+}
+
+function InstrumentedLinkOnClick( event, link )
+{
+	var navinfo = link.href.match( /[\?&]snr=([^&]*)(&|$)/ ); 
+	if ( navinfo )
+	{
+		// if we matched an ampersand at the end, there are more arguments
+		var replacement = '';
+		if ( navinfo[2] == '&' )	// there was an ampersand after the snr arg
+			replacement = navinfo[0][0];	//keep the first character of the match (a ? or &)
+		link.href = link.href.replace( /[\?&]snr=[^&]*(&|$)/, replacement );
+		
+		MakeNavCookie( navinfo[1], link.href );
+	}
+	return true;
+}
+
+function MakeNavCookie( snr, url )
+{
+	var dateExpires = new Date();
+	dateExpires.setTime( dateExpires.getTime() + 1000 * 60 );
+	document.cookie = 'snr=' + snr + '|' + encodeURIComponent( url ) +'; expires=' + dateExpires.toGMTString() + ';path=/';
+}
+
+var g_iActiveSpotlight = 0;
+
+function AnimateSpotlightTransition( iCurSpotlight, iNextSpotlight )
+{
+	var curSpotlight = $('spotlight_' + iCurSpotlight );
+	var nextSpotlight = $('spotlight_' + iNextSpotlight );
+	
+	var elemScroll = $('spotlight_scroll');
+	if ( elemScroll.effect )
+		elemScroll.effect.cancel();
+	var curHeight = elemScroll.getHeight();
+	
+	if ( !elemScroll.style.height )
+		elemScroll.style.height = curHeight + 'px';
+	
+	curSpotlight.style.position = 'absolute';
+	nextSpotlight.style.position = 'absolute';
+	
+	var targetHeight = nextSpotlight.getHeight();
+	if ( targetHeight != curHeight )
+		elemScroll.effect = new Effect.Morph( elemScroll, { style: 'height: ' + targetHeight + 'px;', duration: 0.25 } );
+	
+	if ( Prototype.Browser.IE )
+	{
+		curSpotlight.hide();
+		nextSpotlight.show();
+	}
+	else
+	{
+
+		if ( curSpotlight.effect ) curSpotlight.effect.cancel();
+		curSpotlight.effect = Effect.Fade( curSpotlight, {duration: 0.25 } );
+		
+	
+		if ( nextSpotlight.effect ) nextSpotlight.effect.cancel();
+		nextSpotlight.effect = new Effect.Appear( nextSpotlight, {duration: 0.25 } );
+	}
+}
+
+function NextSpotlight( cMaxSpotlights )
+{
+	if ( g_iActiveSpotlight + 1 >= cMaxSpotlights )
+		return;
+	AnimateSpotlightTransition( g_iActiveSpotlight, ++g_iActiveSpotlight );
+	UpdateSpotlightControls( cMaxSpotlights );
+}
+
+function expandTXItem( item )
+{
+	var blurb = $( item ).down( '.tx_record_row_blurb' );
+
+	if ( !blurb )
+		return;
+
+	if ( blurb.visible() )
+		Effect.BlindUp( blurb, { duration: 0.25 } )
+	else
+		Effect.BlindDown( blurb, { duration: 0.25 } )
+}
+
+function PrevSpotlight( cMaxSpotlights )
+{
+	if ( g_iActiveSpotlight <= 0 )
+		return;
+	AnimateSpotlightTransition( g_iActiveSpotlight, --g_iActiveSpotlight );
+	UpdateSpotlightControls( cMaxSpotlights );
+}
+
+function UpdateSpotlightControls( cMaxSpotlights )
+{
+	if ( g_iActiveSpotlight < cMaxSpotlights - 1 )
+		$('spotlight_scroll_next').show();
+	else
+		$('spotlight_scroll_next').hide();
+	
+	if ( g_iActiveSpotlight > 0 )
+		$('spotlight_scroll_prev').show();
+	else
+		$('spotlight_scroll_prev').hide();
+}
+
+function InitDailyDealTimer( elTimer, nServerEndTime )
+{
+	var nTimeRemaining = nServerEndTime - g_ServerTime;
+	if ( nTimeRemaining > 0 )
+	{
+		var nEndTimeLocal = Math.round( new Date().getTime() / 1000 ) + nTimeRemaining;
+		new Countdown( elTimer, nEndTimeLocal );
+	}
+}
+
+var CCountdownManager = {
+	rgCountdowns: [],
+	nIntervalId: null,
+	bRefreshOnTimerEnd: false,
+	
+	tsInit: 0,
+	bReadyForRefresh: false,
+	bTriggeredRefresh: false,
+
+	registerCountdown: function( countdown )
+	{
+		this.rgCountdowns.push( countdown );
+		if ( !this.nIntervalId )
+		{
+			this.nIntervalId = window.setInterval( this.refreshClocks.bind( this ), 1000 );
+			this.tsInit = Math.round( new Date().getTime() / 1000 );
+		}
+	},
+
+	refreshClocks: function()
+	{
+		for ( var i = 0; i < this.rgCountdowns.length; i++ )
+		{
+			var countdown = this.rgCountdowns[i];
+			if ( countdown.bEnded )
+				continue;
+
+			this.rgCountdowns[i].refreshClock();
+			if ( countdown.bEnded && this.bRefreshOnTimerEnd )
+				this.refreshOnUserAction();
+		}
+	},
+
+	refreshOnUserAction: function()
+	{
+		// if a few seconds have passed, we'll refresh
+		if ( !this.bReadyForRefresh && Math.round( new Date().getTime() / 1000 ) - this.tsInit >= 5 )
+		{
+			Event.observe( document, 'focus', this.doRefresh.bind(this) );
+			Event.observe( document, 'mousemove', this.doRefresh.bind(this) );
+			this.bReadyForRefresh = true;
+		}
+	},
+
+	doRefresh: function()
+	{
+		if ( !this.bTriggeredRefresh )
+		{
+			this.bTriggeredRefresh = true;
+			window.location = window.location;
+		}
+	}
+};
+
+var Countdown = Class.create( {
+	elClock: null,
+	nEndTime: null,
+	bEnded: false,
+
+	initialize: function( elClock, nEndTimeLocalTime )
+	{
+		this.elClock = elClock;
+		this.nEndTime = nEndTimeLocalTime;
+		this.bEnded = false;
+
+		this.refreshClock();
+		CCountdownManager.registerCountdown( this );
+	},
+	
+	refreshClock: function()
+	{
+		if ( this.bEnded )
+			return;
+		
+		var timeCur = Math.round( new Date().getTime() / 1000 );
+		var secsRemaining = this.nEndTime - timeCur;
+	
+		if ( secsRemaining < 0 )
+		{
+			this.bEnded = true;
+			secsRemaining = 0;
+		}
+
+		var remainDays = Math.floor( secsRemaining / 86400 );
+		var remainHours = Math.floor( ( secsRemaining % 86400 ) / 3600 );
+		var remainMinutes = Math.floor( ( secsRemaining % 3600 ) / 60 );
+		var remainSeconds = secsRemaining % 60;
+
+
+		this.render( remainDays, remainHours, remainMinutes, remainSeconds );
+	},
+
+	render: function( remainDays, remainHours, remainMinutes, remainSeconds )
+	{
+		var str = '';
+		if ( remainDays < 3 )
+		{
+			remainHours += remainDays * 24;
+		}
+		else
+		{
+			str += remainDays + ' days ';
+		}
+		str += (remainHours < 10 ? '0' : '') + remainHours + ':';
+		str += (remainMinutes < 10 ? '0' : '') + remainMinutes + ':';
+		str += (remainSeconds < 10 ? '0' : '') + remainSeconds;
+		this.elClock.update( str );
+	}
+});
+
+var GraphicalCountdown = Class.create( Countdown, {
+	strImagePath: null,
+	strElPrefix: null,
+	strExtension: '.png',
+	rgLastVals: null,
+
+	initialize: function( $super, nEndTimeLocalTime, strImagePath, strElPrefix )
+	{
+		this.strImagePath = strImagePath;
+		this.strElPrefix = strElPrefix;
+		this.rgLastVals = {};
+		$super( null, nEndTimeLocalTime );
+	},
+
+	render: function( remainDays, remainHours, remainMinutes, remainSeconds )
+	{
+		this.setImage( 'hours_tens', Math.floor( remainHours / 10 ) );
+		this.setImage( 'hours_units', remainHours % 10 );
+		this.setImage( 'minutes_tens', Math.floor( remainMinutes / 10 ) );
+		this.setImage( 'minutes_units', remainMinutes % 10 );
+		this.setImage( 'seconds_tens', Math.floor( remainSeconds / 10 ) );
+		this.setImage( 'seconds_units', remainSeconds % 10 );
+	},
+
+	setImage: function( idSuffix, val )
+	{
+		if ( this.rgLastVals[idSuffix] != val )
+		{
+			$(this.strElPrefix + idSuffix).src = this.strImagePath + val + this.strExtension;
+			this.rgLastVals[idSuffix] = val;
+		}
+	}
+});

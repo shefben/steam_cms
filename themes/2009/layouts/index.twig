@@ -2,7 +2,7 @@
 {#
   2009 (v4, late) store front home, from archived_steampowered/2009/index.html
   (November 2009). Header, cart row and footer are header() / cart_status() /
-  footer(); every product block is a store_* tag (cms/storefront_home.php)
+  footer(); the centre and right columns are store_home('main'|'side') (and store_home('top') above them): the sections laid out in Admin > Store Front Home (cms/storefront_home_layout.php), the archived page's by default, each
   rendering layouts/partials/store/<block>.twig with the slots in
   storefront_home_items, or era-dated picks when the theme has none.
 #}
@@ -38,7 +38,7 @@
 <!-- End Header -->
 <center>
 <div id="col_parent">
-{{ store_promo() }}
+{{ store_home('top') }}
 <div style="clear:both;"></div>
 <!-- Left Column -->
 <div id="col_left">
@@ -123,64 +123,12 @@
 <!-- End Left Column -->
 <!-- Center Column -->
 <div id="col_center">
-<div id="home_area_capsule_lrg">
-{{ store_large_capsules(9) }}
-</div>
-<br clear="all"/>
-{{ store_small_capsules(4) }}
-<br clear="all"/>
-<!-- Tab Section -->
-<div id="global_area_tabs">
-{{ store_tabs(10, 30) }}
-</div>
-<!-- End Tab Section -->
-<div class="home_area_extras_header"><h2>Gifting on Steam</h2></div>
-<div class="home_area_extras_bg">
-<a href="index.php?area=faq"><img align="left" alt="Gifting on Steam" border="0" height="65" src="home_area_extras_gifts.jpg" width="113"/></a>
-<a href="index.php?area=faq">Give the gift of game</a><br/>
-				Gift purchasing is available on Steam. Simply indicate your purchase is a gift during checkout, write a little gift message for your friend, and we'll do the rest.		  </div>
-<div class="home_area_extras_header"><h2>Merchandise</h2></div>
-<div class="home_area_extras_bg">
-<a href="http://store.valvesoftware.com" target="_blank"><img align="left" alt="Merchandise" border="0" height="65" src="home_area_extras_merch.jpg" width="113"/></a>
-<a href="http://store.valvesoftware.com" target="_blank">Valve store </a><img align="bottom" border="0" src="iconExternalLink.gif"/><br/>
-			  Open 24/7, The Valve Store is your source for swagalicious apparel, posters, books, and collectibles for all your favorite Valve games.			</div>
+{{ store_home('main') }}
 </div>
 <!-- End Center Column -->
 <!-- Right Column -->
 <div id="col_right">
-{{ store_spotlight() }}
-<div id="home_area_browse_options">
-<a class="home_gradient_btn" href="index.php?area=search&amp;price=0,9.99">
-					Top Games Under $10				</a>
-<a class="home_gradient_btn" href="index.php?area=search&amp;price=0,4.99">
-					Top Games Under $5				</a>
-</div>
-<div id="home_area_steam_news">
-<h2>Steam News</h2>
-<ul id="home_area_news_list">
-{{ store_news(8) }}
-</ul>
-<br/>
-<a class="btn_blue" href="index.php?area=news">View all news</a>
-</div>
-<div id="home_area_videos">
-<div id="home_area_videos_banner"> </div>
-<h2>Videos/Trailers</h2>
-<ul id="home_area_videos_list">
-{{ store_videos(5) }}
-</ul>
-<br/>
-<a class="btn_blue" href="index.php?area=free&amp;tab=videos">Browse all videos</a>
-</div>
-<div id="home_area_demos">
-<div id="home_area_demos_banner"> </div>
-<h2>Demos</h2>
-<ul id="home_area_demos_list">
-{{ store_demos(5) }}
-</ul>
-<br/>
-<a class="btn_blue" href="index.php?area=free&amp;tab=demos">Browse all demos</a>
-</div>
+{{ store_home('side') }}
 </div>
 <!-- End Right Column -->
 <br clear="all">

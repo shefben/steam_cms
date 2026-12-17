@@ -236,6 +236,9 @@ if ($selected_tab_id) {
 <body>
     <div class="admin-container">
         <h1>Tabbed Capsule Management</h1>
+        <p class="notice" style="background:#fff8e1;border:1px solid #e0c060;padding:8px;">No current theme shows these tabs:
+            the 2008 home page now takes its New Releases / Top Sellers / Top Rated / Coming Soon tabs, like 2009+, from
+            <a href="storefront_home.php?theme=2008">Store Front Home</a>.</p>
         <p>Manage the tabbed single column capsule system for the 2008 Steam theme.</p>
         
         <?php if ($message): ?>

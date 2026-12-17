@@ -1,0 +1,36 @@
+{# 2011 right-column Spotlight, paged with NextSpotlight / PrevSpotlight (js/main.js), from archived_steampowered/2011/index.html. #}
+<div class="block" id="spotlight_block">
+	<div class="block_header"><div>{{ title ?: 'Spotlight' }}</div></div>
+	<div class="block_content nopad">
+		<div class="spotlight_scroll_ctn" id="spotlight_scroll">
+{% for s in items %}
+			<div class="home_area_spotlight underlined_links" id="spotlight_{{ loop.index0 }}"{% if not loop.first %} style="display: none;"{% endif %}>
+				<div class="spotlight_img">
+					<a href="{{ s.url }}"><img src="{{ s.image ?: s.img_small }}" alt="" border="0"></a>
+				</div>
+				<div class="spotlight_content">
+{% if s.title %}					<h3>{{ s.title }}</h3>
+{% endif %}
+{% if s.content %}					<div class="spotlight_body">{{ s.content|raw }}</div>
+{% endif %}
+{% if s.discount_pct %}					<div class="spotlight_body spotlight_price price">
+						<div class="discount_block discount_block_spotlight"><div class="discount_pct">-{{ s.discount_pct }}%</div><div class="discount_prices">{% if s.original_price %}<div class="discount_original_price">{{ s.original_price }}</div>{% endif %}<div class="discount_final_price">{{ s.final_price }}</div></div></div>
+					</div>
+{% endif %}
+				</div>
+			</div>
+{% endfor %}
+		</div>
+	</div>
+	<div class="block_footer">
+{% if items|length > 1 %}
+		<div class="right small_cap_scroll_btn" id="spotlight_scroll_next">
+			<a href="javascript:NextSpotlight( {{ items|length }} );">Next <img src="./images/v5/ico_navArrow_right.gif"></a>
+		</div>
+		<div class="left small_cap_scroll_btn" id="spotlight_scroll_prev" style="display: none;">
+			<a href="javascript:PrevSpotlight( {{ items|length }} );"><img src="./images/v5/ico_navArrow_left.gif"> Prev</a>
+		</div>
+{% endif %}
+		<div>&nbsp;</div>
+	</div>
+</div>

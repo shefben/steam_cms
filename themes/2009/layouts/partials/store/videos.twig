@@ -1,4 +1,12 @@
-{# 2009 right-column Videos/Trailers list. #}
+{# v4 right-column Videos/Trailers list (archived_steampowered/2009/index.html). #}
+<div id="home_area_videos">
+<div id="home_area_videos_banner"> </div>
+<h2>{{ title ?: 'Videos/Trailers' }}</h2>
+<ul id="home_area_videos_list">
 {% for v in items %}
 <li><a href="{{ v.url }}">{{ v.name ?: v.title }}</a></li>
 {% endfor %}
+</ul>
+<br/>
+<a class="btn_blue" href="index.php?area=free&amp;tab=videos">Browse all videos</a>
+</div>

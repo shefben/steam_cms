@@ -1,0 +1,20 @@
+{#
+  v5 small capsule section (archived: Featured PC Games / Featured Mac Games):
+  a tab bar when there are several tabs or the tab has a label, then each
+  tab's capsules (small_capsules.twig), switched by TabSelect() (js/main.js).
+#}
+{% if title %}<h2 class="cms_section_title" style="font-size: 16px; font-weight: normal; color: #ffffff; text-transform: uppercase; margin: 18px 0 6px;">{{ title }}</h2>{% endif %}
+{% if tabs|length > 1 or tabs[0].label %}
+<div class="tabbar" style="position: relative;">
+{% for t in tabs %}
+<div class="tab{{ loop.first ? ' active' }}" onclick="TabSelect( this, 'small_cap_{{ t.dom }}' );">
+{% if t.icon %}<img class="platform_small" height="16" src="./images/v5/platforms/platform_{{ t.icon }}_16.png" width="16"/> {% endif %}{{ t.label }}				</div>
+{% endfor %}
+  				<div style="clear: left;"></div>
+</div>
+{% endif %}
+<div class="block">
+{% for t in tabs %}
+{% include 'small_capsules.twig' with {items: t.items, id: t.dom, hidden: not loop.first} %}
+{% endfor %}
+</div>

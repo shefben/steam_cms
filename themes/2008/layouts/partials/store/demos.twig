@@ -1,0 +1,12 @@
+{# v4 right-column Demos list (archived_steampowered/2009/index.html). #}
+<div id="home_area_demos">
+<div id="home_area_demos_banner"> </div>
+<h2>{{ title ?: 'Demos' }}</h2>
+<ul id="home_area_demos_list">
+{% for d in items %}
+<li><a href="{{ d.url }}">{{ d.name ?: d.title }}</a></li>
+{% endfor %}
+</ul>
+<br/>
+<a class="btn_blue" href="index.php?area=free&amp;tab=demos">Browse all demos</a>
+</div>

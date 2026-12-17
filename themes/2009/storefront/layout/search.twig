@@ -1,0 +1,101 @@
+{% extends "v4_layout.twig" %}
+{#
+  2009 (v4) store search: archived_steampowered/2009/holiday_search.html
+  (Dec 2009). Basic search bar (term + item type radios), "showing x - y of n"
+  with the page links, sortable column heads and 25 product rows. Data from
+  storefront/search.php (catalogue up to the theme's era).
+#}
+{% block head_title %}Steam Search{% endblock %}
+
+{% block extra_css %}
+<link href="styles_tabs.css" rel="stylesheet" type="text/css"/>
+<link href="styles_news.css" rel="stylesheet" type="text/css"/>
+<link href="styles_search.css" rel="stylesheet" type="text/css"/>
+{% endblock %}
+
+{% block head_scripts %}{% endblock %}
+
+{% macro pager(page_no, pages, query, sort_by, sort_order) %}
+{% set base = 'index.php?' ~ query ~ '&sort_by=' ~ sort_by ~ '&sort_order=' ~ sort_order ~ '&page=' %}
+{% set shown = [] %}{% for n in 1..pages %}{% if n <= 3 or n == pages or (n >= page_no - 1 and n <= page_no + 1) %}{% set shown = shown|merge([n]) %}{% endif %}{% endfor %}
+ Page: 
+{% for n in shown %}{% if not loop.first %}{% if n - shown[loop.index0 - 1] > 1 %}&nbsp;...&nbsp;{% else %}&nbsp;|&nbsp;{% endif %}{% endif %}{% if n == page_no %}{{ n }}{% else %}<a href="{{ base ~ n }}">{{ n }}</a>{% endif %}{% endfor %}
+{% if page_no < pages %}&nbsp;<a href="{{ base ~ (page_no + 1) }}">&gt;&gt;</a>{% endif %}
+{% endmacro %}
+{% import _self as s %}
+
+{% block page_content %}
+
+<!-- Steam News header -->
+<div id="news_area_header">
+	<h1>Steam Search</h1>
+	<h2>Find it. Play it. Love it.</h2>
+</div>
+<!-- End Steam News header -->
+
+<!-- Center Column -->
+<div id="col_search_content">
+
+	<div id="global_area_tabs_search">
+	<form action="index.php" id="advsearchform" name="advsearchform" method="GET">
+	<input type="hidden" name="area" value="search"/>
+	<img src="images/findAdvHead.gif" width="717" height="4" border="0"/><table width="717" cellpadding="0" cellspacing="5" border="0" bgcolor="#2f3130">
+		<tr>
+			<td width="196" align="left" valign="middle">&nbsp;</td>
+			<td width="511" align="right" valign="bottom"><a class="advFindBasic" href="index.php?area=search&amp;advanced=1">Advanced search</a></td>
+		</tr>
+		<tr>
+			<td colspan="2" width="707" bgcolor="#232323"><table width="707" cellspacing="0" cellpadding="0" border="0">
+				<tr bgcolor="#232323">
+					<td width="180" height="38" align="left" valign="middle">&nbsp;&nbsp;<input type="text" id="term" name="term" value="{{ search.term ?: 'enter search term' }}" onfocus="if(this.value=='enter search term'){this.value=''}" onblur="if(this.value==''){this.value='enter search term'}" class="advFindText"/></td>
+					<td>
+{% for v, label in {'': 'All', '998': ' Games', '999': 'Videos/Trailers', '10': 'Demos', '997': 'Mods'} %}
+						<input type="radio" name="category1" id="category1_{{ v }}" value="{{ v }}"{% if search.category1 == v %} checked="checked"{% endif %}> <label for="category1_{{ v }}">{{ label }}</label>{% if not loop.last %} &nbsp;{% endif %}
+
+{% endfor %}
+					</td>
+					<td align="right" valign="middle"><input type="submit" class="btn_search" value="Search" onclick="if(this.form.term.value=='enter search term'){this.form.term.value=''}">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+				</tr>
+			</table></td>
+		</tr>
+	</table>
+	</form>
+	<div class="search_pagination"><br>
+		<div class="search_pagination_left">showing {{ first }} - {{ last }} of {{ total }}</div>
+		<div class="search_pagination_right">{{ s.pager(page_no, pages, query, sort_by, sort_order) }}</div>
+	</div>
+	<br clear="all">
+{% set sort_base = 'index.php?' ~ query ~ '&sort_by=' %}
+	<div id="tabs_contentsColumns_search">
+		<div id="tabs_contentsColumns_name" onclick="location.href='{{ sort_base }}Name&sort_order=ASC';">Title</div>
+		<div id="tabs_contentsColumns_metascore" onclick="location.href='{{ sort_base }}Metascore&sort_order=DESC';">Metascore&reg;</div>
+		<div id="tabs_contentsColumns_type" onclick="location.href='{{ sort_base }}Type&sort_order=ASC';">Type</div>
+		<div id="tabs_contentsColumns_price" onclick="location.href='{{ sort_base }}Price&sort_order=ASC';">Price</div>
+		<br clear="all">
+	</div>
+	<!-- List Items -->
+	<div id="global_area_tabs_ctn" class="global_area_tabs_ctn_wide_search">
+		<div></div>
+{% for r in results %}
+		<div class="global_area_tabs_item">
+			<div class="global_area_tabs_item_overlay">
+				<a href="{{ r.url }}"><img src="./images/blank.gif"></a>
+			</div>
+			<div class="global_area_tabs_item_img"><img src="{{ r.img_tiny ?: './images/blank.gif' }}" alt="Buy {{ r.name }}" width="120" height="45"></div>
+			<div class="global_area_tabs_item_txt"><h3>{{ r.name }}</h3>{% if r.release_text %}Released {{ r.release_text }}{% endif %}</div>
+			<div class="global_area_tabs_item_rating">{{ r.metascore }}</div>
+			<div class="global_area_tabs_item_type"><img src="./images/icons/ico_type_{{ r.type }}.gif"></div>
+			<div class="global_area_tabs_item_price">{% if r.original_price %}<span style="color: #888888;"><strike>{{ r.original_price }}</strike></span><br>{% endif %}{{ r.final_price }}</div>
+		</div>
+{% else %}
+		<div class="global_area_tabs_item"><div class="global_area_tabs_item_txt">&nbsp;No results were returned for that query.</div></div>
+{% endfor %}
+	</div>
+	<div class="search_pagination"><br>
+		<div class="search_pagination_left">showing {{ first }} - {{ last }} of {{ total }}</div>
+		<div class="search_pagination_right">{{ s.pager(page_no, pages, query, sort_by, sort_order) }}</div>
+	</div>
+	</div>
+</div>
+<!-- End Center Column -->
+{% endblock %}

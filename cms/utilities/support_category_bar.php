@@ -42,9 +42,9 @@ function renderInstructionBar(string $text): string
         $light  = htmlspecialchars(implode(' ', array_slice($words, $break)), ENT_QUOTES, 'UTF-8');
     }
 
-    // ---- Build a URL to /includes/fonts/din1451alt.ttf relative to the install root ----
+    // ---- Build a URL to /includes/font/din1451alt.ttf relative to the install root ----
     // This file is assumed to live at: <install_root>/cms/utilities/this_file.php
-    // Font is at:                    <install_root>/includes/fonts/din1451alt.ttf
+    // Font is at:                    <install_root>/includes/font/din1451alt.ttf
 
     $docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']), '/');
     $thisDir = str_replace('\\', '/', __DIR__);
@@ -56,7 +56,7 @@ function renderInstructionBar(string $text): string
     $installRootUrl = preg_replace('#/cms/utilities$#', '', $thisUrlDir);
 
     // final font URL (absolute from site root)
-    $fontUrl = $installRootUrl . '/includes/fonts/din1451alt.ttf';
+    $fontUrl = $installRootUrl . '/includes/font/din1451alt.ttf';
     $fontUrlCss = htmlspecialchars($fontUrl, ENT_QUOTES, 'UTF-8');
 
     return '
