@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
   <title>Welcome to Steam</title>
@@ -10,7 +10,7 @@
   <meta name="AUTHOR" content="Valve Corporation">
 
   <link rel="stylesheet" type="text/css" href="steampowered03.css">
-  <style>
+  <style type="text/css">
       a { color:#d8ded3; text-decoration:none }
       a:hover { color:#fff; font-weight:bold }
 
@@ -22,10 +22,9 @@
       .rel { position:relative; }
       .abs {position:absolute;}
       .block { display:block; }
-      .noclick { pointer-events:none; }
 
       /* Max width wrapper mimicking the table widths */
-      .page { min-height:98vh; width:100%; }
+      .page { min-height:98%; width:100%; }
 
       /* Top black bar (55px) */
       .topbar { height:55px; background:black; }
@@ -111,7 +110,7 @@
       .footer-wrap { width:801px; }
       .footer-credit { text-align:right; }
     </style>
-    <style>
+    <style type="text/css">
       /* main white panel */
       .content-bg {
         width:801px; height:613px;
@@ -119,11 +118,6 @@
         position:relative;
         border-radius:8px;
       }
-
-      /* convert the inner grid to table-semantics so everything matches exactly */
-      .panel      { display:table; width:801px; table-layout:fixed; }
-      .panel-row  { display:table-row; }
-      .panel-cell { display:table-cell; vertical-align:top; padding:0; }
 
       /* left column exact width from table */
       .left-col  { width:170px; }
@@ -173,15 +167,16 @@
     </div>
 
     <!-- Content area -->
-    <div class="rel" style="padding-top:16px; display:flex; justify-content:center;">
-      <div>
+    <!-- centred the 2005 way: text-align for IE5/quirks, auto margins for the rest -->
+    <div class="rel" style="padding-top:16px; text-align:center;">
+      <div style="width:803px; margin:0 auto; text-align:left;">
 
         <!-- Banner -->
         <div class="banner rel">
           <div class="abs banner-leftpad"></div>
           <div class="abs banner-copy">
             <div class="statusContent">
-              Steam delivers Valve s games to your desktop and connects you to a massive gaming community.
+              Steam delivers Valve&#39;s games to your desktop and connects you to a massive gaming community.
               Check out the full <a href="index.php?area=features"><b>FEATURE LIST</b></a> now.
             </div>
           </div>
@@ -323,7 +318,7 @@
             <div class="abs qa-block">
               <span class="BODYGreen"><b>Questions, Answers, Etc.</b></span><br>
               <span class="BODYGreen">
-                Steam s <a href="http://steampowered.custhelp.com" title="Customer Service"><b><font color="black">Support Pages</font></b></a>
+                Steam&#39;s <a href="http://steampowered.custhelp.com" title="Customer Service"><b><font color="black">Support Pages</font></b></a>
                 offer message boards, a list of frequently asked questions, and the Steam Troubleshooter to help identify and resolve any technical support issues you may be experiencing.
               </span>
             </div>
@@ -331,9 +326,9 @@
             <div class="abs cafe-block">
               <b><span class="BODYGreen">Games Your Customers Want</span></b><br>
               <span class="INDEX02Body2 BODYGreen">
-                If you run a cyber caf  or gaming venue, Steam makes it easy for you to bring Valve s games to your customers.
-                Over 1000 gaming venues have signed up for Valve s
-                <a href="index.php?area=cybercafes" title="Cyber Cafe Program"><b><font color="black">Cyber Caf &nbsp;Program</font></b></a>.
+                If you run a cyber caf&eacute; or gaming venue, Steam makes it easy for you to bring Valve&#39;s games to your customers.
+                Over 1000 gaming venues have signed up for Valve&#39;s
+                <a href="index.php?area=cybercafes" title="Cyber Cafe Program"><b><font color="black">Cyber Caf&eacute;&nbsp;Program</font></b></a>.
               </span>
             </div>
 

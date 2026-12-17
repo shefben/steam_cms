@@ -203,19 +203,24 @@ if($area === 'faq' && isset($_GET['id'])){
             $page_title = 'FAQ';
             // FAQ bodies keep the period site's root-absolute links
             // (/?area=..., /status/status.html); finalize anchors them.
-            ob_start();
-            include 'cms/header.php';
-            echo "<div class=\"content\" id=\"container\">";
-            echo '<h1>FREQUENTLY ASKED QUESTIONS</h1><div class="narrower">';
-            echo '<h3>'.htmlspecialchars($row['title']).'</h3>';
-            echo $row['body'];
+            // Rendered in the theme's default layout so the answer is a whole
+            // themed document (it used to be a head-less fragment).
+            $body = '<div class="content" id="container">'
+                . '<h1>FREQUENTLY ASKED QUESTIONS</h1><div class="narrower">'
+                . '<h3>'.htmlspecialchars($row['title']).'</h3>'
+                . $row['body'];
             if(isset($_GET['return'])){
                 $sec = preg_replace('/[^a-zA-Z0-9_]/','',$_GET['return']);
-                echo '<ul><li><a href="index.php?area=faq&section='.$sec.'">Return to '.htmlspecialchars(ucfirst($sec)).' FAQ</a></li></ul>';
+                $body .= '<ul><li><a href="index.php?area=faq&section='.$sec.'">Return to '.htmlspecialchars(ucfirst($sec)).' FAQ</a></li></ul>';
             }
-            echo '</div></div>';
-            include 'cms/footer.php';
-            echo cms_finalize_public_html(ob_get_clean(), cms_get_current_theme());
+            $body .= '</div></div>';
+            if (strpos($body, 'endverbatim') === false) {
+                $body = '{% verbatim %}' . $body . '{% endverbatim %}';
+            }
+            cms_render_template(cms_theme_layout('default.twig', cms_get_current_theme()), [
+                'page_title' => $page_title,
+                'content'    => $body,
+            ]);
             exit;
         }
     }

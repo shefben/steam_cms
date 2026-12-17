@@ -1,0 +1,18 @@
+/*
+ * Holiday style for the 2008 theme.
+ *
+ * No Dec 2008 store skin survives in the archive (the 2008 Holiday Sale
+ * lived on its own /holidaysale page), so this borrows the night-blue
+ * frame the same v4 layout wore for the 2009 Holiday Sale
+ * (styles_holiday09.css, #061126): the stock background.gif re-tinted
+ * from #4C5844 to that blue.
+ */
+body {
+	background-color: #061126;
+}
+
+#all {
+	background-image: url(background.gif);
+	background-repeat: repeat-y;
+	background-position: center top;
+}

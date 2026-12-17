@@ -49,6 +49,47 @@ if(isset($_POST['ajax_auto_theme']) && isset($_SERVER['HTTP_X_REQUESTED_WITH']))
     exit;
 }
 
+// Holiday (snow) style - see cms/holiday.php
+require_once __DIR__ . '/../holiday.php';
+if(isset($_POST['ajax_holiday']) && isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
+    header('Content-Type: application/json');
+    $mode  = $_POST['holiday_mode'] ?? 'off';
+    $src   = $_POST['holiday_date_source'] ?? 'server';
+    $start = cms_holiday_parse_md((string)($_POST['holiday_start'] ?? ''));
+    $end   = cms_holiday_parse_md((string)($_POST['holiday_end'] ?? ''));
+    if(!in_array($mode, ['off','on','auto'], true) || !in_array($src, ['server','blob'], true)){
+        echo json_encode(['success' => false, 'message' => 'Invalid holiday setting.']);
+        exit;
+    }
+    if($start === null || $end === null){
+        echo json_encode(['success' => false, 'message' => 'Enter the window as MM-DD, for example 12-15 and 01-05.']);
+        exit;
+    }
+    cms_set_setting('holiday_mode', $mode);
+    cms_set_setting('holiday_start', $start);
+    cms_set_setting('holiday_end', $end);
+    cms_set_setting('holiday_date_source', $src);
+    cms_set_setting('holiday_snow', ($_POST['holiday_snow'] ?? '0') === '1' ? '1' : '0');
+    // The style is added after the template cache; only whole cached pages hold it.
+    require_once __DIR__ . '/../full_page_cache.php';
+    cms_clear_fullpage_cache();
+    cms_admin_log('Updated holiday style settings');
+
+    $active = cms_holiday_enabled();
+    echo json_encode([
+        'success' => true,
+        'active'  => $active,
+        'start'   => $start,
+        'end'     => $end,
+        'message' => 'Holiday style saved - currently ' . ($active ? 'showing' : 'not showing') . '.',
+    ]);
+    exit;
+}
+$holiday = cms_holiday_settings();
+$holiday_themes = cms_holiday_supported_themes();
+$holiday_active = cms_holiday_enabled($holiday);
+$holiday_blob = cms_holiday_blob_date();
+
 // Handle AJAX save request
 if(isset($_POST['ajax_save']) && isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
     header('Content-Type: application/json');
@@ -232,6 +273,115 @@ if(isset($_POST['upload']) && isset($_FILES['theme_zip']) && is_uploaded_file($_
 
     <button type="button" id="save-theme-btn" class="btn btn-primary">Save</button>
 </form>
+
+<h3 id="holiday-style">Holiday / Snow Style</h3>
+<p class="page-description" style="color:#666;margin-bottom:10px;">
+    The December look of the period site, added on top of the active theme:
+    icicles under the news column (2007), the night-blue Holiday Sale frame
+    (2008, 2009) and the Holiday Sale backdrop (2010), with optional falling snow.
+    Themes with a holiday style:
+    <strong><?php echo $holiday_themes ? htmlspecialchars(implode(', ', $holiday_themes)) : 'none'; ?></strong>.
+    <?php if (!in_array($theme, $holiday_themes, true)): ?>
+        <br><span style="color:#b00">The active theme (<?php echo htmlspecialchars($theme); ?>) has none, so this has no effect until one of those is active.</span>
+    <?php endif; ?>
+</p>
+<form id="holiday-form">
+    <table class="theme-table data-table">
+        <tbody>
+            <tr>
+                <th style="width:200px;">Mode</th>
+                <td>
+                    <label><input type="radio" name="holiday_mode" value="off" <?php echo $holiday['mode'] === 'off' ? 'checked' : ''; ?>> Off</label>&nbsp;&nbsp;
+                    <label><input type="radio" name="holiday_mode" value="on" <?php echo $holiday['mode'] === 'on' ? 'checked' : ''; ?>> Always on</label>&nbsp;&nbsp;
+                    <label><input type="radio" name="holiday_mode" value="auto" <?php echo $holiday['mode'] === 'auto' ? 'checked' : ''; ?>> Automatic (date window)</label>
+                </td>
+            </tr>
+            <tr class="holiday-auto-row">
+                <th>Window (MM-DD)</th>
+                <td>
+                    from <input type="text" name="holiday_start" value="<?php echo htmlspecialchars($holiday['start']); ?>" size="5" maxlength="5" placeholder="12-15" title="First day, MM-DD">
+                    to <input type="text" name="holiday_end" value="<?php echo htmlspecialchars($holiday['end']); ?>" size="5" maxlength="5" placeholder="01-05" title="Last day, MM-DD; may be in the next year">
+                    <small style="color:#666">inclusive; a window that ends before it starts runs over the new year</small>
+                </td>
+            </tr>
+            <tr class="holiday-auto-row">
+                <th>Date to test</th>
+                <td>
+                    <label><input type="radio" name="holiday_date_source" value="server" <?php echo $holiday['date_source'] === 'server' ? 'checked' : ''; ?>> Server date (today)</label>&nbsp;&nbsp;
+                    <label><input type="radio" name="holiday_date_source" value="blob" <?php echo $holiday['date_source'] === 'blob' ? 'checked' : ''; ?>> STMServer blob date</label>
+                    <small style="color:#666"><?php echo $holiday_blob
+                        ? '(blob date ' . htmlspecialchars($holiday_blob->format('Y-m-d')) . ')'
+                        : '(no blob date yet - falls back to the server date)'; ?></small>
+                </td>
+            </tr>
+            <tr>
+                <th>Falling snow</th>
+                <td><label><input type="checkbox" name="holiday_snow" value="1" <?php echo $holiday['snow'] ? 'checked' : ''; ?>> Add falling snow over the page</label></td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td id="holiday-status"><?php echo $holiday_active ? 'Showing now' : 'Not showing now'; ?></td>
+            </tr>
+        </tbody>
+    </table>
+    <button type="button" id="save-holiday-btn" class="btn btn-primary">Save Holiday Style</button>
+    <small style="color:#666;margin-left:10px;">Preview any page with <code>?holiday=1</code> (or <code>?holiday=0</code>) without saving.</small>
+</form>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('holiday-form');
+    var messageDiv = document.getElementById('theme-save-message');
+    var status = document.getElementById('holiday-status');
+
+    function syncAutoRows() {
+        var mode = form.querySelector('input[name="holiday_mode"]:checked');
+        var auto = mode && mode.value === 'auto';
+        form.querySelectorAll('.holiday-auto-row').forEach(function(row) {
+            row.style.opacity = auto ? '1' : '0.5';
+            row.querySelectorAll('input').forEach(function(inp) { inp.disabled = !auto; });
+        });
+    }
+    form.querySelectorAll('input[name="holiday_mode"]').forEach(function(radio) {
+        radio.addEventListener('change', syncAutoRows);
+    });
+    syncAutoRows();
+
+    function flash(text, ok) {
+        messageDiv.textContent = text;
+        messageDiv.style.background = ok ? '#155724' : '#dc3545';
+        messageDiv.className = 'show';
+        messageDiv.scrollIntoView({block: 'nearest'});
+        if (ok) { setTimeout(function() { messageDiv.className = ''; }, 5000); }
+    }
+
+    document.getElementById('save-holiday-btn').addEventListener('click', function() {
+        // Disabled inputs are left out of FormData; send the window anyway.
+        form.querySelectorAll('input').forEach(function(inp) { inp.disabled = false; });
+        var formData = new FormData(form);
+        syncAutoRows();
+        formData.append('ajax_holiday', '1');
+        if (!formData.has('holiday_snow')) { formData.append('holiday_snow', '0'); }
+
+        fetch('theme.php', {
+            method: 'POST',
+            body: formData,
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+        .then(function(response) { return response.json(); })
+        .then(function(data) {
+            if (data.success) {
+                form.querySelector('input[name="holiday_start"]').value = data.start;
+                form.querySelector('input[name="holiday_end"]').value = data.end;
+                status.textContent = data.active ? 'Showing now' : 'Not showing now';
+            }
+            flash(data.message || 'Failed to save the holiday style.', !!data.success);
+        })
+        .catch(function() {
+            flash('An error occurred while saving.', false);
+        });
+    });
+});
+</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

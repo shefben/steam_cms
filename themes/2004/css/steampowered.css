@@ -462,12 +462,13 @@ HR.status	{
     top:302px;             /* keep your existing visual offset              */
     float:right;           /* <-- NEW: makes surrounding text wrap          */
     width:210px;           /* set an explicit width so the browser           */
-    margin:0 0 1rem 1rem;  /* leaves breathing-room between text & box       */
+    margin:0 0 16px 16px;  /* px, not rem: no rem units before IE9/Firefox 3.6 */
 }
 
 /* 2 · Main text column clears the float once it has to drop below          */
 #textcontainer{
     overflow:hidden;       /* establishes a new block-formatting context     */
+    zoom:1;                /* the same for IE5.5-7 (hasLayout)                */
     /* (If you prefer, you can swap this for clear:both;)                    */
 }
 
@@ -476,11 +477,6 @@ HR.status	{
     #newsbox{
         float:none;        /* cancel the float → full-width box on top       */
         width:auto;        /* let it grow/shrink with the viewport           */
-        margin:0 0 1rem 0; /* reset side margin                              */
+        margin:0 0 16px 0; /* reset side margin                              */
     }
 }
-
-.shot-list{margin-top:10px;}
-.shot-list .shot{display:inline-block;position:relative;margin-right:5px;}
-.shot-list .shot img{width:120px;height:auto;display:block;}
-.shot-list .remove{position:absolute;top:0;right:0;background:#900;color:#fff;border:none;cursor:pointer;}

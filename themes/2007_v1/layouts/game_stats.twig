@@ -34,7 +34,8 @@
 #detailStats td {
     padding: 4px 6px;
 }
-#detailStats tr:nth-child(odd) td {
+/* class, not :nth-child - IE before 9 drops a rule with a CSS3 selector */
+#detailStats tr.odd td {
     background: rgba(255,255,255,0.04);
 }
 .stats-placeholder {
@@ -85,9 +86,9 @@
     <p>If you wish to view these stats, you will need to <a href="https://www.adobe.com/go/getflashplayer" target="_blank" rel="noopener">Download</a> the Flash plugin.</p>
 </div>
 <p style="text-align:center; width:100%;">
-    <a id="detailLink" href="#" role="button">View detailed statistics by game</a>
+    <a id="detailLink" href="#">View detailed statistics by game</a>
 </p>
-<div id="detailStats" style="display:none;" aria-live="polite">
+<div id="detailStats" style="display:none;">
     <table cellspacing="0" cellpadding="0">
         <tr>
             <td width="25">&nbsp;</td>
@@ -98,7 +99,7 @@
         </tr>
         <tr><td colspan="5">&nbsp;</td></tr>
         {% for game in stats %}
-            <tr>
+            <tr{% if loop.index is odd %} class="odd"{% endif %}>
                 <td>&nbsp;</td>
                 <td>
                     {% if game.game_website %}
@@ -122,18 +123,20 @@
         </tr>
     </table>
 </div>
-<script>
+<script type="text/javascript">
+// ES3 + DOM0 events: the 2006 themes render this template too, so it has to
+// run in IE5.5/6 and the Netscape/Firefox of the time.
 (function(){
-    const link = document.getElementById('detailLink');
-    const detail = document.getElementById('detailStats');
+    var link = document.getElementById('detailLink');
+    var detail = document.getElementById('detailStats');
     if (!link || !detail) {
         return;
     }
-    link.addEventListener('click', function (event) {
-        event.preventDefault();
-        const isHidden = detail.style.display === 'none' || detail.style.display === '';
+    link.onclick = function () {
+        var isHidden = detail.style.display === 'none' || detail.style.display === '';
         detail.style.display = isHidden ? 'block' : 'none';
-        link.textContent = isHidden ? 'Hide detailed statistics' : 'View detailed statistics by game';
-    });
+        link.innerHTML = isHidden ? 'Hide detailed statistics' : 'View detailed statistics by game';
+        return false;
+    };
 })();
 </script>

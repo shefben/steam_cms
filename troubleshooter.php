@@ -80,11 +80,11 @@ if ($is_form_page) {
 }
 
 ?>
-<!DOCTYPE html>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
     <title><?php echo htmlspecialchars($title); ?></title>
-    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <style type="text/css">
         body {
             background-color: #4C5844;
@@ -206,15 +206,20 @@ if ($is_form_page) {
             }
         }
 
-        // Add character limit display functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            var textareas = document.querySelectorAll('textarea[name="f_4"]');
-            textareas.forEach(function(textarea) {
-                textarea.addEventListener('input', function() {
-                    displaylimit(this, 500);
-                });
-            });
-        });
+        // Cap the free-text answer (f_4) at 500 characters. Event properties
+        // and getElementsByTagName so this also runs in IE5.5/6 and
+        // Netscape/Firefox of the period (no addEventListener in IE<9, no
+        // querySelectorAll before IE8, no NodeList.forEach anywhere then).
+        window.onload = function() {
+            var areas = document.getElementsByTagName('textarea');
+            for (var i = 0; i < areas.length; i++) {
+                if (areas[i].name === 'f_4') {
+                    areas[i].onkeyup = areas[i].onchange = function() {
+                        displaylimit(this, 500);
+                    };
+                }
+            }
+        };
     </script>
 </head>
 

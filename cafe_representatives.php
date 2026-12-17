@@ -3,7 +3,7 @@
 // re-rendering this page on every request (require_once, so entry points that
 // include this file after index.php already started the cache are unaffected).
 require_once __DIR__ . '/public_cache_bootstrap.php';
-$page_title = 'Cyber Caf\xE9 Representatives';
+$page_title = 'Cyber Café Representatives';
 require_once __DIR__.'/cms/db.php';
 include __DIR__.'/cms/header.php';
 $db = cms_get_db();

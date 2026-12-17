@@ -209,6 +209,16 @@ class FullPageCache
 
         $ttl = $ttl ?? self::ttl();
 
+        // In auto mode the holiday style switches itself on and off at the
+        // window boundaries; a cached page must not carry the old state past
+        // them.
+        if (function_exists('cms_holiday_seconds_until_change')) {
+            $untilChange = cms_holiday_seconds_until_change();
+            if ($untilChange !== null) {
+                $ttl = min($ttl, $untilChange);
+            }
+        }
+
         // Never cache redirects, errors or empty bodies - doing so pins a
         // broken response in place for the whole TTL.
         $status = function_exists('http_response_code') ? (int) http_response_code() : 200;

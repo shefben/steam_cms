@@ -59,7 +59,7 @@ $packages = cms_get_db()->query("SELECT * FROM `0405_storefront_packages` WHERE 
 <!-- end package main image area -->
 </td>
         <td>
-<script language="JavaScript" src="/pop.js"></script>
+<script language="JavaScript" src="pop.js"></script>
 <!-- begin package description area -->
 <?php echo htmlspecialchars($p['description']); ?>
 <!-- end package description area -->

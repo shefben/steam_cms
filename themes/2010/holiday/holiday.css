@@ -1,0 +1,23 @@
+/*
+ * Holiday style for the 2010 theme.
+ *
+ * For the Dec 2010 Holiday Sale the store home page hung a painted backdrop
+ * behind the whole page (<div id="page_background"> with the day's
+ * clusters/sale_holiday2010_daily/.../page_bg_english.jpg, 1100x974; Wayback
+ * capture of store.steampowered.com, 2010-12-22). page_bg.jpg is that
+ * backdrop. The v5 layout paints div#main black with a content_bg.png strip,
+ * so the backdrop goes there; below the artwork it fades back to black.
+ */
+div#main {
+	/* Era browsers (IE6-8, Firefox 3.5) ignore the layered rule below and keep
+	   these single-image values; newer ones override them with the fade. */
+	background-color: #000000;
+	background-image: url(page_bg.jpg);
+	background-repeat: no-repeat;
+	background-position: center top;
+	background-image:
+		url(page_bg.jpg),
+		linear-gradient(to bottom, #55414d 0, #6f7598 974px, #000000 1500px);
+	background-repeat: no-repeat, no-repeat;
+	background-position: center top, center top;
+}

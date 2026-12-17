@@ -2188,7 +2188,11 @@ function cms_storefront_raw_page_begin(): void
 {
     $theme = cms_get_current_theme();
     $base  = cms_base_url();
-    ob_start(static fn(string $html): string => cms_storefront_prefer_theme_assets($html, $theme, $base, 'storefront/'));
+    require_once __DIR__ . '/holiday.php';
+    ob_start(static fn(string $html): string => cms_holiday_inject(
+        cms_storefront_prefer_theme_assets($html, $theme, $base, 'storefront/'),
+        $theme
+    ));
 }
 
 /**
@@ -2394,6 +2398,10 @@ function cms_finalize_public_html(string $html, string $theme): string
         }
     }
 
+    // December snow/holiday style (Admin > Theme) for themes that ship one.
+    require_once __DIR__ . '/holiday.php';
+    $html = cms_holiday_inject($html, $theme);
+
     // Admin link (header, top right) and the tiny key (footer, bottom left)
     // on 2003_v1 and later themes.
     $rank = cms_theme_era_rank($theme);
@@ -2404,11 +2412,16 @@ function cms_finalize_public_html(string $html, string $theme): string
     $adminUrl = htmlspecialchars($root . '/cms/admin/index.php');
     $isAdmin  = cms_request_admin_id() !== null;
 
+    // Everything here also has to run in the browsers of the oldest themes
+    // (IE5.5/6, Netscape 7, Firefox 1): ES3 only, no querySelectorAll /
+    // addEventListener / pageXOffset without a fallback, and a glyph that
+    // fonts of that time have (U+2022 is in WGL4; an emoji draws as a box).
     $markup = '<a id="cms-admin-key" href="' . $adminUrl . '" title="Admin" '
             . 'style="position:absolute;left:2px;top:0;z-index:2147483000;font:7px/1 Arial,sans-serif;'
-            . 'color:#8a9580;opacity:.35;text-decoration:none;border:0;padding:0;margin:0;'
+            . 'color:#8a9580;opacity:.35;filter:alpha(opacity=35);text-decoration:none;border:0;padding:0;margin:0;'
             . 'background:none;visibility:hidden;" '
-            . 'onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.35">&#128273;</a>';
+            . 'onmouseover="this.style.opacity=1;this.style.filter=\'\'" '
+            . 'onmouseout="this.style.opacity=.35;this.style.filter=\'alpha(opacity=35)\'">&#8226;</a>';
     if ($isAdmin) {
         $markup .= '<a id="cms-admin-link" href="' . $adminUrl . '" '
                  . 'style="position:absolute;right:8px;top:4px;z-index:2147483000;'
@@ -2419,9 +2432,22 @@ function cms_finalize_public_html(string $html, string $theme): string
     $markup .= <<<'JS'
 <script type="text/javascript">
 (function () {
+    // "#id" or ".class" only - no selector engine in the old browsers.
+    function find(sel) {
+        if (sel.charAt(0) === '#') {
+            var one = document.getElementById(sel.substring(1));
+            return one ? [one] : [];
+        }
+        var cls = ' ' + sel.substring(1) + ' ', out = [];
+        var all = document.getElementsByTagName('*');
+        for (var i = 0; i < all.length; i++) {
+            if ((' ' + all[i].className + ' ').indexOf(cls) !== -1) { out[out.length] = all[i]; }
+        }
+        return out;
+    }
     function first(list, last) {
         for (var i = 0; i < list.length; i++) {
-            var els = document.querySelectorAll(list[i]);
+            var els = find(list[i]);
             for (var j = 0; j < els.length; j++) {
                 var el = els[last ? els.length - 1 - j : j];
                 if (el.offsetWidth || el.offsetHeight) { return el; }
@@ -2429,13 +2455,21 @@ function cms_finalize_public_html(string $html, string $theme): string
         }
         return null;
     }
+    function scroll(axis) {
+        var d = document.documentElement, b = document.body;
+        if (axis === 'x') {
+            return window.pageXOffset || (d && d.scrollLeft) || (b && b.scrollLeft) || 0;
+        }
+        return window.pageYOffset || (d && d.scrollTop) || (b && b.scrollTop) || 0;
+    }
     function place() {
-        var sx = window.pageXOffset || 0, sy = window.pageYOffset || 0;
+        var sx = scroll('x'), sy = scroll('y');
+        var doc = document.documentElement, body = document.body;
         var link = document.getElementById('cms-admin-link');
         if (link) {
             var head = first(['#v4headerBar', '#global_header', '.globalHeadBar', '.header']);
-            var hr = head ? head.getBoundingClientRect() : null;
-            var right = hr ? hr.right + sx : document.documentElement.clientWidth;
+            var hr = head && head.getBoundingClientRect ? head.getBoundingClientRect() : null;
+            var right = hr ? hr.right + sx : (doc.clientWidth || body.clientWidth);
             var top = hr ? hr.top + sy : 0;
             link.style.right = 'auto';
             link.style.left = Math.max(0, right - link.offsetWidth - 8) + 'px';
@@ -2446,19 +2480,24 @@ function cms_finalize_public_html(string $html, string $theme): string
         if (key) {
             var foot = first(['#footer', '.footer', '.footer-wrap', '.footerfix'], true);
             if (foot && foot.tagName === 'SPAN') {
-                foot = foot.parentNode.closest ? (foot.parentNode.closest('table') || foot.parentNode) : foot.parentNode;
+                var t = foot.parentNode;
+                while (t && t.tagName !== 'TABLE') { t = t.parentNode; }
+                foot = t || foot.parentNode;
             }
-            var doc = document.documentElement, body = document.body;
-            var fr = foot ? foot.getBoundingClientRect() : null;
+            var fr = foot && foot.getBoundingClientRect ? foot.getBoundingClientRect() : null;
             var bottom = fr ? fr.bottom + sy : Math.max(doc.scrollHeight, body ? body.scrollHeight : 0);
             key.style.left = ((fr ? fr.left + sx : 0) + 2) + 'px';
             key.style.top = Math.max(0, bottom - key.offsetHeight - 2) + 'px';
             key.style.visibility = 'visible';
         }
     }
+    function on(type, fn) {
+        if (window.addEventListener) { window.addEventListener(type, fn, false); }
+        else if (window.attachEvent) { window.attachEvent('on' + type, fn); }
+    }
     if (document.readyState === 'complete') { place(); }
-    else if (window.addEventListener) { window.addEventListener('load', place); }
-    if (window.addEventListener) { window.addEventListener('resize', place); }
+    else { on('load', place); }
+    on('resize', place);
 })();
 </script>
 JS;
