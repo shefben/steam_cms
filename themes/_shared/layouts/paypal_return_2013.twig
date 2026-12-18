@@ -1,0 +1,74 @@
+{#
+  PayPal return page, 2013+ (paypal.php with a transaction id:
+  /paypal/success/<transid>/). Store-v5 "external landing" page.
+  Source: archived_steampowered/paypal_sucess_transid_transaction_complete.html
+  (store.steampowered.com/paypal/success/1676739348772832019/, 2013-04-22).
+  Only the rules this page uses are taken from styles_storev5.css /
+  styles_cartv5.css ("EXTERNAL PAYMENT LANDING PAGE").
+#}
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<title>{{ page_title }}</title>
+	<style type="text/css">
+	body { font-family: Arial, Helvetica, sans-serif; color: #ffffff; background-color: #000000; font-size: 12px; margin: 0; }
+	#main_content { z-index: 2; position: relative; }
+	.block { margin-bottom: 28px; }
+	.block_content { border: 1px solid #4d4b49; background-color: #262626; font-size: 12px; color: #b0aeac; }
+	.block_content_inner { padding: 16px; }
+	#external_landing_header .content { position: relative; width: 940px; height: 104px; margin: 0px auto 64px auto; }
+	#external_landing_header_logo { margin: 0px auto; width: 176px; padding-top: 30px; }
+	.external_landing_content { width: 400px; margin: 0px auto; text-align: center; color: #B0AEAC; }
+	.external_landing_content a { color: #B0AEAC; text-decoration: underline; }
+	.external_landing_content a:hover { color: #FFFFFF; text-decoration: underline; }
+	#external_landing_notice { font-weight: bold; }
+	#external_landing_notice b { color: #ff7b00; }
+	</style>
+	<script language="javascript">
+		function OnReturn()
+		{
+			if ( window.opener )
+			{
+				if ( window.opener.{{ status == 'success' ? 'OnPayPalSuccess' : 'OnPayPalCancel' }} && window.opener.{{ status == 'success' ? 'OnPayPalSuccess' : 'OnPayPalCancel' }}() )
+				{
+					window.opener.focus();
+					window.close();
+				}
+			}
+			else
+			{
+				window.location = "{{ return_url }}";
+				setTimeout("window.close()", 100 );
+			}
+		}
+	</script>
+</head>
+<body onload="OnReturn();">
+
+ <div id="main">
+	<div id="main_content">
+		<div id="external_landing_header">
+			<div class="content">
+				<div id="external_landing_header_logo">
+					<span id="logo_holder">
+						<img src="./images/globalheader_logo.png" width="176" height="44">
+					</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="external_landing_content">
+			<div class="block">
+				<div class="block_content block_content_inner" id="external_landing_notice">
+{% if status == 'success' %}
+					Your transaction is almost complete!<br><br>
+{% else %}
+					Your PayPal transaction has been cancelled.<br><br>
+{% endif %}
+					<a href="javascript:OnReturn()">Click here if nothing happens.</a><br>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+</body></html>

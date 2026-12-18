@@ -108,6 +108,17 @@ function cms_update_htaccess(): void
         // "New On Steam" RSS feed (steampowered.com/new.xml), generated from
         // the news articles visible on the active theme.
         'RewriteRule ^new\.xml$ new.xml.php [L,QSA]',
+        // Addresses the Steam3 servers handed to clients and PayPal (their
+        // config_public @...URL settings, 2008-2011 builds):
+        // PayPal return pages - paypal.steampowered.com/success.html (2007-2008),
+        // store.steampowered.com/paypal/success/ (2009-2012), and
+        // /paypal/success/<transid>/ (2013+); same for cancel.
+        'RewriteRule ^(success|cancel)\.html$ paypal.php?status=$1 [L,QSA]',
+        'RewriteRule ^paypal/(success|cancel)(?:\.html)?(?:/([0-9]+))?/?$ paypal.php?status=$1&transid=$2 [L,QSA]',
+        // Store news items from external feeds (@sStoreNewsRedirectURL):
+        // news/externalpost/<feed>/<gid>. The CMS has no external feeds, so
+        // the news page stands in.
+        'RewriteRule ^news/externalpost(?:/.*)?$ index.php?area=news [L,QSA]',
     ];
     if ($redirects) {
         foreach ($redirects as $r) {

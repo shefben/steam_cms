@@ -28,6 +28,13 @@ foreach (['appid' => 'AppId', 'subid' => 'SubId'] as $lc => $canonical) {
     }
 }
 
+// Guest pass / gift pop-ups the client opens as v/?gpdata=gift,<action>,<subid>
+// (v/ and v/index.php are rewritten to index.php?area=store).
+if (isset($_GET['gpdata'])) {
+    require __DIR__ . '/guestpass.php';
+    exit;
+}
+
 if (isset($_GET['area'])) {
     // The Valve Cyber Cafe site was its own host (cafe.steampowered.com) and
     // addressed its pages as index.php?area=cafe/<page>. It is kept here as a

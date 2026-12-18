@@ -1,0 +1,31 @@
+{#
+  Guest pass / gift acknowledgement redirects (redirect.php):
+  storefront.steampowered.com/redirect/?ackguestpass=<hex> | ?ackgiftpass=<hex>
+  - the Steam3 servers' @sGuestPassAckURL. Both hand the pass back to the
+  client through steam://ackMessage/ackGuestPass/<hex>.
+  Sources: archived_steampowered/wayback_giftpass/2007/ackguestpass_redirect_*.html,
+  2010/ackgiftpass_redirect_*.html
+#}
+<html>
+<head>
+<META HTTP-EQUIV="REFRESH" CONTENT="0;url={{ ack_url }}" />
+{% if not gift %}
+<script language="javascript">
+location.href = '{{ ack_url }}';
+</script>
+{% endif %}
+</head>
+{% if gift %}
+<body bgcolor="#424242" text="#C0C0C0" link="#f0f0f0" vlink="#f0f0f0" alink="#d0d0d0">
+
+
+<img src="./images/guestPasses/giftbox.gif" align="absmiddle"> Activating your gift in Steam, <a href="{{ ack_url }}">click here</a> if nothing happens.
+
+
+</body>
+{% else %}
+<body>
+You are being redirected to Steam. If that does not work, <a href="{{ ack_url }}">click here</a>.
+</body>
+{% endif %}
+</html>

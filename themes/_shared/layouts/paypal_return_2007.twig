@@ -1,0 +1,58 @@
+{#
+  PayPal return page, 2007-2012 (paypal.php without a transaction id).
+  Source: archived_steampowered/2007-2012_paypal_succcess.html
+  (store.steampowered.com/paypal/success/, 2009-01-29). The cancel page
+  follows the same shape with the paypal_cancel hand-back.
+#}
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<title>{{ page_title }}</title>
+<style>
+body {
+	background-color: #4C5844;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #FFFFFF;
+	font-size:75%;
+	margin:80px 0px 0px 0px;
+	line-height:1.4em;
+}
+a {
+	color:#C4B550;
+}
+</style>
+<script language="javascript">
+function OnReturn()
+{
+	if ( window.opener )
+	{
+		if ( window.opener.{{ status == 'success' ? 'OnPayPalSuccess' : 'OnPayPalCancel' }} && window.opener.{{ status == 'success' ? 'OnPayPalSuccess' : 'OnPayPalCancel' }}() )
+		{
+			window.opener.focus();
+			window.close();
+		}
+	}
+	else
+	{
+		window.location = "{{ return_url }}";
+		setTimeout("window.close()", 100 );
+	}
+}
+</script>
+</head>
+<body onload="OnReturn();">
+
+<center>
+<br>
+<img src="./images/steamLogoOldGreen.jpg" alt="Steam Logo"><br>
+<br><br>
+<div style="background:#333d33;width:400px;padding:20px;">
+{% if status == 'success' %}
+<b style="color:#C4B550;">Your transaction is almost complete!</b><br><br>
+{% else %}
+<b style="color:#C4B550;">Your PayPal transaction has been cancelled.</b><br><br>
+{% endif %}
+<a href="javascript:OnReturn()">Click here if nothing happens.</a><br>
+</div>
+</center>
+
+</body></html>

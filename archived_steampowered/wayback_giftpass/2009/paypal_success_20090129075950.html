@@ -1,0 +1,52 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"> 
+<html> 
+<head> 
+	<title>Paypal - Success</title> 
+<style> 
+body {
+	background-color: #4C5844;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #FFFFFF;
+	font-size:75%;
+	margin:80px 0px 0px 0px;
+	line-height:1.4em;
+}
+a {
+	color:#C4B550;
+}
+</style> 
+<script language="javascript">
+function OnSuccess()
+{
+	if ( window.opener )
+	{
+		if ( window.opener.OnPayPalSuccess() )
+		{
+			window.opener.focus();
+			window.close();
+		}
+	}
+	else
+	{
+		window.location = "steam://checkout_return/paypal_success";
+		setTimeout("window.close()", 100 );
+	}
+}
+</script>
+</head> 
+<body onLoad="OnSuccess();"> 
+ 
+<center> 
+<br> 
+<img src="http://cdn.store.steampowered.com/public/images//steamLogoOldGreen.jpg" alt="Steam Logo"><br> 
+<br><br> 
+<div style="background:#333d33;width:400px;padding:20px;"> 
+<b style="color:#C4B550;">Your transaction is almost complete!</b><br><br> 
+<a href="javascript:OnSuccess()">Click here if nothing happens.</a><br> 
+</div> 
+</center> 
+ 
+ 
+ 
+</body> 
+</html> 

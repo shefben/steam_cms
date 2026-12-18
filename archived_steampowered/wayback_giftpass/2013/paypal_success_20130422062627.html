@@ -1,0 +1,62 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"> 
+<html> 
+<head> 
+	<title>Success</title> 
+	<link href="http://cdn2.store.steampowered.com/public/css/styles_storev5.css?v=3820223215" rel="stylesheet" type="text/css">
+<!--[if lte IE 6]> <link href="http://cdn2.store.steampowered.com/public/css/styles_storev5_ie6.css?v=2526402532" rel="stylesheet" type="text/css">
+ <![endif]-->
+<!--[if lte IE 7]> <style type="text/css"> .iepopupfix{ display: block; } </style> <![endif]-->
+	<link href="http://cdn2.store.steampowered.com/public/css/styles_cartv5.css?v=1332916739" rel="stylesheet" type="text/css">
+	<script language="javascript">
+		function OnSuccess()
+		{
+			if ( window.opener )
+			{
+				if ( window.opener.OnPayPalSuccess() )
+				{
+					window.opener.focus();
+					window.close();
+				}
+			}
+			else
+			{
+				
+				window.location = "steam://checkout_return/paypal_success/1676739348772832019";
+				setTimeout("window.close()", 100 );
+			}
+		}
+	</script>
+</head> 
+<body onLoad="OnSuccess();"> 
+ <div id="main">
+	<div id="main_content">
+		<div id="external_landing_header">
+			<div class="content">
+				<div id="external_landing_header_logo">
+					<span id="logo_holder">
+						<img src="http://cdn2.store.steampowered.com/public/images/v5/globalheader_logo.png" width="176" height="44">
+					</span>
+					<!--[if lt IE 7]>
+					<style type="text/css">
+					#logo_holder img { filter:progid:DXImageTransform.Microsoft.Alpha(opacity=0); }
+					#logo_holder { display: inline-block; width: 176px; height: 44px; filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src='http://cdn2.store.steampowered.com/public/images/v5/globalheader_logo.png'); }
+					</style>
+					<![endif]-->
+				</div>
+			</div>
+		</div>
+		
+		<div class="external_landing_content">
+			<div class="block">
+				<div class="block_content block_content_inner" id="external_landing_notice"> 
+					Your transaction is almost complete!<br><br> 
+					<a href="javascript:OnSuccess()">Click here if nothing happens.</a><br> 
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+ 
+ 
+</body> 
+</html> 
