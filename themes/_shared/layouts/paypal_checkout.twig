@@ -1,0 +1,71 @@
+{#
+  Emulated PayPal Express Checkout (paypal_webscr.php). The neutered Steam
+  client opens it with the checkout token the emulator created in
+  ClientInitPurchase. A neutral stand-in: no PayPal branding and no login or
+  payment fields, only approve / cancel.
+#}
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<title>{{ page_title }}</title>
+	<style type="text/css">
+	body { margin: 0; background: #f3f3f3; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #333; }
+	#ppHeader { background: #2b3a55; color: #fff; padding: 14px 0; }
+	#ppHeader div, #ppBody { width: 560px; margin: 0 auto; }
+	#ppHeader b { font-size: 18px; }
+	#ppHeader span { float: right; font-size: 11px; color: #c8d0e0; padding-top: 5px; }
+	#ppBody { background: #fff; border: 1px solid #d5d5d5; margin-top: 24px; padding: 20px 24px; }
+	h1 { font-size: 17px; margin: 0 0 14px 0; color: #2b3a55; }
+	table.lines { width: 100%; border-collapse: collapse; margin: 12px 0 18px 0; }
+	table.lines td { padding: 6px 4px; border-bottom: 1px solid #e5e5e5; }
+	table.lines td.amt { text-align: right; white-space: nowrap; }
+	table.lines tr.total td { font-weight: bold; border-bottom: 0; border-top: 2px solid #ccc; }
+	.meta { color: #666; font-size: 12px; line-height: 18px; }
+	.buttons { margin-top: 18px; }
+	.buttons form { margin: 0; }
+	.buttons input { font-size: 14px; padding: 6px 18px; cursor: pointer; }
+	.buttons input.pay { background: #2b3a55; color: #fff; border: 1px solid #1d2840; font-weight: bold; }
+	.notice { background: #fff8e0; border: 1px solid #e8d48a; padding: 10px; margin-bottom: 14px; }
+	</style>
+</head>
+<body>
+<div id="ppHeader"><div><span>Steam emulator</span><b>PayPal Express Checkout</b></div></div>
+<div id="ppBody">
+{% if not checkout %}
+	<h1>This checkout could not be found</h1>
+	<p>The checkout token is unknown or has expired. Return to Steam and start the purchase again.</p>
+{% else %}
+	<h1>Review your payment</h1>
+	<div class="meta">
+		Merchant: Valve Corporation (Steam)<br>
+		Steam account: <b>{{ checkout.account_name|default('Account ' ~ checkout.account_id) }}</b><br>
+		{% if checkout.giftee_name or checkout.giftee_email %}Gift for: <b>{{ checkout.giftee_name|default(checkout.giftee_email) }}</b><br>{% endif %}
+		Steam transaction: {{ checkout.transid }}
+	</div>
+	<table class="lines">
+	{% for line in lines %}
+		<tr><td>{{ line.label }}</td><td class="amt">{{ line.amount }}</td></tr>
+	{% endfor %}
+		<tr class="total"><td>Total (USD)</td><td class="amt">{{ total }}</td></tr>
+	</table>
+	{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+	{% if checkout.state == 'pending' and live %}
+	<div class="buttons"><a href="{{ retry_url }}"><b>Continue to PayPal</b></a></div>
+	{% elseif checkout.state == 'pending' %}
+	{# One form per choice: IE6/7 send a <button>'s label (and every button), not its value. #}
+	<table class="buttons" cellpadding="0" cellspacing="0"><tr>
+		<td><form method="post" action="{{ action_url }}"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="action" value="pay"><input type="submit" class="pay" value="Pay Now"></form></td>
+		<td width="12"></td>
+		<td><form method="post" action="{{ action_url }}"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="action" value="cancel"><input type="submit" value="Cancel and return to Steam"></form></td>
+	</tr></table>
+	{% else %}
+	<div class="notice">
+		{% if checkout.state == 'completed' %}This payment has been completed{% if checkout.paypal_txn_id %} (PayPal transaction {{ checkout.paypal_txn_id }}){% endif %}.
+		{% elseif checkout.state == 'approved' %}You have approved this payment. Return to Steam to finish the purchase.
+		{% else %}This payment was cancelled.{% endif %}
+	</div>
+	{% if return_url %}<a href="{{ return_url }}">Return to Steam</a>{% endif %}
+	{% endif %}
+{% endif %}
+</div>
+</body>
+</html>

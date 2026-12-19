@@ -115,6 +115,10 @@ function cms_update_htaccess(): void
         // PayPal return pages - paypal.steampowered.com/success.html (2007-2008),
         // store.steampowered.com/paypal/success/ (2009-2012), and
         // /paypal/success/<transid>/ (2013+); same for cancel.
+        // Emulated PayPal Express Checkout: the neutered client opens
+        // <host>/paypal/webscr?cmd=_express-checkout&token=EC-... (or
+        // /webscr when the host name is too long) instead of www.paypal.com.
+        'RewriteRule ^(?:paypal/)?webscr$ paypal_webscr.php [L,QSA]',
         'RewriteRule ^(success|cancel)\.html$ paypal.php?status=$1 [L,QSA]',
         'RewriteRule ^paypal/(success|cancel)(?:\.html)?(?:/([0-9]+))?/?$ paypal.php?status=$1&transid=$2 [L,QSA]',
         // Store news items from external feeds (@sStoreNewsRedirectURL):

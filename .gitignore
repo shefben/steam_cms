@@ -202,3 +202,4 @@ cms/private/
 
 # vBulletin forum import dump (2.3 GB) - over GitHub's 100 MB file limit, kept local only
 /scripts/historical_forum_vbulletin_import.sql
+cms/paypal_config.php
