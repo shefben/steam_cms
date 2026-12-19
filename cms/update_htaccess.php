@@ -37,6 +37,8 @@ function cms_update_htaccess(): void
         // in place (internal rewrite, no redirect) so the address bar keeps
         // the historic path.
         'RewriteRule ^status/status\.html$ index.php?area=status [L,QSA]',
+        // 3rd-party mod players page, linked from the status page.
+        'RewriteRule ^status/3rdparty_status\.html$ index.php?area=thirdparty_Status [NC,L,QSA]',
         // Historic addresses of the other stats pages, served in place the
         // same way. cms_stats_page_url() decides which spelling each era
         // links to; every spelling works in every era.
