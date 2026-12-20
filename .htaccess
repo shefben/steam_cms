@@ -56,6 +56,7 @@ RewriteRule ^Games_Available/Games\.htm$ %{ENV:CMS_BASE}index.php?area=games [L,
 RewriteRule ^BetaSupport/support\.htm$ %{ENV:CMS_BASE}index.php?area=support [L,R=302,QSA]
 RewriteRule ^Faq/FAQ\.htm$ %{ENV:CMS_BASE}index.php?area=beta1faq [L,R=302,QSA]
 RewriteRule ^marketing/?$ %{ENV:CMS_BASE}steam/marketing/ [L,R=302,QSA]
+RewriteRule ^autoupdate(?:/(?:index\.html?)?)?$ %{ENV:CMS_BASE}index.php?area=autoupdate [NC,L,R=302,QSA]
 RewriteRule ^steamid_instructions\.html$ %{ENV:CMS_BASE}index.php?area=steamid_instructions [L,R=302,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^img/(?:.+/)?([^/]+)$ images/$1 [L]

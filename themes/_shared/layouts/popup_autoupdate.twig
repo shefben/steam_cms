@@ -1,0 +1,52 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+{#
+  "Auto-Update via Steam" (steampowered.com/autoupdate/, Sept 2004): the page
+  outdated Day of Defeat clients were sent to. A stand-alone page with its
+  own header/footer, independent of the active theme; the body is the
+  autoupdate custom page. The 2004 steampowered.css rules it used are inlined
+  so it renders the same under every theme.
+  Source: archived_steampowered/2003/v2/autoupdate/index.html.
+#}
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<title>{{ page_title }}</title>
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="Valve - Steam">
+	<meta name="KEYWORDS" content="Steam">
+	<meta name="AUTHOR" content="Valve">
+	<meta http-equiv="refresh" content="300">
+	<style type="text/css">
+	<!--
+	BODY { font-family:verdana, arial, sans-serif; font-size:9pt; background:#4C5844; color:#D8DED3; line-height:11px; margin:0px; }
+	IMG { border-style:none; margin:0px; }
+	DIV { padding:0px; margin:0px; }
+	.header { padding:0px; background:#000000; margin-bottom:16px; width:100%; }
+	.footer { padding:8px 0px 8px 0px; background:#4C5844; margin-bottom:0px; width:100%; font-size:7pt; line-height:8pt; color:#75806F; position:relative; }
+	A:link, A:visited { color:#D8DED3; text-decoration:underline; }
+	A:hover, A:active { color:#ffffff; text-decoration:underline; }
+	-->
+	</style>
+</head>
+<body>
+
+<!-- begin header -->
+<div class="header">
+<nobr><a href="index.php"><img src="./images/steam_logo_onblack.gif" align="top" alt="[Valve]" height="54" width="152"></a>
+</nobr>
+</div>
+<!-- end header -->
+
+{{ content|raw }}
+
+<br><br><br><br>
+<!-- begin footer -->
+<div class="footer">
+	<a href="index.php"><img src="./images/valve_greenlogo.gif" align="left"></a> &copy;2004 Valve Corporation. All rights reserved. <a href="index.php?area=policy">Privacy Policy</a>. <a href="index.php?area=legal">Legal</a>. <a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>.<br>
+	Steam, the Steam logo, Valve, and the Valve logo are trademarks and/or registered trademarks of Valve Corporation.
+</div>
+<!-- end footer -->
+
+</body>
+</html>
