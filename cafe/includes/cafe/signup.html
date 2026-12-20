@@ -1,0 +1,65 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+	<title>Caf&eacute; Signup - Valve Cyber Caf&eacute; Program</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="SteamPowered">
+	<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+	<meta name="AUTHOR" content="Valve LLC">
+	<link rel="stylesheet" type="text/css" href="includes/css/steampowered.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/cafePilot_c3.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/styles_cafe.css">
+	<link rel="Shortcut Icon" type="image/png" href="webicon.png">
+	<script type="text/javascript" src="dom-drag.js"></script>
+	<script type='text/javascript' src='includes/js/common.js'></script>
+  <script type='text/javascript' src='includes/js/css.js'></script>
+  <script type='text/javascript' src='includes/js/standardista-table-sorting.js'></script>
+</head>
+
+<body>
+%global_header%
+
+<SCRIPT TYPE="text/javascript" src=validation.js></SCRIPT>
+<SCRIPT TYPE="text/javascript" src=duplicate.js></SCRIPT>
+<script language="JavaScript">
+  var needToConfirm = true;
+  
+  window.onbeforeunload = confirmExit;
+  function confirmExit()
+  {
+    if (needToConfirm)
+      return "You will lose information if it has not already been saved.";
+  }
+  
+  function notChecked( box ){
+    if( box.checked ){
+        return false;
+    }
+    else{
+        return true;
+    }
+} 
+</script>
+<center>
+<div class="fullContentBG_sm">
+<div class="fullHeaderBG_sm">
+
+<!-- Left Collumn Content -->
+<div class="fullCol">
+<div class="leftHeader_hl01">
+<h1>CAF&Eacute; DIRECTORY SIGN-UP </h1>
+<h3>VALVE CYBER CAF&Eacute; PROGRAM</h3>
+</div>
+
+<div class="leftBody">
+%signup_content%
+<div class="footer" align="center"><table width="910px"  border="0" cellpadding="0" cellspacing="0" background="img/img_footer_bg.jpg"><tr>  <td width="12" height="73" background="img/img_footer_l.jpg">&nbsp;</td>  <td width="110" align="center"><a href="http://www.valvesoftware.com"><img src="img/logo_valve_footer.jpg" alt="link: Valve Software" width="92" height="26" border="0" /></a></td>  <td class="tightText_NoMargin"><div class="legal">&copy; 2007 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br />    <a class="tightText_NoMargin" href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="http://storefront.steampowered.com/v/?area=subscriber_agreement">Steam Subscriber Agreement.</a></div></td>  <td width="14" height="73" background="img/img_footer_r.jpg">&nbsp;</td></tr></table></div>
+
+<br />
+
+</center>
+</body>
+</html>

@@ -1,0 +1,172 @@
+Time:
+Mon, 24 Jul 2006 14:33:33 -0700
+
+Host:
+vttdev2
+
+Remote Address:
+207.173.178.101
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+GetHourlyStatsForLocation
+
+Parameters:
+Array
+(
+    [sAccountId] => tt000-001
+    [sPassword] => ********
+    [sDate] => 07/23/2006
+    [nLocationID] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to read request. ---> System.InvalidOperationException: There is an error in XML document (15, 21). ---> System.FormatException: Input string was not in a correct format.
+   at System.Number.ParseInt32(String s, NumberStyles style, NumberFormatInfo info)
+   at System.Xml.XmlConvert.ToInt32(String s)
+   at Microsoft.Xml.Serialization.GeneratedAssembly.XmlSerializationReader1.Read65_GetHourlyStatsForLocation()
+   at Microsoft.Xml.Serialization.GeneratedAssembly.GetHourlyStatsForLocationSerializer.Deserialize(XmlSerializationReader reader)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
+   --- End of inner exception stack trace ---
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, XmlDeserializationEvents events)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader)
+   at System.Web.Services.Protocols.SoapServerProtocol.ReadParameters()
+   --- End of inner exception stack trace ---
+   at System.Web.Services.Protocols.SoapServerProtocol.ReadParameters()
+   at System.Web.Services.Protocols.WebServiceHandler.Invoke()
+   at System.Web.Services.Protocols.WebServiceHandler.CoreProcessRequest()
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 24 Jul 2006 14:33:33 -0700
+
+Host:
+vttdev2
+
+Remote Address:
+207.173.178.101
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+GetHourlyStatsForLocation
+
+Parameters:
+Array
+(
+    [sAccountId] => tt000-001
+    [sPassword] => ********
+    [sDate] => 07/22/2006
+    [nLocationID] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to read request. ---> System.InvalidOperationException: There is an error in XML document (15, 21). ---> System.FormatException: Input string was not in a correct format.
+   at System.Number.ParseInt32(String s, NumberStyles style, NumberFormatInfo info)
+   at System.Xml.XmlConvert.ToInt32(String s)
+   at Microsoft.Xml.Serialization.GeneratedAssembly.XmlSerializationReader1.Read65_GetHourlyStatsForLocation()
+   at Microsoft.Xml.Serialization.GeneratedAssembly.GetHourlyStatsForLocationSerializer.Deserialize(XmlSerializationReader reader)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
+   --- End of inner exception stack trace ---
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, XmlDeserializationEvents events)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader)
+   at System.Web.Services.Protocols.SoapServerProtocol.ReadParameters()
+   --- End of inner exception stack trace ---
+   at System.Web.Services.Protocols.SoapServerProtocol.ReadParameters()
+   at System.Web.Services.Protocols.WebServiceHandler.Invoke()
+   at System.Web.Services.Protocols.WebServiceHandler.CoreProcessRequest()
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 24 Jul 2006 14:33:33 -0700
+
+Host:
+vttdev2
+
+Remote Address:
+207.173.178.101
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+GetHourlyStatsForLocation
+
+Parameters:
+Array
+(
+    [sAccountId] => tt000-001
+    [sPassword] => ********
+    [sDate] => 07/21/2006
+    [nLocationID] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to read request. ---> System.InvalidOperationException: There is an error in XML document (15, 21). ---> System.FormatException: Input string was not in a correct format.
+   at System.Number.ParseInt32(String s, NumberStyles style, NumberFormatInfo info)
+   at System.Xml.XmlConvert.ToInt32(String s)
+   at Microsoft.Xml.Serialization.GeneratedAssembly.XmlSerializationReader1.Read65_GetHourlyStatsForLocation()
+   at Microsoft.Xml.Serialization.GeneratedAssembly.GetHourlyStatsForLocationSerializer.Deserialize(XmlSerializationReader reader)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
+   --- End of inner exception stack trace ---
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, XmlDeserializationEvents events)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader)
+   at System.Web.Services.Protocols.SoapServerProtocol.ReadParameters()
+   --- End of inner exception stack trace ---
+   at System.Web.Services.Protocols.SoapServerProtocol.ReadParameters()
+   at System.Web.Services.Protocols.WebServiceHandler.Invoke()
+   at System.Web.Services.Protocols.WebServiceHandler.CoreProcessRequest()
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 24 Jul 2006 14:33:33 -0700
+
+Host:
+vttdev2
+
+Remote Address:
+207.173.178.101
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+GetHourlyStatsForLocation
+
+Parameters:
+Array
+(
+    [sAccountId] => tt000-001
+    [sPassword] => ********
+    [sDate] => 07/20/2006
+    [nLocationID] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to read request. ---> System.InvalidOperationException: There is an error in XML document (15, 21). ---> System.FormatException: Input string was not in a correct format.
+   at System.Number.ParseInt32(String s, NumberStyles style, NumberFormatInfo info)
+   at System.Xml.XmlConvert.ToInt32(String s)
+   at Microsoft.Xml.Serialization.GeneratedAssembly.XmlSerializationReader1.Read65_GetHourlyStatsForLocation()
+   at Microsoft.Xml.Serialization.GeneratedAssembly.GetHourlyStatsForLocationSerializer.Deserialize(XmlSerializationReader reader)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
+   --- End of inner exception stack trace ---
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, XmlDeserializationEvents events)
+   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader)
+   at System.Web.Services.Protocols.SoapServerProtocol.ReadParameters()
+   --- End of inner exception stack trace ---
+   at System.Web.Services.Protocols.SoapServerProtocol.ReadParameters()
+   at System.Web.Services.Protocols.WebServiceHandler.Invoke()
+   at System.Web.Services.Protocols.WebServiceHandler.CoreProcessRequest()
+
+--------------------------------------------------------------------------------
+

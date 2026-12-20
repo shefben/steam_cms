@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- minutes and PCs usage data for the last 30 days -->
+<!-- Command: GetDailyStats( IN0201-107, Adawebst107, 08/20/2006, 09/19/2006, 6449) -->
+<dataNode>
+	<settingsNode spacing="20" disp="month" labFreq="2" />
+	<minuteNode maxMins="466">
+		<node mins="77" hour="0" day="Aug 20" />
+		<node mins="134" hour="0" day="Aug 21" />
+		<node mins="53" hour="0" day="Aug 22" />
+		<node mins="200" hour="0" day="Aug 23" />
+		<node mins="50" hour="0" day="Aug 24" />
+		<node mins="68" hour="0" day="Aug 25" />
+		<node mins="313" hour="0" day="Aug 26" />
+		<node mins="440" hour="0" day="Aug 27" />
+		<node mins="318" hour="0" day="Aug 28" />
+		<node mins="436" hour="0" day="Aug 29" />
+		<node mins="455" hour="0" day="Aug 30" />
+		<node mins="401" hour="0" day="Aug 31" />
+		<node mins="466" hour="0" day="Sep 1" first="true" />
+		<node mins="269" hour="0" day="Sep 2" />
+		<node mins="0" hour="0" day="Sep 3" />
+		<node mins="0" hour="0" day="Sep 4" />
+		<node mins="0" hour="0" day="Sep 5" />
+		<node mins="0" hour="0" day="Sep 6" />
+		<node mins="0" hour="0" day="Sep 7" />
+		<node mins="0" hour="0" day="Sep 8" />
+		<node mins="0" hour="0" day="Sep 9" />
+		<node mins="0" hour="0" day="Sep 10" />
+		<node mins="0" hour="0" day="Sep 11" />
+		<node mins="0" hour="0" day="Sep 12" />
+		<node mins="0" hour="0" day="Sep 13" />
+		<node mins="0" hour="0" day="Sep 14" />
+		<node mins="0" hour="0" day="Sep 15" />
+		<node mins="0" hour="0" day="Sep 16" />
+		<node mins="0" hour="0" day="Sep 17" />
+		<node mins="0" hour="0" day="Sep 18" />
+	</minuteNode>
+	<pcNode maxPCs="0">
+	</pcNode>
+</dataNode>

@@ -1,0 +1,23 @@
+	
+<center><!--PAGE--></center>
+<!--NewPage-->
+<h1>CAC INSTALLATION TROUBLESHOOTING</h1>
+<p>
+	<ol style="list-style:type; list-style-type: upper-roman;" class="textTight">
+				<li><a href="#1">Error retrieving file count (Error 0)</a><br>
+	</ol>				
+					<hr>
+	<ol style="list-style:type; list-style-type: upper-roman;" class="textTight">
+					<a name="1"></a><li>Error retrieving file count (Error 0)<Br> -Check CASClient.cfg to ensure you have the correct CAS server address.<br> -Verify your IP address is allowed access by the CAS server.<br> -CAS will not accept connections while it is downloading updates itself.<br>
+					<br><img src="img/screenshots/invalid_cas_ip.gif"><br><br>
+					This error is generally caused by any of the following:
+					<ol style="list-style:type; list-style-type: upper-roman;" class="textTight">				
+					<li>An invalid CAS IP address. To find the correct IP Address. On your Cafe Administration Server, follow the directions in <a href="index.php?area=cafe/cafeManual&page=locateip">Locate Your IP Address</a>. Then change the CAS IP in your CASClient.cfg located on each Cafe PC.
+					<li>Your CAS server is downloading updates. Check the CAS command window, if you see a screen similar to the one below, then your CAS server is in the process of updating itself. Once your server says <b>Caches Updated!</b> Try launching STEAM again.
+					<br><br><img src="img/screenshots/cas_dos_update.gif"><br><br>
+					</ol>
+	</ol>
+	<a href="javascript:history.go(-1);">BACK</a>
+</p>
+						  
+						 

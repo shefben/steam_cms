@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/cms/db.php';
 require_once __DIR__ . '/cms/template_engine.php';
+require_once __DIR__ . '/cms/cafe_accounts.php';
 
 $page_title = 'Cyber Café Sign-up';
 $theme      = cms_get_setting('theme', '2004');
@@ -10,6 +11,28 @@ $errors     = [];
 function field(string $n): string
 {
     return trim($_POST[$n] ?? '');
+}
+
+/**
+ * File the signup and open the café account it asks for, so the visitor can
+ * log in to the café site (cafe/) straight away. Returns the thank-you markup
+ * with the new Café ID and its one-time password, or null if it failed.
+ */
+function cafe_signup_complete(PDO $db, array $data): ?string
+{
+    try {
+        $res = cafe_account_register($db, $data);
+    } catch (Throwable $e) {
+        error_log('cafe signup failed: ' . $e->getMessage());
+        return null;
+    }
+    cms_create_notification('Cafe Signup', 'New cyber cafe signup from ' . $data['company']);
+    $login = cms_root_path() . '/cafe/index.php?area=cafe/cafeLogin';
+    return '<p>Thank you for registering!</p>'
+        . '<p>Your Caf&eacute; ID is: <b>' . htmlspecialchars($res['cafe_account_id']) . '</b><br>'
+        . 'Your temporary password is: <b>' . htmlspecialchars((string)$res['password']) . '</b></p>'
+        . '<p>Please write these down. Log in to the <a href="' . htmlspecialchars($login) . '">Valve Cyber Caf&eacute; site</a> '
+        . 'to choose your own password, add your locations and register your PCs.</p>';
 }
 
 $page_html = cms_get_cafe_signup_page($theme);
@@ -61,14 +84,10 @@ if ($theme === '2004' && $page_html) {
             'ship_phone'    => field('ship_phone'),
             'wire_transfer' => field('wire_transfer') ? 'yes' : 'no',
         ];
-        $cols  = implode(',', array_keys($data));
-        $place = rtrim(str_repeat('?,', count($data)), ',');
-        $stmt  = $db->prepare("INSERT INTO ccafe_registration(created,$cols) VALUES (NOW(),$place)");
-        $stmt->execute(array_values($data));
-        cms_create_notification('Cafe Signup', 'New cyber cafe signup from '.$data['company']);
+        $thanks = cafe_signup_complete($db, $data);
         cms_render_template($tpl, [
             'page_title' => $page_title,
-            'content'    => '<p>Thank you for registering!</p>',
+            'content'    => $thanks ?? '<p style="color:red;">Sorry, your signup could not be saved. Please try again later.</p>',
             'show_title' => false,
         ]);
         return;
@@ -128,12 +147,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Invalid contact email';
     }
     if (!$errors) {
-        $cols  = implode(',', array_keys($data));
-        $place = rtrim(str_repeat('?,', count($data)), ',');
-        $stmt  = $db->prepare("INSERT INTO ccafe_registration(created,$cols) VALUES (NOW(),$place)");
-        $stmt->execute(array_values($data));
-        cms_create_notification('Cafe Signup', 'New cyber cafe signup from '.$data['company']);
-        $success = true;
+        $thanks = cafe_signup_complete($db, $data);
+        if ($thanks === null) {
+            $errors[] = 'Your signup could not be saved. Please try again later.';
+        } else {
+            $success = true;
+        }
     }
 }
 $content = '<h1>NEW CUSTOMER / CYBER CAF&Eacute; PROGRAM SIGN-UP</h1>'
@@ -149,7 +168,7 @@ if (!empty($errors)) {
     $content .= '</ul>';
 }
 if (isset($success)) {
-    $content .= '<p>Thank you for registering!</p>';
+    $content .= $thanks;
 } else {
     $content .= '<form method="post"><table cellspacing="6" width="100%" style="background:#3e4637;">'
         . '<tr><td align="right"><font size="2" color="#C4CABE">Company Name</font></td><td><input name="company" class="inputreq"></td></tr>'

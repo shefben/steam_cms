@@ -1,0 +1,559 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+	<title>Add Location - Valve Cyber Caf&eacute; Program</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="SteamPowered">
+	<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+	<meta name="AUTHOR" content="Valve LLC">
+	<link rel="stylesheet" type="text/css" href="includes/css/steampowered.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/cafePilot_c3.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/styles_cafe.css">
+	<link rel="Shortcut Icon" type="image/png" href="webicon.png">
+	<script type="text/javascript" src="dom-drag.js"></script>
+	<script type='text/javascript' src='includes/js/common.js'></script>
+  <script type='text/javascript' src='includes/js/css.js'></script>
+  <script type='text/javascript' src='includes/js/standardista-table-sorting.js'></script>
+</head>
+
+<body>
+%global_header%
+
+<center>
+<!-- begin addressEdit.html -->
+<SCRIPT TYPE="text/javascript" src=validation.js></SCRIPT>
+<SCRIPT TYPE="text/javascript" src=duplicate.js></SCRIPT> 
+<SCRIPT src="functions.js" language="Javascript" type="text/javascript"></SCRIPT>
+<SCRIPT TYPE="text/javascript">
+// Only script specific to this form goes here.
+// General-purpose routines are in a separate file.
+  function validateOnSubmit() {
+    var elem;
+    var errs=0;
+    // execute all element validations in reverse order, so focus gets
+    // set to the first one in error.
+    if (!validateTelnr  (document.forms.UpdateContacts.sTechContactPhone, 'tech_phone_error', true)) errs += 1; 
+    if (!validateEmail2  (document.forms.UpdateContacts.sTechContactEmail2, 'tech_email_error2', true, 'sTechContactEmail')) errs += 1;
+    if (!validateEmail  (document.forms.UpdateContacts.sTechContactEmail, 'tech_email_error', true)) errs += 1;
+    if (!validatePresent(document.forms.UpdateContacts.sTechContactName,  'tech_name_error'))        errs += 1; 
+    if (!validateTelnr  (document.forms.UpdateContacts.sContactPhone, 'phone_error', true)) errs += 1; 
+   	if (!validateEmail2  (document.forms.UpdateContacts.sContactEmail2, 'email_error2', true, 'sContactEmail')) errs += 1;
+    if (!validateEmail  (document.forms.UpdateContacts.sContactEmail, 'email_error', true)) errs += 1;
+    if (!validatePresent(document.forms.UpdateContacts.sCafeOwner,  'name_error'))        errs += 1; 
+		if (!validatePresent(document.forms.UpdateContacts.sCafeName,  'cafe_name_error'))        errs += 1; 
+		if (!validatePresent(document.forms.UpdateContacts.sPhone,  'cafe_phone_error'))        errs += 1; 
+		if (!validatePresent(document.forms.UpdateContacts.sAddress1,  'cafe_address_error'))        errs += 1; 
+		if (!validatePresent(document.forms.UpdateContacts.sCity,  'cafe_city_error'))        errs += 1; 
+
+    if (errs>1)  alert('Please correct all errors before saving changes.');
+    if (errs==1) alert('Please correct all errors before saving changes.');
+
+    return (errs==0);
+  };
+</SCRIPT>
+<script language="JavaScript">
+  var needToConfirm = true;
+  
+  window.onbeforeunload = confirmExit;
+  function confirmExit()
+  {
+    if (needToConfirm)
+      return "You will lose information if it has not already been saved.";
+  }
+</script>
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tr>
+	<td height="175" align="center" valign="top">
+		
+		<table width="760" height="102" border="0" cellpadding="0" cellspacing="5" background="img/img_head_top.jpg" cool gridx="16" gridy="16" showgridx showgridy>
+		<tr >
+			
+			<!-- InstanceBeginEditable name="header" -->
+			<td width="493">
+			
+				<h4 align="left">ADD NEW LOCATION</h4>
+				<h5 align="left">VALVE CYBER CAF&Eacute; PROGRAM</h5>
+				
+			</td>
+			<!-- InstanceEndEditable -->
+			<!-- InstanceBeginEditable name="loginInfo" -->
+			<td width="267" colspan="2" align="center" valign="bottom">
+			
+				<table width="250" border="0" cellpadding="0" cellspacing="0">
+				<tr>
+					<td height="30" colspan="2" class="logInTitle">Cyber Caf&eacute; Program</td>
+				</tr>
+				<tr>
+					<td width="90" class="textTight"><div align="right">logged in as:&nbsp;</div></td>
+					<td width="154" class="textTight">%cafe_name%</td>
+				</tr>
+				<tr>
+					<td class="textTight"><div align="right">Caf&eacute; ID:&nbsp;</div></td>
+					<td class="textTight">%cafe_id%</td>
+				</tr>
+				<tr>
+					<td colspan="2" class="textTight"><div align="center"><a href="index.php?area=cafe/loggedOut&_event=logout">log-out</a></div></td>
+				</tr>
+				</table>
+				
+			</td>
+			<!-- InstanceEndEditable -->
+		</tr>
+		</table>
+
+		<script>
+		<!--
+
+		function Show( id )
+		{
+			id.background = '/img/menubg.gif';
+		}
+
+		function Hide( id )
+		{
+			id.background = '';
+		}
+
+		function Go( url )
+		{
+			document.location = url;
+		}
+
+		-->
+		</script>
+
+<table width="760" height="36" border="0" cellpadding="0" cellspacing="0" background="img/img_head_btm.jpg">
+		<tr>
+			<td align="center" valign="bottom" height="36">
+
+			<table height="36" border="0" cellpadding="0" cellspacing="0" valign="bottom">
+			<tr>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/myCafe" style="text-decoration:none">MY CAF&Eacute;</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/locations" style="text-decoration:none">MANAGE LOCATIONS</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<!--//
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/manage" style="text-decoration:none">IP/MAC</a></td>
+					</tr>
+					</table>
+
+				</td>
+				//-->
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/addPC" style="text-decoration:none">ADD PC</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/viewpcs" style="text-decoration:none">VIEW PCs</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<!--//
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/setup" style="text-decoration:none">STEAM FOR CAF&Eacute;S</a></td>
+					</tr>
+					</table>
+
+				</td>
+				//-->
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/usage" style="text-decoration:none">USAGE STATS</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="http://support.steampowered.com/cgi-bin/cafesupport.cfg/php/enduser/std_alp.php" style="text-decoration:none">CAF&Eacute; SUPPORT</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="http://forums.steampowered.com/forums/forumdisplay.php?s=&forumid=42" style="text-decoration:none">CAF&Eacute; FORUMS</a></td>
+					</tr>
+					</table>
+
+				</td>
+			</tr>
+			</table>
+
+			</td>
+		</tr>
+		</table>
+
+		<br>
+		<table width="760" border="0" cellspacing="0" cellpadding="0" bgcolor="#282b1d">
+			<tr>
+			<td height="11"><img src="img/img_pg_top.jpg" width="760" height="11"></td>
+		</tr>
+				<tr>
+					<td valign="top" align="left">
+						<h6>Using Caf&eacute; Locations <font class="textTight" style="font-weight: normal;"><font style="text-decoration:none">(</font><a name="sh" id="sh" href="#" onClick="expandcontent('sc1');toggle('sh');" class="showHide" style="font-weight: normal;">hide</a><font style="text-decoration:none">)</font></h6><br>
+								<div id="sc1" class="switchcontent" style="display:block">
+								<p class="textTight" align="left">Use this area to specify a new Caf&eacute; location for your business. Adding Caf&eacute; locations will:
+									<ul><ul class="textTight">
+										<li>Help better track time usage for each location<br>(requires that you specify a location for each PC on the <a href="index.php?area=cafe/locations">manage PCs</a> page)
+										<li>Allow you to specify which locations appear in the <a href="http://www.steampowered.com/?area=cafe_directory">Valve Cyber Caf&eacute; Directory</a>.
+									</ul></ul>		
+									<br>
+								</p>
+								</div>
+					</td>
+				</tr>
+				<tr>
+					<td height="11"><img src="img/img_pg_btm.jpg" width="760" height="11"></td>
+				</tr>
+				</table>
+				
+		<!-- InstanceBeginEditable name="mainContent" -->
+		<table width="760"  border="0" cellpadding="0" cellspacing="0" class="tablePage">
+		<tr>
+			<td height="11"><img src="img/img_pg_top.jpg" width="760" height="11"></td>
+		</tr>
+		<tr>
+			<td bgcolor="#282b1d">
+			
+				<table width="760" border="0" cellspacing="0" cellpadding="0">
+				<tr>
+					<td valign="top" width="700">
+						<h6>Add New Location</h6><br>
+						<form action="index.php" method="post" name="UpdateContacts" class="form" onsubmit="return validateOnSubmit()">
+						<input type="hidden" name="area" value="cafe/locationNew">
+						<input type="hidden" name="page" value="%page%">
+						<input type="hidden" name="_event" value="newlocation">				
+						<table width="700" cellpadding="0" cellspacing="0" border="0" class="borderless">
+							<tr>
+								<td align="left" colspan="5"><font class="h7">Address Information</font>
+								</td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Location Name:<br><br></font>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validatePresent(this, 'cafe_name_error');" name="sCafeName" id="sCafeName" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="cafe_name_error" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Website:<br><br></font>
+								</td>
+								<td colspan="3" valign="top" align="left">
+									<input type="text" name="sURL" id="sURL" size="40" class="formTextInput"><br>
+								</td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Phone Number:<br><br></font>
+								</td>
+								<td width="100" valign="top" align="left">
+									<input type="text" onBlur="validatePresent(this, 'cafe_phone_error');" name="sPhone" id="sPhone" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="cafe_phone_error" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Address 1:<br><br></font>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validatePresent(this, 'cafe_address_error');" name="sAddress1" id="sAddress1" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="cafe_address_error" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Address 2:<br><br></font>
+								</td>
+								<td colspan="3" valign="top" align="left">
+									<input type="text" name="sAddress2" id="sAddress2" size="40" class="formTextInput"><br>
+								</td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">City:<br><br></font>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validatePresent(this, 'cafe_city_error');" name="sCity" id="sCity" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="cafe_city_error" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">State/Province:<br><br></font>
+								</td>
+								<td colspan="3" width="100" valign="top" align="left">
+									<input type="text" name="sState" id="sState" size="40" class="formTextInput"><br>
+								</td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Postal Code:<br><br></font>
+								</td>
+								<td colspan="3" width="100" valign="top" align="left">
+									<input type="text" name="sPostalCode" id="sPostalCode" size="40" class="formTextInput"><br>
+								</td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Country:<br><br></font>
+								</td>
+								<td colspan="3" width="100" valign="top" align="left">
+									%country_listing%<br>
+								</td>
+							</tr>
+							<tr>
+								<td colspan="2"><img src="img/_spacer.gif" height="1" width="1">
+								</td>
+								<td colspan="3" valign="top" align="left">
+									<input type="checkbox" name="bDirectory" value="true" style="position: relative; bottom: -1px;">
+									Include in Valve Cyber Caf&eacute; Directory
+								</td>
+							</tr>
+							
+							<tr>
+								<td colspan="5"><font class="h7">Primary Contact</font><br><br>
+								</td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Contact Name:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validatePresent(this, 'name_error');" OnChange="javascript:duplicate_data_update(this.form);" name="sCafeOwner" id="sCafeOwner" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="name_error" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Email:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validateEmail(this, 'email_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sContactEmail" id="sContactEmail" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="email_error" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Verify Email:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validateEmail2(this, 'email_error2', true, 'sContactEmail');" OnChange="javascript:duplicate_data_update(this.form);" name="sContactEmail2" id="sContactEmail2" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="email_error2" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Phone:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validateTelnr(this, 'phone_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sContactPhone" id="sContactPhone" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="phone_error" class="textTight_NoMargin" align="left">Required - Include Country Code</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Alternate Phone:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" OnChange="javascript:duplicate_data_update(this.form);" name="sContactAltPhone" id="sContactAltPhone" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Fax:<br></font><br>
+								</td>
+								<td width="100" valign="top" align="left">
+									<input type="text" OnChange="javascript:duplicate_data_update(this.form);" name="sContactFax" id="sContactFax" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+							</tr>
+							<tr>
+								<td colspan="2">
+									<font class="h7">Technical Contact</font><br><br>
+								</td>
+								<td colspan="3" valign="top" align="left">
+									<div valign="top"><font class="textTight" valign="top"><input valign="bottom" type="checkbox" name="copy" OnClick="javascript:duplicate_data(this.form);" value="checkbox" style="position: relative; bottom: -1px; left: -15px;"> Use Primary Contact Information</font><br><br></div>
+								</td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Contact Name:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validatePresent(this, 'tech_name_error');" name="sTechContactName" id="sTechContactName" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="tech_name_error" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Email:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validateEmail(this, 'tech_email_error', true);" name="sTechContactEmail" id="sTechContactEmail" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="tech_email_error" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Verify Email:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validateEmail2(this, 'tech_email_error2', true, 'sTechContactEmail');" name="sTechContactEmail2" id="sTechContactEmail2" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="tech_email_error2" class="textTight_NoMargin" align="left">Required</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Phone:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" onBlur="validateTelnr(this, 'tech_phone_error', true);" name="sTechContactPhone" id="sTechContactPhone" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<TD valign="top" id="tech_phone_error" class="textTight_NoMargin" align="left">Required - Include Country Code</TD>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Alternate Phone:<br></font><br>
+								</td>
+								<td valign="top" align="left">
+									<input type="text" name="sTechContactAltPhone" id="sTechContactAltPhone" size="40" class="formTextInput"><br>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+							</tr>
+							<tr>
+								<td width="50"><img src="img/_spacer.gif" height="1" width="1"></td>
+								<td width="150" valign="top" align="left">
+									<font class="textTight">Fax:<br></font><br>
+								</td>
+								<td width="100" valign="top" align="left">
+									<input type="text" name="sTechContactFax" id="sTechContactFax" size="40" class="formTextInput"><br>
+								</td>
+							</tr>
+							<tr>
+								<td colspan="3" align="right">
+									<table cellpadding="0" cellspacing="0" border="0">
+										<tr>
+											<td width="100">
+														<input type="image" class="tableButtonText" src="img/apply.gif" value="Save Changes" alt="Save Changes" name="submit" title="Save Changes" onclick="needToConfirm = false;">
+											</td>
+											<td><img src="img/_spacer.gif" height="1" width="57"></td>
+											<td>
+														<a href="index.php?area=cafe/myCafe"><img src="img/cancel.gif" border="0" alt="Cancel"></a>
+											</td>
+										</tr>
+									</table>
+								</td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+								<td><img src="img/_spacer.gif" height="1" width="5"></td>
+							</tr>
+						</table>
+						</form>
+					</td>
+				</tr>
+				</table>
+				
+			</td>
+		</tr>
+		<tr>
+			<td height="11"><img src="img/img_pg_btm.jpg" width="760" height="11"></td>
+		</tr>
+		</table>
+		<!-- InstanceEndEditable -->
+
+	</td>
+</tr>
+</table>
+<!-- end infoEdit.html --><div class="footer" align="center"><table width="910px"  border="0" cellpadding="0" cellspacing="0" background="img/img_footer_bg.jpg"><tr>  <td width="12" height="73" background="img/img_footer_l.jpg">&nbsp;</td>  <td width="110" align="center"><a href="http://www.valvesoftware.com"><img src="img/logo_valve_footer.jpg" alt="link: Valve Software" width="92" height="26" border="0" /></a></td>  <td class="tightText_NoMargin"><div class="legal">&copy; 2007 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br />    <a class="tightText_NoMargin" href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="http://storefront.steampowered.com/v/?area=subscriber_agreement">Steam Subscriber Agreement.</a></div></td>  <td width="14" height="73" background="img/img_footer_r.jpg">&nbsp;</td></tr></table></div>
+
+<br />
+
+</center>
+</body>
+</html>

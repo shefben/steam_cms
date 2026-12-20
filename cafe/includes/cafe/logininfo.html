@@ -1,0 +1,153 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+	<title>Login Info - Valve Cyber Caf&eacute; Program</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="SteamPowered">
+	<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+	<meta name="AUTHOR" content="Valve LLC">
+	<link rel="stylesheet" type="text/css" href="includes/css/steampowered.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/cafePilot_c3.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/styles_cafe.css">
+	<link rel="Shortcut Icon" type="image/png" href="webicon.png">
+	<script type="text/javascript" src="dom-drag.js"></script>
+	<script type='text/javascript' src='includes/js/common.js'></script>
+  <script type='text/javascript' src='includes/js/css.js'></script>
+  <script type='text/javascript' src='includes/js/standardista-table-sorting.js'></script>
+</head>
+
+<body>
+%global_header%
+
+<!-- begin loginInfo.html -->
+<center>
+<div class="contentBG">
+<div class="headerBG">
+
+<!-- Left Collumn Content -->
+<div class="leftCol">
+<div class="leftHeader_css02">
+<h1>LOG IN INFORMATION</h1>
+<h3>GETTING SIGNED IN</h3>
+</div>
+
+<div class="leftBody">
+						<h1>What is my Caf&eacute; ID?</h1>
+						<p class="textTight">Your Caf&eacute; ID can be found in your initial caf&eacute; confirmation email or on billing statements. If you do not know your Caf&eacute; ID, please send email to <a href="mailto:cybercafes@valvesoftware.com">cybercafes@valvesoftware.com</a> from your caf&eacute; email address requesting your Caf&eacute; ID and password. </p>
+						<p class="textTight">If you are not currently a Valve Cyber Caf&eacute; Program Member, <a href="index.php?area=cafe/program">sign up now</a>!</p>
+
+						<!--<h1>I don&rsquo;t know my password</h1>
+						<p class="textTight">Please type in your Caf&eacute; ID and associated email address. We will send a new password to your caf&eacute; email address.</p>-->
+
+						<form action="index.php" method="post" name="passwordReset" class="form">
+						<input type="hidden" name="area" value="cafe/loginInfo">
+						<input type="hidden" name="_event" value="passwordReset">
+						<br>
+						<table border="0" cellpadding="0" cellspacing="5" class="tableAddPC">
+						<tr>
+							<td class="textTight">%result_message%</td>
+						</tr>
+<!--
+						<tr>
+							<td width="180" align="left" class="textTight">
+							
+								Caf&eacute; ID:<br>
+								<input name="sAccountIdIn" type="text" class="formTextInput" size="40"><br>
+								<br>
+								Caf&eacute; Email Address:<br>
+								<input name="sEmailIn" type="text" class="formTextInput" size="40"><br>
+								
+							</td>
+						</tr>
+						<tr>
+							<td>
+								
+								<noscript>
+								<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButtonInline">
+								<tr>
+									<td width="10" valign="bottom"><img src="img/btn_endLeft_inline.gif" width="10" height="19"></td>
+									<td><input type="submit" value="Reset My Password" style="width: 116px; background-color: #353D26;" class="nojsButton"></td>
+									<td width="10"><img src="img/btn_endRight_inline.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+								</noscript>
+
+								<script>
+								document.write('<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButtonInline">');
+								document.write('<tr>');
+								document.write('	<td width="10"><img src="img/btn_endLeft_inline.gif" width="10" height="19"></td>');
+								document.write('	<td background="img/btn_bg.gif"><a href="#" onClick="javascript:document.passwordReset.submit();" class="tableButtonText">Reset My Password</a></td>');
+								document.write('	<td width="10"><img src="img/btn_endRight_inline.gif" width="10" height="19"></td>');
+								document.write('</tr>');
+								document.write('</table>');
+								</script>
+								
+							</td>
+						</tr>
+-->
+						</table>
+						</form>
+</div>
+</div>
+<!-- End Left Collumn Content -->
+
+<!-- Right Collumn Content -->
+<div class="rightCol">
+	<form action="index.php" method="post" name="form1" class="form">
+<input type="hidden" name="area" value="cafe/login">
+<input type="hidden" name="_event" value="login">
+<table width="310" border="0" cellpadding="0" cellspacing="0" background="img/black_px.gif">
+<tr align="center">
+	<td class="logInTitle" colspan="2">Caf&eacute; Login: </td>
+</tr>
+<tr>
+	<td width="200" valign="bottom">
+		<table width="200" border="0" cellpadding="0" cellspacing="2">
+		<tr>
+			<td width="15"><img src="img/_spacer.gif" height="1" width="15"></td>
+			<td class="textTight"><div align="right">Caf&eacute; id:</div></td>
+			<td><input name="sAccountIdIn" type="text" class="formTextInput" id="sAccountIdIn" size="20"></td>
+		</tr>
+		<tr>
+			<td width="15"><img src="img/_spacer.gif" height="1" width="15"></td>
+			<td class="textTight"><div align="right">pswd:</div></td>
+			<td><input name="sPasswordIn" type="password" class="formTextInput" id="sPasswordIn" size="20"></td>
+		</tr>
+		<tr>
+			<td width="15"><img src="img/_spacer.gif" height="1" width="15"></td>
+			<td colspan="2" align="Center"><a href="index.php?area=cafe/loginInfo">where is my log-in info?</a></td>
+		</tr>
+		</table>
+	</td>
+	<td valign="top"><input type="image" src="img/img_btn_login.jpg" alt="login" width="48" height="45"></td>
+</tr>
+</table>
+</form>
+<h1><img src="img/ico/forwd_16.gif" width="16" height="16" align="absmiddle" /> <a href="index.php?area=cafe/program" class="rightColLink" style="color: #eda312; text-decoration: none;">SIGN-UP NOW!</a> </h1>
+<p>Own a caf&eacute;? Sign up now to start offering Steam games to your customers.
+<br />
+</p>
+
+<a href="index.php?area=cafe/signup" class="rightLink"><img src="img/ico/ico_arrow_yellow.gif" width="7" height="7" border="0" /> Sign-up</a>	  	
+<a href="index.php?area=cafe/cafeAbout" class="rightLink"><img src="img/ico/ico_arrow_yellow.gif" width="7" height="7" border="0" /> About the Valve Cyber Caf&eacute; Program</a>	  	
+<div class="rightColHr"></div>
+  
+<h1>&nbsp;</h1>
+</div>
+
+</div><br clear="left" />
+</div>
+
+<script>
+document.passwordReset.sAccountIdIn.focus();
+</script>
+<!-- end loginInfo.html --><div class="footer" align="center"><table width="910px"  border="0" cellpadding="0" cellspacing="0" background="img/img_footer_bg.jpg"><tr>  <td width="12" height="73" background="img/img_footer_l.jpg">&nbsp;</td>  <td width="110" align="center"><a href="http://www.valvesoftware.com"><img src="img/logo_valve_footer.jpg" alt="link: Valve Software" width="92" height="26" border="0" /></a></td>  <td class="tightText_NoMargin"><div class="legal">&copy; 2007 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br />    <a class="tightText_NoMargin" href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="http://storefront.steampowered.com/v/?area=subscriber_agreement">Steam Subscriber Agreement.</a></div></td>  <td width="14" height="73" background="img/img_footer_r.jpg">&nbsp;</td></tr></table></div>
+
+<br />
+
+</center>
+</body>
+</html>

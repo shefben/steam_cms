@@ -1,0 +1,445 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+	<title>View PCs - Valve Cyber Caf&eacute; Program</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="SteamPowered">
+	<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+	<meta name="AUTHOR" content="Valve LLC">
+	<link rel="stylesheet" type="text/css" href="includes/css/steampowered.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/cafePilot_c3.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/styles_cafe.css">
+	<link rel="Shortcut Icon" type="image/png" href="webicon.png">
+	<script type="text/javascript" src="dom-drag.js"></script>
+	<script type='text/javascript' src='includes/js/common.js'></script>
+  <script type='text/javascript' src='includes/js/css.js'></script>
+  <script type='text/javascript' src='includes/js/standardista-table-sorting.js'></script>
+</head>
+
+<body>
+%global_header%
+
+<center>
+<!-- begin viewpcs.html -->
+<SCRIPT src="functions.js" language="Javascript" type="text/javascript"></SCRIPT>
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tr>
+	<td height="175" align="center" valign="top">
+		
+		<table width="760" height="102" border="0" cellpadding="0" cellspacing="5" background="img/img_head_top.jpg" cool gridx="16" gridy="16" showgridx showgridy>
+		<tr >
+			
+			<!-- InstanceBeginEditable name="header" -->
+			<td width="493">
+			
+				<h4 align="left">MANAGE CAF&Eacute; PCs</h4>
+				<h5 align="left">VALVE CYBER CAF&Eacute; PROGRAM</h5>
+				
+			</td>
+			<!-- InstanceEndEditable -->
+			<!-- InstanceBeginEditable name="loginInfo" -->
+			<td width="267" colspan="2" align="center" valign="bottom">
+			
+				<table width="250" border="0" cellpadding="0" cellspacing="0">
+				<tr>
+					<td height="30" colspan="2" class="logInTitle">Cyber Caf&eacute; Program</td>
+				</tr>
+				<tr>
+					<td width="90" class="textTight"><div align="right">logged in as:&nbsp;</div></td>
+					<td width="154" class="textTight">%cafe_name%</td>
+				</tr>
+				<tr>
+					<td class="textTight"><div align="right">Caf&eacute; ID:&nbsp;</div></td>
+					<td class="textTight">%cafe_id%</td>
+				</tr>
+				<tr>
+					<td colspan="2" class="textTight"><div align="center"><a href="index.php?area=cafe/loggedOut&_event=logout">log-out</a></div></td>
+				</tr>
+				</table>
+				
+			</td>
+			<!-- InstanceEndEditable -->
+		</tr>
+		</table>
+
+		<script>
+		<!--
+
+		function Show( id )
+		{
+			id.background = '/img/menubg.gif';
+		}
+
+		function Hide( id )
+		{
+			id.background = '';
+		}
+
+		function Go( url )
+		{
+			document.location = url;
+		}
+
+		-->
+		</script>
+
+<table width="760" height="36" border="0" cellpadding="0" cellspacing="0" background="img/img_head_btm.jpg">
+		<tr>
+			<td align="center" valign="bottom" height="36">
+
+			<table height="36" border="0" cellpadding="0" cellspacing="0" valign="bottom">
+			<tr>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/myCafe" style="text-decoration:none">MY CAF&Eacute;</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/locations" style="text-decoration:none">MANAGE LOCATIONS</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<!--//
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/manage" style="text-decoration:none">IP/MAC</a></td>
+					</tr>
+					</table>
+
+				</td>
+				//-->
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/addPC" style="text-decoration:none">ADD PC</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/viewpcs" style="text-decoration:none">VIEW PCs</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<!--//
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/setup" style="text-decoration:none">STEAM FOR CAF&Eacute;S</a></td>
+					</tr>
+					</table>
+
+				</td>
+				//-->
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/usage" style="text-decoration:none">USAGE STATS</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="http://support.steampowered.com/cgi-bin/cafesupport.cfg/php/enduser/std_alp.php" style="text-decoration:none">CAF&Eacute; SUPPORT</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="http://forums.steampowered.com/forums/forumdisplay.php?s=&forumid=42" style="text-decoration:none">CAF&Eacute; FORUMS</a></td>
+					</tr>
+					</table>
+
+				</td>
+			</tr>
+			</table>
+
+			</td>
+		</tr>
+		</table>
+
+
+		<!-- InstanceBeginEditable name="mainContent" -->
+		<table width="760"  border="0" cellpadding="0" cellspacing="0" class="tablePage">
+		<tr>
+			<td height="11" colspan="2"><img src="img/img_pg_top.jpg" width="760" height="11"></td>
+		</tr>
+		<tr>
+			<td colspan="2">
+
+				<h6>View / Manage PCs</h6>
+				<p class="textTight">Below are the computers registered to run Steam at the selected caf&eacute; location. Click <b>edit</b> to rename a PC or move it to another location, or <b>Install</b> / <b>Re-Issue</b> to put a certificate on that PC. To register another computer, use <a href="index.php?area=cafe/addPC">Add PC</a>.</p>
+
+			</td>
+		</tr>
+
+		<noscript>
+		<tr>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td width="80" align="center"><img src="img/img_error_bg.gif" width="48" height="38"></td>
+			<td width="680" valign="middle" class="textTight">You do not have JavaScript enabled.  This page may not function correctly.</td>
+		</tr>
+		</noscript>
+
+		<tr>
+			<td height="11" bgcolor="#282b1d" colspan="2"><img src="img/img_pg_btm.jpg" width="760" height="11"></td>
+		</tr>
+		</table>
+
+		<table width="760"  border="0" cellpadding="0" cellspacing="0" class="tablePage">
+		<tr>
+			<td	height="11"><img src="img/img_pg_top.jpg" width="760" height="11"></td>
+		</tr>
+		<tr>
+			<td>
+
+				<table width="760" border="0" cellspacing="0" cellpadding="0">
+				<tr>
+					<td valign="top">
+
+						<form action="index.php" method="get" name="formFilterLocations" class="form">
+						<input type="hidden" name="area" value="cafe/viewpcs">
+						<h6>Registered computers</h6>
+						<table cellspacing="0" cellpadding="0">
+						<tr>
+							<td valign="top" align="left">
+
+								<p class="textTight">There are <b>%results_total%</b> computers registered at this location (showing %results_start% - %results_end%). Check one or more computers and click <b>Delete Selected</b> to remove them from your account.</p>
+
+							</td>
+							<td valign="top" align="right">
+
+								<table width="253" cellpadding="0" cellspacing="0">
+								<tr>
+									<td valign="bottom"><img src="img/img_filter_top.gif" width="253" height="6"></td>
+								</tr>
+								<tr>
+									<td bgcolor="Black" valign="middle" align="center">
+
+										<table width="233" cellpadding="0" cellspacing="0">
+										<tr>
+											<td>
+
+												<span class="tableButtonText">Select a location to filter the list:<br>
+												<table cellpadding="0" cellspacing="0" width="100%"><tr><td height="5"></td></tr></table>
+												<select id="loc" name="loc" size="1" style="width: 100%" class="formTextInput" onChange="document.formFilterLocations.submit();">
+												%adds_locations%
+												</select>
+												<table cellpadding="0" cellspacing="0" width="100%"><tr><td height="5"></td></tr></table>
+												</span>
+
+											</td>
+										</tr>
+										</table>
+
+									</td>
+								</tr>
+								<tr>
+									<td><img src="img/img_filter_btm.gif" width="253" height="6"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td width="15"></td>
+						</tr>
+						</table>
+						</form>
+
+					</td>
+				</tr>
+				<tr>
+					<td align="center" valign="top">
+
+						<table width="730" border="0" align="center" cellpadding="0" cellspacing="0">
+						<tr>
+							<td height="5"></td>
+						</tr>
+						<tr>
+							<td align="left">
+
+								<table border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="#delete" class="tableButtonText" onClick="if(confirm('Are you sure you want to delete the selected computer(s)?')) { document.formAllowedComputers._event.value='delete'; document.formAllowedComputers.submit(); } else return false;">Delete Selected </a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+								<table border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/addPC" class="tableButtonText">+ Add a PC</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td align="right" class="textTight_NoMargin">Sort by:&nbsp;</td>
+							<td align="right" width="420">
+
+								<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td nowrap><a href="index.php?area=cafe/viewpcs&sortby=ipaddress%loc_param%&sort_dir=%sort_dir%%if_page%" class="tableButtonText">IP %sort_by_ipaddress%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td nowrap><a href="index.php?area=cafe/viewpcs&sortby=macaddress%loc_param%&sort_dir=%sort_dir%%if_page%" class="tableButtonText">MAC %sort_by_macaddress%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td nowrap><a href="index.php?area=cafe/viewpcs&sortby=name%loc_param%&sort_dir=%sort_dir%%if_page%" class="tableButtonText">Name %sort_by_name%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td nowrap><a href="index.php?area=cafe/viewpcs&sortby=loc%loc_param%&sort_dir=%sort_dir%%if_page%" class="tableButtonText">Location %sort_by_loc%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td nowrap><a href="index.php?area=cafe/viewpcs&sortby=date%loc_param%&sort_dir=%sort_dir%%if_page%" class="tableButtonText">Date %sort_by_date%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+						</tr>
+						</table>
+
+					</td>
+				</tr>
+				<tr>
+					<td align="center" valign="top">
+
+						<script type="text/javascript">
+						<!--
+
+						function selectAllComputers() {
+							var checked = document.getElementById('checkAll').checked;
+							for (var i = 0; i < document.formAllowedComputers.elements.length; i++) {
+								if (document.formAllowedComputers.elements[i].type == 'checkbox') {
+									document.formAllowedComputers.elements[i].checked = checked;
+						} } }
+
+						//-->
+						</script>
+
+						<form action="index.php" method="post" name="formAllowedComputers" class="form">
+						<input type="hidden" name="area" value="cafe/viewpcs">
+						<input type="hidden" name="page" value="%page%">
+						<input type="hidden" name="_event" value="">
+						<input type="hidden" name="loc" value="%loc%">
+						<table width="730" border="0" cellpadding="0" cellspacing="0">
+						%pc_listing%
+						</table>
+						%pc_list_table%
+						</form>
+
+					</td>
+				</tr>
+				<tr>
+					<td align="center" valign="top">
+
+						<table width="730" border="0" align="center" cellpadding="0" cellspacing="0">
+						<tr>
+							<td width="140" align="left">
+
+								<table border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="#delete" class="tableButtonText" onClick="if(confirm('Are you sure you want to delete the selected computer(s)?')) { document.formAllowedComputers._event.value='delete'; document.formAllowedComputers.submit(); } else return false;">Delete Selected </a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td align="right" class="textTight">Viewing %pc_from% - %pc_to% of %pc_count%</td>
+							<td width="95" align="right">
+
+								<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td nowrap><a href="index.php?area=cafe/viewpcs&page=%page_last%%loc_param%" class="tableButtonText">&lt; Prev %pc_per%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td width="75" align="right">
+
+								<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td nowrap><a href="index.php?area=cafe/viewpcs&page=0%loc_param%" class="tableButtonText">View All</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td width="85" align="right">
+
+								<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td nowrap><a href="index.php?area=cafe/viewpcs&page=%page_next%%loc_param%" class="tableButtonText">Next %pc_per% &gt;</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+						</tr>
+						</table>
+
+					</td>
+				</tr>
+				</table>
+
+			</td>
+		</tr>
+		<tr>
+			<td height="11" bgcolor="#282b1d"><img src="img/img_pg_btm.jpg" width="760" height="11"></td>
+		</tr>
+		</table>
+		<!-- InstanceEndEditable -->
+
+	</td>
+</tr>
+</table>
+<!-- end viewpcs.html --><div class="footer" align="center"><table width="910px"  border="0" cellpadding="0" cellspacing="0" background="img/img_footer_bg.jpg"><tr>  <td width="12" height="73" background="img/img_footer_l.jpg">&nbsp;</td>  <td width="110" align="center"><a href="http://www.valvesoftware.com"><img src="img/logo_valve_footer.jpg" alt="link: Valve Software" width="92" height="26" border="0" /></a></td>  <td class="tightText_NoMargin"><div class="legal">&copy; 2007 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br />    <a class="tightText_NoMargin" href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="http://storefront.steampowered.com/v/?area=subscriber_agreement">Steam Subscriber Agreement.</a></div></td>  <td width="14" height="73" background="img/img_footer_r.jpg">&nbsp;</td></tr></table></div>
+
+<br />
+
+</center>
+</body>
+</html>

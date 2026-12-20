@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- test10011 : minutes and PCs usage data for the last 7 days -->
+<!-- generated on Fri, 15 Sep 2006 16:07:02 -0700 -->
+<dataNode>
+	<settingsNode spacing="15" disp="" />
+	<minuteNode maxMins="0">
+		<node mins="0" hour="0" day="Sep 8" />
+		<node mins="0" hour="4" day="Sep 8" />
+		<node mins="0" hour="8" day="Sep 8" />
+		<node mins="0" hour="12" day="Sep 8" />
+		<node mins="0" hour="16" day="Sep 8" />
+		<node mins="0" hour="20" day="Sep 8" />
+		<node mins="0" hour="0" day="Sep 9" />
+		<node mins="0" hour="4" day="Sep 9" />
+		<node mins="0" hour="8" day="Sep 9" />
+		<node mins="0" hour="12" day="Sep 9" />
+		<node mins="0" hour="16" day="Sep 9" />
+		<node mins="0" hour="20" day="Sep 9" />
+		<node mins="0" hour="0" day="Sep 10" />
+		<node mins="0" hour="4" day="Sep 10" />
+		<node mins="0" hour="8" day="Sep 10" />
+		<node mins="0" hour="12" day="Sep 10" />
+		<node mins="0" hour="16" day="Sep 10" />
+		<node mins="0" hour="20" day="Sep 10" />
+		<node mins="0" hour="0" day="Sep 11" />
+		<node mins="0" hour="4" day="Sep 11" />
+		<node mins="0" hour="8" day="Sep 11" />
+		<node mins="0" hour="12" day="Sep 11" />
+		<node mins="0" hour="16" day="Sep 11" />
+		<node mins="0" hour="20" day="Sep 11" />
+		<node mins="0" hour="0" day="Sep 12" />
+		<node mins="0" hour="4" day="Sep 12" />
+		<node mins="0" hour="8" day="Sep 12" />
+		<node mins="0" hour="12" day="Sep 12" />
+		<node mins="0" hour="16" day="Sep 12" />
+		<node mins="0" hour="20" day="Sep 12" />
+		<node mins="0" hour="0" day="Sep 13" />
+		<node mins="0" hour="4" day="Sep 13" />
+		<node mins="0" hour="8" day="Sep 13" />
+		<node mins="0" hour="12" day="Sep 13" />
+		<node mins="0" hour="16" day="Sep 13" />
+		<node mins="0" hour="20" day="Sep 13" />
+		<node mins="0" hour="0" day="Sep 14" />
+		<node mins="0" hour="4" day="Sep 14" />
+		<node mins="0" hour="8" day="Sep 14" />
+		<node mins="0" hour="12" day="Sep 14" />
+		<node mins="0" hour="16" day="Sep 14" />
+		<node mins="0" hour="20" day="Sep 14" />
+		<node mins="0" hour="0" day="Sep 15" />
+	</minuteNode>
+	<pcNode maxPCs="0">
+	</pcNode>
+</dataNode>

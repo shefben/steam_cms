@@ -1,0 +1,89 @@
+	
+<!--NewPage-->
+	<h1>Advanced Caf&eacute; Configurations (CAS 2.x) </h1>
+	<p class="textTight"> For advanced configurations, caf&eacute;s can install Caf&eacute; Administration Server 2.x to better manage downloads from the Internet. CAS 2.x performs the download from Steam over the Internet and distributes to game PC's as directed over the caf&eacute; LAN saving external bandwidth. CAS 2.x even allows you to time when downloads occur. CAS 2.x also provides end-user support with the ability to save game settings and save single player game state. CAS 2.x also includes a graphical user interface configuration tool. </p>
+	<br>
+
+<!--
+	<IMG SRC="img/screenshots/advancedinstallprocess.jpg" >
+//-->
+		<div>
+		<h1>CAS Machine Requirements</h1>
+		<p class="textTight">	
+		Pentium 4 or better <br>
+		Windows XP Pro <br>
+		60 GB free hard drive space. Recommended 7200 RPMs with 8MB + Cache. <br>
+		1 GB RAM <br>
+		</p>
+      
+		<p class="textTight">  <i>Note: Caf&eacute; Adminstration Server must be run on a non-game machine, although it may run other programs. </i></p>
+		</div>
+	
+<hr>
+
+	
+		
+
+		<h1>Step 1 - Install a certificate on the non-game PC </h1>
+		<div  class="instructions" style="width: 600px">
+		<p>&bull; If you are not currently logged into the Cafe Administration Web site, <br> 
+		<a href="index.php?area=cafe/cafeLogin">Login to the Caf&eacute; Administration Website.</a>  Use your caf&eacute; id and password to login. </p>
+		<p>&bull; <a href="index.php?area=cafe/managepcs">Install a certificate on each PC.</a> <br>  </p>
+		</div>
+
+<!--
+		<p>&bull; <a href="index.php?area=cafe/cafeManual&page=usingmyCafe">Caf&eacute Administration Website Instructions.</a> <br>Step by step instructions on how to properly use the Caf&eacute; Administration Website. </p>
+//-->
+	</p>
+
+<H1>Step 2 - Install the Caf&eacute; Administration Server</h1>
+
+		<div  class="instructions" style="width: 600px">
+		<p>&bull; <a href="http://cafe.steampowered.com/CAS/steamcafe_cas.exe">Click here to download and run the CAS installer </a>. </p>
+		</div>
+		
+		<p>&bull; <a href="index.php?area=cafe/cafeManual&page=casinstall">CAS INSTALLATION INSTRUCTIONS</a><br>
+					Step by step instructions on how to properly install Caf&eacute Administration Server. </p>
+		<p>&bull; <a href="index.php?area=cafe/cafeManual&page=castroubleshooting">CAS INSTALLATION TROUBLESHOOTING</a><br>
+					Solutions to common problems experience during CAS Installation. </p>
+
+<H1>Step 3 - Configure Game PC's to work with CAS </h1>
+	<p> To get game downloads from CAS over your LAN rather than Steam, you must configure all Game PC's to use CAS and specify the IP address of the CAS machine. You may edit on one PC and copy the configuration files to all other PC's </p> 
+		<div  class="instructions" style="width: 600px">
+		<p> Edit $STEAMFOLDER\cac with Notepad</p>
+		<pre> UseCAS = true </pre>
+		<p> Edit $STEAMFOLDER\CASClient with Notepad </p>
+		<pre> CAServerIP = xxx.xxx.xxx.xx </pre>
+		</div>
+
+			<p>&bull;<a href="index.php?area=cafe/cafeManual&page=locateip">LOCATE YOUR IP ADDRESS</a><br>
+					Instructions on how to locate your CAC's <b>Internal IP Address.</b> This will be used when installing the client on your cafe pcs. </p>
+		<p> If you have connected correctly to CAS, you will see the following dialog the next time you start Steam for Caf&eacute;s. </p>
+	<IMG SRC="img/screenshots/CASrunning.gif" >
+
+
+
+
+<H1>Step 4 - Configure the Caf&eacute; Administration Server</h1>
+
+			<p>
+					
+					<div  class="instructions" style="width: 600px">
+						<p>
+							&bull; <a href="index.php?area=cafe/cafeManual&page=casconfig">CAS CONFIGURATION TOOL</a><br>
+						<font color="#ffffff"><b>You <i>must</i> use the config tool to specify which games you want CAS to download. You can do this on the <i><a href="index.php?area=cafe/cafeManual&page=casconfig#games">Games Tab</a>.</i></b></font></p></div>
+							
+						
+					</p>
+			<p>&bull;<a href="index.php?area=cafe/cafeManual&page=userfiles">ENABLE USER FILES</a> (OPTIONAL)<br>
+					How to enable User Files (Introduced in CAS 2.1). </p>
+			<p>&bull;<a href="index.php?area=cafe/cafeManual&page=locateip">LOCATE YOUR IP ADDRESS</a><br>
+					Instructions on how to locate your CAC's <b>Internal IP Address.</b> This will be used when installing the client on your cafe pcs. </p>
+
+<H1>Step 5 - PLAY! <H2>
+
+<br>
+<br>
+<HR>
+<p class="textTight">	<a href="index.php?area=cafe/cafeManual&page=manual">Click here to return to the Install page </a> </p>
+

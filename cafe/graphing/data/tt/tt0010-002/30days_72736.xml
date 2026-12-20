@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- minutes and PCs usage data for the last 30 days -->
+<dataNode>
+	<settingsNode spacing="20" disp="month" labFreq="2" />
+	<minuteNode maxMins="83">
+		<node mins="0" hour="0" day="Jun 7" />
+		<node mins="0" hour="0" day="Jun 8" />
+		<node mins="0" hour="0" day="Jun 9" />
+		<node mins="0" hour="0" day="Jun 10" />
+		<node mins="0" hour="0" day="Jun 11" />
+		<node mins="0" hour="0" day="Jun 12" />
+		<node mins="0" hour="0" day="Jun 13" />
+		<node mins="0" hour="0" day="Jun 14" />
+		<node mins="0" hour="0" day="Jun 15" />
+		<node mins="0" hour="0" day="Jun 16" />
+		<node mins="0" hour="0" day="Jun 17" />
+		<node mins="0" hour="0" day="Jun 18" />
+		<node mins="60" hour="0" day="Jun 19" />
+		<node mins="15" hour="0" day="Jun 20" />
+		<node mins="34" hour="0" day="Jun 21" />
+		<node mins="0" hour="0" day="Jun 22" />
+		<node mins="83" hour="0" day="Jun 23" />
+		<node mins="0" hour="0" day="Jun 24" />
+		<node mins="0" hour="0" day="Jun 25" />
+		<node mins="0" hour="0" day="Jun 26" />
+		<node mins="45" hour="0" day="Jun 27" />
+		<node mins="0" hour="0" day="Jun 28" />
+		<node mins="0" hour="0" day="Jun 29" />
+		<node mins="0" hour="0" day="Jun 30" />
+		<node mins="0" hour="0" day="Jul 1" first="true" />
+		<node mins="0" hour="0" day="Jul 2" />
+		<node mins="0" hour="0" day="Jul 3" />
+		<node mins="0" hour="0" day="Jul 4" />
+		<node mins="0" hour="0" day="Jul 5" />
+		<node mins="12" hour="0" day="Jul 6" />
+	</minuteNode>
+	<pcNode maxPCs="0">
+	</pcNode>
+</dataNode>

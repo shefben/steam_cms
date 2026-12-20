@@ -1,0 +1,35 @@
+Time:
+Thu, 14 Sep 2006 13:19:21 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+207.173.178.2
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 2.0.50727; .NET CLR 1.1.4322)
+
+Function:
+getSumGameplay
+
+Parameters:
+Array
+(
+    [sAccountID] => test10011
+    [sPassword] => ********
+    [sLocationID] => TEST10013
+    [sStartDate] => 01/01/2006
+    [sEndDate] => 09/14/2006
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidCastException: Object cannot be cast from DBNull to other types.
+   at System.DBNull.System.IConvertible.ToInt32(IFormatProvider provider)
+   at System.Convert.ToInt32(Object value)
+   at C3DAL.AccountDA.getSumGameplay(String sAccountID, String sStartDate, String sEndDate)
+   at C3BL.C3Accounts.getSumGameplay(String sAccountID, String sPassword, String sLocationID, String sStartDate, String sEndDate)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+

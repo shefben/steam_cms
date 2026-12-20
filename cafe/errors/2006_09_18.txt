@@ -1,0 +1,607 @@
+Time:
+Mon, 18 Sep 2006 23:27:00 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+65.26.41.233
+
+Browser:
+Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.0.7) Gecko/20060909 Firefox/1.5.0.7
+
+Function:
+ResetAccountPassword
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => us098-1001
+    [sEmailIn] => corporate@sundogs.com
+)
+
+Error:
+http://localhost/c3ws/c3accounts.asmx
+AccountID and/or Email is Invalid - Email entered must match existing Email on Account
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 23:26:40 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+65.26.41.233
+
+Browser:
+Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.0.7) Gecko/20060909 Firefox/1.5.0.7
+
+Function:
+ResetAccountPassword
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => us0981001
+    [sEmailIn] => admin@sundogs.com
+)
+
+Error:
+http://localhost/c3ws/c3accounts.asmx
+AccountID and/or Email is Invalid - Email entered must match existing Email on Account
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 21:01:19 -0700
+
+Host:
+207.173.176.131
+
+Remote Address:
+203.106.130.202
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322; .NET CLR 2.0.50727)
+
+Function:
+getSumGameplay
+
+Parameters:
+Array
+(
+    [sAccountID] => MY0138-001
+    [sPassword] => ********
+    [sLocationID] => MY0138-001
+    [sStartDate] => 01/01/2006
+    [sEndDate] => 09/18/2006
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidCastException: Object cannot be cast from DBNull to other types.
+   at System.DBNull.System.IConvertible.ToInt32(IFormatProvider provider)
+   at System.Convert.ToInt32(Object value)
+   at C3DAL.AccountDA.getSumGameplay(String sAccountID, String sStartDate, String sEndDate)
+   at C3BL.C3Accounts.getSumGameplay(String sAccountID, String sPassword, String sLocationID, String sStartDate, String sEndDate)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 15:48:31 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+66.93.4.90
+
+Browser:
+Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.7.8) Gecko/20050511 Firefox/1.0.4
+
+Function:
+ResetAccountPassword
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => US0866-001
+    [sEmailIn] => peeej@email.com
+)
+
+Error:
+http://localhost/c3ws/c3accounts.asmx
+AccountID and/or Email is Invalid - Email entered must match existing Email on Account
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 14:16:19 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+207.173.178.2
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322; .NET CLR 2.0.50727)
+
+Function:
+getSumGameplay
+
+Parameters:
+Array
+(
+    [sAccountID] => TEST10014
+    [sPassword] => ********
+    [sLocationID] => TEST10042
+    [sStartDate] => 01/01/2006
+    [sEndDate] => 09/18/2006
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidCastException: Object cannot be cast from DBNull to other types.
+   at System.DBNull.System.IConvertible.ToInt32(IFormatProvider provider)
+   at System.Convert.ToInt32(Object value)
+   at C3DAL.AccountDA.getSumGameplay(String sAccountID, String sStartDate, String sEndDate)
+   at C3BL.C3Accounts.getSumGameplay(String sAccountID, String sPassword, String sLocationID, String sStartDate, String sEndDate)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 14:16:19 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+207.173.178.2
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322; .NET CLR 2.0.50727)
+
+Function:
+getSumGameplay
+
+Parameters:
+Array
+(
+    [sAccountID] => TEST10014
+    [sPassword] => ********
+    [sLocationID] => TEST10015
+    [sStartDate] => 01/01/2006
+    [sEndDate] => 09/18/2006
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidCastException: Object cannot be cast from DBNull to other types.
+   at System.DBNull.System.IConvertible.ToInt32(IFormatProvider provider)
+   at System.Convert.ToInt32(Object value)
+   at C3DAL.AccountDA.getSumGameplay(String sAccountID, String sStartDate, String sEndDate)
+   at C3BL.C3Accounts.getSumGameplay(String sAccountID, String sPassword, String sLocationID, String sStartDate, String sEndDate)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 14:16:19 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+207.173.178.2
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322; .NET CLR 2.0.50727)
+
+Function:
+getSumGameplay
+
+Parameters:
+Array
+(
+    [sAccountID] => TEST10014
+    [sPassword] => ********
+    [sLocationID] => TEST10014
+    [sStartDate] => 01/01/2006
+    [sEndDate] => 09/18/2006
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidCastException: Object cannot be cast from DBNull to other types.
+   at System.DBNull.System.IConvertible.ToInt32(IFormatProvider provider)
+   at System.Convert.ToInt32(Object value)
+   at C3DAL.AccountDA.getSumGameplay(String sAccountID, String sStartDate, String sEndDate)
+   at C3BL.C3Accounts.getSumGameplay(String sAccountID, String sPassword, String sLocationID, String sStartDate, String sEndDate)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:46:22 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+68.127.28.210
+
+Browser:
+Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.0.7) Gecko/20060909 Firefox/1.5.0.7
+
+Function:
+getSumGameplay
+
+Parameters:
+Array
+(
+    [sAccountID] => US1183-001
+    [sPassword] => ********
+    [sLocationID] => US1183-001
+    [sStartDate] => 01/01/2006
+    [sEndDate] => 09/18/2006
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidCastException: Object cannot be cast from DBNull to other types.
+   at System.DBNull.System.IConvertible.ToInt32(IFormatProvider provider)
+   at System.Convert.ToInt32(Object value)
+   at C3DAL.AccountDA.getSumGameplay(String sAccountID, String sStartDate, String sEndDate)
+   at C3BL.C3Accounts.getSumGameplay(String sAccountID, String sPassword, String sLocationID, String sStartDate, String sEndDate)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:45:43 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+68.127.28.210
+
+Browser:
+Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.0.7) Gecko/20060909 Firefox/1.5.0.7
+
+Function:
+getSumGameplay
+
+Parameters:
+Array
+(
+    [sAccountID] => US1183-001
+    [sPassword] => ********
+    [sLocationID] => US1183-001
+    [sStartDate] => 01/01/2006
+    [sEndDate] => 09/18/2006
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidCastException: Object cannot be cast from DBNull to other types.
+   at System.DBNull.System.IConvertible.ToInt32(IFormatProvider provider)
+   at System.Convert.ToInt32(Object value)
+   at C3DAL.AccountDA.getSumGameplay(String sAccountID, String sStartDate, String sEndDate)
+   at C3BL.C3Accounts.getSumGameplay(String sAccountID, String sPassword, String sLocationID, String sStartDate, String sEndDate)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:36:55 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+24.206.182.169
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322; .NET CLR 2.0.50727)
+
+Function:
+getSumGameplay
+
+Parameters:
+Array
+(
+    [sAccountID] => US0380-001
+    [sPassword] => ********
+    [sLocationID] => US0380-001
+    [sStartDate] => 01/01/2006
+    [sEndDate] => 09/18/2006
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidCastException: Object cannot be cast from DBNull to other types.
+   at System.DBNull.System.IConvertible.ToInt32(IFormatProvider provider)
+   at System.Convert.ToInt32(Object value)
+   at C3DAL.AccountDA.getSumGameplay(String sAccountID, String sStartDate, String sEndDate)
+   at C3BL.C3Accounts.getSumGameplay(String sAccountID, String sPassword, String sLocationID, String sStartDate, String sEndDate)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:35:50 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+216.174.137.107
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+UpdatePC
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => CA0326-001
+    [sPasswordIn] => ********
+    [sCert] => 
+    [nAccountID] => 1001
+    [nVTTID] => 7221
+    [nVTTPCID] => 392724
+    [sPCName] => STATION-21
+    [sIPAddress] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.NullReferenceException: Object reference not set to an instance of an object.
+   at C3Security.C3UserSecurity.AuthenticateUser(String sUserIDIn, String sPasswordIn, Boolean& bAuthenticatedOut, Boolean& bAdministratorOut, DateTime& dPasswordLastChanged, Boolean& bRepresentativeOut)
+   at C3BL.C3Accounts.ValidateAccount(String sAccountIdIn, String sPasswordIn)
+   at C3BL.C3Accounts.UpdatePC(String sCafeAccountId, String sPassword, String sCert, Int32 nAccountID, Int32 nVTTID, Int32 nVTTPCID, String sPCName, String sIPAddress)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:35:29 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+216.174.137.107
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+UpdatePC
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => CA0326-001
+    [sPasswordIn] => ********
+    [sCert] => 
+    [nAccountID] => 1001
+    [nVTTID] => 7221
+    [nVTTPCID] => 392690
+    [sPCName] => CAS
+    [sIPAddress] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.NullReferenceException: Object reference not set to an instance of an object.
+   at C3Security.C3UserSecurity.AuthenticateUser(String sUserIDIn, String sPasswordIn, Boolean& bAuthenticatedOut, Boolean& bAdministratorOut, DateTime& dPasswordLastChanged, Boolean& bRepresentativeOut)
+   at C3BL.C3Accounts.ValidateAccount(String sAccountIdIn, String sPasswordIn)
+   at C3BL.C3Accounts.UpdatePC(String sCafeAccountId, String sPassword, String sCert, Int32 nAccountID, Int32 nVTTID, Int32 nVTTPCID, String sPCName, String sIPAddress)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:34:58 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+216.174.137.107
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+UpdatePC
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => CA0326-001
+    [sPasswordIn] => ********
+    [sCert] => 
+    [nAccountID] => 1001
+    [nVTTID] => 7221
+    [nVTTPCID] => 392701
+    [sPCName] => STATION-03
+    [sIPAddress] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.NullReferenceException: Object reference not set to an instance of an object.
+   at C3Security.C3UserSecurity.AuthenticateUser(String sUserIDIn, String sPasswordIn, Boolean& bAuthenticatedOut, Boolean& bAdministratorOut, DateTime& dPasswordLastChanged, Boolean& bRepresentativeOut)
+   at C3BL.C3Accounts.ValidateAccount(String sAccountIdIn, String sPasswordIn)
+   at C3BL.C3Accounts.UpdatePC(String sCafeAccountId, String sPassword, String sCert, Int32 nAccountID, Int32 nVTTID, Int32 nVTTPCID, String sPCName, String sIPAddress)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:34:45 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+216.174.137.107
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+UpdatePC
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => CA0326-001
+    [sPasswordIn] => ********
+    [sCert] => 
+    [nAccountID] => 1001
+    [nVTTID] => 7221
+    [nVTTPCID] => 392706
+    [sPCName] => STATION-05
+    [sIPAddress] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.NullReferenceException: Object reference not set to an instance of an object.
+   at C3Security.C3UserSecurity.AuthenticateUser(String sUserIDIn, String sPasswordIn, Boolean& bAuthenticatedOut, Boolean& bAdministratorOut, DateTime& dPasswordLastChanged, Boolean& bRepresentativeOut)
+   at C3BL.C3Accounts.ValidateAccount(String sAccountIdIn, String sPasswordIn)
+   at C3BL.C3Accounts.UpdatePC(String sCafeAccountId, String sPassword, String sCert, Int32 nAccountID, Int32 nVTTID, Int32 nVTTPCID, String sPCName, String sIPAddress)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:34:28 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+216.174.137.107
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+UpdatePC
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => CA0326-001
+    [sPasswordIn] => ********
+    [sCert] => 
+    [nAccountID] => 1001
+    [nVTTID] => 7221
+    [nVTTPCID] => 392690
+    [sPCName] => CAS
+    [sIPAddress] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.NullReferenceException: Object reference not set to an instance of an object.
+   at C3Security.C3UserSecurity.AuthenticateUser(String sUserIDIn, String sPasswordIn, Boolean& bAuthenticatedOut, Boolean& bAdministratorOut, DateTime& dPasswordLastChanged, Boolean& bRepresentativeOut)
+   at C3BL.C3Accounts.ValidateAccount(String sAccountIdIn, String sPasswordIn)
+   at C3BL.C3Accounts.UpdatePC(String sCafeAccountId, String sPassword, String sCert, Int32 nAccountID, Int32 nVTTID, Int32 nVTTPCID, String sPCName, String sIPAddress)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:34:09 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+216.174.137.107
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+UpdatePC
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => CA0326-001
+    [sPasswordIn] => ********
+    [sCert] => 
+    [nAccountID] => 1001
+    [nVTTID] => 7221
+    [nVTTPCID] => 392690
+    [sPCName] => CAS
+    [sIPAddress] => 
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.NullReferenceException: Object reference not set to an instance of an object.
+   at C3Security.C3UserSecurity.AuthenticateUser(String sUserIDIn, String sPasswordIn, Boolean& bAuthenticatedOut, Boolean& bAdministratorOut, DateTime& dPasswordLastChanged, Boolean& bRepresentativeOut)
+   at C3BL.C3Accounts.ValidateAccount(String sAccountIdIn, String sPasswordIn)
+   at C3BL.C3Accounts.UpdatePC(String sCafeAccountId, String sPassword, String sCert, Int32 nAccountID, Int32 nVTTID, Int32 nVTTPCID, String sPCName, String sIPAddress)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:29:08 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+84.140.244.113
+
+Browser:
+Mozilla/5.0 (Windows; U; Windows NT 5.1; de; rv:1.8.0.7) Gecko/20060909 Firefox/1.5.0.7
+
+Function:
+ResetAccountPassword
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => DE0199
+    [sEmailIn] => info@nclub-mc.de
+)
+
+Error:
+http://localhost/c3ws/c3accounts.asmx
+AccountID and/or Email is Invalid - Email entered must match existing Email on Account
+
+--------------------------------------------------------------------------------
+
+Time:
+Mon, 18 Sep 2006 13:28:39 -0700
+
+Host:
+cafe.steampowered.com
+
+Remote Address:
+84.140.244.113
+
+Browser:
+Mozilla/5.0 (Windows; U; Windows NT 5.1; de; rv:1.8.0.7) Gecko/20060909 Firefox/1.5.0.7
+
+Function:
+ResetAccountPassword
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => DE0199-001
+    [sEmailIn] => info@nclub.de
+)
+
+Error:
+http://localhost/c3ws/c3accounts.asmx
+AccountID and/or Email is Invalid - Email entered must match existing Email on Account
+
+--------------------------------------------------------------------------------
+

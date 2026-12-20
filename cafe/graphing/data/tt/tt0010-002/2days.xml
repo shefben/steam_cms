@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- tt0010-002 : minutes and PCs usage data for the last 48 hours -->
+<!-- generated on Tue, 08 Aug 2006 16:38:09 -0700 -->
+<dataNode>
+	<settingsNode spacing="12" disp="" labFreq="2" />
+	<minuteNode maxMins="0">
+		<node mins="0" hour="17" day="Aug 6" />
+		<node mins="0" hour="18" day="Aug 6" />
+		<node mins="0" hour="19" day="Aug 6" />
+		<node mins="0" hour="20" day="Aug 6" />
+		<node mins="0" hour="21" day="Aug 6" />
+		<node mins="0" hour="22" day="Aug 6" />
+		<node mins="0" hour="23" day="Aug 6" />
+		<node mins="0" hour="0" day="Aug 7" />
+		<node mins="0" hour="1" day="Aug 7" />
+		<node mins="0" hour="2" day="Aug 7" />
+		<node mins="0" hour="3" day="Aug 7" />
+		<node mins="0" hour="4" day="Aug 7" />
+		<node mins="0" hour="5" day="Aug 7" />
+		<node mins="0" hour="6" day="Aug 7" />
+		<node mins="0" hour="7" day="Aug 7" />
+		<node mins="0" hour="8" day="Aug 7" />
+		<node mins="0" hour="9" day="Aug 7" />
+		<node mins="0" hour="10" day="Aug 7" />
+		<node mins="0" hour="11" day="Aug 7" />
+		<node mins="0" hour="12" day="Aug 7" />
+		<node mins="0" hour="13" day="Aug 7" />
+		<node mins="0" hour="14" day="Aug 7" />
+		<node mins="0" hour="15" day="Aug 7" />
+		<node mins="0" hour="16" day="Aug 7" />
+		<node mins="0" hour="17" day="Aug 7" />
+		<node mins="0" hour="18" day="Aug 7" />
+		<node mins="0" hour="19" day="Aug 7" />
+		<node mins="0" hour="20" day="Aug 7" />
+		<node mins="0" hour="21" day="Aug 7" />
+		<node mins="0" hour="22" day="Aug 7" />
+		<node mins="0" hour="23" day="Aug 7" />
+		<node mins="0" hour="0" day="Aug 8" />
+		<node mins="0" hour="1" day="Aug 8" />
+		<node mins="0" hour="2" day="Aug 8" />
+		<node mins="0" hour="3" day="Aug 8" />
+		<node mins="0" hour="4" day="Aug 8" />
+		<node mins="0" hour="5" day="Aug 8" />
+		<node mins="0" hour="6" day="Aug 8" />
+		<node mins="0" hour="7" day="Aug 8" />
+		<node mins="0" hour="8" day="Aug 8" />
+		<node mins="0" hour="9" day="Aug 8" />
+		<node mins="0" hour="10" day="Aug 8" />
+		<node mins="0" hour="11" day="Aug 8" />
+		<node mins="0" hour="12" day="Aug 8" />
+		<node mins="0" hour="13" day="Aug 8" />
+		<node mins="0" hour="14" day="Aug 8" />
+		<node mins="0" hour="15" day="Aug 8" />
+		<node mins="0" hour="16" day="Aug 8" />
+	</minuteNode>
+	<pcNode maxPCs="0">
+	</pcNode>
+</dataNode>

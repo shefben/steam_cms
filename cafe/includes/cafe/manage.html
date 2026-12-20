@@ -1,0 +1,812 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+	<title>Manage Computers - Valve Cyber Caf&eacute; Program</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="SteamPowered">
+	<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+	<meta name="AUTHOR" content="Valve LLC">
+	<link rel="stylesheet" type="text/css" href="includes/css/steampowered.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/cafePilot_c3.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/styles_cafe.css">
+	<link rel="Shortcut Icon" type="image/png" href="webicon.png">
+	<script type="text/javascript" src="dom-drag.js"></script>
+	<script type='text/javascript' src='includes/js/common.js'></script>
+  <script type='text/javascript' src='includes/js/css.js'></script>
+  <script type='text/javascript' src='includes/js/standardista-table-sorting.js'></script>
+</head>
+
+<body>
+%global_header%
+
+<center>
+<!-- begin manage.html -->
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tr>
+	<td height="175" align="center" valign="top">
+
+		<table width="760" height="102" border="0" cellpadding="0" cellspacing="5" background="img/img_head_top.jpg" cool gridx="16" gridy="16" showgridx showgridy>
+		<tr>
+			<!-- InstanceBeginEditable name="header" -->
+			<td width="493">
+
+				<h4 align="left">MANAGE CAF&Eacute; COMPUTERS</h4>
+				<h5 align="left">VALVE CYBER CAF&Eacute; PROGRAM</h5>
+
+			</td>
+			<!-- InstanceEndEditable -->
+			<!-- InstanceBeginEditable name="loginInfo" -->
+			<td width="267" colspan="2" align="center" valign="bottom">
+
+				<table width="250" border="0" cellpadding="0" cellspacing="0">
+				<tr>
+					<td height="30" colspan="2" class="logInTitle">Cyber Caf&eacute; Program</td>
+				</tr>
+				<tr>
+					<td width="90" class="textTight"><div align="right">logged in as:&nbsp;</div></td>
+					<td width="154" class="textTight">%cafe_name%</td>
+				</tr>
+				<tr>
+					<td class="textTight"><div align="right">Caf&eacute; ID:&nbsp;</div></td>
+					<td class="textTight">%cafe_id%</td>
+				</tr>
+				<tr>
+					<td colspan="2" class="textTight"><div align="center"><a href="index.php?area=cafe/loggedOut&_event=logout">log-out</a></div></td>
+				</tr>
+				</table>
+
+			</td>
+			<!-- InstanceEndEditable -->
+		</tr>
+		</table>
+
+		<script>
+		<!--
+
+		function Show( id )
+		{
+			id.background = '/img/menubg.gif';
+		}
+
+		function Hide( id )
+		{
+			id.background = '';
+		}
+
+		function Go( url )
+		{
+			document.location = url;
+		}
+
+		-->
+		</script>
+
+<table width="760" height="36" border="0" cellpadding="0" cellspacing="0" background="img/img_head_btm.jpg">
+		<tr>
+			<td align="center" valign="bottom" height="36">
+
+			<table height="36" border="0" cellpadding="0" cellspacing="0" valign="bottom">
+			<tr>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/myCafe" style="text-decoration:none">MY CAF&Eacute;</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/locations" style="text-decoration:none">MANAGE LOCATIONS</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<!--//
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/manage" style="text-decoration:none">IP/MAC</a></td>
+					</tr>
+					</table>
+
+				</td>
+				//-->
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/addPC" style="text-decoration:none">ADD PC</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/viewpcs" style="text-decoration:none">VIEW PCs</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<!--//
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/setup" style="text-decoration:none">STEAM FOR CAF&Eacute;S</a></td>
+					</tr>
+					</table>
+
+				</td>
+				//-->
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/usage" style="text-decoration:none">USAGE STATS</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="http://support.steampowered.com/cgi-bin/cafesupport.cfg/php/enduser/std_alp.php" style="text-decoration:none">CAF&Eacute; SUPPORT</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="http://forums.steampowered.com/forums/forumdisplay.php?s=&forumid=42" style="text-decoration:none">CAF&Eacute; FORUMS</a></td>
+					</tr>
+					</table>
+
+				</td>
+			</tr>
+			</table>
+
+			</td>
+		</tr>
+		</table>
+
+
+		<!-- InstanceBeginEditable name="mainContent" -->
+		<table width="760"  border="0" cellpadding="0" cellspacing="0" class="tablePage">
+		<tr>
+			<td height="11" colspan="2"><img src="img/img_pg_top.jpg" width="760" height="11"></td>
+		</tr>
+		<tr>
+			<td colspan="2">
+
+				<h6>Computer management</h6>
+				<p class="textTight">Use this area to add, remove, or modify the computers that will be allowed to run Steam in your Cyber Caf&eacute;.</p>
+
+			</td>
+		</tr>
+
+		<noscript>
+		<tr>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td width="80" align="center"><img src="img/img_error_bg.gif" width="48" height="38"></td>
+			<td width="680" valign="middle" class="textTight">You do not have JavaScript enabled.  This page may not function correctly.</td>
+		</tr>
+		</noscript>
+
+		<tr>
+			<td height="11" bgcolor="#282b1d" colspan="2"><img src="img/img_pg_btm.jpg" width="760" height="11"></td>
+		</tr>
+		</table>
+
+		<table width="760"  border="0" cellpadding="0" cellspacing="0" class="tablePage">
+		<tr>
+			<td height="11"><img src="img/img_pg_top.jpg" width="760" height="11"></td>
+		</tr>
+		<tr>
+			<td>
+
+				<table width="760" border="0" cellspacing="0" cellpadding="0">
+				<tr>
+					<td>
+						<p class="textTight">
+						<table border="0" cellspacing="0" cellpadding="0">
+						<tr>
+							<td valign="top" class="justlikeH6" align="left">Add computers</td>
+							<!--//<td valign="top"  class="textTight" style="display: inline-block;">&nbsp;(%hide_expand_link%)</td>//-->
+							<td valign="top"  class="textTight" style="display: %display_single%;"><span style=" display: inline-block;">&nbsp;(<a href="index.php?area=cafe/manage&multiple=yes">Add Multiple Computers</a>)</span></td>
+							<td valign="top"  class="textTight" style="display: %display_multiple%;"><span style=" display: inline-block;">&nbsp;(<a href="index.php?area=cafe/manage&multiple=no">Add Computers Individually</a>)</span></td>
+							<td valign="top"  class="textTight"><span style=" display: inline-block;">&nbsp;(<a href="/certrequests/request.asp">Request Certificate</a>)</span></td>
+						</tr>
+						</table>
+						</p>
+						<p class="textTight">
+						Please enter the External IP Address and Physical Address (MAC) of each game PC and Cafe Administration Server PC.  Using a MAC address without an external IP address is less secure. If you have more than one External IP Address, please enter each external IP address and MAC address combination. If each PC has its own IP address, please use just that IP Address. Click <a href="index.php?area=cafe/addressFind" target="_blank">here</a> if you need help locating your machine address.
+						</p>
+
+						<div align="left"></div>
+
+					</td>
+				</tr>
+				<tr style="display: inline-block;">
+					<td valign="top">
+						<script>
+							function setip(){
+								document.forms.AddComputerSingle.add_ip_address.value = '%external_ip%';
+								document.forms.AddComputerSingle.add_ip_address.style.color='#000000';
+							}
+							function clearip(){
+								document.forms.AddComputerSingle.add_ip_address.value = '';
+							}
+						</script>
+						<table width="100%"  border="0" cellspacing="0" cellpadding="0" style="display: %display_single%;">
+						<tr>
+							<td align="left" class="textTight_NoMargin"><br>&nbsp;&nbsp;&nbsp;&nbsp;Your current external IP Address is: %external_ip% &nbsp;(<a href="javascript:setip();">Use detected IP</a> / <a href="javascript:clearip();">Clear IP Field</a>)
+
+								<table width="730" border="0" cellpadding="0" cellspacing="0" class="tableBlack">
+								<tr>
+									<td align="left" bgcolor="#282B1D">
+
+										<table height="25" border="0" cellpadding="0" cellspacing="0" class="tableCollumnHeaders">
+										<tr>
+											<td width="120" align="left" valign="bottom" class="textTight"><b>IP Address</b></td>
+											<td width="120" align="left" valign="bottom" class="textTight"><b>MAC Address</b></td>
+											<td width="140" align="left" valign="bottom" class="textTight"><b>Friendly Name</b></td>
+											<td width="170" align="left" valign="bottom" class="textTight"><b>Location</b></td>
+										</tr>
+										<tr>
+											<td height="3"></td>
+										</tr>
+										</table>
+
+									</td>
+								</tr>
+								<tr>
+									<td height="10"><img src="img/img_tbl_top_blk.gif" width="730" height="10"></td>
+								</tr>
+								<tr>
+									<td>
+
+										<form action="index.php" method="post" name="AddComputerSingle" class="form">
+										<input type="hidden" name="area" value="cafe/manage">
+										<input type="hidden" name="page" value="%page%">
+										<input type="hidden" name="_event" value="addsingle">
+										<table width="700" border="0" cellpadding="0" cellspacing="0" class="tableAddPC">
+										<tr>
+											<td width="120" align="left"><input type="text" name="add_ip_address" id="add_ip_address" value="%ipaddress%" size="20" class="formTextInput" style="color: Red;" onFocus="this.select();" onChange="add_ip_address.style.color='#000000';" onClick="add_ip_address.style.color='#000000';" onKeyDown="add_ip_address.style.color='#000000';"></td>
+											<td width="120" align="left"><input type="text" name="add_mac_address" id="add_mac_address" value="%macaddress%" size="21" class="formTextInput" style="color: Red;" onChange="add_mac_address.style.color='#000000';" onClick="add_mac_address.style.color='#000000';" onKeyDown="add_mac_address.style.color='#000000';"></td>
+											<td width="140" align="left"><input name="add_name" value="%sname%" type="text" class="formTextInput" size="25" maxlength="50"></td>
+											<td width="170" align="left">
+
+												<select id="add_loc" name="add_loc" size="1" class="formTextInput" style="width: 180px;">
+												%adds_locations%
+												</select>
+											
+											</td>
+											<td>
+
+												<table width="127" border="0" cellpadding="0" cellspacing="0" class="tableButtonInline">
+												<tr>
+													<td width="10"><img src="img/btn_endLeft_inline.gif" width="10" height="19"></td>
+													<td width="127" background="img/btn_bg.gif"><a href="#add" class="tableButtonText" onClick="document.AddComputerSingle.submit(); this.onclick='';">Add This Computer</a></td>
+													<td width="10"><img src="img/btn_endRight_inline.gif" width="10" height="19"></td>
+												</tr>
+												</table>
+												
+											</td>
+											<td><input type="submit" style=" font-size: 0px; width: 0px; height: 0px; border: 0px Solid Black; background-color: black;"></td>
+										</tr>
+										</table>
+										</form>
+
+									</td>
+								</tr>
+								<tr style="display: %show_add_error_single%">
+									<td height="4"></td>
+								</tr>
+								<tr style="display: %show_add_error_single%">
+									<td align="left">
+									
+										<table border="0" cellpadding="0" cellspacing="0" class="tableBlack">
+										<tr>
+											<td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="%single_error_icon%" align="top"></td>
+											<td>&nbsp;&nbsp;</td>
+											<td>%single_error_message%</td>
+										</tr>
+										</table>
+									
+									</td>
+								</tr>
+								<tr>
+									<td height="10"><img src="img/img_tbl_btn_blk.gif" width="730" height="10"></td>
+								</tr>
+								</table>
+
+							</td>
+						</tr>
+						</table>
+
+						<table width="100%"  border="0" cellspacing="0" cellpadding="0" style="display: %display_multiple%;">
+						<tr>
+							<td>
+
+								<table width="730" border="0" cellpadding="0" cellspacing="0" class="tableBlack">
+								<tr>
+									<td height="8"><img src="img/img_tbl_top_blk.gif" width="730" height="10"></td>
+								</tr>
+								<tr>
+									<td>
+
+										<form action="index.php" method="post" name="AddComputerMultiple" class="form">
+										<input type="hidden" name="area" value="cafe/manage">
+										<input type="hidden" name="page" value="%page%">
+										<input type="hidden" name="_event" value="">
+										<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="tableAddMultiple">
+										<tr>
+											<td width="150" valign="top" class="textTight">
+											
+												<b>&nbsp;&nbsp;IP/MAC Addresses</b><br>
+												<textarea name="add_addresses" id="add_addresses" cols="35" rows="8" wrap="VIRTUAL" class="formTextInput" style="color: Red; width: 200px;" onChange="add_addresses.style.color='#000000';" onClick="add_addresses.style.color='#000000';" onKeyDown="add_addresses.style.color='#000000';">%addresses%</textarea><br>
+												<br>
+												<b>&nbsp;&nbsp;Location</b><br>
+												<select id="add_loc" name="add_loc" size="1" class="formTextInput" style="width: 200px;">
+												%adds_locations%
+												</select>
+											
+											</td>
+											<td valign="top" align="left">
+												<table width="400" height="100" cellpadding="0" cellspacing="0" border="0">
+													<tr>
+														<td><img src="img/_spacer.gif" height="1" width="10"></td>
+														<td valign="top" class="textTight">
+															<p class="textTight">
+															Your current external IP Address is: %external_ip% <br><br>
+															If you wish to apply this IP Address to a block of computers. Enter each of the computers MAC Address into the box located to the left. Then place a check next to: <b>Use NAT IP Address</b>.<br><br>
+															<input style="position:relative; bottom: -2px;" name="natipaddress" type="checkbox" value="%external_ip%">&nbsp;Use NAT IP Address (%external_ip%)
+														</p>
+														</td>
+													</tr>
+												</table>
+												<table width="100%"  border="0" cellspacing="0" cellpadding="0">
+												<tr style="display: %show_add_error_multiple%;">
+													<td align="left">
+	
+														<table width="455" height="74" border="0" cellpadding="0" cellspacing="0" class="tableErrors_Multi">
+														<tr>
+															<td height="10" colspan="2" align="center"><img src="img/img_error_top.jpg" width="455" height="10"></td>
+														</tr>
+														<tr>
+															<td width="80" align="center"><img src="%multiple_error_icon%" width="48" height="38"></td>
+															<td width="375" valign="top">
+																
+																<ul>
+																%multiple_errors%
+																</ul>
+																
+															</td>
+														</tr>
+														<tr>
+															<td height="10" colspan="2" align="center"><img src="img/img_error_btm.jpg" width="455" height="10"></td>
+														</tr>
+														</table>
+													
+													</td>
+												</tr>
+												<tr>
+													<td valign="bottom">
+													
+														<table border="0" align="left" cellpadding="0" cellspacing="0" class="tableButtonInline">
+														<tr>
+															<td width="10"><img src="img/btn_endLeft_inline.gif" width="10" height="19"></td>
+															<td background="img/btn_bg.gif"><a href="#add" class="tableButtonText" onClick="document.AddComputerMultiple._event.value='addmultiple'; document.AddComputerMultiple.submit(); this.onclick='';">Add These Computers</a></td>
+															<td width="10"><img src="img/btn_endRight_inline.gif" width="10" height="19"></td>
+														</tr>
+														</table>
+														
+													</td>
+												</tr>
+												</table>
+
+											</td>
+										</tr>
+										</table>
+										</form>
+
+									</td>
+								</tr>
+								<tr>
+									<td height="8"><img src="img/img_tbl_btn_blk.gif" width="730" height="10"></td>
+								</tr>
+								</table>
+
+							</td>
+						</tr>
+						<!--
+						<tr>
+							<td align="center">
+
+								<table width="730" border="0" align="center" cellpadding="0" cellspacing="0">
+								<tr>
+									<td align="left">
+
+										<table border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+										<tr>
+											<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+											<td><a href="index.php?area=cafe/manage&multiple=no%if_page%" class="tableButtonText">&gt; Add Computers Individually</a></td>
+											<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+										</tr>
+										</table>
+
+									</td>
+								</tr>
+								</table>
+
+							</td>
+						</tr>
+						-->
+						</table>
+
+					</td>
+				</tr>
+				</table>
+
+			</td>
+		</tr>
+		<tr>
+			<td height="11" bgcolor="#282b1d"><img src="img/img_pg_btm.jpg" width="760" height="11"></td>
+		</tr>
+		</table>
+
+		<table width="760"  border="0" cellpadding="0" cellspacing="0" class="tablePage">
+		<tr>
+			<td	height="11"><img src="img/img_pg_top.jpg" width="760" height="11"></td>
+		</tr>
+		<tr>
+			<td>
+
+				<table width="760" border="0" cellspacing="0" cellpadding="0">
+				<tr>
+					<td valign="top">
+
+						<form action="index.php" name="formFilterLocations" class="form">
+						<input type="hidden" name="area" value="cafe/manage">
+						<h6>Allowed computers </h6>
+						<table cellspacing="0" cellpadding="0">
+						<tr>
+							<td valign="top" align="left">
+
+								<p class="textTight">This list should reflect all the computers on which you wish to run Steam in your caf&eacute;. Select a computer to edit, or Add More Computers to this list using the form above.</p>
+
+							</td>
+							<td valign="top" align="right">
+								
+								<table width="253" cellpadding="0" cellspacing="0">
+								<tr>
+									<td valign="bottom"><img src="img/img_filter_top.gif" width="253" height="6"></td>
+								</tr>
+								<tr>
+									<td bgcolor="Black" valign="middle" align="center">
+									
+										<table width="233" cellpadding="0" cellspacing="0">
+										<tr>
+											<td>
+											
+												<span class="tableButtonText">Select a location to filter the list:<br>
+												<table cellpadding="0" cellspacing="0" width="100%"><tr><td height="5"></td></tr></table>
+												<select id="loc" name="loc" size="1" style="width: 100%" class="formTextInput" onChange="document.formFilterLocations.submit();">
+												<option value="">View all locations</option>
+												%adds_locations%
+												</select>
+												<table cellpadding="0" cellspacing="0" width="100%"><tr><td height="5"></td></tr></table>
+												</span>
+											
+											</td>			
+										</tr>
+										</table>
+									
+									</td>
+								</tr>
+								<tr>
+									<td><img src="img/img_filter_btm.gif" width="253" height="6"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td width="15"></td>
+						</tr>
+						</table>
+						</form>
+
+					</td>
+				</tr>
+				<tr style="display: %showIfPCs%;">
+					<td align="center" valign="top">
+
+						<table width="730" border="0" align="center" cellpadding="0" cellspacing="0">
+						<tr>
+							<td height="5"></td>
+						</tr>
+						<tr>
+							<td align="left">
+
+								<table border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="#delete" class="tableButtonText" onClick="if(confirm('Are you sure you want to delete the selected computer(s)?')) { document.formAllowedComputers._event.value='delete'; document.formAllowedComputers.submit(); } else return false;">Delete Selected </a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+						</tr>
+						</table>
+
+					</td>
+				</tr>
+				<tr style="display: %showIfPCs%;">
+					<td align="center" valign="top">
+
+						<script>
+						<!-- 
+						
+						function selectAllComputers() {
+							var checked = checkAll.checked;
+							for (var i = 0; i < document.formAllowedComputers.elements.length; i++) {
+								if (document.formAllowedComputers.elements[i].type == 'checkbox') {
+									document.formAllowedComputers.elements[i].checked = checked;
+						} } }
+						
+						//-->
+						</script>
+
+						<table width="730" border="0" align="center" cellpadding="0" cellspacing="0">
+						<tr>
+							<td width="47" align="left">
+
+								<table border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><input name="checkAll" id="checkAll" type="checkbox" class="checkBox" value="checkbox" onClick="selectAllComputers();"></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td align="right">
+
+								<!-- sort indicator
+								<font face="Wingdings 3" style="font-family: Wingdings 3; font-size: 9px;">&#112;</font>
+								-->
+
+								<table width="110" border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/manage%if_page%&sortby=ipaddress%loc_param%&sort_dir=%sort_dir%&page=%page%" class="tableButtonText">IP Address %sort_by_ipaddress%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td align="right">
+
+								<!-- sort indicator
+								<font face="Wingdings 3" style="font-family: Wingdings 3; font-size: 9px;">&#112;</font>
+								-->
+
+								<table width="125" border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/manage%if_page%&sortby=macaddress%loc_param%&sort_dir=%sort_dir%&page=%page%" class="tableButtonText">MAC Address %sort_by_macaddress%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td align="right">
+
+								<table width="165" border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/manage%if_page%&sortby=name%loc_param%&sort_dir=%sort_dir%&page=%page%" class="tableButtonText">Friendly Name %sort_by_name%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td align="right">
+
+								<table width="165" border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/manage%if_page%&sortby=loc%loc_param%&sort_dir=%sort_dir%&page=%page%" class="tableButtonText">Location %sort_by_loc%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td width="125" align="right">
+
+								<table width="125" border="0" align="right" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/manage%if_page%&sortby=date%loc_param%&sort_dir=%sort_dir%&page=%page%" class="tableButtonText">Date Added %sort_by_date%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+						</tr>
+						</table>
+
+					</td>
+				</tr>
+				<tr>
+					<td valign="top">
+
+						<form action="index.php" method="post" name="formAllowedComputers" class="form">
+						<input type="hidden" name="area" value="cafe/manage">
+						<input type="hidden" name="page" value="%page%">
+						<input type="hidden" name="_event" value="savename">
+						<input type="hidden" name="loc" value="%loc%">
+						<table width="730" border="0" cellpadding="0" cellspacing="0" class="tableLightGreen">
+						<tr>
+							<td height="8"><img src="img/img_tbl_top.jpg" width="730" height="10"></td>
+						</tr>
+						%empty_message%
+						%all_computers%
+						<tr>
+							<td height="8"><img src="img/img_tbl_btm.jpg" width="730" height="10"></td>
+						</tr>
+						</table>
+						</form>
+
+					</td>
+				</tr>
+				<tr style="display: %showIfPCs%;">
+					<td align="center" valign="top">
+
+						<table width="730" border="0" align="center" cellpadding="0" cellspacing="0">
+						<tr>
+							<td width="140" align="left">
+
+								<table border="0" align="left" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr>
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="#delete" class="tableButtonText" onClick="if(confirm('Are you sure you want to delete the selected computer(s)?')) { document.formAllowedComputers._event.value='delete'; document.formAllowedComputers.submit(); } else return false;">Delete Selected </a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td align="right" class="textTight"><span style="display: %showIfPages%;">Viewing %pc_from% - %pc_to% of %pc_count%</span></td>
+							<td width="95" align="right">
+
+								<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr style="display: %showIfPages%;">
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/manage&page=%page_last%%loc_param%" class="tableButtonText">&lt; Prev %pc_per%</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td width="75" align="right">
+
+								<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr style="display: %showIfPages%;">
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/manage&page=0%loc_param%" class="tableButtonText">View All</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+							<td width="85" align="right">
+
+								<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButton">
+								<tr style="display: %showIfPages%;">
+									<td width="10"><img src="img/btn_endLeft.gif" width="10" height="19"></td>
+									<td><a href="index.php?area=cafe/manage&page=%page_next%%loc_param%" class="tableButtonText">Next %pc_per% &gt;</a></td>
+									<td width="10"><img src="img/btn_endRight.gif" width="10" height="19"></td>
+								</tr>
+								</table>
+
+							</td>
+						</tr>
+						</table>
+
+					</td>
+				</tr>
+				</table>
+
+			</td>
+		</tr>
+		<tr>
+			<td height="11" bgcolor="#282b1d"><img src="img/img_pg_btm.jpg" width="760" height="11"></td>
+		</tr>
+		</table>
+		</form>
+		<!-- InstanceEndEditable -->
+
+	</td>
+</tr>
+</table>
+<!-- end manage.html -->
+<div id="private_public" style="width:500px; height:375px; position:absolute; top:50%; left:50%; margin:-75px auto auto -250px; border:1px solid black; text-align:center; background: #333333; z-index: 100; display: none;">
+	<table cellpadding="0" cellspacing="0" border="1" width="500" height="375 class="borders">
+		<tr>
+			<td bgcolor="#999999" valign="top" align="center" style="cursor: pointer;">
+				Public vs. Private IP Addresses <a href="#" onclick="hide_private_public(); return false;" title="Close" style="float: right; position: relative; top: -10px; left: -2px; z-index: 101; color: #eda312; font-weight: bold; text-decoration: none;">X</a>
+			</td>
+		</tr>
+		<tr >
+			<td bgcolor="#333333" valign="top" align="left" colspan="2">
+			<p class="textTight">
+			There are two types of IP addresses: public and private. Public addresses are assigned to you by the ISP you're using to connect to the Internet. These addresses are doled out to ISPs by Internic, based on the particular ISP's demonstrated needs. Getting a full IP network range is almost impossible even for the largest of companies. Compound this with an unknown rollout date for Ipv6 (the next version of IP addressing with a larger address space range to work with), and suddenly using private IP addresses—with the protection they provide from network hacking—start to become a viable option. The following recognized private IP address ranges are specified by Internet Request for Comments (RFC) 1918:
+			</p>
+			<ul class="textTight">
+			<ul class="textTight">
+			<ul class="textTight">
+				<li>10.0.0.0 &#45; 10.255.255.255
+ 				<li>172.16.0.0 &#45; 172.31.255.255
+ 				<li>192.168.0.0 &#45; 192.168.255.255
+ 			</ul>
+ 			</ul>
+ 			</ul>
+ 			<p class="textTight">
+			One of the features that comes with using the private IP addresses as specified in RFC1918 is that the major router vendors and users agree that requests going to or from these addresses are discarded. When using private IP addresses, you'll use some type of proxy or Network Address Translation (NAT) server to convert the private IP address range(s) on your local network to a public IP address that can be routed.
+			<br><br>
+			</p>
+			</p>
+			</td>
+		</tr>
+	</table>
+	</div>
+<div id="disable_all" align="center" style="display: none; float:left; width: 100%; height: 1050px; position:absolute; top:0; left:0; z-index: 2; filter: alpha (opacity=50); -moz-opacity:.50; opacity:.50;">
+<table cellpadding="0" cellspacing="0" height="100%" width="100%" bgcolor="#999999" style="filter: alpha (opacity=50); -moz-opacity:50; opacity: 50;">
+	<tr>
+	<td><span style="position: relative;">&nbsp;</td>
+	</tr>
+</table>
+</div>
+<script type="text/javascript">
+function show_private_public(){
+	document.getElementById('private_public').style.display = '';
+	document.getElementById('disable_all').style.display = '';
+	document.getElementById('add_loc').style.display = 'none';
+	document.getElementById('loc').style.display = 'none';
+}
+function hide_private_public(){
+	document.getElementById('private_public').style.display = 'none';
+	document.getElementById('disable_all').style.display = 'none';
+	document.getElementById('add_loc').style.display = '';
+	document.getElementById('loc').style.display = '';
+}
+</script><div class="footer" align="center"><table width="910px"  border="0" cellpadding="0" cellspacing="0" background="img/img_footer_bg.jpg"><tr>  <td width="12" height="73" background="img/img_footer_l.jpg">&nbsp;</td>  <td width="110" align="center"><a href="http://www.valvesoftware.com"><img src="img/logo_valve_footer.jpg" alt="link: Valve Software" width="92" height="26" border="0" /></a></td>  <td class="tightText_NoMargin"><div class="legal">&copy; 2007 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br />    <a class="tightText_NoMargin" href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="http://storefront.steampowered.com/v/?area=subscriber_agreement">Steam Subscriber Agreement.</a></div></td>  <td width="14" height="73" background="img/img_footer_r.jpg">&nbsp;</td></tr></table></div>
+
+<br />
+
+</center>
+</body>
+</html>

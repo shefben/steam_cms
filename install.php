@@ -2751,6 +2751,16 @@ ALTER TABLE product_discounts
             require_once 'sql/fix_capsule_image_paths.php';
             require_once 'sql/install_legacy_forms.php';
             require_once 'sql/install_cafe_directory_names.php';
+            // Café site accounts, locations, PCs, logins and usage (the local
+            // replacement for Valve's C3 service; see cms/cafe_accounts.php).
+            require_once __DIR__ . '/cms/cafe_accounts.php';
+            foreach (['cafe_usage', 'cafe_sessions', 'cafe_pcs', 'cafe_accounts'] as $cafe_table) {
+                $pdo->exec("DROP TABLE IF EXISTS $cafe_table");
+            }
+            foreach (cafe_accounts_schema_sql() as $cafe_sql) {
+                $pdo->exec($cafe_sql);
+            }
+            @unlink(__DIR__ . '/cms/cache/schema/cafe_accounts_v1.ok');
             if (!empty($_POST['use_official_survey'])) {
                 run_sql_file($pdo, __DIR__.'/sql/install_official_survey_stats.sql');
             }

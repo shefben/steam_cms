@@ -1,0 +1,50 @@
+Time:
+Mon, 26 Jun 2006 17:44:34 -0700
+
+Host:
+vttdev2
+
+Remote Address:
+207.173.178.101
+
+Browser:
+Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; .NET CLR 1.1.4322)
+
+Function:
+AuthenticateC3Account
+
+Parameters:
+Array
+(
+    [sAccountIdIn] => tt000-001
+    [sPasswordIn] => ********
+)
+
+Error:
+System.Web.Services.Protocols.SoapException: Server was unable to process request. ---> System.InvalidOperationException: Unable to generate a temporary class (result=1).
+error CS0006: Metadata file 'c:\windows\microsoft.net\framework\v1.1.4322\temporary asp.net files\c3ws\85e5f40f\3620d85d\assembly\dl2\20bbd351\36ca6a12_e0d8c501\microsoft.practices.enterpriselibrary.configuration.dll' could not be found
+error CS0006: Metadata file 'c:\windows\microsoft.net\framework\v1.1.4322\temporary asp.net files\c3ws\85e5f40f\3620d85d\assembly\dl2\91c04c57\85dff816_e0d8c501\microsoft.practices.enterpriselibrary.exceptionhandling.logging.dll' could not be found
+
+   at System.Xml.Serialization.Compiler.Compile(Assembly parent, String ns, CompilerParameters parameters, Evidence evidence)
+   at System.Xml.Serialization.TempAssembly.GenerateAssembly(XmlMapping[] xmlMappings, Type[] types, String defaultNamespace, Evidence evidence, CompilerParameters parameters, Assembly assembly, Hashtable assemblies)
+   at System.Xml.Serialization.TempAssembly..ctor(XmlMapping[] xmlMappings, Type[] types, String defaultNamespace, String location, Evidence evidence)
+   at System.Xml.Serialization.XmlSerializer..ctor(Type type, XmlAttributeOverrides overrides, Type[] extraTypes, XmlRootAttribute root, String defaultNamespace, String location, Evidence evidence)
+   at System.Xml.Serialization.XmlSerializer..ctor(Type type, Type[] extraTypes)
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.SerializerCache.CreateXmlSerializer(Type valueType, Type[] types)
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.SerializerCache.GetSerializer(Type baseType, Type[] types)
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationSettingsLoader.CreateXmlSerializer(Type[] types)
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationSettingsLoader.Build(XmlNode node)
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationSettingsLoader.Build(String configurationFile)
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationFile.GetConfig(String configKey)
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationBuilder.ReadMetaConfiguration()
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationBuilder.LoadMetaConfiguration(String configurationFile)
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationBuilder..ctor()
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationManager..ctor()
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationManager.get_Current()
+   at Microsoft.Practices.EnterpriseLibrary.Configuration.ConfigurationManager.GetCurrentContext()
+   at Microsoft.Practices.EnterpriseLibrary.ExceptionHandling.ExceptionPolicy.HandleException(Exception ex, String policyName)
+   at C3BL.C3Accounts.AuthenticateC3Account(String sAccountIdIn, String sPasswordIn)
+   --- End of inner exception stack trace ---
+
+--------------------------------------------------------------------------------
+

@@ -1,0 +1,258 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+	<title>Find IP / MAC Address - Valve Cyber Caf&eacute; Program</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta http-equiv="pragma" content="no-cache">
+	<meta name="ROBOTS" content="ALL">
+	<meta name="DESCRIPTION" content="SteamPowered">
+	<meta name="KEYWORDS" content="Steam, account, account creation, signup">
+	<meta name="AUTHOR" content="Valve LLC">
+	<link rel="stylesheet" type="text/css" href="includes/css/steampowered.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/cafePilot_c3.css">
+	<link rel="stylesheet" type="text/css" href="includes/css/styles_cafe.css">
+	<link rel="Shortcut Icon" type="image/png" href="webicon.png">
+	<script type="text/javascript" src="dom-drag.js"></script>
+	<script type='text/javascript' src='includes/js/common.js'></script>
+  <script type='text/javascript' src='includes/js/css.js'></script>
+  <script type='text/javascript' src='includes/js/standardista-table-sorting.js'></script>
+</head>
+
+<body>
+%global_header%
+
+<center>
+<!-- begin addressFind.html -->
+<table width="100%" border="0" cellspacing="0" cellpadding="0" height="98%">
+<tr>
+	<td height="175" align="center" valign="top">
+
+		<table width="760" height="102" border="0" cellpadding="0" cellspacing="5" background="img/img_head_top.jpg" cool gridx="16" gridy="16" showgridx showgridy>
+		<tr>
+			<!-- InstanceBeginEditable name="header" -->
+			<td width="493">
+			
+				<h4 align="left">COMPUTER MANAGEMENT PROCESS </h4>
+				<h5 align="left">FINDING AND ADDING NECESSARY IP ADDRESSES </h5>
+			
+			</td>
+			<!-- InstanceEndEditable -->
+			<!-- InstanceBeginEditable name="loginInfo" -->
+			<td width="267" colspan="2" align="center" valign="bottom">
+
+				<table width="250" border="0" cellpadding="0" cellspacing="0">
+				<tr>
+					<td height="30" colspan="2" class="logInTitle">Cyber Caf&eacute; Program</td>
+				</tr>
+				<tr>
+					<td width="90" class="textTight"><div align="right">logged in as:&nbsp;</div></td>
+					<td width="154" class="textTight">%cafe_name%</td>
+				</tr>
+				<tr>
+					<td class="textTight"><div align="right">Caf&eacute; ID:&nbsp;</div></td>
+					<td class="textTight">%cafe_id%</td>
+				</tr>
+				<tr>
+					<td colspan="2" class="textTight"><div align="center"><a href="index.php?area=cafe/loggedOut&_event=logout">log-out</a></div></td>
+				</tr>
+				</table>
+
+			</td>
+			<!-- InstanceEndEditable -->
+		</tr>
+		</table>
+
+		<script>
+		<!--
+
+		function Show( id )
+		{
+			id.background = '/img/menubg.gif';
+		}
+
+		function Hide( id )
+		{
+			id.background = '';
+		}
+
+		function Go( url )
+		{
+			document.location = url;
+		}
+
+		-->
+		</script>
+
+<table width="760" height="36" border="0" cellpadding="0" cellspacing="0" background="img/img_head_btm.jpg">
+		<tr>
+			<td align="center" valign="bottom" height="36">
+
+			<table height="36" border="0" cellpadding="0" cellspacing="0" valign="bottom">
+			<tr>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/myCafe" style="text-decoration:none">MY CAF&Eacute;</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/locations" style="text-decoration:none">MANAGE LOCATIONS</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<!--//
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/manage" style="text-decoration:none">IP/MAC</a></td>
+					</tr>
+					</table>
+
+				</td>
+				//-->
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/addPC" style="text-decoration:none">ADD PC</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/viewpcs" style="text-decoration:none">VIEW PCs</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<!--//
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/setup" style="text-decoration:none">STEAM FOR CAF&Eacute;S</a></td>
+					</tr>
+					</table>
+
+				</td>
+				//-->
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="index.php?area=cafe/usage" style="text-decoration:none">USAGE STATS</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="http://support.steampowered.com/cgi-bin/cafesupport.cfg/php/enduser/std_alp.php" style="text-decoration:none">CAF&Eacute; SUPPORT</a></td>
+					</tr>
+					</table>
+
+				</td>
+				<td width="20"></td>
+				<td height="36" valign="bottom">
+				
+					<table height="22" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="menuMain" valign="top" onMouseOver="Show( this );" onMouseOut="Hide( this );"><a href="http://forums.steampowered.com/forums/forumdisplay.php?s=&forumid=42" style="text-decoration:none">CAF&Eacute; FORUMS</a></td>
+					</tr>
+					</table>
+
+				</td>
+			</tr>
+			</table>
+
+			</td>
+		</tr>
+		</table>
+
+
+		<!-- InstanceBeginEditable name="mainContent" -->
+		<table width="760"  border="0" cellpadding="0" cellspacing="0" class="tablePage">
+		<tr>
+			<td height="11"><img src="img/img_pg_top.jpg" width="760" height="11"></td>
+		</tr>
+		<tr>
+			<td bgcolor="#282b1d">
+			
+				<table width="760" border="0" cellspacing="0" cellpadding="0">
+				<tr>
+					<td valign="top">
+					
+						<p class="textTight">To find the machine addresses for your caf&eacute;, you must perform the following operation on each machine that you want to access Steam. </p>
+						
+						<h6>1) BRING UP A COMMAND WINDOW </h6>
+						<p class="textTight">Go to the Start menu of the PC you wish to add. Click &quot;RUN&quot; which will bring up a dialogue box as shown below. Enter &quot;cmd&quot; in the field as shown  and click &quot;OK&quot;</p>
+						<p class="textTight"><img src="img/img_findIP_0.jpg" width="347" height="179"></p>
+						<p class="textTight">&nbsp;</p>
+
+						<h6>2) RUN IPCONFIG </h6>
+						<p class="textTight"> In the new command window, type in &quot;ipconfig /all&quot; as shown below.</p>
+						<p class="textTight"><img src="img/img_findIP_1.jpg" width="492" height="137"></p>
+						<p class="textTight">&nbsp;</p>
+
+						<h6>3) FIND THE PHYSICAL (MAC) ADDRESS OR STATIC IP ADDRESS FOR YOUR COMPUTER</h6>
+						<p class="textTight">If you use dynamic IP addresses in your caf&eacute;, please enter the machine's Physical Address (MAC Address) as shown below.
+						<br>
+						If you use a separate static IP address for each PC in your caf&eacute;, enter in the IP address for each PC as circled below. Note, static IP addresses do not begin with 192. <br>
+						</p>
+						<p class="textTight"><img src="img/img_findIP_2.jpg" width="518" height="523"></p>
+						<p class="textTight">&nbsp;</p>
+
+						<h6>4) ADD THE PHYSICAL (MAC) ADDRESS OR STATIC IP ADDRESS </h6>
+						<p class="textTight">If you are not currently logged into the Valve Cyber Caf&eacute; Program, login using your caf&eacute; id and password. <br>
+						Select &quot;Manage Computers&quot; and type or cut and paste the IP or Physical (MAC) address. <br>
+						<br>
+						If you are adding computers individually, you can also associate a friendly name with the computer for future management and reporting.</p>
+						<p class="textTight"> Click &quot;Add this Computer&quot; to save it.</p>
+						<p class="textTight"><img src="img/img_findIP_3.jpg" width="518" height="400"></p>
+						<p class="textTight">&nbsp;</p>
+						<p class="textTight">If you are adding multiple computers at one time, you can add friendly names later. </p>
+						<p class="textTight"><img src="img/img_findIP_4.jpg" width="518" height="400"></p>
+
+					</td>
+				</tr>
+				</table>
+				
+			</td>
+		</tr>
+		<tr>
+			<td height="11"><img src="img/img_pg_btm.jpg" width="760" height="11"></td>
+		</tr>
+		</table>
+		<!-- InstanceEndEditable -->
+	
+	</td>
+</tr>
+</table>
+<!-- end addressFind.html --><div class="footer" align="center"><table width="910px"  border="0" cellpadding="0" cellspacing="0" background="img/img_footer_bg.jpg"><tr>  <td width="12" height="73" background="img/img_footer_l.jpg">&nbsp;</td>  <td width="110" align="center"><a href="http://www.valvesoftware.com"><img src="img/logo_valve_footer.jpg" alt="link: Valve Software" width="92" height="26" border="0" /></a></td>  <td class="tightText_NoMargin"><div class="legal">&copy; 2007 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br />    <a class="tightText_NoMargin" href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="http://storefront.steampowered.com/v/?area=subscriber_agreement">Steam Subscriber Agreement.</a></div></td>  <td width="14" height="73" background="img/img_footer_r.jpg">&nbsp;</td></tr></table></div>
+
+<br />
+
+</center>
+</body>
+</html>

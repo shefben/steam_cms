@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- au0187-001 : minutes and PCs usage data for the last 3 days -->
+<!-- generated on Mon, 18 Sep 2006 17:49:50 -0700 -->
+<dataNode>
+	<settingsNode spacing="15" disp="" />
+	<minuteNode maxMins="0">
+		<node mins="0" hour="0" day="Sep 15" />
+		<node mins="0" hour="4" day="Sep 15" />
+		<node mins="0" hour="8" day="Sep 15" />
+		<node mins="0" hour="12" day="Sep 15" />
+		<node mins="0" hour="16" day="Sep 15" />
+		<node mins="0" hour="20" day="Sep 15" />
+		<node mins="0" hour="0" day="Sep 16" />
+		<node mins="0" hour="4" day="Sep 16" />
+		<node mins="0" hour="8" day="Sep 16" />
+		<node mins="0" hour="12" day="Sep 16" />
+		<node mins="0" hour="16" day="Sep 16" />
+		<node mins="0" hour="20" day="Sep 16" />
+		<node mins="0" hour="0" day="Sep 17" />
+		<node mins="0" hour="4" day="Sep 17" />
+		<node mins="0" hour="8" day="Sep 17" />
+		<node mins="0" hour="12" day="Sep 17" />
+		<node mins="0" hour="16" day="Sep 17" />
+		<node mins="0" hour="20" day="Sep 17" />
+		<node mins="0" hour="0" day="Sep 18" />
+	</minuteNode>
+	<pcNode maxPCs="0">
+	</pcNode>
+</dataNode>

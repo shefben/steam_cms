@@ -1,0 +1,4 @@
+# Runtime error logs written by the cafe site (the 2006 logs are archived originals)
+errors/20[1-9]*.txt
+*/errors/20[1-9]*.txt
+cookies.txt
