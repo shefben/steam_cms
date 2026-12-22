@@ -18,7 +18,7 @@
 /**
  * Filesystem path of the CMS root (the folder holding cms/ and themes/).
  *
- * includes/inc/cmsheader.php -> includes/inc -> includes -> cafe -> 2004_cms
+ * includes/inc/cmsheader.php -> includes/inc -> includes -> cafe -> CMS root
  */
 function cafe_cms_root_dir()
 {

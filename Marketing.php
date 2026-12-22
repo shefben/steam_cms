@@ -45,5 +45,15 @@ $html = preg_replace('/^\xEF\xBB\xBF/', '', $html);
 $html = preg_replace('#file:///[^"\')]*?/(?=\./images/)#i', '', $html);
 $html = str_replace('./images/', $base . '/images/', $html);
 
+// The 2004-2005 messages were saved beside their stylesheet and a <page>/img/
+// folder; both now live in Steam/Marketing/ (images flat in img/).
+$sm = $base . '/Steam/Marketing/';
+$html = preg_replace_callback('#(href=\s*["\'])([A-Za-z0-9_.]+\.css)(?=["\'])#i', function ($m) use ($sm) {
+    return is_file(__DIR__ . '/Steam/Marketing/' . $m[2]) ? $m[1] . $sm . $m[2] : $m[0];
+}, $html);
+$html = preg_replace_callback('#(["\'(])[A-Za-z0-9_.]+/img/(?:[^"\'()/]+/)*([^"\'()/]+)(?=["\')])#', function ($m) use ($sm) {
+    return is_file(__DIR__ . '/Steam/Marketing/img/' . $m[2]) ? $m[1] . $sm . 'img/' . $m[2] : $m[0];
+}, $html);
+
 header('Content-Type: text/html; charset=UTF-8');
 echo $html;

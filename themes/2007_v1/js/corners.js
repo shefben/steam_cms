@@ -53,7 +53,7 @@ function doCorners()
 				overlayDiv.style.left = '0px';
 				if(ie56)
 				{
-					thisHtml = '<img src="img/corners/spacer.png" width="'+thisCType['width']+'" height="'+thisCType['height']+'" border="0" style="filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=\''+thisCType['cornerImageIe']+'\',sizingMethod=\'scale\');" />';
+					thisHtml = '<img src="'+cornerShared+'spacer.png" width="'+thisCType['width']+'" height="'+thisCType['height']+'" border="0" style="filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=\''+thisCType['cornerImageIe']+'\',sizingMethod=\'scale\');" />';
 				}
 				else if(ie7)
 				{
@@ -70,16 +70,25 @@ function doCorners()
 	}
 }
 
+// folder this script was loaded from: works from any page address
+var cornerBase = '';
+var cornerScripts = document.getElementsByTagName('script');
+for(var cs = 0; cs < cornerScripts.length; cs++)
+{
+	var csPos = String(cornerScripts[cs].src).indexOf('js/corners.js');
+	if(csPos != -1) cornerBase = cornerScripts[cs].src.substring(0, csPos);
+}
+var cornerShared = cornerBase + '../../images/corners/';
 var cornerTypes = new Array();
 cornerTypes[0] = new Array();
 cornerTypes[0]['divClass'] = 'capsuleImage';
 cornerTypes[0]['width'] = 280;
 cornerTypes[0]['height'] = 105;
-cornerTypes[0]['cornerImage'] = 'img/corners/smallcap_corners.png';
-cornerTypes[0]['cornerImageIe'] = 'img/corners/smallcap_corners_ie.png';
+cornerTypes[0]['cornerImage'] = cornerBase + 'images/corners/smallcap_corners.png';
+cornerTypes[0]['cornerImageIe'] = cornerShared + 'smallcap_corners_ie.png';
 cornerTypes[1] = new Array();
 cornerTypes[1]['divClass'] = 'capsuleLargeImage';
 cornerTypes[1]['width'] = 572;
 cornerTypes[1]['height'] = 221;
-cornerTypes[1]['cornerImage'] = 'img/corners/largecap_corners.png';
-cornerTypes[1]['cornerImageIe'] = 'img/corners/largecap_corners_ie.png';
+cornerTypes[1]['cornerImage'] = cornerBase + 'images/corners/largecap_corners.png';
+cornerTypes[1]['cornerImageIe'] = cornerShared + 'largecap_corners_ie.png';

@@ -2223,15 +2223,15 @@ img.platform_small, img.platform_img {
 }
 
 .friend_status_offline .friend_block_avatar {
-	background-image: url('../images/communitylink/iconholder_offline.jpg' );
+	background-image: url('../../../images/communitylink/iconholder_offline.jpg' );
 }
 
 .friend_status_online .friend_block_avatar {
-	background-image: url('../images/communitylink/iconholder_online.jpg' );
+	background-image: url('../../../images/communitylink/iconholder_online.jpg' );
 }
 
 .friend_status_in-game .friend_block_avatar {
-	background-image: url('../images/communitylink/iconholder_ingame.jpg' );
+	background-image: url('../../../images/communitylink/iconholder_ingame.jpg' );
 }
 
 .friend_block_text {
@@ -2797,7 +2797,7 @@ img.iepopupfix_img {
 
 .recommendation_imgbtn
 {
-	background-image: url('../images/recommended/recommended_buttons.png' );
+	background-image: url('../../../images/recommended/recommended_buttons.png' );
 	background-repeat: no-repeat;
 	width: 22px;
 	height: 22px;

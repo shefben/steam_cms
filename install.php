@@ -5273,7 +5273,7 @@ $defaultCafes = [
                 <label for="root_path">CMS Root Path</label>
                 <input id="root_path" class="form-control" name="root_path" value="<?php
                     $script_name = $_SERVER['SCRIPT_NAME'] ?? '/install.php';
-                    $root_path = dirname($script_name);
+                    $root_path = str_replace('\\', '/', dirname($script_name));
                     echo htmlspecialchars($root_path === '/' ? '' : $root_path);
                 ?>" placeholder="e.g. /somefolder or leave empty for root">
                 <small class="form-text text-muted">The directory path where the CMS is installed (without domain name). Leave empty if installed in domain root.</small>

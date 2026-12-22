@@ -153,7 +153,7 @@ function cms_gs_range(array $pairs): array
 /** The emulator's newest text stats schema for an app, or null. */
 function cms_gs_schema_file(int $appid): ?string
 {
-    $files = dirname(CMS_ROOT, 2); // .../emulator/files (CMS is files/webroot/2004_cms)
+    $files = dirname(CMS_ROOT); // .../emulator/files (CMS is files/webroot)
     $best = null;
     $bestVer = -1;
     foreach (['stats_schemas', 'stat_schemas'] as $dir) {

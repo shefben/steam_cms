@@ -80,13 +80,13 @@
 }
 /* =================================================================================== */
 #headerTable_tabbedGames {
-	background-image:url('img/headers/header_tabbedGames.jpg');
+	background-image:url('../images/headers/header_tabbedGames.jpg');
 }
 #headerTable_freeStuff {
-	background-image:url('img/headers/header_free.jpg');
+	background-image:url('../images/headers/header_free.jpg');
 }
 #headerTable_allMedia {
-	background-image:url('img/headers/header_media.jpg');
+	background-image:url('../images/headers/header_media.jpg');
 }
 /* =================================================================================== */
 .ico_mod_hl, .ico_mod_hl2 {
@@ -99,10 +99,10 @@
 	background-repeat:no-repeat;
 }
 .ico_mod_hl {
-	background-image:url('img/ico/ico_mod_hl.gif');
+	background-image:url('../images/ico/ico_mod_hl.gif');
 }
 .ico_mod_hl2 {
-	background-image:url('img/ico/ico_mod_hl2.gif');
+	background-image:url('../images/ico/ico_mod_hl2.gif');
 }
 .ico_mouse, .ico_film {
 	width:28px;
@@ -114,10 +114,10 @@
 	background-repeat:no-repeat;
 }
 .ico_mouse {
-	background-image:url('img/ico/ico_mouse.gif');
+	background-image:url('../images/ico/ico_mouse.gif');
 }
 .ico_film {
-	background-image:url('img/ico/ico_film.gif');
+	background-image:url('../images/ico/ico_film.gif');
 }
 
 	
@@ -173,7 +173,7 @@
 }
 .leftCol_2 ul {
 	list-style-position: outside;
-	list-style-image: url('img/ico/ico_arrow_yellow.gif');
+	list-style-image: url('../images/ico/ico_arrow_yellow.gif');
 	padding: 0px;
 	margin-left: 15px;
 	margin-top: 0px;
@@ -237,7 +237,7 @@
 }
 .leftCol_6 ul {
 	list-style-position: outside;
-	list-style-image: url('img/ico/ico_arrow_blue.gif');
+	list-style-image: url('../images/ico/ico_arrow_blue.gif');
 	padding: 0px;
 	margin-left: 60px;
 	margin-top: 0px;
@@ -264,7 +264,7 @@
 	font-size: 2.3em;
 	margin-left: 10px;
 	background-attachment: scroll;
-	background-image: url('img/headers/img_header_getSteam.gif');
+	background-image: url('../images/headers/img_header_getSteam.gif');
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
 }
@@ -329,7 +329,7 @@
 }
 .leftCol_news ul {
 	list-style-position: outside;
-	list-style-image: url('img/ico/ico_arrow_yellow.gif');
+	list-style-image: url('../images/ico/ico_arrow_yellow.gif');
 	padding: 0px;
 	margin-left: 15px;
 	margin-top: 0px;
@@ -425,7 +425,7 @@
 	padding-top: 34px;
 	height: 41px !important;
 	height: 85px;
-	background-image: url('img/headers/rightCol_mc.jpg');
+	background-image: url('../images/headers/rightCol_mc.jpg');
 	background-attachment: scroll;
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
@@ -435,7 +435,7 @@
 }
 .rightCol_2_top_soon {
 	height:70px;
-	background-image: url('img/headers/rightCol_soon.jpg');
+	background-image: url('../images/headers/rightCol_soon.jpg');
 	width: 242px;
 	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
 	font-size: 20px;
@@ -457,7 +457,7 @@
 
 .rightCol_2_top_media {
 	height:75px;
-	background-image: url('img/headers/rightCol_media.jpg');
+	background-image: url('../images/headers/rightCol_media.jpg');
 	width: 242px;
 	background-attachment: scroll;
 	background-repeat: no-repeat;
@@ -465,7 +465,7 @@
 }
 .rightCol_2_top_steam {
 	height:75px;
-	background-image: url('img/headers/rightCol_steam.jpg');
+	background-image: url('../images/headers/rightCol_steam.jpg');
 	width: 242px;
 }
 .rightCol_2_specBox {
@@ -548,7 +548,7 @@
 	text-transform: capitalize;
 	color: #6F9FC8;
 	text-decoration:none;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
@@ -557,7 +557,7 @@
 }
 a:hover.rightLink {
 	color: #FFFFFF;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 }
 .rightLink_search {
 	font-family: Verdana, Arial, Helvetica, sans-serif;
@@ -568,7 +568,7 @@ a:hover.rightLink {
 	text-transform: capitalize;
 	color: #6F9FC8;
 	text-decoration:none;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 	line-height: 9px;
 	height: 19px !important;
 	height: 26px;
@@ -591,7 +591,7 @@ a:hover.rightLink {
 	text-transform: capitalize;
 	color: #6F9FC8;
 	text-decoration:none;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 	line-height: 9px;
 	height: auto;
 	background-position: 11px;
@@ -599,7 +599,7 @@ a:hover.rightLink {
 }
 a:hover.rightLink_vid {
 	color: #FFFFFF;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 }
 /* - */
 .rightLink_game {
@@ -677,7 +677,7 @@ a:hover.rightLink_game {
 	text-indent: -1px !important;
 	text-indent: 0px;
 	line-height: 12px;
-	list-style-image: url('img/ico/ico_diamond_grey.gif');
+	list-style-image: url('../images/ico/ico_diamond_grey.gif');
 }
 /* - */
 .rightColHr {

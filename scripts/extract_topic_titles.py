@@ -18,7 +18,7 @@ from typing import Dict, Set, Tuple
 
 # Directory containing archived forum files
 FORUMS_DIR = Path(r"F:\development\steam\emulator_v2\files\webroot\forums")
-OUTPUT_DIR = Path(r"F:\development\steam\emulator_v2\files\webroot\2004_cms\scripts")
+OUTPUT_DIR = Path(__file__).resolve().parent
 
 # Track all discovered topics
 all_topics = {}  # topic_id -> {title, forum_id, starter, replies, views}

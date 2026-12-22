@@ -415,19 +415,19 @@ img.game_header_image {
 	height: 34px;
 	top: 0px;
 	
-	background-image: url(../images/v5/btn_addtocart_corners.gif);
+	background-image: url(../../../../images/v5/btn_addtocart_corners.gif);
 }
 
 .btn_addtocart.btn_packageinfo .btn_addtocart_left, .btn_addtocart.btn_packageinfo .btn_addtocart_right {
-	background-image: url(../images/v5/btn_packageinfo_corners.gif);
+	background-image: url(../../../../images/v5/btn_packageinfo_corners.gif);
 }
 
 .btn_addtocart.btn_addtocart_blue .btn_addtocart_left, .btn_addtocart.btn_addtocart_blue .btn_addtocart_right {
-	background-image: url(../images/v5/btn_addtocart_blue_corners.jpg);
+	background-image: url(../../../../images/v5/btn_addtocart_blue_corners.jpg);
 }
 
 .btn_addtocart.btn_clickfordetails .btn_addtocart_left, .btn_addtocart.btn_clickfordetails .btn_addtocart_right {
-	background-image: url(../images/v5/btn_clickfordetails_corners.gif);
+	background-image: url(../../../../images/v5/btn_clickfordetails_corners.gif);
 }
 
 
@@ -452,22 +452,22 @@ img.game_header_image {
 	padding: 0px 11px;
 	line-height: 34px;
 	
-	background-image: url(../images/v5/btn_addtocart_repeat.gif);
+	background-image: url(../../../../images/v5/btn_addtocart_repeat.gif);
 	background-repeat: repeat-x;
 	
 	text-transform: uppercase;
 }
 
 .btn_addtocart.btn_packageinfo a.btn_addtocart_content {
-	background-image: url(../images/v5/btn_packageinfo_repeat.gif);
+	background-image: url(../../../../images/v5/btn_packageinfo_repeat.gif);
 }
 
 .btn_addtocart.btn_addtocart_blue a.btn_addtocart_content {
-	background-image: url(../images/v5/btn_addtocart_blue_repeat.jpg);
+	background-image: url(../../../../images/v5/btn_addtocart_blue_repeat.jpg);
 }
 
 .btn_addtocart.btn_clickfordetails a.btn_addtocart_content {
-	background-image: url(../images/v5/btn_clickfordetails_repeat.gif);
+	background-image: url(../../../../images/v5/btn_clickfordetails_repeat.gif);
 }
 
 .btn_addtocart a.btn_addtocart_content:hover {
@@ -567,7 +567,7 @@ img.game_header_image {
 	
 	color: #d6d7d8;
 	
-	background-image: url(../images/v5/maincol_bg_gray.png);
+	background-image: url(../../../../images/v5/maincol_bg_gray.png);
 	background-repeat: no-repeat;
 	background-color: #303030;
 	

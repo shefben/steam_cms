@@ -12,6 +12,8 @@ if (!isset($_SESSION['admin_id']) || $_SESSION['admin_id'] != 1) {
     exit;
 }
 
+require_once dirname(__DIR__) . '/db.php'; // cms_root_path()
+
 // Ensure we output JSON
 header('Content-Type: application/json');
 
@@ -80,7 +82,7 @@ function handleListFiles() {
             $relativePath = ltrim($relativePath, '/');
             
             // Create proper URL path - simplified
-            $urlPath = '/2004_cms/' . $relativePath;
+            $urlPath = cms_root_path() . '/' . $relativePath;
             
             $files[] = [
                 'name' => $filename,

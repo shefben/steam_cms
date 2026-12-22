@@ -47,7 +47,7 @@ h2, h3 {
 	background-color: #2A2A2A;
 	text-decoration: none;
 	padding: 5px 7px 5px 14px;
-	background-image: url('ico_arrow_blue.gif');
+	background-image: url('../images/icons/ico_arrow_blue.gif');
 	background-repeat: no-repeat;
 	background-position: 2px center;
 }
@@ -63,7 +63,7 @@ h2, h3 {
 	background-color: #2A2A2A;
 	text-decoration: none;
 	padding: 5px 7px 5px 14px;
-	background-image: url('ico_arrow_green.gif');
+	background-image: url('../images/icons/ico_arrow_green.gif');
 	background-repeat: no-repeat;
 	background-position: 2px center;
 }
@@ -79,7 +79,7 @@ h2, h3 {
 	background-color: #9d968c;
 	text-decoration: none;
 	padding: 5px 7px 5px 14px;
-	background-image: url('ico_arrow_disabled.gif');
+	background-image: url('../storefront/images/ico/ico_arrow_disabled.gif');
 	background-repeat: no-repeat;
 	background-position: 2px center;
 }
@@ -91,7 +91,7 @@ h2, h3 {
 	background-color: #2A2A2A;
 	text-decoration: none;
 	padding: 5px 7px 5px 14px;
-	background-image: url('ico_arrow_yellow.gif');
+	background-image: url('../storefront/images/ico/ico_arrow_yellow.gif');
 	background-repeat: no-repeat;
 	background-position: 2px center;
 }
@@ -328,7 +328,7 @@ h2, h3 {
 	font-weight: bold;
 	color: #CCB784;
 	text-transform: uppercase;
-	background-image: url('Gift_Promo_v4.gif');
+	background-image: url('../storefront/images/gift/Gift_Promo_v4.gif');
 	background-repeat: no-repeat;
 	background-position: left;
 }

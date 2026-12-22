@@ -1152,9 +1152,10 @@ function cms_root_path(): string
     }
 
     // 1. Prefer config setting
-    $root = rtrim(cms_get_setting('root_path', ''), '/');
-    if ($root !== '') {
-        return $cached_root_path = ($root === '/' ? '' : $root);
+    //    ("/" means the CMS sits at the web root)
+    $setting = trim((string)cms_get_setting('root_path', ''));
+    if ($setting !== '') {
+        return $cached_root_path = rtrim($setting, '/');
     }
 
     // 2. Auto-detect from script name
@@ -1182,13 +1183,15 @@ function cms_root_path(): string
     foreach ($patterns as $needle => $strip) {
         if (strpos($script_name, $needle) !== false) {
             $root_path = str_replace($strip, '', dirname($script_name));
+            $root_path = rtrim(str_replace('\\', '/', $root_path), '/');
             return $cached_root_path = ($root_path === '/' ? '' : $root_path);
         }
     }
 
     // 3. Special handling for root installation 
     // If script is directly in a known CMS file, try to detect CMS structure
-    $script_dir = dirname($script_name);
+    // (dirname('/index.php') is "\" on Windows)
+    $script_dir = str_replace('\\', '/', dirname($script_name));
     $script_base = basename($script_name, '.php');
     
     // Check if this looks like a CMS root file
@@ -1201,7 +1204,7 @@ function cms_root_path(): string
     }
 
     // 4. Default fallback: parent directory
-    $root_path = rtrim(dirname($script_name), '/');
+    $root_path = rtrim($script_dir, '/');
     return $cached_root_path = ($root_path === '/' ? '' : $root_path);
 }
 
@@ -1810,7 +1813,7 @@ function cms_render_header(string $theme, bool $with_buttons = true): string {
     // duplicate rules do not conflict. Assign an ID so templates can reference
     // or replace the link if needed.
     if (is_file(dirname(__DIR__) . "/$theme_navbar_css")) {
-        $navbar_css = ($base_path ? $base_path . '/' : '') . $theme_navbar_css;
+        $navbar_css = $base_path . '/' . $theme_navbar_css;
     } else {
         $navbar_css = $includes_navbar_css;
     }

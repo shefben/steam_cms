@@ -89,7 +89,7 @@ Example (original):
 `<img border="0" src="logo_steam_header.jpg" alt="[Valve]" height="54" width="152">`
 
 Becomes (active theme paths applied):
-`<img border="0" src="/2004_cms/themes/2006_v1/images/logo_steam_header.jpg" alt="[Valve]" height="54" width="152">`
+`<img border="0" src="/themes/2006_v1/images/logo_steam_header.jpg" alt="[Valve]" height="54" width="152">`
 
 **Force root path:** Prefix with `./` to bypass theme rewriting and load from **`/images/`** root:
 `<img border="0" src="./images/blackdot.gif" alt="" height="50" width="125">`

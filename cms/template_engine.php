@@ -966,7 +966,7 @@ function cms_twig_env(string $tpl_dir): Environment
             }
 
             $base = cms_base_url();
-            $base = $base ? rtrim($base, '/') . '/' : '';
+            $base = rtrim($base, '/') . '/';
             $img  = $base . cms_resolve_capsule_image($imgPath);
             $url  = 'index.php?area=app&id=' . (int)$row['appid'];
             return '<div class="capsule"><a href="' . $url . '"><img src="' . $img . '" alt="' . $name . '"></a><span class="price">$' . htmlspecialchars($price) . '</span></div>';
@@ -1010,7 +1010,7 @@ function cms_twig_env(string $tpl_dir): Environment
             }
 
             $base = cms_base_url();
-            $base = $base ? rtrim($base, '/') . '/' : '';
+            $base = rtrim($base, '/') . '/';
             $img  = $base . cms_resolve_capsule_image($imgPath);
             $url  = 'index.php?area=app&id=' . (int)$row['appid'];
             return '<div class="capsuleLarge"><div class="large-capsule"><a href="' . $url . '"><img src="' . $img . '" alt="' . $name . '"></a><span class="price">$' . htmlspecialchars($price) . '</span></div></div>';
@@ -1081,7 +1081,7 @@ function cms_twig_env(string $tpl_dir): Environment
                 return '';
             }
             $base    = cms_base_url();
-            $baseUrl = $base ? rtrim($base, '/'). '/' : '';
+            $baseUrl = rtrim($base, '/') . '/';
             $html    = '<div style="position: relative; width: 590px; height: 511px;">';
             // The three separator bars between the capsules are decoration the
             // archive served from a dated folder we have no art for, so an <img>
@@ -1167,7 +1167,7 @@ function cms_twig_env(string $tpl_dir): Environment
                 return '';
             }
             $base = cms_base_url();
-            $base = $base ? rtrim($base, '/') . '/' : '';
+            $base = rtrim($base, '/') . '/';
             $html = '';
             $open = false;
             $count = 0;
@@ -1256,7 +1256,7 @@ function cms_twig_env(string $tpl_dir): Environment
                     case 'multi-large':
                         $group = $row['image_path'];
                         $base = cms_base_url();
-                        $capsuleUrl = $base ? rtrim($base, '/') . '/' : '';
+                        $capsuleUrl = rtrim($base, '/') . '/';
                         $capsuleUrl .= 'cms/multi_app_large_capsule.php?group=' . urlencode($group);
                         $html .= '<iframe src="' . $capsuleUrl . '" width="589" height="267" frameborder="0" style="display: block;"></iframe>';
                         break;
@@ -1267,7 +1267,7 @@ function cms_twig_env(string $tpl_dir): Environment
                             $open = false;
                         }
                         $base = cms_base_url();
-                        $capsuleUrl = $base ? rtrim($base, '/') . '/' : '';
+                        $capsuleUrl = rtrim($base, '/') . '/';
                         $capsuleUrl .= 'cms/single_large_capsule.php?theme=' . urlencode($theme);
                         $html .= '<iframe src="' . $capsuleUrl . '" width="589" height="267" frameborder="0" style="display: block;"></iframe>';
                         break;
@@ -1278,7 +1278,7 @@ function cms_twig_env(string $tpl_dir): Environment
                             $open = false;
                         }
                         $base = cms_base_url();
-                        $capsuleUrl = $base ? rtrim($base, '/') . '/' : '';
+                        $capsuleUrl = rtrim($base, '/') . '/';
                         $capsuleUrl .= 'cms/single_large_capsule_2008.php?theme=' . urlencode($theme);
                         $html .= '<iframe src="' . $capsuleUrl . '" width="467" height="225" frameborder="0" style="display: block;"></iframe>';
                         break;
@@ -2006,7 +2006,7 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
             if ($ext === 'css') {
                 if (str_starts_with($path, './')) {
                     $path = ltrim(substr($path, 2), '/');
-                    $base = $base_url ? rtrim($base_url, '/') . '/' : '';
+                    $base = rtrim($base_url, '/') . '/';
                     return $m['attr'] . '"' . ($assetCache[$cacheKey] = $base . $path) . '"';
                 }
                 $dir  = $cssDir;
@@ -2019,13 +2019,19 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
                     // storefront/storefront/css/<name> and 404.
                     $rel = cms_storefront_css_path($theme, $path, ($vars['theme_css_scope'] ?? 'storefront') === 'root');
                     if ($rel === null) {
-                        $prefix = $base_url ? rtrim($base_url, '/') . '/' : '';
+                        $prefix = rtrim($base_url, '/') . '/';
                         return $m['attr'] . '"' . ($assetCache[$cacheKey] = $prefix . "themes/$theme/storefront/css/$path") . '"';
                     }
                     $path = cms_rewrite_css_file($theme, $rel, $vars['THEME_URL'], $base_url);
                     return $m['attr'] . '"' . ($assetCache[$cacheKey] = $path) . '"';
                 }
-                $path = cms_rewrite_css_file($theme, ($dir ? $dir . '/' : '') . $path, $vars['THEME_URL'], $base_url);
+                $rel = ($dir ? $dir . '/' : '') . $path;
+                if (!cms_is_file(dirname(__DIR__) . "/themes/$theme/$rel")
+                    && cms_is_file(dirname(__DIR__) . "/themes/$theme/storefront/css/$path")) {
+                    // 2007 keeps styles_content.css only in storefront/css/
+                    $rel = 'storefront/css/' . $path;
+                }
+                $path = cms_rewrite_css_file($theme, $rel, $vars['THEME_URL'], $base_url);
                 return $m['attr'] . '"' . ($assetCache[$cacheKey] = $path) . '"';
             }
             if ($ext === 'js') {
@@ -2039,7 +2045,7 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
                     $clean = substr($clean, 7);
                 }
                 if (str_starts_with($clean, 'capsules/')) {
-                    $base = $base_url ? rtrim($base_url, '/') . '/' : '';
+                    $base = rtrim($base_url, '/') . '/';
                     return $m['attr'] . '"' . ($assetCache[$cacheKey] = $base . 'storefront/images/' . $clean) . '"';
                 }
                 $path = preg_replace('~^(?:img|images)/~i', '', $clean);
@@ -2066,10 +2072,14 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
                     $sub ? "themes/$theme/{$sub}js/" . basename(str_replace('\\', '/', $path)) : '',
                     $sub ? "themes/$theme/$sub" . basename(str_replace('\\', '/', $path)) : '',
                     "themes/$theme/$path",
+                    // some themes keep the only copy (pop.js) in storefront/
+                    "themes/$theme/storefront/$path",
+                    "themes/$theme/storefront/" . basename($path),
                     'includes/' . $path,
+                    basename($path) === 'pop.js' ? 'pop.js' : '',
                 ]) as $candidate) {
                     if (cms_is_file($root . $candidate)) {
-                        $prefix = $base_url ? rtrim($base_url, '/') . '/' : '';
+                        $prefix = rtrim($base_url, '/') . '/';
                         return $m['attr'] . '"' . ($assetCache[$cacheKey] = $prefix . $candidate) . '"';
                     }
                 }
@@ -2094,7 +2104,7 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
             if ($ext === 'css') {
                 if (str_starts_with($path, './')) {
                     $path = ltrim(substr($path, 2), '/');
-                    $base = $base_url ? rtrim($base_url, '/') . '/' : '';
+                    $base = rtrim($base_url, '/') . '/';
                     return 'url(' . $m[4] . $base . $path . $m[4] . ')';
                 }
                 $dir  = $cssDir;
@@ -2110,7 +2120,7 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
                     $clean = substr($clean, 7);
                 }
                 if (str_starts_with($clean, 'capsules/')) {
-                    $base = $base_url ? rtrim($base_url, '/') . '/' : '';
+                    $base = rtrim($base_url, '/') . '/';
                     return 'url(' . $m[4] . $base . 'storefront/images/' . $clean . $m[4] . ')';
                 }
                 $path = ltrim($clean, '/');
@@ -2143,7 +2153,7 @@ function cms_process_all_assets(string $html, array $vars, string $theme, string
             $clean = substr($clean, 7);
         }
         if (str_starts_with($clean, 'capsules/')) {
-            $base = $base_url ? rtrim($base_url, '/') . '/' : '';
+            $base = rtrim($base_url, '/') . '/';
             return 'newImage(' . $m[6] . $base . 'storefront/images/' . $clean . $m[6] . ')';
         }
         $path = preg_replace('~^(?:img|images)/~i', '', $clean);
@@ -2569,26 +2579,26 @@ function cms_render_template(string $path, array $vars = []): void
         // Check for storefront-specific CSS first
         $storefront_css = "themes/$theme/storefront/css/" . ltrim(cms_get_theme_css($theme), '/');
         if (cms_is_file(dirname(__DIR__) . '/' . $storefront_css)) {
-            $css_path = ($base_url ? rtrim($base_url, '/'). '/' : '') . $storefront_css;
+            $css_path = (rtrim($base_url, '/') . '/') . $storefront_css;
         } else {
             // Fall back to theme storefront CSS (e.g., storefront.css)
             $fallback_css = "themes/$theme/storefront/css/storefront.css";
             if (cms_is_file(dirname(__DIR__) . '/' . $fallback_css)) {
-                $css_path = ($base_url ? rtrim($base_url, '/'). '/' : '') . $fallback_css;
+                $css_path = (rtrim($base_url, '/') . '/') . $fallback_css;
             } else {
                 // Fall back to main theme CSS
-                $css_path = ($base_url ? rtrim($base_url, '/'). '/' : '') . "themes/$theme/" . ltrim(cms_get_theme_css($theme), '/');
+                $css_path = (rtrim($base_url, '/') . '/') . "themes/$theme/" . ltrim(cms_get_theme_css($theme), '/');
             }
         }
     } else {
         // Regular theme CSS
-        $css_path = ($base_url ? rtrim($base_url, '/'). '/' : '') . "themes/$theme/" . ltrim(cms_get_theme_css($theme), '/');
+        $css_path = (rtrim($base_url, '/') . '/') . "themes/$theme/" . ltrim(cms_get_theme_css($theme), '/');
     }
 
     $vars += [
         'CMS_ROOT'  => __DIR__,
         'THEME_DIR' => $tpl_dir,
-        'THEME_URL' => ($base_url ? rtrim($base_url, '/'). '/' : '') . "themes/$theme" . ($subdir ? "/$subdir" : ''),
+        'THEME_URL' => (rtrim($base_url, '/') . '/') . "themes/$theme" . ($subdir ? "/$subdir" : ''),
         'CSS_PATH'  => $css_path,
         'BASE'      => $base_url,
     ];
@@ -2650,26 +2660,26 @@ function cms_render_template_theme(string $path, string $theme, array $vars = []
         // Check for storefront-specific CSS first
         $storefront_css = "themes/$theme/storefront/css/" . ltrim(cms_get_theme_css($theme), '/');
         if (cms_is_file(dirname(__DIR__) . '/' . $storefront_css)) {
-            $css_path = ($base_url ? rtrim($base_url, '/'). '/' : '') . $storefront_css;
+            $css_path = (rtrim($base_url, '/') . '/') . $storefront_css;
         } else {
             // Fall back to theme storefront CSS (e.g., storefront.css)
             $fallback_css = "themes/$theme/storefront/css/storefront.css";
             if (cms_is_file(dirname(__DIR__) . '/' . $fallback_css)) {
-                $css_path = ($base_url ? rtrim($base_url, '/'). '/' : '') . $fallback_css;
+                $css_path = (rtrim($base_url, '/') . '/') . $fallback_css;
             } else {
                 // Fall back to main theme CSS
-                $css_path = ($base_url ? rtrim($base_url, '/'). '/' : '') . "themes/$theme/" . ltrim(cms_get_theme_css($theme), '/');
+                $css_path = (rtrim($base_url, '/') . '/') . "themes/$theme/" . ltrim(cms_get_theme_css($theme), '/');
             }
         }
     } else {
         // Regular theme CSS
-        $css_path = ($base_url ? rtrim($base_url, '/'). '/' : '') . "themes/$theme/" . ltrim(cms_get_theme_css($theme), '/');
+        $css_path = (rtrim($base_url, '/') . '/') . "themes/$theme/" . ltrim(cms_get_theme_css($theme), '/');
     }
 
     $vars += [
         'CMS_ROOT'  => __DIR__,
         'THEME_DIR' => $tpl_dir,
-        'THEME_URL' => ($base_url ? rtrim($base_url, '/'). '/' : '') . "themes/$theme" . ($subdir ? "/$subdir" : ''),
+        'THEME_URL' => (rtrim($base_url, '/') . '/') . "themes/$theme" . ($subdir ? "/$subdir" : ''),
         'CSS_PATH'  => $css_path,
         'BASE'      => $base_url,
     ];
@@ -2841,7 +2851,7 @@ function cms_rewrite_css_urls(string $css, string $theme, string $theme_url, str
         if ($ext === 'css') {
             if (str_starts_with($path, './')) {
                 $path = ltrim(substr($path, 2), '/');
-                $base = $base_url ? rtrim($base_url, '/'). '/' : '';
+                $base = rtrim($base_url, '/') . '/';
                 return 'url('.$m[1].$base.$path.$m[1].')';
             }
             $dir  = $css_dir;
@@ -2857,7 +2867,7 @@ function cms_rewrite_css_urls(string $css, string $theme, string $theme_url, str
                 $clean = substr($clean, 7);
             }
             if (str_starts_with($clean, 'capsules/')) {
-                $base = $base_url ? rtrim($base_url, '/'). '/' : '';
+                $base = rtrim($base_url, '/') . '/';
                 return 'url('.$m[1].$base.'storefront/images/'.$clean.$m[1].')';
             }
             $path = preg_replace('~^(?:img|images)/~i', '', $clean);
@@ -2913,7 +2923,7 @@ function cms_rewrite_css_file(string $theme, string $css_path, string $theme_url
             }
             file_put_contents($cached, $cached_css);
         }
-        return $cache[$key] = ($base_url ? rtrim($base_url, '/'). '/' : '').'cms/cache/'.basename($cached);
+        return $cache[$key] = (rtrim($base_url, '/') . '/').'cms/cache/'.basename($cached);
     }
     
     // Generate CSS
@@ -2936,7 +2946,7 @@ function cms_rewrite_css_file(string $theme, string $css_path, string $theme_url
     }
     file_put_contents($cached, $css);
     
-    return $cache[$key] = ($base_url ? rtrim($base_url, '/'). '/' : '').'cms/cache/'.basename($cached);
+    return $cache[$key] = (rtrim($base_url, '/') . '/').'cms/cache/'.basename($cached);
 }
 
 /**

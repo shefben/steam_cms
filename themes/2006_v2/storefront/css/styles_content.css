@@ -825,7 +825,7 @@ a:hover.rightLink_news {
 
 	width: 910px;
 	background-attachment: scroll;
-	background-image: url(../images/img_content_bg_full.jpg);
+	background-image: url(../../../../images/stats/ep1/img_content_bg_full.jpg);
 	background-repeat: repeat-y;
 	background-position: 0px 0px;
 	margin-top: 15px;
@@ -834,7 +834,7 @@ a:hover.rightLink_news {
 .fullHeaderBG {
 
 	background-attachment: scroll;
-	background-image: url(../images/img_content_header_full.jpg);
+	background-image: url(../../../../images/stats/ep1/img_content_header_full.jpg);
 	background-repeat: no-repeat;
 	background-position: 0px 0px;
 	height: 120px;

@@ -318,7 +318,7 @@
 	width: 121px !important;
 	width: 143px;
 	text-decoration:none;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 	/* The 304x24 strip is flat #232323 and was painted from 11px in, so the
 	   left gutter and the tail of the 155px column stayed page-black and the
 	   row read as banded instead of grey. Paint the whole row in the strip's
@@ -333,7 +333,7 @@
 .rightLink_find { color: #6F9FC8; }
 .rightLink_browse { color: #8BC53F; }
 
-a:hover.rightLink_find, a:hover.rightLink_browse { color: #FFFFFF; background-image: url('img/btn_right_wd.jpg'); }
+a:hover.rightLink_find, a:hover.rightLink_browse { color: #FFFFFF; background-image: url('../images/btn_right_wd.jpg'); }
 
 /* - */
 .rightFindMore {
@@ -364,7 +364,7 @@ a:hover.rightLink_find, a:hover.rightLink_browse { color: #FFFFFF; background-im
 	text-transform: capitalize;
 	color: #6F9FC8;
 	text-decoration:none;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
@@ -373,7 +373,7 @@ a:hover.rightLink_find, a:hover.rightLink_browse { color: #FFFFFF; background-im
 }
 a:hover.rightLink {
 	color: #FFFFFF;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 }
 .rightLink_newDate_gr {
 	color: #666666;

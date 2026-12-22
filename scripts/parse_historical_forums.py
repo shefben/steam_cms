@@ -23,7 +23,7 @@ import time
 
 # Directory containing archived forum files
 FORUMS_DIR = Path(r"F:\development\steam\emulator_bot\stmsite-billysb\sites\2004\forums")
-OUTPUT_DIR = Path(r"F:\development\steam\emulator_v2\files\webroot\2004_cms\scripts")
+OUTPUT_DIR = Path(__file__).resolve().parent
 
 # Historical ID offsets
 FORUM_ID_OFFSET = 1000    # Forum IDs: 1001, 1002, etc.

@@ -36,7 +36,7 @@ $content = str_replace('{{ BASE }}', $base, $content);
 // site layout, <page>/img/[<subfolder>/]<file>. Make both absolute so they
 // work from any URL this page is reached by.
 $content = preg_replace('#(=\s*["\'])(?:\./)?images/steam_marketing/#i', '$1' . $img, $content);
-$content = preg_replace('#(=\s*["\'])[A-Za-z0-9_.]+/img/(?:[^"\'/]+/)*([^"\'/]+["\'])#', '$1' . $img . '$2', $content);
+$content = preg_replace('#(["\'])[A-Za-z0-9_.]+/img/(?:[^"\'/]+/)*([^"\'/]+["\'])#', '$1' . $img . '$2', $content);
 // The same paths inside stylesheets: url(images/steam_marketing/x), url(img/x), url(<page>/img/x).
 $content = preg_replace('#(url\(\s*["\']?)(?:\./)?(?:images/steam_marketing/|(?:[A-Za-z0-9_.]+/)?img/(?:[^"\')/]+/)*)#i', '$1' . $img, $content);
 // Remaining ./images/<file> references are the CMS root images folder (square.gif bullets).

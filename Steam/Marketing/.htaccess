@@ -11,3 +11,7 @@ RewriteRule ^message/([0-9]+)/?(index\.(php|html?))?$ message.php?id=$1 [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^([^/]+)/?(index\.php)?$ index.php?page=$1 [L,QSA]
+
+# <page>/img/<file>: the pages' images are kept flat in img/.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(?!message/|img/)[^/]+/img/(?:[^/]+/)*([^/]+)$ img/$1 [L]

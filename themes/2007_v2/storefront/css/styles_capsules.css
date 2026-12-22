@@ -365,7 +365,7 @@ a:hover.capsuleArea_lg {
 	padding-bottom: 0px;
 	padding-left: 1px;
 	background-attachment: scroll;
-	background-image: url('img/headers/header_home.jpg');
+	background-image: url('../images/headers/header_home.jpg');
 	background-position: left bottom;
 }
 .capsuleArea_header p {
@@ -473,7 +473,7 @@ a:hover.capsuleArea_lg {
 	width: 121px !important;
 	width: 143px;
 	text-decoration:none;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 	/* The 304x24 strip is flat #232323 and was painted from 11px in, so the
 	   left gutter and the tail of the 155px column stayed page-black and the
 	   row read as banded instead of grey. Paint the whole row in the strip's
@@ -493,7 +493,7 @@ a:hover.capsuleArea_lg {
 }
 a:hover.rightLink_find, a:hover.rightLink_browse {
 	color: #FFFFFF;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 }
 .rightLink_find_gr {
 	font-family: Verdana, Arial, Helvetica, sans-serif;
@@ -506,7 +506,7 @@ a:hover.rightLink_find, a:hover.rightLink_browse {
 	width: 143px;
 	color: #8BC53F;
 	text-decoration:none;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 	/* The 304x24 strip is flat #232323 and was painted from 11px in, so the
 	   left gutter and the tail of the 155px column stayed page-black and the
 	   row read as banded instead of grey. Paint the whole row in the strip's
@@ -520,7 +520,7 @@ a:hover.rightLink_find, a:hover.rightLink_browse {
 }
 a:hover.rightLink_find_gr {
 	color: #FFFFFF;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 }
 /* - */
 .rightFindMore {
@@ -555,7 +555,7 @@ a:hover.rightLink_find_gr {
 	text-transform: capitalize;
 	color: #6F9FC8;
 	text-decoration:none;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 	line-height: 9px;
 	height: 17px !important;
 	height: 24px;
@@ -564,7 +564,7 @@ a:hover.rightLink_find_gr {
 }
 a:hover.rightLink {
 	color: #FFFFFF;
-	background-image: url('img/btn_right_wd.jpg');
+	background-image: url('../images/btn_right_wd.jpg');
 }
 .rightLink_newDate_gr {
 	color: #666666;

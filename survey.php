@@ -15,7 +15,7 @@ $categories = $db->query('SELECT id,slug,title FROM survey_categories ORDER BY o
 <meta content="Steam, account, account creation, signup" name="KEYWORDS"/>
 <meta content="Valve Corporation" name="AUTHOR"/>
 <meta content="300" http-equiv="refresh"/>
-<link href="themes/2006_v1/steampowered.css" rel="stylesheet" type="text/css"/>
+<link href="<?= rtrim(cms_base_url(), '/') ?>/themes/2006_v1/css/steampowered.css" rel="stylesheet" type="text/css"/>
 </head>
 <style type="text/css">
         BODY    {color:#A0AA95; font-size:8pt;}

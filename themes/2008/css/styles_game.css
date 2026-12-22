@@ -436,7 +436,7 @@
 #giftBucket {
 	width: 443px;
 	height: 106px;
-	background-image: url('gamePageBucket.gif');
+	background-image: url('../storefront/images/gift/gamePageBucket.gif');
 	background-repeat: no-repeat;
 }
 #giftBucket h1 {

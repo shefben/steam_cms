@@ -109,7 +109,7 @@ input.search_button {
 }
 
 .trigger, .activetrigger {
-	background:#333333 url(../images/v5/ico_search_dropdown.gif) no-repeat scroll right center;
+	background:#333333 url(../../../../images/v5/ico_search_dropdown.gif) no-repeat scroll right center;
 	
 	display:block;
 	float:left;
