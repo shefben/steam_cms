@@ -19,8 +19,8 @@ For any issues related to credit cards or billing, please visit the Steam Billin
 <h3>SUBSCRIBER AGREEMENT, BILLING, AND ONLINE CONDUCT</h3>
 When you install Steam, you agree to be bound by the <a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>. The billing policies for Steam can be found here [coming soon]. Also, please refer to the <a href="index.php?area=online_conduct">online conduct rules</a> for Steam and the Steam network.<br><br>
 
-<h3>CYBER CAF�S</h3>
-If you operate a gaming venue, Valve's Official <a href="index.php?area=cybercafes">Cyber Caf� Program</a> lets you offer Steam games to your customers.<br><br>
+<h3>CYBER CAF&Eacute;S</h3>
+If you operate a gaming venue, Valve's Official <a href="index.php?area=cybercafes">Cyber Caf&eacute; Program</a> lets you offer Steam games to your customers.<br><br>
 
 <h3>CONTACT INFORMATION</h3>
 If your issue is not addressed in any of the above pages, use these email addresses to get in touch with the Steam team directly. (We'll do our best to answer your questions in a timely manner.)<br>
@@ -40,7 +40,7 @@ HTML;
 
 $insertArray[] = [
     1,
-    '2003v2',
+    '2003_v2',             // theme names, comma separated
     $content2003v2,
     date('Y-m-d H:i:s'),       // created
     date('Y-m-d H:i:s')        // updated
@@ -84,8 +84,8 @@ For any issues related to credit cards or billing, please visit the Steam Billin
 <h3>SUBSCRIBER AGREEMENT, BILLING, AND ONLINE CONDUCT</h3>
 When you install Steam, you agree to be bound by the <a href="index.php?area=subscriber_agreement">Steam Subscriber Agreement</a>. The billing policies for Steam can be found here [coming soon]. Also, please refer to the <a href="index.php?area=online_conduct">online conduct rules</a> for Steam and the Steam network.<br><br>
 
-<h3>CYBER CAF�S</h3>
-If you operate a gaming venue, Valve's Official <a href="index.php?area=cybercafes">Cyber Caf� Program</a> lets you offer Steam games to your customers.<br><br>
+<h3>CYBER CAF&Eacute;S</h3>
+If you operate a gaming venue, Valve's Official <a href="index.php?area=cybercafes">Cyber Caf&eacute; Program</a> lets you offer Steam games to your customers.<br><br>
 
 <h3>CONTACT INFORMATION</h3>
 If your issue is not addressed in any of the above pages, use these email addresses to get in touch with the Steam team directly. (We'll do our best to answer your questions in a timely manner.)<br>
@@ -104,8 +104,8 @@ If your issue is not addressed in any of the above pages, use these email addres
 HTML;
 
 $insertArray[] = [
-    1,
-    '2004',
+    2,                     // version is UNIQUE: a repeated number is silently skipped
+    '2004,2005_v1,2005_v2',
     $content2004,
     date('Y-m-d H:i:s'),       // created
     date('Y-m-d H:i:s')        // updated
@@ -127,6 +127,9 @@ $faqStmt = $pdo->prepare(
 foreach ($supportPages as $sp) {
     // $sp = [version, years, content, created, updated]
     $pageStmt->execute([$sp[0], $sp[1], $sp[2], $sp[3], $sp[4]]);
+    if ($pageStmt->rowCount() === 0) {
+        continue; // this version is already there: keep the admin's edits
+    }
     $id = $pdo->lastInsertId();
 
     // Seed FAQs (same set for each page per your example)
