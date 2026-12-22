@@ -6,7 +6,7 @@
  *   /Steam/Marketing/index.php?page=<page>
  *   /Steam/Marketing/ with no page      -> the CMS 404 page
  *
- * Windows paths are case-insensitive, so /steam/marketing/ lands here too.
+ * Any letter case (/steam/marketing/) lands here too: root .htaccess maps it.
  */
 require_once __DIR__ . '/../../cms/bootstrap.php';
 

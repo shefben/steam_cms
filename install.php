@@ -1708,7 +1708,7 @@ CREATE TABLE `0405_storefront_packages` (
                 ('Games_Available/Games.htm', 'index.php?area=games', NOW()),
                 ('BetaSupport/support.htm', 'index.php?area=support', NOW()),
                 ('Faq/FAQ.htm', 'index.php?area=beta1faq', NOW()),
-                ('marketing/', 'steam/marketing/', NOW()),
+                ('marketing/', 'Steam/Marketing/', NOW()),
                 ('steamid_instructions.html', 'index.php?area=steamid_instructions', NOW())
                 -- autoupdate/ is a static page (autoupdate/index.html).
                 -- The storefront folders (v/, v2/, v3/) and the archived

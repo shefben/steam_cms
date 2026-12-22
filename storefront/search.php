@@ -120,8 +120,8 @@ if ($has_search_request) {
  foreach ($apps as &$app) {
   $appid = (int)$app['appid'];
   $candidates = [
-   ['file' => __DIR__ . "/../Images/gfx/apps/$appid/capsule_sm_120.jpg", 'url' => "Images/gfx/apps/$appid/capsule_sm_120.jpg"],
-   ['file' => __DIR__ . "/../Images/gfx/apps/$appid/capsule_sm.jpg", 'url' => "Images/gfx/apps/$appid/capsule_sm.jpg"],
+   ['file' => __DIR__ . "/../images/gfx/apps/$appid/capsule_sm_120.jpg", 'url' => "images/gfx/apps/$appid/capsule_sm_120.jpg"],
+   ['file' => __DIR__ . "/../images/gfx/apps/$appid/capsule_sm.jpg", 'url' => "images/gfx/apps/$appid/capsule_sm.jpg"],
    ['file' => __DIR__ . "/../themes/2006_v2/storefront/images/gfx/apps/$appid/capsule_sm_120.jpg", 'url' => "themes/2006_v2/storefront/images/gfx/apps/$appid/capsule_sm_120.jpg"],
    ['file' => __DIR__ . "/../themes/2006_v2/storefront/images/gfx/apps/$appid/capsule_sm.jpg", 'url' => "themes/2006_v2/storefront/images/gfx/apps/$appid/capsule_sm.jpg"],
    ['file' => __DIR__ . "/../archived_steampowered/2006/v2/gfx/apps/$appid/capsule_sm.jpg", 'url' => "archived_steampowered/2006/v2/gfx/apps/$appid/capsule_sm.jpg"],

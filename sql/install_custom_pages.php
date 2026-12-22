@@ -77,7 +77,7 @@ $content2002v2 = <<<HTML
 <div>
     <div style="margin-left: 2px">
         <p style="margin-bottom: 2px"><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="4" color="#c4cabe"><b>OVER</b></font><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="4" color="white"><b>VIEW</b></font></p>
-        <img src="./Images/Graphic_box.jpg" width="33" border="0">
+        <img src="./images/Graphic_box.jpg" width="33" border="0">
     </div>
     <div style="">
         <p style="margin-bottom: 1px; margin-top: 13px"><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="2" color="white">Steam is a broadband business platform for direct software delivery and content management. At its core, Steam is a distributed file system and shared set of technology components that can be implemented into any software application.<br><br><br>With Steam, developers are given integrated tools for direct-content publishing, flexible billing, ensured-version control, anti-cheating, anti-piracy, and more.<br><br><br>Steam consumers enjoy the benefit of starting their favorite applications within minutes of confirming their purchase. They can access their applications from any PC. They are no longer challenged to find the latest updates for these applications. And they no longer need to wonder if their device drivers are compatible with the latest software.<br><br><br>The Steam SDK also includes an integrated set of communications tools and Valve's Graphic User Interface (V-GUI) that provide built-in support for a variety of services such as instant messaging, configuration, and server browsing.<br><br></font></p><div align="center"><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="2" color="white"><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" color="white" size="4"><b><a href="index.php?area=getsteamnow">Try Steam Now!</a></b></font></font></div><p></p>
@@ -89,7 +89,7 @@ $content2002v2 = <<<HTML
     <div style=" margin-left: 2px">
         <p style="margin-bottom:1px; margin-top: 31px;"><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="4" color="#c4cabe"><b>IN&nbsp;THE&nbsp;</b></font><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="4" color="white"><b>NEWS</b></font></p>
         
-    <img src="./Images/Graphic_box.jpg" width="33" height="5" border="0"></div>
+    <img src="./images/Graphic_box.jpg" width="33" height="5" border="0"></div>
     <div style="margin-top: 12px;">
         <font size="2" face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" color="white">Steam unveiled<b> </b>at the <b>Game Developer's Conference</b>. View the <a href="Press_Release.html">Steam Press Release.<br></a>View GDC Steam Keynote Speech slides: <a href="./SteamKeynote_files/frame.htm" target="_blank">HTML</a><b><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" color="black"> | </font></b><a href="./SteamKeynote_files/SteamPowerpoint.ppt" target="_blank">Powerpoint Document</a><br></font>
         
@@ -100,7 +100,7 @@ $content2002v2 = <<<HTML
 <div style="">
     <div style=" margin-left: 2px">
         <p style="margin-top: 31px; margin-bottom: 1px;"><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="4" color="#c4cabe"><b>MORE&nbsp;</b></font><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="4" color="white"><b>INFORMATION</b></font></p>
-        <img src="./Images/Graphic_box.jpg" width="33" height="5" border="0">
+        <img src="./images/Graphic_box.jpg" width="33" height="5" border="0">
 </div>
     <div style="">
         <p style="margin-top: 12px"><font size="2" face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" color="white">For technical inquiries, please email:</font><font size="2" face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular"> <a href="mailto:tech@steampowered.com"><b>tech@steampowered.com</b></a></font></p>
@@ -424,7 +424,7 @@ $content2005v1 = <<<HTML
 <tr height="364">
 <td height="394" rowspan="2" width="11"><spacer height="394" type="block" width="11"></spacer></td>
 <td align="left" colspan="18" height="364" valign="top" width="789" xpos="11">
-<table background="index02/gamesbar.gif" border="0" cellpadding="0" cellspacing="0" cool="" gridx="16" gridy="16" height="349" showgridx="" showgridy="" width="779">
+<table background="index02/GamesBar.gif" border="0" cellpadding="0" cellspacing="0" cool="" gridx="16" gridy="16" height="349" showgridx="" showgridy="" width="779">
 <tbody><tr height="9">
 <td colspan="6" height="9" width="778"></td>
 <td height="9" width="1"><spacer height="9" type="block" width="1"></spacer></td>

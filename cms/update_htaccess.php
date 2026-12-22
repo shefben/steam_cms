@@ -56,6 +56,12 @@ function cms_update_htaccess(): void
         'RewriteRule ^status/ep2/achievements\.php$ index.php?area=ep2_achievements [L,QSA]',
         'RewriteRule ^status/tf2/?(tf2_stats\.php)?$ index.php?area=tf2_stats [L,QSA]',
         'RewriteRule ^status/tf2/achievements\.php$ index.php?area=tf2_achievements [L,QSA]',
+        // Client and pages spell these folders in any letter case; on Linux
+        // only the real spelling exists.
+        'RewriteCond %{REQUEST_URI} !/Steam/(Marketing|Messages)(/|$)',
+        'RewriteRule ^steam/marketing(/.*)?$ Steam/Marketing$1 [NC,L,QSA]',
+        'RewriteCond %{REQUEST_URI} !/Steam/(Marketing|Messages)(/|$)',
+        'RewriteRule ^steam/messages(/.*)?$ Steam/Messages$1 [NC,L,QSA]',
         // Steam client marketing messages (preload popups etc.). The client
         // asks for marketing/<type>/, marketing/<type>/message.php?l=<lang>
         // or marketing/<type>/<lang>.html; serve them all in place from

@@ -156,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $content = '<h1>NEW CUSTOMER / CYBER CAF&Eacute; PROGRAM SIGN-UP</h1>'
-    . '<h2>GIVE <em>YOUR CUSTOMERS THE GAMES THEY WANT!</em></h2><img src="img/Graphic_Box.jpg" height="6" width="24" alt=""><br><br>'
+    . '<h2>GIVE <em>YOUR CUSTOMERS THE GAMES THEY WANT!</em></h2><img src="img/Graphic_box.jpg" height="6" width="24" alt=""><br><br>'
     . '<div class="narrower">'
     . '<font color="#C4CABE">If you would like to offer Counter-Strike, Half-Life and other Valve games to your customers, please complete the form below.</font>'
     . '<p>&nbsp;</p>';
