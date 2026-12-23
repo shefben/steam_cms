@@ -1,668 +1,668 @@
 {
-    "files": [
-        {
-            "file": "001_template_orig_2010.sql.gz",
-            "tables": {
-                "template_orig_2010": 681
-            },
-            "bytes": 3624306
-        },
-        {
-            "file": "002_style.sql.gz",
-            "tables": {
-                "style": 19
-            },
-            "bytes": 2189564
-        },
-        {
-            "file": "003_phrase.sql.gz",
-            "tables": {
-                "phrase": 14349
-            },
-            "bytes": 2659483
-        },
-        {
-            "file": "004_useractivation.sql.gz",
-            "tables": {
-                "useractivation": 161313
-            },
-            "bytes": 7241359
-        },
-        {
-            "file": "005_subscribethread.sql.gz",
-            "tables": {
-                "subscribethread": 247574
-            },
-            "bytes": 7796242
-        },
-        {
-            "file": "006_reputation.sql.gz",
-            "tables": {
-                "reputation": 176441
-            },
-            "bytes": 10049792
-        },
-        {
-            "file": "007_adminlog.sql.gz",
-            "tables": {
-                "adminlog": 160727
-            },
-            "bytes": 9650830
-        },
-        {
-            "file": "008_editlog.sql.gz",
-            "tables": {
-                "editlog": 308623
-            },
-            "bytes": 14957654
-        },
-        {
-            "file": "009_usertextfield.sql.gz",
-            "tables": {
-                "usertextfield": 329085
-            },
-            "bytes": 19683422
-        },
-        {
-            "file": "010_template.sql.gz",
-            "tables": {
-                "template": 2529
-            },
-            "bytes": 15102823
-        },
-        {
-            "file": "011_threadrate.sql.gz",
-            "tables": {
-                "threadrate": 440546
-            },
-            "bytes": 12640507
-        },
-        {
-            "file": "012_userfield.sql.gz",
-            "tables": {
-                "userfield": 329085
-            },
-            "bytes": 19943370
-        },
-        {
-            "file": "013_user.sql.gz",
-            "tables": {
-                "user": 175730
-            },
-            "bytes": 50962944
-        },
-        {
-            "file": "014_user.sql.gz",
-            "tables": {
-                "user": 153355
-            },
-            "bytes": 44250607
-        },
-        {
-            "file": "015_moderatorlog.sql.gz",
-            "tables": {
-                "moderatorlog": 554328
-            },
-            "bytes": 50968211
-        },
-        {
-            "file": "016_moderatorlog.sql.gz",
-            "tables": {
-                "moderatorlog": 327608
-            },
-            "bytes": 28894052
-        },
-        {
-            "file": "017_thread.sql.gz",
-            "tables": {
-                "thread": 118491
-            },
-            "bytes": 50956934
-        },
-        {
-            "file": "018_thread.sql.gz",
-            "tables": {
-                "thread": 115689
-            },
-            "bytes": 50956704
-        },
-        {
-            "file": "019_thread.sql.gz",
-            "tables": {
-                "thread": 124526
-            },
-            "bytes": 50957627
-        },
-        {
-            "file": "020_thread.sql.gz",
-            "tables": {
-                "thread": 97037
-            },
-            "bytes": 39192138
-        },
-        {
-            "file": "021_post.sql.gz",
-            "tables": {
-                "post": 109530
-            },
-            "bytes": 50947539
-        },
-        {
-            "file": "022_post.sql.gz",
-            "tables": {
-                "post": 113029
-            },
-            "bytes": 50942602
-        },
-        {
-            "file": "023_post.sql.gz",
-            "tables": {
-                "post": 112597
-            },
-            "bytes": 50941143
-        },
-        {
-            "file": "024_post.sql.gz",
-            "tables": {
-                "post": 110046
-            },
-            "bytes": 50955235
-        },
-        {
-            "file": "025_post.sql.gz",
-            "tables": {
-                "post": 112056
-            },
-            "bytes": 50951492
-        },
-        {
-            "file": "026_post.sql.gz",
-            "tables": {
-                "post": 111565
-            },
-            "bytes": 50947505
-        },
-        {
-            "file": "027_post.sql.gz",
-            "tables": {
-                "post": 112408
-            },
-            "bytes": 50917203
-        },
-        {
-            "file": "028_post.sql.gz",
-            "tables": {
-                "post": 111624
-            },
-            "bytes": 50949400
-        },
-        {
-            "file": "029_post.sql.gz",
-            "tables": {
-                "post": 111598
-            },
-            "bytes": 50945940
-        },
-        {
-            "file": "030_post.sql.gz",
-            "tables": {
-                "post": 113047
-            },
-            "bytes": 50950562
-        },
-        {
-            "file": "031_post.sql.gz",
-            "tables": {
-                "post": 110418
-            },
-            "bytes": 50926837
-        },
-        {
-            "file": "032_post.sql.gz",
-            "tables": {
-                "post": 110877
-            },
-            "bytes": 50941952
-        },
-        {
-            "file": "033_post.sql.gz",
-            "tables": {
-                "post": 111068
-            },
-            "bytes": 50925255
-        },
-        {
-            "file": "034_post.sql.gz",
-            "tables": {
-                "post": 110400
-            },
-            "bytes": 50948864
-        },
-        {
-            "file": "035_post.sql.gz",
-            "tables": {
-                "post": 109317
-            },
-            "bytes": 50941186
-        },
-        {
-            "file": "036_post.sql.gz",
-            "tables": {
-                "post": 109056
-            },
-            "bytes": 50936776
-        },
-        {
-            "file": "037_post.sql.gz",
-            "tables": {
-                "post": 108634
-            },
-            "bytes": 50933629
-        },
-        {
-            "file": "038_post.sql.gz",
-            "tables": {
-                "post": 110509
-            },
-            "bytes": 50909355
-        },
-        {
-            "file": "039_post.sql.gz",
-            "tables": {
-                "post": 109874
-            },
-            "bytes": 50937183
-        },
-        {
-            "file": "040_post.sql.gz",
-            "tables": {
-                "post": 110032
-            },
-            "bytes": 50941551
-        },
-        {
-            "file": "041_post.sql.gz",
-            "tables": {
-                "post": 112953
-            },
-            "bytes": 50940181
-        },
-        {
-            "file": "042_post.sql.gz",
-            "tables": {
-                "post": 110432
-            },
-            "bytes": 50936077
-        },
-        {
-            "file": "043_post.sql.gz",
-            "tables": {
-                "post": 113923
-            },
-            "bytes": 50942204
-        },
-        {
-            "file": "044_post.sql.gz",
-            "tables": {
-                "post": 111831
-            },
-            "bytes": 50932235
-        },
-        {
-            "file": "045_post.sql.gz",
-            "tables": {
-                "post": 110702
-            },
-            "bytes": 50939231
-        },
-        {
-            "file": "046_post.sql.gz",
-            "tables": {
-                "post": 109346
-            },
-            "bytes": 50897728
-        },
-        {
-            "file": "047_post.sql.gz",
-            "tables": {
-                "post": 110489
-            },
-            "bytes": 50916185
-        },
-        {
-            "file": "048_post.sql.gz",
-            "tables": {
-                "post": 108837
-            },
-            "bytes": 50948816
-        },
-        {
-            "file": "049_post.sql.gz",
-            "tables": {
-                "post": 116986
-            },
-            "bytes": 50948532
-        },
-        {
-            "file": "050_post.sql.gz",
-            "tables": {
-                "post": 118605
-            },
-            "bytes": 50936596
-        },
-        {
-            "file": "051_post.sql.gz",
-            "tables": {
-                "post": 116449
-            },
-            "bytes": 50924463
-        },
-        {
-            "file": "052_post.sql.gz",
-            "tables": {
-                "post": 111943
-            },
-            "bytes": 50934952
-        },
-        {
-            "file": "053_post.sql.gz",
-            "tables": {
-                "post": 123391
-            },
-            "bytes": 50933100
-        },
-        {
-            "file": "054_post.sql.gz",
-            "tables": {
-                "post": 125920
-            },
-            "bytes": 50951952
-        },
-        {
-            "file": "055_post.sql.gz",
-            "tables": {
-                "post": 116589
-            },
-            "bytes": 50939374
-        },
-        {
-            "file": "056_post.sql.gz",
-            "tables": {
-                "post": 121624
-            },
-            "bytes": 50945024
-        },
-        {
-            "file": "057_post.sql.gz",
-            "tables": {
-                "post": 111835
-            },
-            "bytes": 50928156
-        },
-        {
-            "file": "058_post.sql.gz",
-            "tables": {
-                "post": 113388
-            },
-            "bytes": 50921856
-        },
-        {
-            "file": "059_post.sql.gz",
-            "tables": {
-                "post": 116076
-            },
-            "bytes": 50916606
-        },
-        {
-            "file": "060_post.sql.gz",
-            "tables": {
-                "post": 136881
-            },
-            "bytes": 50954796
-        },
-        {
-            "file": "061_post.sql.gz",
-            "tables": {
-                "post": 126963
-            },
-            "bytes": 50945122
-        },
-        {
-            "file": "062_post.sql.gz",
-            "tables": {
-                "post": 118500
-            },
-            "bytes": 50933172
-        },
-        {
-            "file": "063_post.sql.gz",
-            "tables": {
-                "post": 116546
-            },
-            "bytes": 50931808
-        },
-        {
-            "file": "064_post.sql.gz",
-            "tables": {
-                "post": 111561
-            },
-            "bytes": 50949148
-        },
-        {
-            "file": "065_post.sql.gz",
-            "tables": {
-                "post": 112731
-            },
-            "bytes": 50936998
-        },
-        {
-            "file": "066_post.sql.gz",
-            "tables": {
-                "post": 118036
-            },
-            "bytes": 50921026
-        },
-        {
-            "file": "067_post.sql.gz",
-            "tables": {
-                "post": 86069
-            },
-            "bytes": 36619168
-        },
-        {
-            "file": "068_small_tables.sql.gz",
-            "tables": {
-                "access": 337,
-                "activitystreamtype": 12,
-                "adminhelp": 1709,
-                "administrator": 112,
-                "adminmessage": 11,
-                "adminutil": 6,
-                "announcement": 39,
-                "announcementread": 789,
-                "attachment": 1,
-                "attachmentcategoryuser": 1,
-                "attachmentpermission": 97,
-                "attachmenttype": 11,
-                "bbcode": 16,
-                "bbcode_video": 9,
-                "blocktype": 6,
-                "bookmarksite": 4,
-                "calendar": 2,
-                "calendarpermission": 14,
-                "contenttype": 19,
-                "cron": 23,
-                "customavatar": 259,
-                "customprofilepic": 47,
-                "datastore": 33,
-                "deletionlog": 74155,
-                "event": 18,
-                "faq": 49,
-                "filedata": 1,
-                "forum": 813,
-                "forumpermission": 488,
-                "forumread": 10,
-                "icon": 14,
-                "imagecategory": 3,
-                "imagecategorypermission": 20,
-                "infraction": 25891,
-                "infractionban": 1,
-                "infractionlevel": 19,
-                "language": 1,
-                "moderation": 1,
-                "moderator": 555,
-                "navigation": 27,
-                "notice": 1,
-                "noticecriteria": 1,
-                "package": 1,
-                "paymentapi": 7,
-                "phrasetype": 72,
-                "plugin": 44,
-                "poll": 44,
-                "pollvote": 11809,
-                "postedithistory": 2,
-                "product": 4,
-                "productcode": 2,
-                "productdependency": 2,
-                "profilefield": 6,
-                "profilevisitor": 5,
-                "ranks": 5,
-                "reputationlevel": 15,
-                "route": 1,
-                "rssfeed": 2,
-                "rsslog": 702,
-                "setting": 577,
-                "settinggroup": 56,
-                "smilie": 11,
-                "socialgroupcategory": 1,
-                "stats": 2712,
-                "steam2002_author": 64,
-                "steam2002_moderator": 28,
-                "steamera_opened": 752,
-                "steamera_state": 1,
-                "style_orig_2010": 13,
-                "style_orig_3612": 13,
-                "stylevar": 460,
-                "stylevardfn": 423,
-                "subscribeevent": 3,
-                "subscribeforum": 2520,
-                "template_orig_3612": 286,
-                "templatehistory": 5,
-                "templatemerge": 8,
-                "threadviews": 45,
-                "upgradelog": 2697,
-                "userban": 6602,
-                "userchangelog": 7,
-                "usergroup": 24,
-                "userlist": 21951,
-                "usernote": 854,
-                "userpromotion": 2
-            },
-            "bytes": 18124438
-        }
-    ],
-    "rows": {
-        "template_orig_2010": 681,
-        "style": 19,
-        "phrase": 14349,
-        "useractivation": 161313,
-        "subscribethread": 247574,
-        "reputation": 176441,
-        "adminlog": 160727,
-        "editlog": 308623,
-        "usertextfield": 329085,
-        "template": 2529,
-        "threadrate": 440546,
-        "userfield": 329085,
-        "user": 329085,
-        "moderatorlog": 881936,
-        "thread": 455743,
-        "post": 5326291,
-        "access": 337,
-        "activitystreamtype": 12,
-        "adminhelp": 1709,
-        "administrator": 112,
-        "adminmessage": 11,
-        "adminutil": 6,
-        "announcement": 39,
-        "announcementread": 789,
-        "attachment": 1,
-        "attachmentcategoryuser": 1,
-        "attachmentpermission": 97,
-        "attachmenttype": 11,
-        "bbcode": 16,
-        "bbcode_video": 9,
-        "blocktype": 6,
-        "bookmarksite": 4,
-        "calendar": 2,
-        "calendarpermission": 14,
-        "contenttype": 19,
-        "cron": 23,
-        "customavatar": 259,
-        "customprofilepic": 47,
-        "datastore": 33,
-        "deletionlog": 74155,
-        "event": 18,
-        "faq": 49,
-        "filedata": 1,
-        "forum": 813,
-        "forumpermission": 488,
-        "forumread": 10,
-        "icon": 14,
-        "imagecategory": 3,
-        "imagecategorypermission": 20,
-        "infraction": 25891,
-        "infractionban": 1,
-        "infractionlevel": 19,
-        "language": 1,
-        "moderation": 1,
-        "moderator": 555,
-        "navigation": 27,
-        "notice": 1,
-        "noticecriteria": 1,
-        "package": 1,
-        "paymentapi": 7,
-        "phrasetype": 72,
-        "plugin": 44,
-        "poll": 44,
-        "pollvote": 11809,
-        "postedithistory": 2,
-        "product": 4,
-        "productcode": 2,
-        "productdependency": 2,
-        "profilefield": 6,
-        "profilevisitor": 5,
-        "ranks": 5,
-        "reputationlevel": 15,
-        "route": 1,
-        "rssfeed": 2,
-        "rsslog": 702,
-        "setting": 577,
-        "settinggroup": 56,
-        "smilie": 11,
-        "socialgroupcategory": 1,
-        "stats": 2712,
-        "steam2002_author": 64,
-        "steam2002_moderator": 28,
-        "steamera_opened": 752,
-        "steamera_state": 1,
-        "style_orig_2010": 13,
-        "style_orig_3612": 13,
-        "stylevar": 460,
-        "stylevardfn": 423,
-        "subscribeevent": 3,
-        "subscribeforum": 2520,
-        "template_orig_3612": 286,
-        "templatehistory": 5,
-        "templatemerge": 8,
-        "threadviews": 45,
-        "upgradelog": 2697,
-        "userban": 6602,
-        "userchangelog": 7,
-        "usergroup": 24,
-        "userlist": 21951,
-        "usernote": 854,
-        "userpromotion": 2
-    },
-    "lastpostid": 15326354
+ "files": [
+  {
+   "file": "001_template_orig_2010.sql.gz",
+   "tables": {
+    "template_orig_2010": 681
+   },
+   "bytes": 3624306
+  },
+  {
+   "file": "002_style.sql.gz",
+   "tables": {
+    "style": 19
+   },
+   "bytes": 2189564
+  },
+  {
+   "file": "003_phrase.sql.gz",
+   "tables": {
+    "phrase": 14349
+   },
+   "bytes": 2659483
+  },
+  {
+   "file": "004_useractivation.sql.gz",
+   "tables": {
+    "useractivation": 161313
+   },
+   "bytes": 7241359
+  },
+  {
+   "file": "005_subscribethread.sql.gz",
+   "tables": {
+    "subscribethread": 247574
+   },
+   "bytes": 7796242
+  },
+  {
+   "file": "006_reputation.sql.gz",
+   "tables": {
+    "reputation": 176441
+   },
+   "bytes": 10049792
+  },
+  {
+   "file": "007_adminlog.sql.gz",
+   "tables": {
+    "adminlog": 160727
+   },
+   "bytes": 9650830
+  },
+  {
+   "file": "008_editlog.sql.gz",
+   "tables": {
+    "editlog": 308623
+   },
+   "bytes": 14957654
+  },
+  {
+   "file": "009_usertextfield.sql.gz",
+   "tables": {
+    "usertextfield": 329085
+   },
+   "bytes": 19683422
+  },
+  {
+   "file": "010_template.sql.gz",
+   "tables": {
+    "template": 2529
+   },
+   "bytes": 15102823
+  },
+  {
+   "file": "011_threadrate.sql.gz",
+   "tables": {
+    "threadrate": 440546
+   },
+   "bytes": 12640507
+  },
+  {
+   "file": "012_userfield.sql.gz",
+   "tables": {
+    "userfield": 329085
+   },
+   "bytes": 19943370
+  },
+  {
+   "file": "013_user.sql.gz",
+   "tables": {
+    "user": 175730
+   },
+   "bytes": 50962944
+  },
+  {
+   "file": "014_user.sql.gz",
+   "tables": {
+    "user": 153355
+   },
+   "bytes": 44250607
+  },
+  {
+   "file": "015_moderatorlog.sql.gz",
+   "tables": {
+    "moderatorlog": 554328
+   },
+   "bytes": 50968211
+  },
+  {
+   "file": "016_moderatorlog.sql.gz",
+   "tables": {
+    "moderatorlog": 327608
+   },
+   "bytes": 28894052
+  },
+  {
+   "file": "017_thread.sql.gz",
+   "tables": {
+    "thread": 118491
+   },
+   "bytes": 50956934
+  },
+  {
+   "file": "018_thread.sql.gz",
+   "tables": {
+    "thread": 115689
+   },
+   "bytes": 50956704
+  },
+  {
+   "file": "019_thread.sql.gz",
+   "tables": {
+    "thread": 124526
+   },
+   "bytes": 50957627
+  },
+  {
+   "file": "020_thread.sql.gz",
+   "tables": {
+    "thread": 97037
+   },
+   "bytes": 39192138
+  },
+  {
+   "file": "021_post.sql.gz",
+   "tables": {
+    "post": 109530
+   },
+   "bytes": 50947539
+  },
+  {
+   "file": "022_post.sql.gz",
+   "tables": {
+    "post": 113029
+   },
+   "bytes": 50942602
+  },
+  {
+   "file": "023_post.sql.gz",
+   "tables": {
+    "post": 112597
+   },
+   "bytes": 50941143
+  },
+  {
+   "file": "024_post.sql.gz",
+   "tables": {
+    "post": 110046
+   },
+   "bytes": 50955235
+  },
+  {
+   "file": "025_post.sql.gz",
+   "tables": {
+    "post": 112056
+   },
+   "bytes": 50951492
+  },
+  {
+   "file": "026_post.sql.gz",
+   "tables": {
+    "post": 111565
+   },
+   "bytes": 50947505
+  },
+  {
+   "file": "027_post.sql.gz",
+   "tables": {
+    "post": 112408
+   },
+   "bytes": 50917203
+  },
+  {
+   "file": "028_post.sql.gz",
+   "tables": {
+    "post": 111624
+   },
+   "bytes": 50949400
+  },
+  {
+   "file": "029_post.sql.gz",
+   "tables": {
+    "post": 111598
+   },
+   "bytes": 50945940
+  },
+  {
+   "file": "030_post.sql.gz",
+   "tables": {
+    "post": 113047
+   },
+   "bytes": 50950562
+  },
+  {
+   "file": "031_post.sql.gz",
+   "tables": {
+    "post": 110418
+   },
+   "bytes": 50926837
+  },
+  {
+   "file": "032_post.sql.gz",
+   "tables": {
+    "post": 110877
+   },
+   "bytes": 50941952
+  },
+  {
+   "file": "033_post.sql.gz",
+   "tables": {
+    "post": 111068
+   },
+   "bytes": 50925255
+  },
+  {
+   "file": "034_post.sql.gz",
+   "tables": {
+    "post": 110400
+   },
+   "bytes": 50948864
+  },
+  {
+   "file": "035_post.sql.gz",
+   "tables": {
+    "post": 109317
+   },
+   "bytes": 50941186
+  },
+  {
+   "file": "036_post.sql.gz",
+   "tables": {
+    "post": 109056
+   },
+   "bytes": 50936776
+  },
+  {
+   "file": "037_post.sql.gz",
+   "tables": {
+    "post": 108634
+   },
+   "bytes": 50933629
+  },
+  {
+   "file": "038_post.sql.gz",
+   "tables": {
+    "post": 110509
+   },
+   "bytes": 50909355
+  },
+  {
+   "file": "039_post.sql.gz",
+   "tables": {
+    "post": 109874
+   },
+   "bytes": 50937183
+  },
+  {
+   "file": "040_post.sql.gz",
+   "tables": {
+    "post": 110032
+   },
+   "bytes": 50941551
+  },
+  {
+   "file": "041_post.sql.gz",
+   "tables": {
+    "post": 112953
+   },
+   "bytes": 50940181
+  },
+  {
+   "file": "042_post.sql.gz",
+   "tables": {
+    "post": 110432
+   },
+   "bytes": 50936077
+  },
+  {
+   "file": "043_post.sql.gz",
+   "tables": {
+    "post": 113923
+   },
+   "bytes": 50942204
+  },
+  {
+   "file": "044_post.sql.gz",
+   "tables": {
+    "post": 111831
+   },
+   "bytes": 50932235
+  },
+  {
+   "file": "045_post.sql.gz",
+   "tables": {
+    "post": 110702
+   },
+   "bytes": 50939231
+  },
+  {
+   "file": "046_post.sql.gz",
+   "tables": {
+    "post": 109346
+   },
+   "bytes": 50897728
+  },
+  {
+   "file": "047_post.sql.gz",
+   "tables": {
+    "post": 110489
+   },
+   "bytes": 50916185
+  },
+  {
+   "file": "048_post.sql.gz",
+   "tables": {
+    "post": 108837
+   },
+   "bytes": 50948816
+  },
+  {
+   "file": "049_post.sql.gz",
+   "tables": {
+    "post": 116986
+   },
+   "bytes": 50948532
+  },
+  {
+   "file": "050_post.sql.gz",
+   "tables": {
+    "post": 118605
+   },
+   "bytes": 50936596
+  },
+  {
+   "file": "051_post.sql.gz",
+   "tables": {
+    "post": 116449
+   },
+   "bytes": 50924463
+  },
+  {
+   "file": "052_post.sql.gz",
+   "tables": {
+    "post": 111943
+   },
+   "bytes": 50934952
+  },
+  {
+   "file": "053_post.sql.gz",
+   "tables": {
+    "post": 123391
+   },
+   "bytes": 50933100
+  },
+  {
+   "file": "054_post.sql.gz",
+   "tables": {
+    "post": 125920
+   },
+   "bytes": 50951952
+  },
+  {
+   "file": "055_post.sql.gz",
+   "tables": {
+    "post": 116589
+   },
+   "bytes": 50939374
+  },
+  {
+   "file": "056_post.sql.gz",
+   "tables": {
+    "post": 121624
+   },
+   "bytes": 50945024
+  },
+  {
+   "file": "057_post.sql.gz",
+   "tables": {
+    "post": 111835
+   },
+   "bytes": 50928156
+  },
+  {
+   "file": "058_post.sql.gz",
+   "tables": {
+    "post": 113388
+   },
+   "bytes": 50921856
+  },
+  {
+   "file": "059_post.sql.gz",
+   "tables": {
+    "post": 116076
+   },
+   "bytes": 50916606
+  },
+  {
+   "file": "060_post.sql.gz",
+   "tables": {
+    "post": 136881
+   },
+   "bytes": 50954796
+  },
+  {
+   "file": "061_post.sql.gz",
+   "tables": {
+    "post": 126963
+   },
+   "bytes": 50945122
+  },
+  {
+   "file": "062_post.sql.gz",
+   "tables": {
+    "post": 118500
+   },
+   "bytes": 50933172
+  },
+  {
+   "file": "063_post.sql.gz",
+   "tables": {
+    "post": 116546
+   },
+   "bytes": 50931808
+  },
+  {
+   "file": "064_post.sql.gz",
+   "tables": {
+    "post": 111561
+   },
+   "bytes": 50949148
+  },
+  {
+   "file": "065_post.sql.gz",
+   "tables": {
+    "post": 112731
+   },
+   "bytes": 50936998
+  },
+  {
+   "file": "066_post.sql.gz",
+   "tables": {
+    "post": 118036
+   },
+   "bytes": 50921026
+  },
+  {
+   "file": "067_post.sql.gz",
+   "tables": {
+    "post": 86069
+   },
+   "bytes": 36619168
+  },
+  {
+   "file": "068_small_tables.sql.gz",
+   "tables": {
+    "access": 337,
+    "activitystreamtype": 12,
+    "adminhelp": 1709,
+    "administrator": 112,
+    "adminmessage": 11,
+    "adminutil": 6,
+    "announcement": 39,
+    "announcementread": 789,
+    "attachment": 1,
+    "attachmentcategoryuser": 1,
+    "attachmentpermission": 97,
+    "attachmenttype": 11,
+    "bbcode": 16,
+    "bbcode_video": 9,
+    "blocktype": 6,
+    "bookmarksite": 4,
+    "calendar": 2,
+    "calendarpermission": 14,
+    "contenttype": 19,
+    "cron": 23,
+    "customavatar": 259,
+    "customprofilepic": 47,
+    "datastore": 33,
+    "deletionlog": 74155,
+    "event": 18,
+    "faq": 49,
+    "filedata": 1,
+    "forum": 813,
+    "forumpermission": 488,
+    "forumread": 10,
+    "icon": 14,
+    "imagecategory": 3,
+    "imagecategorypermission": 20,
+    "infraction": 25891,
+    "infractionban": 1,
+    "infractionlevel": 19,
+    "language": 1,
+    "moderation": 1,
+    "moderator": 555,
+    "navigation": 27,
+    "notice": 1,
+    "noticecriteria": 1,
+    "package": 1,
+    "paymentapi": 7,
+    "phrasetype": 72,
+    "plugin": 43,
+    "poll": 44,
+    "pollvote": 11809,
+    "postedithistory": 2,
+    "product": 4,
+    "productcode": 2,
+    "productdependency": 2,
+    "profilefield": 6,
+    "profilevisitor": 5,
+    "ranks": 5,
+    "reputationlevel": 15,
+    "route": 1,
+    "rssfeed": 2,
+    "rsslog": 702,
+    "setting": 577,
+    "settinggroup": 56,
+    "smilie": 11,
+    "socialgroupcategory": 1,
+    "stats": 2712,
+    "steam2002_author": 64,
+    "steam2002_moderator": 28,
+    "steamera_opened": 752,
+    "steamera_state": 1,
+    "style_orig_2010": 13,
+    "style_orig_3612": 13,
+    "stylevar": 460,
+    "stylevardfn": 423,
+    "subscribeevent": 3,
+    "subscribeforum": 2520,
+    "template_orig_3612": 286,
+    "templatehistory": 5,
+    "templatemerge": 8,
+    "threadviews": 45,
+    "upgradelog": 2697,
+    "userban": 6602,
+    "userchangelog": 7,
+    "usergroup": 24,
+    "userlist": 21951,
+    "usernote": 854,
+    "userpromotion": 2
+   },
+   "bytes": 18123948
+  }
+ ],
+ "rows": {
+  "template_orig_2010": 681,
+  "style": 19,
+  "phrase": 14349,
+  "useractivation": 161313,
+  "subscribethread": 247574,
+  "reputation": 176441,
+  "adminlog": 160727,
+  "editlog": 308623,
+  "usertextfield": 329085,
+  "template": 2529,
+  "threadrate": 440546,
+  "userfield": 329085,
+  "user": 329085,
+  "moderatorlog": 881936,
+  "thread": 455743,
+  "post": 5326291,
+  "access": 337,
+  "activitystreamtype": 12,
+  "adminhelp": 1709,
+  "administrator": 112,
+  "adminmessage": 11,
+  "adminutil": 6,
+  "announcement": 39,
+  "announcementread": 789,
+  "attachment": 1,
+  "attachmentcategoryuser": 1,
+  "attachmentpermission": 97,
+  "attachmenttype": 11,
+  "bbcode": 16,
+  "bbcode_video": 9,
+  "blocktype": 6,
+  "bookmarksite": 4,
+  "calendar": 2,
+  "calendarpermission": 14,
+  "contenttype": 19,
+  "cron": 23,
+  "customavatar": 259,
+  "customprofilepic": 47,
+  "datastore": 33,
+  "deletionlog": 74155,
+  "event": 18,
+  "faq": 49,
+  "filedata": 1,
+  "forum": 813,
+  "forumpermission": 488,
+  "forumread": 10,
+  "icon": 14,
+  "imagecategory": 3,
+  "imagecategorypermission": 20,
+  "infraction": 25891,
+  "infractionban": 1,
+  "infractionlevel": 19,
+  "language": 1,
+  "moderation": 1,
+  "moderator": 555,
+  "navigation": 27,
+  "notice": 1,
+  "noticecriteria": 1,
+  "package": 1,
+  "paymentapi": 7,
+  "phrasetype": 72,
+  "plugin": 43,
+  "poll": 44,
+  "pollvote": 11809,
+  "postedithistory": 2,
+  "product": 4,
+  "productcode": 2,
+  "productdependency": 2,
+  "profilefield": 6,
+  "profilevisitor": 5,
+  "ranks": 5,
+  "reputationlevel": 15,
+  "route": 1,
+  "rssfeed": 2,
+  "rsslog": 702,
+  "setting": 577,
+  "settinggroup": 56,
+  "smilie": 11,
+  "socialgroupcategory": 1,
+  "stats": 2712,
+  "steam2002_author": 64,
+  "steam2002_moderator": 28,
+  "steamera_opened": 752,
+  "steamera_state": 1,
+  "style_orig_2010": 13,
+  "style_orig_3612": 13,
+  "stylevar": 460,
+  "stylevardfn": 423,
+  "subscribeevent": 3,
+  "subscribeforum": 2520,
+  "template_orig_3612": 286,
+  "templatehistory": 5,
+  "templatemerge": 8,
+  "threadviews": 45,
+  "upgradelog": 2697,
+  "userban": 6602,
+  "userchangelog": 7,
+  "usergroup": 24,
+  "userlist": 21951,
+  "usernote": 854,
+  "userpromotion": 2
+ },
+ "lastpostid": 15326354
 }
