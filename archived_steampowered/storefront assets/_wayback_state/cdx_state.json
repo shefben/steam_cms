@@ -1,0 +1,110 @@
+{
+  "prefixes": {
+    "http://steampowered.com/v/gfx/apps/": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:09:32+00:00",
+      "pages": 11,
+      "records_added": 10459,
+      "records_seen": 10699,
+      "resume_key": null
+    },
+    "http://steampowered.com:80/v/img/apps": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:09:37+00:00",
+      "pages": 1,
+      "records_added": 14,
+      "records_seen": 14,
+      "resume_key": null
+    },
+    "http://store.steampowered.com/v2/gfx/subs/": {
+      "complete": true,
+      "last_retry_reason": "zero_result_recheck",
+      "last_retry_started_utc": "2026-08-27T00:07:01+00:00",
+      "last_retry_success_utc": "2026-08-27T00:07:02+00:00",
+      "last_success_utc": "2026-08-27T00:07:02+00:00",
+      "pages": 2,
+      "records_added": 0,
+      "records_seen": 0,
+      "resume_key": null
+    },
+    "http://store.steampowered.com/v2/img/apps/": {
+      "complete": true,
+      "last_retry_reason": "zero_result_recheck",
+      "last_retry_started_utc": "2026-08-27T00:07:01+00:00",
+      "last_retry_success_utc": "2026-08-27T00:07:01+00:00",
+      "last_success_utc": "2026-08-27T00:07:01+00:00",
+      "pages": 2,
+      "records_added": 0,
+      "records_seen": 0,
+      "resume_key": null
+    },
+    "http://store.steampowered.com/v2/screenshots/": {
+      "complete": true,
+      "last_retry_reason": "zero_result_recheck",
+      "last_retry_started_utc": "2026-08-27T00:06:59+00:00",
+      "last_retry_success_utc": "2026-08-27T00:07:01+00:00",
+      "last_success_utc": "2026-08-27T00:07:01+00:00",
+      "pages": 2,
+      "records_added": 0,
+      "records_seen": 0,
+      "resume_key": null
+    },
+    "http://storefront.steampowered.com/v/gfx/apps/": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:09:02+00:00",
+      "pages": 14,
+      "records_added": 12933,
+      "records_seen": 13279,
+      "resume_key": null
+    },
+    "http://storefront.steampowered.com/v/gfx/subs/": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:08:22+00:00",
+      "pages": 1,
+      "records_added": 301,
+      "records_seen": 301,
+      "resume_key": null
+    },
+    "http://storefront.steampowered.com/v2/gfx/apps/": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:08:20+00:00",
+      "pages": 6,
+      "records_added": 5308,
+      "records_seen": 5342,
+      "resume_key": null
+    },
+    "http://storefront.steampowered.com/v2/gfx/subs/": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:07:55+00:00",
+      "pages": 1,
+      "records_added": 789,
+      "records_seen": 789,
+      "resume_key": null
+    },
+    "http://storefront.steampowered.com/v2/img/apps/": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:07:53+00:00",
+      "pages": 1,
+      "records_added": 134,
+      "records_seen": 134,
+      "resume_key": null
+    },
+    "http://storefront.steampowered.com/v2/screenshots/": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:08:21+00:00",
+      "pages": 1,
+      "records_added": 142,
+      "records_seen": 142,
+      "resume_key": null
+    },
+    "http://www.steampowered.com/v/gfx/subs/": {
+      "complete": true,
+      "last_success_utc": "2026-08-26T02:09:37+00:00",
+      "pages": 2,
+      "records_added": 1349,
+      "records_seen": 1350,
+      "resume_key": null
+    }
+  },
+  "version": 1
+}

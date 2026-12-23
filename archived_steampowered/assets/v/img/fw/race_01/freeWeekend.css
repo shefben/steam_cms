@@ -1,0 +1,116 @@
+/*
+BODY	{
+	font-family:verdana, arial, sans-serif;
+	font-size:9pt;
+	background:#4C5844;
+	color:#D8DED3;
+	line-height:16px;
+	margin: 0px 0px 0px 0px;
+\\ top right bottom left
+; 	text-align: left;
+}
+*/
+p {
+	font-family:verdana, arial, sans-serif;
+	font-size: 11px;
+	color: #CCCCCC;
+	margin-left: 10px;
+	margin-right: 15px;
+	padding: 0px;
+	margin-top: 0px;
+} 
+p a:visited     { color: #999999; text-decoration: underline }
+p a:link         { color: #999999; text-decoration: underline }
+p a:hover        { color: #863633; text-decoration: underline }
+p a:active  { color: #999999; text-decoration: underline }
+h1 {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 14px;
+	font-style: normal;
+	line-height: normal;
+	font-weight: normal;
+	font-variant: normal;
+	text-transform: uppercase;
+	color: #FFFFFF;
+	text-decoration: none;
+	text-align:left;
+	margin-left: 10px;
+	padding: 0px;
+	margin-bottom: 4px;
+}
+img {
+	margin: 0px;
+	padding: 0px;
+}
+.video {
+	margin-left: 10px;
+}
+.getSteam {
+	font-family:Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	color: #999999;
+	margin-left: 11px;
+} 
+.getSteam a {
+	font-family:Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	color: #999999;
+} 
+/* ========================================================================= */
+.dodfooter {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	color: #333333;
+	text-align: left;
+	line-height: 12px;
+}
+A.dodfooter:visited      { color: #333333;	text-decoration: underline;}
+A.dodfooter:link         { color: #333333;	text-decoration: underline;}
+A.dodfooter:hover        { color: #afa267; text-decoration: underline }
+A.dodfooter:active       { color: #333333;	text-decoration: underline;}
+/* ========================================================================= */
+ol {
+	margin-top: 0px;
+	margin-left: 45px;
+	padding: 0px;
+}
+ol li {
+	list-style-type: decimal;
+	font-family: Arial, Helvetica, sans-serif;
+	color: #000000;
+	margin-left: 13px;
+	margin-top: 0px;
+	padding-top: 2px;
+}
+ol li a {
+	color: #666666;
+	font-size: 12px;
+	font-family: Arial, Helvetica, sans-serif;
+	
+}
+.race_btn, .race_btn_ovr {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 21px;
+	color: #FFFFFF;
+	text-transform: uppercase;
+	font-weight: bold;
+	margin: 0px 0px 0px 215px;
+	padding: 12px 0px 0px;
+	height: 41px !important;
+	height: 53px;
+	width: 205px;
+	background-attachment: scroll;
+	background-repeat: no-repeat;
+	
+	text-align: center;
+}
+.race_btn {
+	background-image: url(btn.jpg);
+}
+.race_btn_ovr {
+	background-image: url(btn_ovr.jpg);
+}
+.race_btn a, .race_btn a:hover, .race_btn_ovr a, .race_btn_ovr a:hover {
+	color: #FFFFFF;
+	text-decoration:none;
+}

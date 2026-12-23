@@ -1,0 +1,3 @@
+{"page": 1, "prefix": "http://store.steampowered.com/v2/screenshots/", "reason": "CDX returned a valid response but no records for this prefix", "time": "2026-08-26T02:09:02+00:00", "type": "no_results"}
+{"page": 1, "prefix": "http://store.steampowered.com/v2/img/apps/", "reason": "CDX returned a valid response but no records for this prefix", "time": "2026-08-26T02:09:02+00:00", "type": "no_results"}
+{"page": 1, "prefix": "http://store.steampowered.com/v2/gfx/subs/", "reason": "CDX returned a valid response but no records for this prefix", "time": "2026-08-26T02:09:02+00:00", "type": "no_results"}

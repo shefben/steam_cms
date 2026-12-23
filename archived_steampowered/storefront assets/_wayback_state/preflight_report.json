@@ -1,0 +1,396 @@
+{
+  "endpoint": "https://web.archive.org/cdx/search/cdx",
+  "failed_count": 0,
+  "ok_count": 12,
+  "query": {
+    "fields": [
+      "urlkey",
+      "timestamp",
+      "original",
+      "statuscode",
+      "digest",
+      "mimetype",
+      "length"
+    ],
+    "filter": "statuscode:200",
+    "limit": 3,
+    "matchType": "prefix",
+    "output": "json",
+    "showResumeKey": true
+  },
+  "results": [
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://storefront.steampowered.com/v2/img/apps/",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "H5BXQFLE4RAC3AYF2R7OFKDCQNR4DIT4",
+          "length": "8953",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v2/img/apps/92/codename_gordon_bg.jpg",
+          "statuscode": "200",
+          "timestamp": "20120522191556",
+          "urlkey": "com,steampowered,storefront)/v2/img/apps/92/codename_gordon_bg.jpg"
+        },
+        {
+          "digest": "H5BXQFLE4RAC3AYF2R7OFKDCQNR4DIT4",
+          "length": "8947",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v2/img/apps/92/codename_gordon_bg.jpg",
+          "statuscode": "200",
+          "timestamp": "20120809115920",
+          "urlkey": "com,steampowered,storefront)/v2/img/apps/92/codename_gordon_bg.jpg"
+        },
+        {
+          "digest": "H5BXQFLE4RAC3AYF2R7OFKDCQNR4DIT4",
+          "length": "8949",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v2/img/apps/92/codename_gordon_bg.jpg",
+          "statuscode": "200",
+          "timestamp": "20121107044251",
+          "urlkey": "com,steampowered,storefront)/v2/img/apps/92/codename_gordon_bg.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:39+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://storefront.steampowered.com/v2/gfx/subs/",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "DV65R27IBSE7MXR75FCILMKBMCJPASJ4",
+          "length": "20449",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v2/gfx/subs/113/capsule_lrg.jpg",
+          "statuscode": "200",
+          "timestamp": "20121016125105",
+          "urlkey": "com,steampowered,storefront)/v2/gfx/subs/113/capsule_lrg.jpg"
+        },
+        {
+          "digest": "DV65R27IBSE7MXR75FCILMKBMCJPASJ4",
+          "length": "20478",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v2/gfx/subs/113/capsule_lrg.jpg?t=1183064769",
+          "statuscode": "200",
+          "timestamp": "20110817105241",
+          "urlkey": "com,steampowered,storefront)/v2/gfx/subs/113/capsule_lrg.jpg?t=1183064769"
+        },
+        {
+          "digest": "DVRFQTGJTQILF3N72XORYHU4LZ4K3JS5",
+          "length": "9916",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v2/gfx/subs/116/capsule_sm.jpg",
+          "statuscode": "200",
+          "timestamp": "20110407130829",
+          "urlkey": "com,steampowered,storefront)/v2/gfx/subs/116/capsule_sm.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:40+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://storefront.steampowered.com/v2/gfx/apps/",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "NK632CHULOQQULASQFH2YL2LY7CQU2TS",
+          "length": "99089",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v2/gfx/apps/10/0000000132.1024x768.jpg",
+          "statuscode": "200",
+          "timestamp": "20070206004358",
+          "urlkey": "com,steampowered,storefront)/v2/gfx/apps/10/0000000132.1024x768.jpg"
+        },
+        {
+          "digest": "6DOOXED27MUSFHKD7SRIM6G7RYVGWGTD",
+          "length": "100419",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v2/gfx/apps/10/0000000132.jpg",
+          "statuscode": "200",
+          "timestamp": "20061023064800",
+          "urlkey": "com,steampowered,storefront)/v2/gfx/apps/10/0000000132.jpg"
+        },
+        {
+          "digest": "7FKKKAFZAJGDWIITXZPHSJGP4A34TDXH",
+          "length": "88231",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v2/gfx/apps/10/0000000132.jpg",
+          "statuscode": "200",
+          "timestamp": "20061025021100",
+          "urlkey": "com,steampowered,storefront)/v2/gfx/apps/10/0000000132.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:41+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://storefront.steampowered.com/v2/screenshots/",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "6M4EDCKEGCZQMKGUT2V2PWZGSFFHCJLE",
+          "length": "84027",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v2/screenshots/0000000010.jpg",
+          "statuscode": "200",
+          "timestamp": "20060515230307",
+          "urlkey": "com,steampowered,storefront)/v2/screenshots/0000000010.jpg"
+        },
+        {
+          "digest": "6ORF3MF3HHSIKCBDDDN5DEZTNW5MGOFD",
+          "length": "102335",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v2/screenshots/0000000013.jpg",
+          "statuscode": "200",
+          "timestamp": "20060515230256",
+          "urlkey": "com,steampowered,storefront)/v2/screenshots/0000000013.jpg"
+        },
+        {
+          "digest": "I45MWHQXVPHPHTBWJRF7652PRL2OFPHK",
+          "length": "2283",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v2/screenshots/0000000023_thumb.jpg",
+          "statuscode": "200",
+          "timestamp": "20060207043920",
+          "urlkey": "com,steampowered,storefront)/v2/screenshots/0000000023_thumb.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:41+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://storefront.steampowered.com/v/gfx/subs/",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "P3WUYGO6IIAXRVX5NWJJH5D5WG7P7JMP",
+          "length": "41008",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v/gfx/subs/11031/header_586x192.jpg",
+          "statuscode": "200",
+          "timestamp": "20110829225132",
+          "urlkey": "com,steampowered,storefront)/v/gfx/subs/11031/header_586x192.jpg"
+        },
+        {
+          "digest": "P3WUYGO6IIAXRVX5NWJJH5D5WG7P7JMP",
+          "length": "41004",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v/gfx/subs/11031/header_586x192.jpg",
+          "statuscode": "200",
+          "timestamp": "20130607092645",
+          "urlkey": "com,steampowered,storefront)/v/gfx/subs/11031/header_586x192.jpg"
+        },
+        {
+          "digest": "P3WUYGO6IIAXRVX5NWJJH5D5WG7P7JMP",
+          "length": "41206",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com/v/gfx/subs/11031/header_586x192.jpg",
+          "statuscode": "200",
+          "timestamp": "20160822043041",
+          "urlkey": "com,steampowered,storefront)/v/gfx/subs/11031/header_586x192.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:42+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://storefront.steampowered.com/v/gfx/apps/",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "FL6D4YBRZTZWTO62XHDYYGHBSI6NNR4G",
+          "length": "68056",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v/gfx/apps/10/0000000132.800x600.jpg",
+          "statuscode": "200",
+          "timestamp": "20061217132340",
+          "urlkey": "com,steampowered,storefront)/v/gfx/apps/10/0000000132.800x600.jpg"
+        },
+        {
+          "digest": "FL6D4YBRZTZWTO62XHDYYGHBSI6NNR4G",
+          "length": "68060",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v/gfx/apps/10/0000000132.800x600.jpg",
+          "statuscode": "200",
+          "timestamp": "20070310021013",
+          "urlkey": "com,steampowered,storefront)/v/gfx/apps/10/0000000132.800x600.jpg"
+        },
+        {
+          "digest": "FL6D4YBRZTZWTO62XHDYYGHBSI6NNR4G",
+          "length": "68055",
+          "mimetype": "image/jpeg",
+          "original": "http://storefront.steampowered.com:80/v/gfx/apps/10/0000000132.800x600.jpg",
+          "statuscode": "200",
+          "timestamp": "20070311111049",
+          "urlkey": "com,steampowered,storefront)/v/gfx/apps/10/0000000132.800x600.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:43+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": false,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://store.steampowered.com/v2/screenshots/",
+      "records_returned": 0,
+      "sample": [],
+      "tested_at": "2026-08-26T02:07:43+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": false,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://store.steampowered.com/v2/img/apps/",
+      "records_returned": 0,
+      "sample": [],
+      "tested_at": "2026-08-26T02:07:47+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": false,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://store.steampowered.com/v2/gfx/subs/",
+      "records_returned": 0,
+      "sample": [],
+      "tested_at": "2026-08-26T02:07:49+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://steampowered.com/v/gfx/apps/",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "6DOOXED27MUSFHKD7SRIM6G7RYVGWGTD",
+          "length": "100575",
+          "mimetype": "image/jpeg",
+          "original": "http://www.steampowered.com/v/gfx/apps/10/0000000132.jpg",
+          "statuscode": "200",
+          "timestamp": "20110201031911",
+          "urlkey": "com,steampowered)/v/gfx/apps/10/0000000132.jpg"
+        },
+        {
+          "digest": "WCX4KLX4DWKSB4RUSZWGIQVERW74MSO7",
+          "length": "2755",
+          "mimetype": "image/jpeg",
+          "original": "http://www.steampowered.com/v/gfx/apps/10/0000000132_thumb.jpg",
+          "statuscode": "200",
+          "timestamp": "20070706203720",
+          "urlkey": "com,steampowered)/v/gfx/apps/10/0000000132_thumb.jpg"
+        },
+        {
+          "digest": "WCX4KLX4DWKSB4RUSZWGIQVERW74MSO7",
+          "length": "2782",
+          "mimetype": "image/jpeg",
+          "original": "http://www.steampowered.com/v/gfx/apps/10/0000000132_thumb.jpg",
+          "statuscode": "200",
+          "timestamp": "20110714080858",
+          "urlkey": "com,steampowered)/v/gfx/apps/10/0000000132_thumb.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:50+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://www.steampowered.com/v/gfx/subs/",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "DV65R27IBSE7MXR75FCILMKBMCJPASJ4",
+          "length": "20458",
+          "mimetype": "image/jpeg",
+          "original": "http://www.steampowered.com/v/gfx/subs/113/capsule_lrg.jpg",
+          "statuscode": "200",
+          "timestamp": "20110425200543",
+          "urlkey": "com,steampowered)/v/gfx/subs/113/capsule_lrg.jpg"
+        },
+        {
+          "digest": "DV65R27IBSE7MXR75FCILMKBMCJPASJ4",
+          "length": "20449",
+          "mimetype": "image/jpeg",
+          "original": "http://www.steampowered.com/v/gfx/subs/113/capsule_lrg.jpg",
+          "statuscode": "200",
+          "timestamp": "20110521051050",
+          "urlkey": "com,steampowered)/v/gfx/subs/113/capsule_lrg.jpg"
+        },
+        {
+          "digest": "DV65R27IBSE7MXR75FCILMKBMCJPASJ4",
+          "length": "20446",
+          "mimetype": "image/jpeg",
+          "original": "http://www.steampowered.com/v/gfx/subs/113/capsule_lrg.jpg",
+          "statuscode": "200",
+          "timestamp": "20110521135009",
+          "urlkey": "com,steampowered)/v/gfx/subs/113/capsule_lrg.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:51+00:00"
+    },
+    {
+      "attempts": 1,
+      "has_resume_key": true,
+      "http_status": 200,
+      "ok": true,
+      "prefix": "http://steampowered.com:80/v/img/apps",
+      "records_returned": 3,
+      "sample": [
+        {
+          "digest": "22ET4REZMMVUHSHHBR4S72YXRYBHBC7Q",
+          "length": "775",
+          "mimetype": "image/jpeg",
+          "original": "http://steampowered.com:80/v/img/apps/theShip/freeWeekend/Asterisk.jpg",
+          "statuscode": "200",
+          "timestamp": "20070308162829",
+          "urlkey": "com,steampowered)/v/img/apps/theship/freeweekend/asterisk.jpg"
+        },
+        {
+          "digest": "PV4ZOWRE2UB2UTAXMBWEPFLZQ2JZRNPV",
+          "length": "26228",
+          "mimetype": "image/jpeg",
+          "original": "http://steampowered.com/v/img/apps/theShip/freeWeekend/Header.jpg",
+          "statuscode": "200",
+          "timestamp": "20131009235703",
+          "urlkey": "com,steampowered)/v/img/apps/theship/freeweekend/header.jpg"
+        },
+        {
+          "digest": "QTZIDWGN6ATXFFJJEYJZ6UYQLPHSS4WT",
+          "length": "26328",
+          "mimetype": "image/jpeg",
+          "original": "http://steampowered.com:80/v/img/apps/theShip/freeWeekend/Headline_After.jpg",
+          "statuscode": "200",
+          "timestamp": "20070308162849",
+          "urlkey": "com,steampowered)/v/img/apps/theship/freeweekend/headline_after.jpg"
+        }
+      ],
+      "tested_at": "2026-08-26T02:07:52+00:00"
+    }
+  ],
+  "tested_at": "2026-08-26T02:07:36+00:00"
+}
