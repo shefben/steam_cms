@@ -1,0 +1,2 @@
+# The forum database dump. Only the installer reads it (from disk), nobody downloads it.
+Require all denied
