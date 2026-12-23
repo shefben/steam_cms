@@ -43,6 +43,39 @@ l4d2 stats added in 2008
 2009 is when the steam achievements link is added which goes to steamcommunity.com/stats/
 
 
+
+?area=cybercafes changes throughout years:
+- up to july 6th 2004, the page only has the side bar and the 'The official valve cyber cafe program' section, see archived_steampowered\2004\cybercafes_before_july_6th.html
+- july 6th 2004 it shows the 'VALVE UNVEILS NEW GAMES AND SERVICES FOR VALVE CYBERCAFE PROGRAM' news article section under immediate release, see archived_steampowered\2004\cybercafes_july_6th.html
+- november 29th 2004, it shows the 'valve wins' news article section under immediate release, see archived_steampowered\2005\v1\cybercafes.html
+- june 10th 2005 the 'FOR IMMEDIATE RELEASE' section is removed, the 'Valve Cyber Café Support' is added as well as the 'Valve Tournament Webpage & Calendar' section, see archived_steampowered\2005\v1\cybercafes_with_calendar.html
+the calander should show the full current month, the current day should have a red suare around it, any dates that have tournaments should have the day number underlined and have a white square around it, also it should show the full next month if the next 30 days goes into a new month.
+- after november 25th 2005, there is a new section added to cybercafes page: 'New Time Based Billing System:
+  Valve Time Tracker (VTT) Beta' and 'New Product Releases', see
+  archived_steampowered\2005\v1\cybercafes_after_november_25th_2005.html
+
+
+?area=cybercafe_program gets the following games after the specified dates:
+- starting with 2003 the current futture products game list shows as follows:
+Counter-Strike: Condition Zero (available upon release to retail)
+Counter-Strike
+Deathmatch Classic
+Day of Defeat
+Half-Life
+Opposing Force
+Half-Life Deathmatch
+Ricochet
+Team Fortress Classic
+
+- after condition zero is released, the '(available upon release to retail)' text is removed from the listing.
+- starting when counter-strike source beta was released, it is added to the list as 'Counter-Strike: Source' at the top of the list.
+- begining devember 2004, these are added to the top of the list in this order:
+Half-Life 2
+Half-Life 2: Deathmatch
+Half-Life: Source
+
+
+
 misc info:
 Steam/Marketing/message/ is for the 5 digit numbered directories.
 

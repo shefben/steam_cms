@@ -911,6 +911,25 @@ function cms_twig_env(string $tpl_dir): Environment
             return '';
         }, ['is_safe' => ['html']]));
 
+        // Page sections shown for a range of site dates (STMServer's blob date):
+        // {{ date_specific_content_start('2004-07-06','2004-11-28') }} ... {{ date_specific_content_end() }}
+        // Both days are included; '' leaves that side open.
+        $env->addFunction(new TwigFunction('date_specific_content_start', function(string $from = '', string $to = '') {
+            $GLOBALS['_cms_date_specific_stack'][] = [$from, $to];
+            ob_start();
+            return '';
+        }, ['is_safe' => ['html']]));
+
+        $env->addFunction(new TwigFunction('date_specific_content_end', function() {
+            if (empty($GLOBALS['_cms_date_specific_stack'])) {
+                return '';
+            }
+            $content = ob_get_clean();
+            [$from, $to] = array_pop($GLOBALS['_cms_date_specific_stack']);
+            require_once __DIR__ . '/theme_config.php';
+            return cms_site_date_in($from, $to) ? trim($content, "\r\n") : '';
+        }, ['is_safe' => ['html']]));
+
         $env->addFunction(new TwigFunction('categories_list', function() {
             static $out = null;
             if ($out !== null) {
@@ -1425,8 +1444,9 @@ function cms_twig_env(string $tpl_dir): Environment
             return $out;
         }, ['is_safe' => ['html']]));
 
-        // Side bar calendar of approved tournaments (2005_v2 cyber cafe page).
-        $env->addFunction(new TwigFunction('tournament_calendar', function(int $months = 2) {
+        // Side bar calendar of approved tournaments (cyber cafe page); without a
+        // number: this month, plus the next one when the next 30 days reach it.
+        $env->addFunction(new TwigFunction('tournament_calendar', function(?int $months = null) {
             require_once __DIR__ . '/tournament_pages.php';
             return cms_tourney_side_calendar_html(cms_tournaments_service(), $months);
         }, ['is_safe' => ['html']]));

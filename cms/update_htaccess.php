@@ -95,6 +95,9 @@ function cms_update_htaccess(): void
         // Pages that had a script of their own and are custom pages now.
         'RewriteRule ^getHalf-Life2\.php$ index.php?area=getHalf-Life2 [NC,L,QSA]',
         'RewriteRule ^cybercafes\.php$ index.php?area=cybercafes [L,QSA]',
+        // Product information by AppID. httpd.conf has this rule too, but the
+        // rules in this file replace it.
+        'RewriteRule ^apps/AppID_([0-9]+)/?$ apps.php?id=$1 [NC,L,QSA]',
         // store.steampowered.com paths (2008+)
         'RewriteRule ^app/([0-9]+)(?:/.*)?$ index.php?area=game&AppId=$1 [L,QSA]',
         'RewriteRule ^sub/([0-9]+)(?:/.*)?$ index.php?area=package&SubId=$1 [L,QSA]',

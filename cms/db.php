@@ -1849,6 +1849,9 @@ function cms_render_header(string $theme, bool $with_buttons = true): string {
 }
 
 
+/** Folders in themes/ that are not site themes and are left out of every theme list. */
+const CMS_NON_THEME_DIRS = ['_shared', 'cache_test_theme', 'examples', 'platform'];
+
 function cms_refresh_themes(){
     $db = cms_get_db();
     $stmt = $db->prepare('REPLACE INTO themes(name, css_path) VALUES(?,?)');
@@ -1856,7 +1859,7 @@ function cms_refresh_themes(){
     foreach(glob($base.'/themes/*', GLOB_ONLYDIR) as $dir){
         $name = basename($dir);
         if(substr($name,-6) === '_admin') continue;
-        if($name === '_shared') continue; // era-less layouts (themes/_shared), not a theme
+        if(in_array($name, CMS_NON_THEME_DIRS, true)) continue;
         $css = 'steampowered02.css';
         if(!file_exists("$dir/css/$css")){
             $css = file_exists("$dir/css/steampowered.css") ? 'steampowered.css' : '';
@@ -1896,7 +1899,7 @@ function cms_refresh_themes(){
 function cms_get_themes(){
     $db = cms_get_db();
     $res = $db->query('SELECT name FROM themes ORDER BY name');
-    return $res ? $res->fetchAll(PDO::FETCH_COLUMN) : [];
+    return $res ? array_values(array_diff($res->fetchAll(PDO::FETCH_COLUMN), CMS_NON_THEME_DIRS)) : [];
 }
 
 

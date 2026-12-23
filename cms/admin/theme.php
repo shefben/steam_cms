@@ -13,7 +13,7 @@ foreach(glob(dirname(__DIR__,2).'/themes/*', GLOB_ONLYDIR) as $dir){
     // Skip admin themes and forum themes
     if(substr($name,-6) == '_admin') continue;
     if(substr($name,-6) == '_forum') continue;
-    if($name === '_shared') continue; // era-less layouts, not a theme
+    if(in_array($name, CMS_NON_THEME_DIRS, true)) continue;
     $themes[] = $name;
 }
 sort($themes);

@@ -204,20 +204,11 @@ function cms_save_theme_settings(string $theme, array $post): void
 }
 
 
-/**
- * Theme for a STMServer blob date (CDRDATE setting, m/d/Y).
- * Same date ranges as get_theme_for_date() in emulator/utilities/database/cmsdb.py.
- * Returns null if the date is missing or unreadable.
- */
-function cms_theme_for_cdr_date(string $cdr_date): ?string
+/** First day (Y-m-d) of each theme's date range, oldest first. */
+function cms_theme_start_dates(): array
 {
-    $date = DateTime::createFromFormat('!m/d/Y', $cdr_date);
-    if (!$date) {
-        return null;
-    }
-    $d = $date->format('Y-m-d');
-    // First day each theme starts being used, oldest first.
-    $starts = [
+    return [
+        '0000-00-00' => '2002_v1',
         '2002-03-16' => '2002_v2',
         '2003-01-01' => '2003_v1',
         '2003-06-29' => '2003_v2',
@@ -234,11 +225,60 @@ function cms_theme_for_cdr_date(string $cdr_date): ?string
         '2010-07-28' => '2011',
         '2012-08-15' => '2012',
     ];
+}
+
+/**
+ * Theme for a STMServer blob date (CDRDATE setting, m/d/Y).
+ * Same date ranges as get_theme_for_date() in emulator/utilities/database/cmsdb.py.
+ * Returns null if the date is missing or unreadable.
+ */
+function cms_theme_for_cdr_date(string $cdr_date): ?string
+{
+    $date = DateTime::createFromFormat('!m/d/Y', $cdr_date);
+    if (!$date) {
+        return null;
+    }
+    $d = $date->format('Y-m-d');
     $theme = '2002_v1';
-    foreach ($starts as $start => $name) {
+    foreach (cms_theme_start_dates() as $start => $name) {
         if ($d >= $start) {
             $theme = $name;
         }
     }
     return $theme;
+}
+
+/**
+ * The day (Y-m-d) the site shows: STMServer's blob date, kept inside the date
+ * range of the active theme. A theme picked by hand that does not belong to the
+ * blob date therefore shows the nearest day of its own era.
+ */
+function cms_site_date(): string
+{
+    $theme = cms_get_current_theme();
+    $from = '';
+    $to = '9999-12-31';
+    foreach (cms_theme_start_dates() as $start => $name) {
+        if ($name === $theme) {
+            $from = $start;
+        } elseif ($from !== '') {
+            $to = date('Y-m-d', strtotime($start . ' -1 day'));
+            break;
+        }
+    }
+    $blob = DateTime::createFromFormat('!m/d/Y', trim((string)cms_get_setting('CDRDATE', '')));
+    if (!$blob) {
+        return $from !== '' ? $from : date('Y-m-d');
+    }
+    return max($from, min($to, $blob->format('Y-m-d')));
+}
+
+/** Whether the site date lies in $from..$to (Y-m-d, inclusive; '' = open end). */
+function cms_site_date_in(string $from, string $to): bool
+{
+    // STMServer writes a new blob date straight to the database, so a page that
+    // depends on it is only kept in the full-page cache for a minute.
+    $GLOBALS['cms_cache_max_ttl'] = min($GLOBALS['cms_cache_max_ttl'] ?? 60, 60);
+    $date = cms_site_date();
+    return ($from === '' || $date >= $from) && ($to === '' || $date <= $to);
 }

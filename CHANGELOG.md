@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- **Cyber cafe pages follow the blob date:** `area=cybercafes` has five stages (2004-07-06, 2004-11-29, 2005-06-10, 2005-11-26) and `area=cybercafe_program` lists the games of the day. New page tags `{{ date_specific_content_start('from','to') }}` / `{{ date_specific_content_end() }}`; the date is `cms_site_date()`. Seeded from `sql/legacy_pages_cybercafes.php`. The side bar calendar shows the next month only when the next 30 days reach it.
+- `apps.php` (`/apps/AppID_<id>`): product information of an app at the date and time of the blob the emulator serves.
+- Theme lists leave out `cache_test_theme`, `examples` and `platform`.
 - **Buying games on the website (2009 theme and later):** cart, login, join, checkout, receipt and account pages at their historic addresses (`/cart/`, `/login/`, `/join/`, `/checkout/`, `/account/`, and with a Steam Wallet from the 2010 theme `/steamaccount/addfunds/` and `/account/redeemwalletcode/`). Accounts, purchases, licenses, gifts and wallet all live in the emulator's `stmserver` tables; forum members are separate. Code: `cms/steam_users.php`, `cms/steam_store.php`, `storefront/steam_store.php`, `storefront/steam/`. Test card numbers are accepted when valid for their brand; only the last four digits are stored.
 - **Emulator:** `steam3/Managers/web_purchases.py` watches `stmserver.web_purchases` and sends new licenses, guest passes and gift notices to clients that are online.
 - **Admin:** Steam Wallet Codes page (`cms/admin/wallet_codes.php`).

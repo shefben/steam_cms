@@ -34,7 +34,7 @@ function cms_tourney_today(): DateTimeImmutable
     if ($today === null) {
         [$date, $left] = cms_get_db()->query('SELECT CURDATE(), 86400 - TIME_TO_SEC(CURTIME())')->fetch(PDO::FETCH_NUM);
         $today = new DateTimeImmutable($date);
-        $GLOBALS['cms_cache_max_ttl'] = max(1, (int)$left); // the page is out of date at midnight
+        $GLOBALS['cms_cache_max_ttl'] = min($GLOBALS['cms_cache_max_ttl'] ?? 86400, max(1, (int)$left)); // the page is out of date at midnight
     }
     return $today;
 }
@@ -89,11 +89,13 @@ function cms_tourney_calendar_html(TournamentsService $service, int $months, boo
 }
 
 /**
- * The side bar calendar of the 2005 cyber cafe page: $months months as text,
- * days with a tournament boxed in green, today in red (archived 2005/v2/cybercafes.html).
+ * The side bar calendar of the 2005 cyber cafe page as text: $months months, or
+ * (null) this month and also the next one when the next 30 days run into it;
+ * days with a tournament underlined and boxed, today in red (archived 2005/v2/cybercafes.html).
  */
-function cms_tourney_side_calendar_html(TournamentsService $service, int $months): string
+function cms_tourney_side_calendar_html(TournamentsService $service, ?int $months = null): string
 {
+    $months ??= cms_tourney_today()->modify('+30 days')->format('Y-m') === cms_tourney_today()->format('Y-m') ? 1 : 2;
     $first = cms_tourney_today()->modify('first day of this month');
     $today = cms_tourney_today()->format('Y-m-d');
     $last = $first->modify('+' . ($months - 1) . ' months')->modify('last day of this month');
