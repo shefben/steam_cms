@@ -1,0 +1,70 @@
+* {
+	margin: 0px;
+	padding: 0px;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	color: #727272;
+}
+a {
+	color: #c0c0c0;
+}
+a:hover {
+	color: #ffffff;
+}
+.gameTitle {
+	font-size: 12px;
+	font-weight: bold;
+	color: #787878;
+	display: inline;
+	text-align: right;
+	line-height: 10px;
+}
+.imageCount {
+	font-size: 10px;
+	font-weight: normal;
+	color: #787878;
+	display: inline;
+	text-align: right;
+	line-height: 10px;
+}
+.imgBG {
+	text-align: center;
+}
+.imgArea td {
+	cursor: pointer;
+}
+.btn_ssNav {
+	padding: 10px 15px;;
+	height: 35px;
+	line-height: 35px;
+	background-color: #333333;
+	width: auto;
+	vertical-align: middle;
+}
+.btn_ssNav a {
+	color: #6F9FC8;
+	text-decoration: none;
+}
+.btn_ssNav a:hover {
+	color: #FFFFFF;
+	text-decoration: none;
+}
+.thumbnails img {
+	margin: 5px;
+	float: left;
+}
+/*
+     FILE ARCHIVED ON 08:42:58 Apr 08, 2011 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 02:13:42 Oct 18, 2026.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  capture_cache.get: 0.414
+  load_resource: 179.178
+  PetaboxLoader3.resolve: 56.838
+  PetaboxLoader3.datanode: 103.175
+*/

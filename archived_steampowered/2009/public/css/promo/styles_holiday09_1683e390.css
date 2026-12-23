@@ -1,0 +1,562 @@
+@charset "utf-8";
+/* CSS Document */
+
+* {
+	margin: 0px;
+	padding: 0px;
+}
+
+body {
+	padding:0;
+	margin:0;
+	background-color: #000000;
+}
+
+/* override cart status, float on background */
+#cart_status_row {
+	position: absolute;
+	z-index: 5;
+}
+
+#cart_status_center {
+	/*width: auto;*/
+	width: 968px;
+}
+#cart_status_data {
+	margin-right: 0px;
+	padding-right: 26px;
+}
+
+a img {
+	border: none;
+}
+
+#pageContainer {
+	background-position:top;
+	background-repeat:repeat-y;
+	background-image:url('http://cdn.store.steampowered.com/public/images/promo/holiday09/background_repeat.jpg');
+	background-color:#061126;
+}
+
+#pageContainer_inner {
+	position: relative;
+	width: 946px;
+}
+
+#topContainer {
+/*	height:456px;*/
+	width:946px;
+	padding:0;
+	margin:0;
+	position: relative;
+}
+
+#banner {
+/*	position: absolute;
+	top: 0px;
+	left: 0px;
+	*/
+	width: 904px;
+	height: 157px;
+	background-repeat:no-repeat;
+	background-position: center top;
+}
+
+#topAreaLabels {
+	width: 904px;
+	height: 53px;
+	background-repeat:no-repeat;
+	background-position: center top;
+}
+
+#topArea {
+	position: relative;
+	width: 904px;
+	height: 393px;
+	background-image:url('http://cdn.store.steampowered.com/public/images/promo/holiday09/home_3.jpg');
+	background-repeat:no-repeat;
+	background-position: center top;
+}
+
+#topAreaFlash {
+	position: absolute;
+	top: 0px;
+	left: 15px;
+}
+
+#topAreaGenreList {
+	position: absolute;
+	top: 0px;
+	left: 518px;
+	width: 376px;
+	padding-top: 0px;
+	text-align: left;
+}
+
+#topAreaGenreList a:hover .genre
+{
+	text-decoration: underline;
+}
+
+#topAreaGenreList .genre
+{
+	padding-left: 20px;
+	padding-top: 7px;
+	padding-bottom: 7px;
+	font-size: 13px;
+	font-family: Arial;
+	font-weight: bold;
+	font-style: italic;
+	color: #FFFFFF;
+}
+
+#topAreaGenreList .genre.rowfix
+{
+	margin-top: 1px;
+}
+	
+
+#topAreaGenreList .genre_count
+{
+	font-weight: normal;
+	font-style: italic;
+	
+	color: #CCCCCC;
+}
+
+#topAreaBrowseBtn1 {
+	position: absolute;
+	top: 347px;
+	left: 520px;
+}
+
+#topAreaBrowseBtn2 {
+	position: absolute;
+	top: 347px;
+	left: 718px;
+}
+
+.ctnBrowseBtn {
+	text-align: left;
+	height: 34px;
+	width: 184px;
+}
+
+.ctnBrowseBtn a {
+	color: #FFFFFF;
+	font-size: 12px;
+	font-weight: bold;
+	font-style: normal;
+	font-family: Arial;
+}
+
+.ctnBrowseBtn a:hover .browseBtn {
+	text-decoration: underline;
+}
+
+
+.browseBtn {
+	padding: 9px 12px;
+}
+
+#topAreaPublisherSearch {
+	position: relative;
+	height: 130px;
+}
+
+#topAreaPublishers {
+	position: absolute;
+	top: 0px;
+	left: 21px;
+	width: 495px;
+	height: 148px;
+	background-repeat:no-repeat;
+	background-position: center top;
+	text-align: left;
+}
+
+#ctnPublishers {
+	position: absolute;
+	overflow: hidden;
+	
+	left: 18px;
+	top: 26px;
+	width: 460px;
+	height: 96px;
+}
+
+#tab_publishers_items {
+	position: relative;
+}
+
+#publisherTabControl {
+	position: absolute;
+	width: 460px;
+	left: 18px;
+	top: 127px;
+	margin: 0px;
+}
+
+.publisherSep {
+	height: 2px;
+	
+	background-image:url('http://cdn.store.steampowered.com/public/images/promo/holiday09/publisher_row_sep.png');
+	background-repeat:no-repeat;
+	background-position: left top;
+	
+	margin: 0px;
+	padding: 0px;
+}
+
+.publisherRow {
+	font-family: Arial;
+	font-size: 12px;
+	font-weight: normal;
+	color: #FFFFFF;
+	display: block;
+	padding: 4px 4px 3px 4px;
+}
+
+a.publisherRow:hover span.publisherName {
+	text-decoration: underline;
+}
+
+.publisherPrice {
+	position: absolute;
+	right: 0px;
+}
+
+#topAreaSearch {
+	position: absolute;
+	top: 0px;
+	left: 532px;
+	width: 356px;
+	
+	padding-left: 20px;
+	padding-top: 20px;
+	text-align: left;
+}
+
+#topAreaSearch #global_area_search input {
+	width: 320px;
+}
+
+#topAreaGift {
+	background-image: url('http://cdn.store.steampowered.com/public/images/promo/holiday09/gift.png');
+	background-repeat: no-repeat;
+	background-position: left;
+	padding-left: 72px;
+	height: 64px;
+	margin-top: 12px;
+	
+	font-family: Verdana;
+	font-size: 10px;
+	font-weight: normal;
+	font-color: #ecf5ea;
+}
+
+#topAreaGift a {
+	font-family: Verdana;
+	font-size: 11px;
+	font-weight: bold;
+	font-color: #6ebcff;
+}
+
+#topAreaRowHeader
+{
+	margin-top: 32px;
+	position: relative;
+	background-repeat: no-repeat;
+	background-position: left;
+	
+	width: 904px;
+	height: 87px;
+}
+
+	
+#clock {
+	position: absolute;
+	top: 42px;
+	left: 728px;
+}
+
+#flashContainer {
+	position: absolute;
+	left: 487px;
+	top: 72px;
+}
+
+#bottomContainer {
+	position: relative;
+	left: 3px;
+	width: 899px;
+	padding:0px;
+}
+
+#footerContainer {
+	background-image:url('http://cdn.store.steampowered.com/public/images/promo/holiday09/list_bot.jpg');
+	background-repeat:no-repeat;
+	background-position: center top;
+	width: 899px;
+	height: 32px;
+	padding: 0px;
+	margin: 0px;
+	position:relative;
+	margin-left: 4px;
+}
+
+.Row {
+	background-image:url('http://cdn.store.steampowered.com/public/images/promo/holiday09/list_bg.jpg');
+	background-repeat:no-repeat;
+	background-position: left top;
+	width: 899px;
+	height: 104px;
+	padding: 0px;
+	font-family:Arial, Helvetica, sans-serif;
+	font-size:11px;
+	color: #BBBBBB;
+	position: relative;
+	overflow: hidden;
+}
+.Row:hover {
+	background-image:url('http://cdn.store.steampowered.com/public/images/promo/holiday09/list_bg_over.jpg');
+}
+
+.RowInner {
+	height: 90px;
+	padding: 8px 2px;
+}
+
+.RowInner:hover {
+}
+.Row .sticker {
+	position: absolute;
+	top: 8px;
+	left: 12px;
+}
+.capsule {
+	position: absolute;
+	left: 74px;
+}
+
+.gameDesc {
+	position: absolute;
+	left: 316px;
+	width: 460px;
+	text-align:left;
+	z-index: 10;
+}
+
+.gameActions {
+	position: absolute;
+	right: 12px;
+	width:148px;
+	text-align:right;
+	z-index: 9;
+}
+.title {
+	padding-top:4px;
+	margin-bottom: 12px;
+}
+
+.Row .price {
+	font-family:Arial, Helvetica, sans-serif;
+	font-size:16px;
+	font-weight:bold;
+	color:#FFFFFF;
+}
+
+.Row .button {
+	padding-top: 22px;
+	padding-bottom: 12px;
+	height: 24px;
+}
+
+.originalPrice {
+	color: #999999;
+	text-decoration: line-through;
+}
+
+.developer {
+	padding-bottom:12px;
+}
+
+.desc {
+	height:54px;
+}
+
+.link	{
+	padding-top:8px;
+}
+
+a.titleLink {
+	text-decoration:none;
+	font-family:Arial, Helvetica, sans-serif;
+	font-size:16px;
+	font-weight:bold;
+	color:#FFFFFF;
+}
+
+a.titleLink:hover {
+	text-decoration:underline;
+}
+
+a.actionLink {
+	font-family:Arial, Helvetica, sans-serif;
+	font-size:11px;
+	font-weight:bold;
+	text-decoration:none;
+	color:#66a9ca;
+}
+
+a.actionLink:hover {
+	text-decoration:underline;
+	color:#FFFFFF;
+}
+
+
+.regPrice {
+	font-family:Arial, Helvetica, sans-serif;
+	font-size:14px;
+	text-align:right;
+	color:#a43737;
+	text-decoration:line-through;
+}
+
+
+.btn_blue_sale {
+	font-size: 10px;
+	font-weight: bold;
+	color: #FFFFFF;
+	border: 1px solid #678ab7;
+	text-decoration: none;
+	padding: 5px 7px 5px 14px;
+	background-image: url('images/ico/ico_arrow_blue.gif');
+	background-repeat: no-repeat;
+	background-position: 2px center;
+}
+
+.btn_blue_sale:hover {
+	border-color: #FFFFFF;
+}
+
+a.white {
+	font-weight: normal;
+	color: #FFFFFF;
+	font-size: 11px;
+}
+a.white:hover {
+	text-decoration: underline;
+}
+
+
+/* genre page */
+#all {
+	background-image:url('http://cdn.store.steampowered.com/public/images/promo/holiday09/background_repeat.jpg');
+	background-color:#061126;
+}
+
+#col_center {
+	background-image: url('http://cdn.store.steampowered.com/public/images/promo/holiday09/genre_rotation_tall.jpg');
+}
+
+#col_center_capsule_lrg {
+/*	background-image:url('http://cdn.store.steampowered.com/public/images/promo/holiday09/genre_cluster_bg.png'); */
+	background-repeat: no-repeat;
+	width: 473px;
+	height: 248px;
+	margin: 0px;
+	padding-top: 4px;
+	padding-left: 7px;
+}
+
+#col_center_capsule_lrg h2 {
+	color: #FFFFFF;
+}
+
+.browse_rank {
+	color: #c0c9de;
+}
+.browse_capsule_sm a:hover .browse_rank {
+	color: #dce6fc;
+}
+
+#topSellers {
+	position: relative;
+	width: 896px;
+	margin-top: 40px;
+	margin-left: 4px;
+}
+
+#topSellers_logo {
+	background-repeat: no-repeat;
+	width: 337px;
+	height: 47px;
+	position: absolute;
+	top: -20px;
+	left: -9px;
+}
+
+#topSellers_top {
+	background-image: url('http://cdn.store.steampowered.com/public/images/promo/holiday09/ts_1.jpg');
+	background-repeat: no-repeat;
+	height: 25px;
+}
+
+#topSellers_caps {
+	background-image: url('http://cdn.store.steampowered.com/public/images/promo/holiday09/ts_2.jpg');
+	background-repeat: no-repeat;
+	height: 304px;
+}
+
+#topSellers_capsArea {
+	padding-top: 26px;
+	padding-left: 98px;
+	text-align: left;
+}
+
+.browse_capsule_sm {
+	margin-bottom: 20px;
+}
+
+.browse_rank_ctn {
+	background-image: none;
+	background-color: transparent;
+}
+
+#topSellers_listtop {
+	background-image: url('http://cdn.store.steampowered.com/public/images/promo/holiday09/ts_3.jpg');
+	background-repeat: no-repeat;
+	height: 22px;
+}
+
+#topSellers_list {
+	background-image: url('http://cdn.store.steampowered.com/public/images/promo/holiday09/ts_4_repeat.jpg');
+	background-repeat: repeat-y;
+}
+
+#topSellers_listArea {
+	text-align: left;
+	margin-left: 86px;
+	margin-right: 86px;
+}
+
+#topSellers #global_area_tabs_ctn {
+	background-color: transparent;
+}
+
+#topSellers .global_area_tabs_item:hover, #topSellers .tabHighlight {
+	background-color: transparent;
+	background-image: url('http://cdn.store.steampowered.com/public/images/promo/holiday09/ts_hover.jpg');
+	background-repeat: repeat-y;
+}
+
+#topSellers .global_area_tabs_item {
+	border-color: #5d6f8a;
+}
+
+#topSellers_footer {
+	background-image: url('http://cdn.store.steampowered.com/public/images/promo/holiday09/ts_5.jpg');
+	background-repeat: no-repeat;
+	height: 135px;
+}

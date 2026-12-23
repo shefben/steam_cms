@@ -1,0 +1,184 @@
+{
+  "root": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages",
+  "groups": [
+    {
+      "group_number": 1,
+      "reference_gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1009\\img\\background.gif",
+      "members": [
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1009",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1009\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1026",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1026\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1055",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1055\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1135",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1135\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1140",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1140\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\627",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\627\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\639",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\639\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\656",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\656\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\670",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\670\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\716",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\716\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\718",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\718\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\761",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\761\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\794",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\794\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\807",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\807\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\837",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\837\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\855",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\855\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\866",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\866\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\889",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\889\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\925",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\925\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\958",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\958\\img\\background.gif",
+          "sha1": "768db33aeebc2047f21dea016567242900e17bf9"
+        }
+      ],
+      "dest_background": "img/background1.gif"
+    },
+    {
+      "group_number": 2,
+      "reference_gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1173\\img\\background.gif",
+      "members": [
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1173",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1173\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1189",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1189\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1301",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1301\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1346",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1346\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1378",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1378\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1426",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1426\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1547",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1547\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1608",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1608\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1631",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1631\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\2236",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\2236\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        },
+        {
+          "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\2269",
+          "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\2269\\img\\background.gif",
+          "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f"
+        }
+      ],
+      "dest_background": "img/background2.gif"
+    }
+  ],
+  "uniques": [
+    {
+      "group_number": 3,
+      "reference_gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1000\\img\\background.gif",
+      "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1000",
+      "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\steam\\Messages\\1000\\img\\background.gif",
+      "sha1": "9a8595a70178aeba7dccb734733afc08b36cc2d6",
+      "dest_background": "img/background3.gif"
+    }
+  ]
+}

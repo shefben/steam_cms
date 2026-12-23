@@ -1,0 +1,24 @@
+.contentBG_3 {
+	width: 910px;
+	background-attachment: scroll;
+	background-image: url('v/img/img_contentBG_3.jpg');
+	background-repeat: repeat-y;
+	background-position: 0px 0px;
+	margin-top: 15px;
+	text-align:left;
+}
+/* - */
+.headerBG_3 {
+	background-attachment: scroll;
+	background-image: url('v/img/img_headerBG_3.jpg');
+	background-repeat: no-repeat;
+	background-position: 0px 0px;
+	height: auto;
+}
+/* ============================================================ */
+
+.spoiler {
+	background-color:#000000;
+	color:#000000;
+	font-color:#000000;
+}

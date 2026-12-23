@@ -1,0 +1,202 @@
+/* CSS Document */
+body {
+	background-image:url(/web/20110503071306im_/http://www.steampowered.com/dod/palermo/images/mainBG.jpg);
+	background-repeat:repeat;
+	background-color:#bbaca5;
+	padding:0;
+	margin:0;
+}
+
+img {
+	margin:0;
+	padding:0;
+}
+
+#pageContainer {
+	width:820px;
+	text-align:left;
+	font-family:Arial, Helvetica, sans-serif;
+	font-size:14px;
+	color:#ebebeb;
+	padding:0;
+	margin:0;
+	line-height:18px;
+	position:relative;
+}
+
+#freeWeekend {
+	height:188px;
+	background-color:#a0410d;
+}
+
+#freeWeekend_en {
+	height:133px;
+	background-color:#a0410d;
+}
+
+#freeWeekendcontainer {
+	width:820px;
+	position:relative;
+}
+
+
+#freeWeekendBtn {
+	position:absolute;
+	top:90px;
+	right:30px;
+	margin:0;
+	padding:0;
+	text-align:left;
+}
+
+#getSteamAbsolute {
+	position:absolute;
+	top:112px;
+	left:356px;
+	text-align:right;
+	font-size:11px;
+	color:#412212;
+	font-weight:bold;
+	font-family:Tahoma, Arial, Helvetica, sans-serif;
+	
+
+
+}
+
+#freeWeekendRule {
+	background-color:#572d18;
+	height:2px;
+}
+
+#button {
+	padding-top:10px;
+}
+
+#getSteam {
+	padding-top:4px;
+	font-size:11px;
+	color:#412212;
+	font-weight:bold;
+	font-family:Tahoma, Arial, Helvetica, sans-serif;
+}
+
+a.steamLink {
+	color:#000000;
+	font-weight:bold;
+	font-family:Tahoma, Arial, Helvetica, sans-serif;
+}
+
+
+a.steamLink:hover {
+	color:#CCCCCC;
+}
+
+a.textLink {
+	font-family:Arial, Helvetica, sans-serif;
+	font-size:14px;
+	color:#ebebeb;
+}
+
+a.textLink:hover {
+	color:#eddb99;
+}
+
+
+#mainSection {
+	background-image:url(/web/20110503071306im_/http://www.steampowered.com/dod/palermo/images/mainBG_top.jpg);
+	background-repeat:repeat-x;
+	padding:0;
+	margin:0;
+}
+
+#header {
+	background-image:url(/web/20110503071306im_/http://www.steampowered.com/dod/palermo/images/header.gif);
+	height:417px;
+}
+
+#header_de {
+	background-image:url(/web/20110503071306im_/http://www.steampowered.com/dod/palermo/images/header_de.gif);
+	height:417px;
+}
+
+#header_fr {
+	background-image:url(/web/20110503071306im_/http://www.steampowered.com/dod/palermo/images/header_fr.gif);
+	height:417px;
+}
+
+#palermo {
+	background-image:url(/web/20110503071306im_/http://www.steampowered.com/dod/palermo/images/palermo_letterbox.jpg);
+	height:253px;
+}
+
+#mainContent {
+	background-image:url(/web/20110503071306im_/http://www.steampowered.com/dod/palermo/images/centerBG.jpg);
+	background-repeat:repeat-y;
+}
+
+.block {
+		margin:0;
+		padding:0;
+		padding-top:14px;
+}
+
+.picLeft {
+	width:242px;
+	text-align:right;
+	float:right;
+}
+
+.descRight {
+	width:524px;
+	float:right;
+	padding-right:40px;
+	padding-left:14px;
+}
+
+.title {
+	padding-bottom:8px;
+}
+
+.footerShadowBottom {
+	width:820px;
+	margin:0px;
+	padding:0px;
+	padding-bottom:30px;
+}
+
+
+#footer {
+	background-image:url(/web/20110503071306im_/http://www.steampowered.com/dod/palermo/images/footerBG.jpg);
+	height:60px;
+}
+
+#footerLogo {
+	padding-left:16px;
+	width:112px;
+}
+
+#copyright {
+	float:right;
+	color:#a3a3a3;
+	font-size:10px;
+	text-align:left;
+	width:660px;
+	padding-right:20px;
+	padding-top:10px;
+	line-height:normal;
+}
+/*
+     FILE ARCHIVED ON 07:13:06 May 03, 2011 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 14:47:11 Dec 08, 2026.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  capture_cache.get: 0.43
+  load_resource: 180.44
+  PetaboxLoader3.resolve: 136.665
+  PetaboxLoader3.datanode: 42.302
+*/

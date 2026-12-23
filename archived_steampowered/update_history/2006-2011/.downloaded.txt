@@ -1,0 +1,5 @@
+http://www.steampowered.com:80/platform/update_history/img/launch.gif
+http://www.steampowered.com:80/platform/update_history/img/header_bg_2.jpg
+http://www.steampowered.com:80/platform/update_history/img/header_2.jpg
+http://www.steampowered.com:80/platform/update_history/img/extImg_2.jpg
+http://www.steampowered.com:80/platform/update_history/styles_updateHistory_2.css

@@ -1,0 +1,150 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Login Info - Valve Cyber Café Program</title>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta content="no-cache" http-equiv="pragma"/>
+<meta content="ALL" name="ROBOTS"/>
+<meta content="SteamPowered" name="DESCRIPTION"/>
+<meta content="Steam, account, account creation, signup" name="KEYWORDS"/>
+<meta content="Valve LLC" name="AUTHOR"/>
+<link href="includes/css/steampowered.css" rel="stylesheet" type="text/css"/>
+<link href="includes/css/cafePilot_c3.css" rel="stylesheet" type="text/css"/>
+<link href="includes/css/styles_cafe.css" rel="stylesheet" type="text/css"/>
+<link href="webicon.png" rel="Shortcut Icon" type="image/png"/>
+<script src="https://cafe.steampowered.com/dom-drag.js" type="text/javascript"></script>
+<script src="includes/js/common.js" type="text/javascript"></script>
+<script src="includes/js/css.js" type="text/javascript"></script>
+<script src="includes/js/standardista-table-sorting.js" type="text/javascript"></script>
+</head>
+<body>
+<!-- begin header -->
+<div class="header">
+<div align="center" class="globalHeadBar">
+<div class="globalNavItem"><a href="http://storefront.steampowered.com/v2/"><span class="globalNavLink">GAMES</span></a></div>
+<div class="globalNavItem"><a href="http://www.steampowered.com/index.php?area=news"><span class="globalNavLink">NEWS</span></a></div>
+<div class="globalNavItem"><a href="http://www.steampowered.com/index.php?area=getsteamnow"><span class="globalNavLink">GET STEAM NOW</span></a></div>
+<div class="globalNavItem"><a href=""><span class="globalNavLink">CYBER CAFÉS</span></a></div>
+<div class="globalNavItem"><a href="http://support.steampowered.com/"><span class="globalNavLink">SUPPORT</span></a></div>
+<div class="globalNavItem"><a href="http://steampowered.com/index.php?area=forums"><span class="globalNavLink">FORUMS</span></a></div>
+<div class="globalNavItem"><a href="http://steampowered.com/status/status.html"><span class="globalNavLink">STATUS</span></a></div>
+</div>
+
+</div>
+<!-- end header -->
+<!-- begin loginInfo.html -->
+<center>
+<div class="contentBG">
+<div class="headerBG">
+<!-- Left Collumn Content -->
+<div class="leftCol">
+<div class="leftHeader_css02">
+<h1>LOG IN INFORMATION</h1>
+<h3>GETTING SIGNED IN</h3>
+</div>
+<div class="leftBody">
+<h1>What is my Café ID?</h1>
+<p class="textTight">Your Café ID can be found in your initial café confirmation email or on billing statements. If you do not know your Café ID, please send email to <a href="mailto:cybercafes@valvesoftware.com">cybercafes@valvesoftware.com</a> from your café email address requesting your Café ID and password. </p>
+<p class="textTight">If you are not currently a Valve Cyber Café Program Member, <a href="index.php?area=cafe/program">sign up now</a>!</p>
+<h1>I don’t know my password</h1>
+<p class="textTight">Please type in your Café ID and associated email address. We will send a new password to your café email address.</p>
+<form action="index.php" class="form" method="post" name="passwordReset">
+<input name="area" type="hidden" value="cafe/loginInfo"/>
+<input name="_event" type="hidden" value="passwordReset"/>
+<br/>
+<table border="0" cellpadding="0" cellspacing="5" class="tableAddPC">
+<tr>
+<td class="textTight"></td>
+</tr>
+<tr>
+<td align="left" class="textTight" width="180">
+							
+								Café ID:<br/>
+<input class="formTextInput" name="sAccountIdIn" size="40" type="text"/><br/>
+<br/>
+								Café Email Address:<br/>
+<input class="formTextInput" name="sEmailIn" size="40" type="text"/><br/>
+</td>
+</tr>
+<tr>
+<td>
+<noscript>
+<table align="right" border="0" cellpadding="0" cellspacing="0" class="tableButtonInline">
+<tr>
+<td valign="bottom" width="10"><img height="19" src="https://cafe.steampowered.com/img/btn_endLeft_inline.gif" width="10"/></td>
+<td><input class="nojsButton" style="width: 116px; background-color: #353D26;" type="submit" value="Reset My Password"/></td>
+<td width="10"><img height="19" src="https://cafe.steampowered.com/img/btn_endRight_inline.gif" width="10"/></td>
+</tr>
+</table>
+</noscript>
+<script>
+								<!--
+								document.write('<table border="0" align="right" cellpadding="0" cellspacing="0" class="tableButtonInline">');
+								document.write('<tr>');
+								document.write('	<td width="10"><img src="img/btn_endLeft_inline.gif" width="10" height="19"></td>');
+								document.write('	<td background="img/btn_bg.gif"><a href="#" onClick="javascript:document.passwordReset.submit();" class="tableButtonText">Reset My Password</a></td>');
+								document.write('	<td width="10"><img src="img/btn_endRight_inline.gif" width="10" height="19"></td>');
+								document.write('</tr>');
+								document.write('</table>');
+								//-->
+								</script>
+</td>
+</tr>
+</table>
+</form>
+</div>
+</div>
+<!-- End Left Collumn Content -->
+<!-- Right Collumn Content -->
+<div class="rightCol">
+<form action="index.php" class="form" method="post" name="form1">
+<input name="area" type="hidden" value="cafe/login"/>
+<input name="_event" type="hidden" value="login"/>
+<table background="img/black_px.gif" border="0" cellpadding="0" cellspacing="0" width="310">
+<tr align="center">
+<td class="logInTitle" colspan="2">Café Login: </td>
+</tr>
+<tr>
+<td valign="bottom" width="200">
+<table border="0" cellpadding="0" cellspacing="2" width="200">
+<tr>
+<td width="15"><img height="1" src="img/_spacer.gif" width="15"/></td>
+<td class="textTight"><div align="right">Café id:</div></td>
+<td><input class="formTextInput" id="sAccountIdIn" name="sAccountIdIn" size="20" type="text"/></td>
+</tr>
+<tr>
+<td width="15"><img height="1" src="img/_spacer.gif" width="15"/></td>
+<td class="textTight"><div align="right">pswd:</div></td>
+<td><input class="formTextInput" id="sPasswordIn" name="sPasswordIn" size="20" type="password"/></td>
+</tr>
+<tr>
+<td width="15"><img height="1" src="img/_spacer.gif" width="15"/></td>
+<td align="Center" colspan="2"><a href="index.php?area=cafe/loginInfo">where is my log-in info?</a></td>
+</tr>
+</table>
+</td>
+<td valign="top"><input alt="login" height="45" src="img/img_btn_login.jpg" type="image" width="48"/></td>
+</tr>
+</table>
+</form>
+<h1><img align="absmiddle" height="16" src="img/ico/forwd_16.gif" width="16"> <a class="rightColLink" href="index.php?area=cafe/program" style="color: #eda312; text-decoration: none;">SIGN-UP NOW!</a> </img></h1>
+<p>Own a café? Sign up now to start offering Steam games to your customers.
+<br>
+</br></p>
+<a class="rightLink" href="index.php?area=cafe/signup"><img border="0" height="7" src="img/ico/ico_arrow_yellow.gif" width="7"> Sign-up</img></a>
+<a class="rightLink" href="index.php?area=cafe/cafeAbout"><img border="0" height="7" src="img/ico/ico_arrow_yellow.gif" width="7"> About the Valve Cyber Café Program</img></a>
+<div class="rightColHr"></div>
+<h1> </h1>
+</div>
+</div><br clear="left">
+</br></div>
+<script>
+document.passwordReset.sAccountIdIn.focus();
+</script>
+<!-- end loginInfo.html -->
+<div align="center" class="footer"><table background="img/img_footer_bg.jpg" border="0" cellpadding="0" cellspacing="0" width="910px"><tr> <td background="img/img_footer_l.jpg" height="73" width="12"> </td> <td align="center" width="110"><a href="http://www.valvesoftware.com"><img alt="link: Valve Software" border="0" height="26" src="img/logo_valve_footer.jpg" width="92"/></a></td> <td class="tightText_NoMargin"><div class="legal">© 2006 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br> <a class="tightText_NoMargin" href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="http://storefront.steampowered.com/v/?area=subscriber_agreement">Steam Subscriber Agreement.</a></br></div></td> <td background="img/img_footer_r.jpg" height="73" width="14"> </td></tr></table></div>
+<br>
+</br></center>
+</body>
+</html>

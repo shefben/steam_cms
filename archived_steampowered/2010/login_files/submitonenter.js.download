@@ -1,0 +1,70 @@
+var _____WB$wombat$assign$function_____=function(name){return (globalThis._wb_wombat && globalThis._wb_wombat.local_init && globalThis._wb_wombat.local_init(name))||globalThis[name];};if(!globalThis.__WB_pmw){globalThis.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opener = _____WB$wombat$assign$function_____("opener");
+
+
+
+(function() {
+		function CreateOnInputEnterEventClosure( form_element )
+	{
+		var form = form_element;
+		return function( e ) {
+			var keynum = 0;
+			
+			if( e.keyCode ) 		  	{
+				keynum = e.keyCode;
+			}
+			else if( e.which ) 			{
+				keynum = e.which;
+			}
+			
+			if ( keynum == 13 ) 
+			{
+				if ( form.onsubmit == undefined || form.onsubmit() )
+					form.submit();
+				Event.stop( e );
+			}
+		};
+	}
+	
+		function Initialize() {
+		Event.observe( window, 'load', function() {
+			var forms = document.getElementsByTagName('form');
+		
+		    for (var i = 0; i < forms.length; i++ ) 
+		    {
+		        var inputs = forms[i].getElementsByTagName('input');
+		
+		        for ( var j = 0; j < inputs.length; j++ )
+		        	Event.observe( inputs[j], 'keydown', CreateOnInputEnterEventClosure( forms[i] ) );
+		    }
+		} );
+	}
+	
+		Initialize();
+})();
+
+
+}
+
+/*
+     FILE ARCHIVED ON 16:11:35 Dec 04, 2010 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 04:23:53 Dec 23, 2026.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  capture_cache.get: 0.42
+  load_resource: 658.248
+  Locations.resolve: 183.092
+  PetaboxLoader3.datanode: 474.083
+*/

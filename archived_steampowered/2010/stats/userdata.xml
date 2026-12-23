@@ -1,0 +1,1821 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<dataNode>
+<settingsNode spacing="0" labFreq="25" showYlab="true" Ylab="Users" YlabFormat="million" barColor="blue" graphStyle="lines" barWidth="0" graphWidth="605" graphHeight="210" hitSpaceFull="true" showVertLine="false" annotations="false">
+<legendValue max="3255547" cur="2607135" clr="0xc98d33" dataPoints="true" ttPre="dataInterval" ttSuf="" ttFormat="" smoothing="true" annotations="false">Steam users logged in</legendValue> 
+</settingsNode>
+<detailNode minYrange="0" maxYrange="3330000">
+<node dataInterval="03:20" dataSection="Jul 8, 2011">
+<dataValue>2312077</dataValue>
+</node>
+<node dataInterval="03:25" dataSection="Jul 8, 2011">
+<dataValue>2352022</dataValue>
+</node>
+<node dataInterval="03:30" dataSection="Jul 8, 2011">
+<dataValue>2380245</dataValue>
+</node>
+<node dataInterval="03:34" dataSection="Jul 8, 2011">
+<dataValue>2395495</dataValue>
+</node>
+<node dataInterval="03:39" dataSection="Jul 8, 2011">
+<dataValue>2407008</dataValue>
+</node>
+<node dataInterval="03:44" dataSection="Jul 8, 2011">
+<dataValue>2417187</dataValue>
+</node>
+<node dataInterval="03:49" dataSection="Jul 8, 2011">
+<dataValue>2426759</dataValue>
+</node>
+<node dataInterval="03:53" dataSection="Jul 8, 2011">
+<dataValue>2417014</dataValue>
+</node>
+<node dataInterval="03:58" dataSection="Jul 8, 2011">
+<dataValue>2430759</dataValue>
+</node>
+<node dataInterval="04:03" dataSection="Jul 8, 2011">
+<dataValue>2453622</dataValue>
+</node>
+<node dataInterval="04:08" dataSection="Jul 8, 2011">
+<dataValue>2466735</dataValue>
+</node>
+<node dataInterval="04:12" dataSection="Jul 8, 2011">
+<dataValue>2478005</dataValue>
+</node>
+<node dataInterval="04:17" dataSection="Jul 8, 2011">
+<dataValue>2489330</dataValue>
+</node>
+<node dataInterval="04:22" dataSection="Jul 8, 2011">
+<dataValue>2491475</dataValue>
+</node>
+<node dataInterval="04:27" dataSection="Jul 8, 2011">
+<dataValue>2491394</dataValue>
+</node>
+<node dataInterval="04:31" dataSection="Jul 8, 2011">
+<dataValue>2516612</dataValue>
+</node>
+<node dataInterval="04:36" dataSection="Jul 8, 2011">
+<dataValue>2530163</dataValue>
+</node>
+<node dataInterval="04:41" dataSection="Jul 8, 2011">
+<dataValue>2540739</dataValue>
+</node>
+<node dataInterval="04:46" dataSection="Jul 8, 2011">
+<dataValue>2550283</dataValue>
+</node>
+<node dataInterval="04:50" dataSection="Jul 8, 2011">
+<dataValue>2557448</dataValue>
+</node>
+<node dataInterval="04:55" dataSection="Jul 8, 2011">
+<dataValue>2563981</dataValue>
+</node>
+<node dataInterval="05:00" dataSection="Jul 8, 2011">
+<dataValue>2567120</dataValue>
+</node>
+<node dataInterval="05:05" dataSection="Jul 8, 2011">
+<dataValue>2587223</dataValue>
+</node>
+<node dataInterval="05:09" dataSection="Jul 8, 2011">
+<dataValue>2598194</dataValue>
+</node>
+<node dataInterval="05:14" dataSection="Jul 8, 2011">
+<dataValue>2608942</dataValue>
+</node>
+<node dataInterval="05:19" dataSection="">
+<dataValue>2619225</dataValue>
+</node>
+<node dataInterval="05:24" dataSection="">
+<dataValue>2600485</dataValue>
+</node>
+<node dataInterval="05:28" dataSection="">
+<dataValue>2617802</dataValue>
+</node>
+<node dataInterval="05:33" dataSection="">
+<dataValue>2643017</dataValue>
+</node>
+<node dataInterval="05:38" dataSection="">
+<dataValue>2655743</dataValue>
+</node>
+<node dataInterval="05:43" dataSection="">
+<dataValue>2664869</dataValue>
+</node>
+<node dataInterval="05:47" dataSection="">
+<dataValue>2673383</dataValue>
+</node>
+<node dataInterval="05:52" dataSection="">
+<dataValue>2668235</dataValue>
+</node>
+<node dataInterval="05:57" dataSection="">
+<dataValue>2665271</dataValue>
+</node>
+<node dataInterval="06:02" dataSection="">
+<dataValue>2693885</dataValue>
+</node>
+<node dataInterval="06:06" dataSection="">
+<dataValue>2707765</dataValue>
+</node>
+<node dataInterval="06:11" dataSection="">
+<dataValue>2716895</dataValue>
+</node>
+<node dataInterval="06:16" dataSection="">
+<dataValue>2726766</dataValue>
+</node>
+<node dataInterval="06:21" dataSection="">
+<dataValue>2733397</dataValue>
+</node>
+<node dataInterval="06:25" dataSection="">
+<dataValue>2741255</dataValue>
+</node>
+<node dataInterval="06:30" dataSection="">
+<dataValue>2747892</dataValue>
+</node>
+<node dataInterval="06:35" dataSection="">
+<dataValue>2765616</dataValue>
+</node>
+<node dataInterval="06:40" dataSection="">
+<dataValue>2775759</dataValue>
+</node>
+<node dataInterval="06:44" dataSection="">
+<dataValue>2784729</dataValue>
+</node>
+<node dataInterval="06:49" dataSection="">
+<dataValue>2793595</dataValue>
+</node>
+<node dataInterval="06:54" dataSection="">
+<dataValue>2796391</dataValue>
+</node>
+<node dataInterval="06:59" dataSection="">
+<dataValue>2789004</dataValue>
+</node>
+<node dataInterval="07:03" dataSection="">
+<dataValue>2817023</dataValue>
+</node>
+<node dataInterval="07:08" dataSection="">
+<dataValue>2831171</dataValue>
+</node>
+<node dataInterval="07:13" dataSection="">
+<dataValue>2842038</dataValue>
+</node>
+<node dataInterval="07:18" dataSection="">
+<dataValue>2852732</dataValue>
+</node>
+<node dataInterval="07:22" dataSection="">
+<dataValue>2837777</dataValue>
+</node>
+<node dataInterval="07:27" dataSection="">
+<dataValue>2867975</dataValue>
+</node>
+<node dataInterval="07:32" dataSection="">
+<dataValue>2873769</dataValue>
+</node>
+<node dataInterval="07:37" dataSection="">
+<dataValue>2893912</dataValue>
+</node>
+<node dataInterval="07:41" dataSection="">
+<dataValue>2904766</dataValue>
+</node>
+<node dataInterval="07:46" dataSection="">
+<dataValue>2915482</dataValue>
+</node>
+<node dataInterval="07:51" dataSection="">
+<dataValue>2926186</dataValue>
+</node>
+<node dataInterval="07:56" dataSection="">
+<dataValue>2936944</dataValue>
+</node>
+<node dataInterval="08:00" dataSection="">
+<dataValue>2946917</dataValue>
+</node>
+<node dataInterval="08:05" dataSection="">
+<dataValue>2956704</dataValue>
+</node>
+<node dataInterval="08:10" dataSection="">
+<dataValue>2967487</dataValue>
+</node>
+<node dataInterval="08:15" dataSection="">
+<dataValue>2978802</dataValue>
+</node>
+<node dataInterval="08:19" dataSection="">
+<dataValue>2989237</dataValue>
+</node>
+<node dataInterval="08:24" dataSection="">
+<dataValue>2999386</dataValue>
+</node>
+<node dataInterval="08:29" dataSection="">
+<dataValue>3008035</dataValue>
+</node>
+<node dataInterval="08:34" dataSection="">
+<dataValue>3017335</dataValue>
+</node>
+<node dataInterval="08:38" dataSection="">
+<dataValue>3026613</dataValue>
+</node>
+<node dataInterval="08:43" dataSection="">
+<dataValue>3035622</dataValue>
+</node>
+<node dataInterval="08:48" dataSection="">
+<dataValue>3044571</dataValue>
+</node>
+<node dataInterval="08:53" dataSection="">
+<dataValue>3052642</dataValue>
+</node>
+<node dataInterval="08:57" dataSection="">
+<dataValue>3060013</dataValue>
+</node>
+<node dataInterval="09:02" dataSection="">
+<dataValue>3067713</dataValue>
+</node>
+<node dataInterval="09:07" dataSection="">
+<dataValue>3076140</dataValue>
+</node>
+<node dataInterval="09:12" dataSection="">
+<dataValue>3085452</dataValue>
+</node>
+<node dataInterval="09:16" dataSection="">
+<dataValue>3094808</dataValue>
+</node>
+<node dataInterval="09:21" dataSection="">
+<dataValue>3103530</dataValue>
+</node>
+<node dataInterval="09:26" dataSection="">
+<dataValue>3111765</dataValue>
+</node>
+<node dataInterval="09:31" dataSection="">
+<dataValue>3119418</dataValue>
+</node>
+<node dataInterval="09:35" dataSection="">
+<dataValue>3126894</dataValue>
+</node>
+<node dataInterval="09:40" dataSection="">
+<dataValue>3134411</dataValue>
+</node>
+<node dataInterval="09:45" dataSection="">
+<dataValue>3140058</dataValue>
+</node>
+<node dataInterval="09:50" dataSection="">
+<dataValue>3146615</dataValue>
+</node>
+<node dataInterval="09:54" dataSection="">
+<dataValue>3153286</dataValue>
+</node>
+<node dataInterval="09:59" dataSection="">
+<dataValue>3160389</dataValue>
+</node>
+<node dataInterval="10:04" dataSection="">
+<dataValue>3167464</dataValue>
+</node>
+<node dataInterval="10:09" dataSection="">
+<dataValue>3174291</dataValue>
+</node>
+<node dataInterval="10:13" dataSection="">
+<dataValue>3181383</dataValue>
+</node>
+<node dataInterval="10:18" dataSection="">
+<dataValue>3187674</dataValue>
+</node>
+<node dataInterval="10:23" dataSection="">
+<dataValue>3193637</dataValue>
+</node>
+<node dataInterval="10:28" dataSection="">
+<dataValue>3199810</dataValue>
+</node>
+<node dataInterval="10:32" dataSection="">
+<dataValue>3204962</dataValue>
+</node>
+<node dataInterval="10:37" dataSection="">
+<dataValue>3209908</dataValue>
+</node>
+<node dataInterval="10:42" dataSection="">
+<dataValue>3214436</dataValue>
+</node>
+<node dataInterval="10:47" dataSection="">
+<dataValue>3218724</dataValue>
+</node>
+<node dataInterval="10:51" dataSection="">
+<dataValue>3222574</dataValue>
+</node>
+<node dataInterval="10:56" dataSection="">
+<dataValue>3226070</dataValue>
+</node>
+<node dataInterval="11:01" dataSection="">
+<dataValue>3229344</dataValue>
+</node>
+<node dataInterval="11:06" dataSection="">
+<dataValue>3232344</dataValue>
+</node>
+<node dataInterval="11:10" dataSection="">
+<dataValue>3235316</dataValue>
+</node>
+<node dataInterval="11:15" dataSection="">
+<dataValue>3238236</dataValue>
+</node>
+<node dataInterval="11:20" dataSection="">
+<dataValue>3240995</dataValue>
+</node>
+<node dataInterval="11:25" dataSection="">
+<dataValue>3243211</dataValue>
+</node>
+<node dataInterval="11:29" dataSection="">
+<dataValue>3245436</dataValue>
+</node>
+<node dataInterval="11:34" dataSection="">
+<dataValue>3248517</dataValue>
+</node>
+<node dataInterval="11:39" dataSection="">
+<dataValue>3251937</dataValue>
+</node>
+<node dataInterval="11:44" dataSection="">
+<dataValue>3253643</dataValue>
+</node>
+<node dataInterval="11:48" dataSection="">
+<dataValue>3255349</dataValue>
+</node>
+<node dataInterval="11:53" dataSection="">
+<dataValue>3255024</dataValue>
+</node>
+<node dataInterval="11:58" dataSection="">
+<dataValue>3254521</dataValue>
+</node>
+<node dataInterval="12:03" dataSection="">
+<dataValue>3255071</dataValue>
+</node>
+<node dataInterval="12:07" dataSection="">
+<dataValue>3255200</dataValue>
+</node>
+<node dataInterval="12:12" dataSection="">
+<dataValue>3254793</dataValue>
+</node>
+<node dataInterval="12:17" dataSection="">
+<dataValue>3255377</dataValue>
+</node>
+<node dataInterval="12:22" dataSection="">
+<dataValue>3255547</dataValue>
+</node>
+<node dataInterval="12:26" dataSection="">
+<dataValue>3254703</dataValue>
+</node>
+<node dataInterval="12:31" dataSection="">
+<dataValue>3253842</dataValue>
+</node>
+<node dataInterval="12:36" dataSection="">
+<dataValue>3252899</dataValue>
+</node>
+<node dataInterval="12:41" dataSection="">
+<dataValue>3251061</dataValue>
+</node>
+<node dataInterval="12:45" dataSection="">
+<dataValue>3249131</dataValue>
+</node>
+<node dataInterval="12:50" dataSection="">
+<dataValue>3246450</dataValue>
+</node>
+<node dataInterval="12:55" dataSection="">
+<dataValue>3241907</dataValue>
+</node>
+<node dataInterval="13:00" dataSection="">
+<dataValue>3236833</dataValue>
+</node>
+<node dataInterval="13:04" dataSection="">
+<dataValue>3229374</dataValue>
+</node>
+<node dataInterval="13:09" dataSection="">
+<dataValue>3221976</dataValue>
+</node>
+<node dataInterval="13:14" dataSection="">
+<dataValue>3215344</dataValue>
+</node>
+<node dataInterval="13:19" dataSection="">
+<dataValue>3208712</dataValue>
+</node>
+<node dataInterval="13:23" dataSection="">
+<dataValue>3201475</dataValue>
+</node>
+<node dataInterval="13:28" dataSection="">
+<dataValue>3193386</dataValue>
+</node>
+<node dataInterval="13:33" dataSection="">
+<dataValue>3184287</dataValue>
+</node>
+<node dataInterval="13:38" dataSection="">
+<dataValue>3174134</dataValue>
+</node>
+<node dataInterval="13:42" dataSection="">
+<dataValue>3163660</dataValue>
+</node>
+<node dataInterval="13:47" dataSection="">
+<dataValue>3153152</dataValue>
+</node>
+<node dataInterval="13:52" dataSection="">
+<dataValue>3141313</dataValue>
+</node>
+<node dataInterval="13:57" dataSection="">
+<dataValue>3128766</dataValue>
+</node>
+<node dataInterval="14:01" dataSection="">
+<dataValue>3115002</dataValue>
+</node>
+<node dataInterval="14:06" dataSection="">
+<dataValue>3100233</dataValue>
+</node>
+<node dataInterval="14:11" dataSection="">
+<dataValue>3085709</dataValue>
+</node>
+<node dataInterval="14:16" dataSection="">
+<dataValue>3071494</dataValue>
+</node>
+<node dataInterval="14:20" dataSection="">
+<dataValue>3057137</dataValue>
+</node>
+<node dataInterval="14:25" dataSection="">
+<dataValue>3042049</dataValue>
+</node>
+<node dataInterval="14:30" dataSection="">
+<dataValue>3025835</dataValue>
+</node>
+<node dataInterval="14:35" dataSection="">
+<dataValue>3009357</dataValue>
+</node>
+<node dataInterval="14:39" dataSection="">
+<dataValue>2991519</dataValue>
+</node>
+<node dataInterval="14:44" dataSection="">
+<dataValue>2973104</dataValue>
+</node>
+<node dataInterval="14:49" dataSection="">
+<dataValue>2954708</dataValue>
+</node>
+<node dataInterval="14:54" dataSection="">
+<dataValue>2937343</dataValue>
+</node>
+<node dataInterval="14:58" dataSection="">
+<dataValue>2919392</dataValue>
+</node>
+<node dataInterval="15:03" dataSection="">
+<dataValue>2899413</dataValue>
+</node>
+<node dataInterval="15:08" dataSection="">
+<dataValue>2880100</dataValue>
+</node>
+<node dataInterval="15:13" dataSection="">
+<dataValue>2861249</dataValue>
+</node>
+<node dataInterval="15:17" dataSection="">
+<dataValue>2842475</dataValue>
+</node>
+<node dataInterval="15:22" dataSection="">
+<dataValue>2823584</dataValue>
+</node>
+<node dataInterval="15:27" dataSection="">
+<dataValue>2804656</dataValue>
+</node>
+<node dataInterval="15:32" dataSection="">
+<dataValue>2785409</dataValue>
+</node>
+<node dataInterval="15:36" dataSection="">
+<dataValue>2766576</dataValue>
+</node>
+<node dataInterval="15:41" dataSection="">
+<dataValue>2748572</dataValue>
+</node>
+<node dataInterval="15:46" dataSection="">
+<dataValue>2730638</dataValue>
+</node>
+<node dataInterval="15:51" dataSection="">
+<dataValue>2712457</dataValue>
+</node>
+<node dataInterval="15:55" dataSection="">
+<dataValue>2693824</dataValue>
+</node>
+<node dataInterval="16:00" dataSection="">
+<dataValue>2674697</dataValue>
+</node>
+<node dataInterval="16:05" dataSection="">
+<dataValue>2657072</dataValue>
+</node>
+<node dataInterval="16:10" dataSection="">
+<dataValue>2639495</dataValue>
+</node>
+<node dataInterval="16:14" dataSection="">
+<dataValue>2622115</dataValue>
+</node>
+<node dataInterval="16:19" dataSection="">
+<dataValue>2605910</dataValue>
+</node>
+<node dataInterval="16:24" dataSection="">
+<dataValue>2589707</dataValue>
+</node>
+<node dataInterval="16:29" dataSection="">
+<dataValue>2573667</dataValue>
+</node>
+<node dataInterval="16:33" dataSection="">
+<dataValue>2558249</dataValue>
+</node>
+<node dataInterval="16:38" dataSection="">
+<dataValue>2544229</dataValue>
+</node>
+<node dataInterval="16:43" dataSection="">
+<dataValue>2530119</dataValue>
+</node>
+<node dataInterval="16:48" dataSection="">
+<dataValue>2516209</dataValue>
+</node>
+<node dataInterval="16:52" dataSection="">
+<dataValue>2502199</dataValue>
+</node>
+<node dataInterval="16:57" dataSection="">
+<dataValue>2488494</dataValue>
+</node>
+<node dataInterval="17:02" dataSection="">
+<dataValue>2474769</dataValue>
+</node>
+<node dataInterval="17:07" dataSection="">
+<dataValue>2461324</dataValue>
+</node>
+<node dataInterval="17:11" dataSection="">
+<dataValue>2448872</dataValue>
+</node>
+<node dataInterval="17:16" dataSection="">
+<dataValue>2437544</dataValue>
+</node>
+<node dataInterval="17:21" dataSection="">
+<dataValue>2426694</dataValue>
+</node>
+<node dataInterval="17:26" dataSection="">
+<dataValue>2415815</dataValue>
+</node>
+<node dataInterval="17:30" dataSection="">
+<dataValue>2405206</dataValue>
+</node>
+<node dataInterval="17:35" dataSection="">
+<dataValue>2395093</dataValue>
+</node>
+<node dataInterval="17:40" dataSection="">
+<dataValue>2385235</dataValue>
+</node>
+<node dataInterval="17:45" dataSection="">
+<dataValue>2375871</dataValue>
+</node>
+<node dataInterval="17:49" dataSection="">
+<dataValue>2366614</dataValue>
+</node>
+<node dataInterval="17:54" dataSection="">
+<dataValue>2357775</dataValue>
+</node>
+<node dataInterval="17:59" dataSection="">
+<dataValue>2349118</dataValue>
+</node>
+<node dataInterval="18:04" dataSection="">
+<dataValue>2343228</dataValue>
+</node>
+<node dataInterval="18:08" dataSection="">
+<dataValue>2334274</dataValue>
+</node>
+<node dataInterval="18:13" dataSection="">
+<dataValue>2326581</dataValue>
+</node>
+<node dataInterval="18:18" dataSection="">
+<dataValue>2318020</dataValue>
+</node>
+<node dataInterval="18:23" dataSection="">
+<dataValue>2310707</dataValue>
+</node>
+<node dataInterval="18:27" dataSection="">
+<dataValue>2303577</dataValue>
+</node>
+<node dataInterval="18:32" dataSection="">
+<dataValue>2296421</dataValue>
+</node>
+<node dataInterval="18:37" dataSection="">
+<dataValue>2289739</dataValue>
+</node>
+<node dataInterval="18:42" dataSection="">
+<dataValue>2283477</dataValue>
+</node>
+<node dataInterval="18:46" dataSection="">
+<dataValue>2277177</dataValue>
+</node>
+<node dataInterval="18:51" dataSection="">
+<dataValue>2270837</dataValue>
+</node>
+<node dataInterval="18:56" dataSection="">
+<dataValue>2264821</dataValue>
+</node>
+<node dataInterval="19:01" dataSection="">
+<dataValue>2259584</dataValue>
+</node>
+<node dataInterval="19:05" dataSection="">
+<dataValue>2254532</dataValue>
+</node>
+<node dataInterval="19:10" dataSection="">
+<dataValue>2248580</dataValue>
+</node>
+<node dataInterval="19:15" dataSection="">
+<dataValue>2243356</dataValue>
+</node>
+<node dataInterval="19:20" dataSection="">
+<dataValue>2237690</dataValue>
+</node>
+<node dataInterval="19:24" dataSection="">
+<dataValue>2233026</dataValue>
+</node>
+<node dataInterval="19:29" dataSection="">
+<dataValue>2227651</dataValue>
+</node>
+<node dataInterval="19:34" dataSection="">
+<dataValue>2222437</dataValue>
+</node>
+<node dataInterval="19:39" dataSection="">
+<dataValue>2217806</dataValue>
+</node>
+<node dataInterval="19:43" dataSection="">
+<dataValue>2213195</dataValue>
+</node>
+<node dataInterval="19:48" dataSection="">
+<dataValue>2208360</dataValue>
+</node>
+<node dataInterval="19:53" dataSection="">
+<dataValue>2203099</dataValue>
+</node>
+<node dataInterval="19:58" dataSection="">
+<dataValue>2198293</dataValue>
+</node>
+<node dataInterval="20:02" dataSection="">
+<dataValue>2192496</dataValue>
+</node>
+<node dataInterval="20:07" dataSection="">
+<dataValue>2187046</dataValue>
+</node>
+<node dataInterval="20:12" dataSection="">
+<dataValue>2181831</dataValue>
+</node>
+<node dataInterval="20:17" dataSection="">
+<dataValue>2177090</dataValue>
+</node>
+<node dataInterval="20:21" dataSection="">
+<dataValue>2172685</dataValue>
+</node>
+<node dataInterval="20:26" dataSection="">
+<dataValue>2168017</dataValue>
+</node>
+<node dataInterval="20:31" dataSection="">
+<dataValue>2162957</dataValue>
+</node>
+<node dataInterval="20:36" dataSection="">
+<dataValue>2157924</dataValue>
+</node>
+<node dataInterval="20:40" dataSection="">
+<dataValue>2153120</dataValue>
+</node>
+<node dataInterval="20:45" dataSection="">
+<dataValue>2148126</dataValue>
+</node>
+<node dataInterval="20:50" dataSection="">
+<dataValue>2143381</dataValue>
+</node>
+<node dataInterval="20:55" dataSection="">
+<dataValue>2138751</dataValue>
+</node>
+<node dataInterval="20:59" dataSection="">
+<dataValue>2133631</dataValue>
+</node>
+<node dataInterval="21:04" dataSection="">
+<dataValue>2128242</dataValue>
+</node>
+<node dataInterval="21:09" dataSection="">
+<dataValue>2123441</dataValue>
+</node>
+<node dataInterval="21:14" dataSection="">
+<dataValue>2119159</dataValue>
+</node>
+<node dataInterval="21:18" dataSection="">
+<dataValue>2114826</dataValue>
+</node>
+<node dataInterval="21:23" dataSection="">
+<dataValue>2111050</dataValue>
+</node>
+<node dataInterval="21:28" dataSection="">
+<dataValue>2107034</dataValue>
+</node>
+<node dataInterval="21:33" dataSection="">
+<dataValue>2102735</dataValue>
+</node>
+<node dataInterval="21:37" dataSection="">
+<dataValue>2098826</dataValue>
+</node>
+<node dataInterval="21:42" dataSection="">
+<dataValue>2095182</dataValue>
+</node>
+<node dataInterval="21:47" dataSection="">
+<dataValue>2091627</dataValue>
+</node>
+<node dataInterval="21:52" dataSection="">
+<dataValue>2088029</dataValue>
+</node>
+<node dataInterval="21:56" dataSection="">
+<dataValue>2084510</dataValue>
+</node>
+<node dataInterval="22:01" dataSection="">
+<dataValue>2080807</dataValue>
+</node>
+<node dataInterval="22:06" dataSection="">
+<dataValue>2077347</dataValue>
+</node>
+<node dataInterval="22:11" dataSection="">
+<dataValue>2074840</dataValue>
+</node>
+<node dataInterval="22:15" dataSection="">
+<dataValue>2072689</dataValue>
+</node>
+<node dataInterval="22:20" dataSection="">
+<dataValue>2070747</dataValue>
+</node>
+<node dataInterval="22:25" dataSection="">
+<dataValue>2069129</dataValue>
+</node>
+<node dataInterval="22:30" dataSection="">
+<dataValue>2067391</dataValue>
+</node>
+<node dataInterval="22:34" dataSection="">
+<dataValue>2065436</dataValue>
+</node>
+<node dataInterval="22:39" dataSection="">
+<dataValue>2064864</dataValue>
+</node>
+<node dataInterval="22:44" dataSection="">
+<dataValue>2064236</dataValue>
+</node>
+<node dataInterval="22:49" dataSection="">
+<dataValue>2064791</dataValue>
+</node>
+<node dataInterval="22:53" dataSection="">
+<dataValue>2064840</dataValue>
+</node>
+<node dataInterval="22:58" dataSection="">
+<dataValue>2065021</dataValue>
+</node>
+<node dataInterval="23:03" dataSection="">
+<dataValue>2064816</dataValue>
+</node>
+<node dataInterval="23:08" dataSection="">
+<dataValue>2065807</dataValue>
+</node>
+<node dataInterval="23:12" dataSection="">
+<dataValue>2067650</dataValue>
+</node>
+<node dataInterval="23:17" dataSection="">
+<dataValue>2069753</dataValue>
+</node>
+<node dataInterval="23:22" dataSection="">
+<dataValue>2072571</dataValue>
+</node>
+<node dataInterval="23:27" dataSection="">
+<dataValue>2075583</dataValue>
+</node>
+<node dataInterval="23:31" dataSection="">
+<dataValue>2078635</dataValue>
+</node>
+<node dataInterval="23:36" dataSection="">
+<dataValue>2082294</dataValue>
+</node>
+<node dataInterval="23:41" dataSection="">
+<dataValue>2086675</dataValue>
+</node>
+<node dataInterval="23:46" dataSection="">
+<dataValue>2091517</dataValue>
+</node>
+<node dataInterval="23:50" dataSection="">
+<dataValue>2075035</dataValue>
+</node>
+<node dataInterval="23:55" dataSection="">
+<dataValue>2100776</dataValue>
+</node>
+<node dataInterval="00:00" dataSection="Jul 9, 2011">
+<dataValue>2107435</dataValue>
+</node>
+<node dataInterval="00:05" dataSection="Jul 9, 2011">
+<dataValue>2114878</dataValue>
+</node>
+<node dataInterval="00:09" dataSection="Jul 9, 2011">
+<dataValue>2123353</dataValue>
+</node>
+<node dataInterval="00:14" dataSection="Jul 9, 2011">
+<dataValue>2131501</dataValue>
+</node>
+<node dataInterval="00:19" dataSection="Jul 9, 2011">
+<dataValue>2136358</dataValue>
+</node>
+<node dataInterval="00:24" dataSection="Jul 9, 2011">
+<dataValue>2144863</dataValue>
+</node>
+<node dataInterval="00:28" dataSection="Jul 9, 2011">
+<dataValue>2153306</dataValue>
+</node>
+<node dataInterval="00:33" dataSection="Jul 9, 2011">
+<dataValue>2162120</dataValue>
+</node>
+<node dataInterval="00:38" dataSection="Jul 9, 2011">
+<dataValue>2171663</dataValue>
+</node>
+<node dataInterval="00:43" dataSection="Jul 9, 2011">
+<dataValue>2180950</dataValue>
+</node>
+<node dataInterval="00:47" dataSection="Jul 9, 2011">
+<dataValue>2190281</dataValue>
+</node>
+<node dataInterval="00:52" dataSection="Jul 9, 2011">
+<dataValue>2200036</dataValue>
+</node>
+<node dataInterval="00:57" dataSection="Jul 9, 2011">
+<dataValue>2210223</dataValue>
+</node>
+<node dataInterval="01:02" dataSection="Jul 9, 2011">
+<dataValue>2222992</dataValue>
+</node>
+<node dataInterval="01:06" dataSection="Jul 9, 2011">
+<dataValue>2235183</dataValue>
+</node>
+<node dataInterval="01:11" dataSection="Jul 9, 2011">
+<dataValue>2246398</dataValue>
+</node>
+<node dataInterval="01:16" dataSection="Jul 9, 2011">
+<dataValue>2257924</dataValue>
+</node>
+<node dataInterval="01:21" dataSection="Jul 9, 2011">
+<dataValue>2268784</dataValue>
+</node>
+<node dataInterval="01:25" dataSection="Jul 9, 2011">
+<dataValue>2280682</dataValue>
+</node>
+<node dataInterval="01:30" dataSection="Jul 9, 2011">
+<dataValue>2292604</dataValue>
+</node>
+<node dataInterval="01:35" dataSection="Jul 9, 2011">
+<dataValue>2304908</dataValue>
+</node>
+<node dataInterval="01:40" dataSection="Jul 9, 2011">
+<dataValue>2316838</dataValue>
+</node>
+<node dataInterval="01:44" dataSection="Jul 9, 2011">
+<dataValue>2328771</dataValue>
+</node>
+<node dataInterval="01:49" dataSection="Jul 9, 2011">
+<dataValue>2340863</dataValue>
+</node>
+<node dataInterval="01:54" dataSection="Jul 9, 2011">
+<dataValue>2353175</dataValue>
+</node>
+<node dataInterval="01:59" dataSection="">
+<dataValue>2364672</dataValue>
+</node>
+<node dataInterval="02:03" dataSection="">
+<dataValue>2377575</dataValue>
+</node>
+<node dataInterval="02:08" dataSection="">
+<dataValue>2390257</dataValue>
+</node>
+<node dataInterval="02:13" dataSection="">
+<dataValue>2402708</dataValue>
+</node>
+<node dataInterval="02:18" dataSection="">
+<dataValue>2414993</dataValue>
+</node>
+<node dataInterval="02:22" dataSection="">
+<dataValue>2427305</dataValue>
+</node>
+<node dataInterval="02:27" dataSection="">
+<dataValue>2439044</dataValue>
+</node>
+<node dataInterval="02:32" dataSection="">
+<dataValue>2450803</dataValue>
+</node>
+<node dataInterval="02:37" dataSection="">
+<dataValue>2462465</dataValue>
+</node>
+<node dataInterval="02:41" dataSection="">
+<dataValue>2473339</dataValue>
+</node>
+<node dataInterval="02:46" dataSection="">
+<dataValue>2483631</dataValue>
+</node>
+<node dataInterval="02:51" dataSection="">
+<dataValue>2494036</dataValue>
+</node>
+<node dataInterval="02:56" dataSection="">
+<dataValue>2504619</dataValue>
+</node>
+<node dataInterval="03:00" dataSection="">
+<dataValue>2515753</dataValue>
+</node>
+<node dataInterval="03:05" dataSection="">
+<dataValue>2527582</dataValue>
+</node>
+<node dataInterval="03:10" dataSection="">
+<dataValue>2537559</dataValue>
+</node>
+<node dataInterval="03:15" dataSection="">
+<dataValue>2548008</dataValue>
+</node>
+<node dataInterval="03:19" dataSection="">
+<dataValue>2556899</dataValue>
+</node>
+<node dataInterval="03:24" dataSection="">
+<dataValue>2567367</dataValue>
+</node>
+<node dataInterval="03:29" dataSection="">
+<dataValue>2577079</dataValue>
+</node>
+<node dataInterval="03:34" dataSection="">
+<dataValue>2586590</dataValue>
+</node>
+<node dataInterval="03:38" dataSection="">
+<dataValue>2595491</dataValue>
+</node>
+<node dataInterval="03:43" dataSection="">
+<dataValue>2604802</dataValue>
+</node>
+<node dataInterval="03:48" dataSection="">
+<dataValue>2614282</dataValue>
+</node>
+<node dataInterval="03:53" dataSection="">
+<dataValue>2623386</dataValue>
+</node>
+<node dataInterval="03:57" dataSection="">
+<dataValue>2632148</dataValue>
+</node>
+<node dataInterval="04:02" dataSection="">
+<dataValue>2640568</dataValue>
+</node>
+<node dataInterval="04:07" dataSection="">
+<dataValue>2649422</dataValue>
+</node>
+<node dataInterval="04:12" dataSection="">
+<dataValue>2658235</dataValue>
+</node>
+<node dataInterval="04:16" dataSection="">
+<dataValue>2666967</dataValue>
+</node>
+<node dataInterval="04:21" dataSection="">
+<dataValue>2675680</dataValue>
+</node>
+<node dataInterval="04:26" dataSection="">
+<dataValue>2684038</dataValue>
+</node>
+<node dataInterval="04:31" dataSection="">
+<dataValue>2692335</dataValue>
+</node>
+<node dataInterval="04:35" dataSection="">
+<dataValue>2700647</dataValue>
+</node>
+<node dataInterval="04:40" dataSection="">
+<dataValue>2708548</dataValue>
+</node>
+<node dataInterval="04:45" dataSection="">
+<dataValue>2716136</dataValue>
+</node>
+<node dataInterval="04:50" dataSection="">
+<dataValue>2722951</dataValue>
+</node>
+<node dataInterval="04:54" dataSection="">
+<dataValue>2730163</dataValue>
+</node>
+<node dataInterval="04:59" dataSection="">
+<dataValue>2737157</dataValue>
+</node>
+<node dataInterval="05:04" dataSection="">
+<dataValue>2743314</dataValue>
+</node>
+<node dataInterval="05:09" dataSection="">
+<dataValue>2750999</dataValue>
+</node>
+<node dataInterval="05:13" dataSection="">
+<dataValue>2758762</dataValue>
+</node>
+<node dataInterval="05:18" dataSection="">
+<dataValue>2766109</dataValue>
+</node>
+<node dataInterval="05:23" dataSection="">
+<dataValue>2773473</dataValue>
+</node>
+<node dataInterval="05:28" dataSection="">
+<dataValue>2780589</dataValue>
+</node>
+<node dataInterval="05:32" dataSection="">
+<dataValue>2787656</dataValue>
+</node>
+<node dataInterval="05:37" dataSection="">
+<dataValue>2794981</dataValue>
+</node>
+<node dataInterval="05:42" dataSection="">
+<dataValue>2802013</dataValue>
+</node>
+<node dataInterval="05:47" dataSection="">
+<dataValue>2809021</dataValue>
+</node>
+<node dataInterval="05:51" dataSection="">
+<dataValue>2815699</dataValue>
+</node>
+<node dataInterval="05:56" dataSection="">
+<dataValue>2821516</dataValue>
+</node>
+<node dataInterval="06:01" dataSection="">
+<dataValue>2827728</dataValue>
+</node>
+<node dataInterval="06:06" dataSection="">
+<dataValue>2836210</dataValue>
+</node>
+<node dataInterval="06:10" dataSection="">
+<dataValue>2846245</dataValue>
+</node>
+<node dataInterval="06:15" dataSection="">
+<dataValue>2855444</dataValue>
+</node>
+<node dataInterval="06:20" dataSection="">
+<dataValue>2864324</dataValue>
+</node>
+<node dataInterval="06:25" dataSection="">
+<dataValue>2872579</dataValue>
+</node>
+<node dataInterval="06:29" dataSection="">
+<dataValue>2880677</dataValue>
+</node>
+<node dataInterval="06:34" dataSection="">
+<dataValue>2888614</dataValue>
+</node>
+<node dataInterval="06:39" dataSection="">
+<dataValue>2897200</dataValue>
+</node>
+<node dataInterval="06:44" dataSection="">
+<dataValue>2904797</dataValue>
+</node>
+<node dataInterval="06:48" dataSection="">
+<dataValue>2911836</dataValue>
+</node>
+<node dataInterval="06:53" dataSection="">
+<dataValue>2919879</dataValue>
+</node>
+<node dataInterval="06:58" dataSection="">
+<dataValue>2927418</dataValue>
+</node>
+<node dataInterval="07:03" dataSection="">
+<dataValue>2934922</dataValue>
+</node>
+<node dataInterval="07:07" dataSection="">
+<dataValue>2942631</dataValue>
+</node>
+<node dataInterval="07:12" dataSection="">
+<dataValue>2950594</dataValue>
+</node>
+<node dataInterval="07:17" dataSection="">
+<dataValue>2958452</dataValue>
+</node>
+<node dataInterval="07:22" dataSection="">
+<dataValue>2966167</dataValue>
+</node>
+<node dataInterval="07:26" dataSection="">
+<dataValue>2973775</dataValue>
+</node>
+<node dataInterval="07:31" dataSection="">
+<dataValue>2981423</dataValue>
+</node>
+<node dataInterval="07:36" dataSection="">
+<dataValue>2989192</dataValue>
+</node>
+<node dataInterval="07:41" dataSection="">
+<dataValue>2996644</dataValue>
+</node>
+<node dataInterval="07:45" dataSection="">
+<dataValue>3003691</dataValue>
+</node>
+<node dataInterval="07:50" dataSection="">
+<dataValue>3010953</dataValue>
+</node>
+<node dataInterval="07:55" dataSection="">
+<dataValue>3018096</dataValue>
+</node>
+<node dataInterval="08:00" dataSection="">
+<dataValue>3024878</dataValue>
+</node>
+<node dataInterval="08:04" dataSection="">
+<dataValue>3032476</dataValue>
+</node>
+<node dataInterval="08:09" dataSection="">
+<dataValue>3041127</dataValue>
+</node>
+<node dataInterval="08:14" dataSection="">
+<dataValue>3050071</dataValue>
+</node>
+<node dataInterval="08:19" dataSection="">
+<dataValue>3059085</dataValue>
+</node>
+<node dataInterval="08:23" dataSection="">
+<dataValue>3067213</dataValue>
+</node>
+<node dataInterval="08:28" dataSection="">
+<dataValue>3074855</dataValue>
+</node>
+<node dataInterval="08:33" dataSection="">
+<dataValue>3082287</dataValue>
+</node>
+<node dataInterval="08:38" dataSection="">
+<dataValue>3089866</dataValue>
+</node>
+<node dataInterval="08:42" dataSection="">
+<dataValue>3097367</dataValue>
+</node>
+<node dataInterval="08:47" dataSection="">
+<dataValue>3103856</dataValue>
+</node>
+<node dataInterval="08:52" dataSection="">
+<dataValue>3110105</dataValue>
+</node>
+<node dataInterval="08:57" dataSection="">
+<dataValue>3116375</dataValue>
+</node>
+<node dataInterval="09:01" dataSection="">
+<dataValue>3122400</dataValue>
+</node>
+<node dataInterval="09:06" dataSection="">
+<dataValue>3128311</dataValue>
+</node>
+<node dataInterval="09:11" dataSection="">
+<dataValue>3134537</dataValue>
+</node>
+<node dataInterval="09:16" dataSection="">
+<dataValue>3140935</dataValue>
+</node>
+<node dataInterval="09:20" dataSection="">
+<dataValue>3147092</dataValue>
+</node>
+<node dataInterval="09:25" dataSection="">
+<dataValue>3153688</dataValue>
+</node>
+<node dataInterval="09:30" dataSection="">
+<dataValue>3159909</dataValue>
+</node>
+<node dataInterval="09:35" dataSection="">
+<dataValue>3165576</dataValue>
+</node>
+<node dataInterval="09:39" dataSection="">
+<dataValue>3171197</dataValue>
+</node>
+<node dataInterval="09:44" dataSection="">
+<dataValue>3177305</dataValue>
+</node>
+<node dataInterval="09:49" dataSection="">
+<dataValue>3183223</dataValue>
+</node>
+<node dataInterval="09:54" dataSection="">
+<dataValue>3188900</dataValue>
+</node>
+<node dataInterval="09:58" dataSection="">
+<dataValue>3194817</dataValue>
+</node>
+<node dataInterval="10:03" dataSection="">
+<dataValue>3200769</dataValue>
+</node>
+<node dataInterval="10:08" dataSection="">
+<dataValue>3206350</dataValue>
+</node>
+<node dataInterval="10:13" dataSection="">
+<dataValue>3211323</dataValue>
+</node>
+<node dataInterval="10:17" dataSection="">
+<dataValue>3214987</dataValue>
+</node>
+<node dataInterval="10:22" dataSection="">
+<dataValue>3218755</dataValue>
+</node>
+<node dataInterval="10:27" dataSection="">
+<dataValue>3222991</dataValue>
+</node>
+<node dataInterval="10:32" dataSection="">
+<dataValue>3226732</dataValue>
+</node>
+<node dataInterval="10:36" dataSection="">
+<dataValue>3230047</dataValue>
+</node>
+<node dataInterval="10:41" dataSection="">
+<dataValue>3233323</dataValue>
+</node>
+<node dataInterval="10:46" dataSection="">
+<dataValue>3236477</dataValue>
+</node>
+<node dataInterval="10:51" dataSection="">
+<dataValue>3239306</dataValue>
+</node>
+<node dataInterval="10:55" dataSection="">
+<dataValue>3241522</dataValue>
+</node>
+<node dataInterval="11:00" dataSection="">
+<dataValue>3243524</dataValue>
+</node>
+<node dataInterval="11:05" dataSection="">
+<dataValue>3244854</dataValue>
+</node>
+<node dataInterval="11:10" dataSection="">
+<dataValue>3246070</dataValue>
+</node>
+<node dataInterval="11:14" dataSection="">
+<dataValue>3246574</dataValue>
+</node>
+<node dataInterval="11:19" dataSection="">
+<dataValue>3247085</dataValue>
+</node>
+<node dataInterval="11:24" dataSection="">
+<dataValue>3247787</dataValue>
+</node>
+<node dataInterval="11:29" dataSection="">
+<dataValue>3248490</dataValue>
+</node>
+<node dataInterval="11:33" dataSection="">
+<dataValue>3248560</dataValue>
+</node>
+<node dataInterval="11:38" dataSection="">
+<dataValue>3248580</dataValue>
+</node>
+<node dataInterval="11:43" dataSection="">
+<dataValue>3248463</dataValue>
+</node>
+<node dataInterval="11:48" dataSection="">
+<dataValue>3248315</dataValue>
+</node>
+<node dataInterval="11:52" dataSection="">
+<dataValue>3248217</dataValue>
+</node>
+<node dataInterval="11:57" dataSection="">
+<dataValue>3247691</dataValue>
+</node>
+<node dataInterval="12:02" dataSection="">
+<dataValue>3246674</dataValue>
+</node>
+<node dataInterval="12:07" dataSection="">
+<dataValue>3245486</dataValue>
+</node>
+<node dataInterval="12:11" dataSection="">
+<dataValue>3244647</dataValue>
+</node>
+<node dataInterval="12:16" dataSection="">
+<dataValue>3244156</dataValue>
+</node>
+<node dataInterval="12:21" dataSection="">
+<dataValue>3243354</dataValue>
+</node>
+<node dataInterval="12:26" dataSection="">
+<dataValue>3242034</dataValue>
+</node>
+<node dataInterval="12:30" dataSection="">
+<dataValue>3240680</dataValue>
+</node>
+<node dataInterval="12:35" dataSection="">
+<dataValue>3239357</dataValue>
+</node>
+<node dataInterval="12:40" dataSection="">
+<dataValue>3237500</dataValue>
+</node>
+<node dataInterval="12:45" dataSection="">
+<dataValue>3234682</dataValue>
+</node>
+<node dataInterval="12:49" dataSection="">
+<dataValue>3231895</dataValue>
+</node>
+<node dataInterval="12:54" dataSection="">
+<dataValue>3229422</dataValue>
+</node>
+<node dataInterval="12:59" dataSection="">
+<dataValue>3224969</dataValue>
+</node>
+<node dataInterval="13:04" dataSection="">
+<dataValue>3218922</dataValue>
+</node>
+<node dataInterval="13:08" dataSection="">
+<dataValue>3212836</dataValue>
+</node>
+<node dataInterval="13:13" dataSection="">
+<dataValue>3206856</dataValue>
+</node>
+<node dataInterval="13:18" dataSection="">
+<dataValue>3200892</dataValue>
+</node>
+<node dataInterval="13:23" dataSection="">
+<dataValue>3194288</dataValue>
+</node>
+<node dataInterval="13:27" dataSection="">
+<dataValue>3187487</dataValue>
+</node>
+<node dataInterval="13:32" dataSection="">
+<dataValue>3179726</dataValue>
+</node>
+<node dataInterval="13:37" dataSection="">
+<dataValue>3171469</dataValue>
+</node>
+<node dataInterval="13:42" dataSection="">
+<dataValue>3162640</dataValue>
+</node>
+<node dataInterval="13:46" dataSection="">
+<dataValue>3153350</dataValue>
+</node>
+<node dataInterval="13:51" dataSection="">
+<dataValue>3143744</dataValue>
+</node>
+<node dataInterval="13:56" dataSection="">
+<dataValue>3133534</dataValue>
+</node>
+<node dataInterval="14:01" dataSection="">
+<dataValue>3122492</dataValue>
+</node>
+<node dataInterval="14:05" dataSection="">
+<dataValue>3110500</dataValue>
+</node>
+<node dataInterval="14:10" dataSection="">
+<dataValue>3098585</dataValue>
+</node>
+<node dataInterval="14:15" dataSection="">
+<dataValue>3086605</dataValue>
+</node>
+<node dataInterval="14:20" dataSection="">
+<dataValue>3074527</dataValue>
+</node>
+<node dataInterval="14:24" dataSection="">
+<dataValue>3062578</dataValue>
+</node>
+<node dataInterval="14:29" dataSection="">
+<dataValue>3050126</dataValue>
+</node>
+<node dataInterval="14:34" dataSection="">
+<dataValue>3035373</dataValue>
+</node>
+<node dataInterval="14:39" dataSection="">
+<dataValue>3021445</dataValue>
+</node>
+<node dataInterval="14:43" dataSection="">
+<dataValue>3006994</dataValue>
+</node>
+<node dataInterval="14:48" dataSection="">
+<dataValue>2991936</dataValue>
+</node>
+<node dataInterval="14:53" dataSection="">
+<dataValue>2975886</dataValue>
+</node>
+<node dataInterval="14:58" dataSection="">
+<dataValue>2958326</dataValue>
+</node>
+<node dataInterval="15:02" dataSection="">
+<dataValue>2939476</dataValue>
+</node>
+<node dataInterval="15:07" dataSection="">
+<dataValue>2921089</dataValue>
+</node>
+<node dataInterval="15:12" dataSection="">
+<dataValue>2903519</dataValue>
+</node>
+<node dataInterval="15:17" dataSection="">
+<dataValue>2886183</dataValue>
+</node>
+<node dataInterval="15:21" dataSection="">
+<dataValue>2868831</dataValue>
+</node>
+<node dataInterval="15:26" dataSection="">
+<dataValue>2851617</dataValue>
+</node>
+<node dataInterval="15:31" dataSection="">
+<dataValue>2834273</dataValue>
+</node>
+<node dataInterval="15:36" dataSection="">
+<dataValue>2816663</dataValue>
+</node>
+<node dataInterval="15:40" dataSection="">
+<dataValue>2799443</dataValue>
+</node>
+<node dataInterval="15:45" dataSection="">
+<dataValue>2782295</dataValue>
+</node>
+<node dataInterval="15:50" dataSection="">
+<dataValue>2765186</dataValue>
+</node>
+<node dataInterval="15:55" dataSection="">
+<dataValue>2747832</dataValue>
+</node>
+<node dataInterval="15:59" dataSection="">
+<dataValue>2729572</dataValue>
+</node>
+<node dataInterval="16:04" dataSection="">
+<dataValue>2699209</dataValue>
+</node>
+<node dataInterval="16:09" dataSection="">
+<dataValue>2700352</dataValue>
+</node>
+<node dataInterval="16:14" dataSection="">
+<dataValue>2642033</dataValue>
+</node>
+<node dataInterval="16:18" dataSection="">
+<dataValue>2652872</dataValue>
+</node>
+<node dataInterval="16:23" dataSection="">
+<dataValue>2642003</dataValue>
+</node>
+<node dataInterval="16:28" dataSection="">
+<dataValue>2626401</dataValue>
+</node>
+<node dataInterval="16:33" dataSection="">
+<dataValue>2610711</dataValue>
+</node>
+<node dataInterval="16:37" dataSection="">
+<dataValue>2595464</dataValue>
+</node>
+<node dataInterval="16:42" dataSection="">
+<dataValue>2580485</dataValue>
+</node>
+<node dataInterval="16:47" dataSection="">
+<dataValue>2565938</dataValue>
+</node>
+<node dataInterval="16:52" dataSection="">
+<dataValue>2551778</dataValue>
+</node>
+<node dataInterval="16:56" dataSection="">
+<dataValue>2537714</dataValue>
+</node>
+<node dataInterval="17:01" dataSection="">
+<dataValue>2524062</dataValue>
+</node>
+<node dataInterval="17:06" dataSection="">
+<dataValue>2510340</dataValue>
+</node>
+<node dataInterval="17:11" dataSection="">
+<dataValue>2496331</dataValue>
+</node>
+<node dataInterval="17:15" dataSection="">
+<dataValue>2483605</dataValue>
+</node>
+<node dataInterval="17:20" dataSection="">
+<dataValue>2471023</dataValue>
+</node>
+<node dataInterval="17:25" dataSection="">
+<dataValue>2459282</dataValue>
+</node>
+<node dataInterval="17:30" dataSection="">
+<dataValue>2447763</dataValue>
+</node>
+<node dataInterval="17:34" dataSection="">
+<dataValue>2436458</dataValue>
+</node>
+<node dataInterval="17:39" dataSection="">
+<dataValue>2425739</dataValue>
+</node>
+<node dataInterval="17:44" dataSection="">
+<dataValue>2415982</dataValue>
+</node>
+<node dataInterval="17:49" dataSection="">
+<dataValue>2405907</dataValue>
+</node>
+<node dataInterval="17:53" dataSection="">
+<dataValue>2396267</dataValue>
+</node>
+<node dataInterval="17:58" dataSection="">
+<dataValue>2386319</dataValue>
+</node>
+<node dataInterval="18:03" dataSection="">
+<dataValue>2379079</dataValue>
+</node>
+<node dataInterval="18:08" dataSection="">
+<dataValue>2370225</dataValue>
+</node>
+<node dataInterval="18:12" dataSection="">
+<dataValue>2361632</dataValue>
+</node>
+<node dataInterval="18:17" dataSection="">
+<dataValue>2352791</dataValue>
+</node>
+<node dataInterval="18:22" dataSection="">
+<dataValue>2344397</dataValue>
+</node>
+<node dataInterval="18:27" dataSection="">
+<dataValue>2337016</dataValue>
+</node>
+<node dataInterval="18:31" dataSection="">
+<dataValue>2329870</dataValue>
+</node>
+<node dataInterval="18:36" dataSection="">
+<dataValue>2322590</dataValue>
+</node>
+<node dataInterval="18:41" dataSection="">
+<dataValue>2315759</dataValue>
+</node>
+<node dataInterval="18:46" dataSection="">
+<dataValue>2309463</dataValue>
+</node>
+<node dataInterval="18:50" dataSection="">
+<dataValue>2302958</dataValue>
+</node>
+<node dataInterval="18:55" dataSection="">
+<dataValue>2296386</dataValue>
+</node>
+<node dataInterval="19:00" dataSection="">
+<dataValue>2289662</dataValue>
+</node>
+<node dataInterval="19:05" dataSection="">
+<dataValue>2284467</dataValue>
+</node>
+<node dataInterval="19:09" dataSection="">
+<dataValue>2278355</dataValue>
+</node>
+<node dataInterval="19:14" dataSection="">
+<dataValue>2272297</dataValue>
+</node>
+<node dataInterval="19:19" dataSection="">
+<dataValue>2266417</dataValue>
+</node>
+<node dataInterval="19:24" dataSection="">
+<dataValue>2260168</dataValue>
+</node>
+<node dataInterval="19:28" dataSection="">
+<dataValue>2254943</dataValue>
+</node>
+<node dataInterval="19:33" dataSection="">
+<dataValue>2249032</dataValue>
+</node>
+<node dataInterval="19:38" dataSection="">
+<dataValue>2243779</dataValue>
+</node>
+<node dataInterval="19:43" dataSection="">
+<dataValue>2238706</dataValue>
+</node>
+<node dataInterval="19:47" dataSection="">
+<dataValue>2233300</dataValue>
+</node>
+<node dataInterval="19:52" dataSection="">
+<dataValue>2228025</dataValue>
+</node>
+<node dataInterval="19:57" dataSection="">
+<dataValue>2222658</dataValue>
+</node>
+<node dataInterval="20:02" dataSection="">
+<dataValue>2216624</dataValue>
+</node>
+<node dataInterval="20:06" dataSection="">
+<dataValue>2210556</dataValue>
+</node>
+<node dataInterval="20:11" dataSection="">
+<dataValue>2205160</dataValue>
+</node>
+<node dataInterval="20:16" dataSection="">
+<dataValue>2200288</dataValue>
+</node>
+<node dataInterval="20:21" dataSection="">
+<dataValue>2195750</dataValue>
+</node>
+<node dataInterval="20:25" dataSection="">
+<dataValue>2191265</dataValue>
+</node>
+<node dataInterval="20:30" dataSection="">
+<dataValue>2186693</dataValue>
+</node>
+<node dataInterval="20:35" dataSection="">
+<dataValue>2181841</dataValue>
+</node>
+<node dataInterval="20:40" dataSection="">
+<dataValue>2176839</dataValue>
+</node>
+<node dataInterval="20:44" dataSection="">
+<dataValue>2172151</dataValue>
+</node>
+<node dataInterval="20:49" dataSection="">
+<dataValue>2167898</dataValue>
+</node>
+<node dataInterval="20:54" dataSection="">
+<dataValue>2163710</dataValue>
+</node>
+<node dataInterval="20:59" dataSection="">
+<dataValue>2158708</dataValue>
+</node>
+<node dataInterval="21:03" dataSection="">
+<dataValue>2152788</dataValue>
+</node>
+<node dataInterval="21:08" dataSection="">
+<dataValue>2147405</dataValue>
+</node>
+<node dataInterval="21:13" dataSection="">
+<dataValue>2143098</dataValue>
+</node>
+<node dataInterval="21:18" dataSection="">
+<dataValue>2138901</dataValue>
+</node>
+<node dataInterval="21:22" dataSection="">
+<dataValue>2134908</dataValue>
+</node>
+<node dataInterval="21:27" dataSection="">
+<dataValue>2131050</dataValue>
+</node>
+<node dataInterval="21:32" dataSection="">
+<dataValue>2127024</dataValue>
+</node>
+<node dataInterval="21:37" dataSection="">
+<dataValue>2122829</dataValue>
+</node>
+<node dataInterval="21:41" dataSection="">
+<dataValue>2118851</dataValue>
+</node>
+<node dataInterval="21:46" dataSection="">
+<dataValue>2114981</dataValue>
+</node>
+<node dataInterval="21:51" dataSection="">
+<dataValue>2111134</dataValue>
+</node>
+<node dataInterval="21:56" dataSection="">
+<dataValue>2107514</dataValue>
+</node>
+<node dataInterval="22:00" dataSection="">
+<dataValue>2103415</dataValue>
+</node>
+<node dataInterval="22:05" dataSection="">
+<dataValue>2099223</dataValue>
+</node>
+<node dataInterval="22:10" dataSection="">
+<dataValue>2096189</dataValue>
+</node>
+<node dataInterval="22:15" dataSection="">
+<dataValue>2093310</dataValue>
+</node>
+<node dataInterval="22:19" dataSection="">
+<dataValue>2090896</dataValue>
+</node>
+<node dataInterval="22:24" dataSection="">
+<dataValue>2087582</dataValue>
+</node>
+<node dataInterval="22:29" dataSection="">
+<dataValue>2085414</dataValue>
+</node>
+<node dataInterval="22:34" dataSection="">
+<dataValue>2083525</dataValue>
+</node>
+<node dataInterval="22:38" dataSection="">
+<dataValue>2081580</dataValue>
+</node>
+<node dataInterval="22:43" dataSection="">
+<dataValue>2080638</dataValue>
+</node>
+<node dataInterval="22:48" dataSection="">
+<dataValue>2079885</dataValue>
+</node>
+<node dataInterval="22:53" dataSection="">
+<dataValue>2079110</dataValue>
+</node>
+<node dataInterval="22:57" dataSection="">
+<dataValue>2079639</dataValue>
+</node>
+<node dataInterval="23:02" dataSection="">
+<dataValue>2079848</dataValue>
+</node>
+<node dataInterval="23:07" dataSection="">
+<dataValue>2080256</dataValue>
+</node>
+<node dataInterval="23:12" dataSection="">
+<dataValue>2079811</dataValue>
+</node>
+<node dataInterval="23:16" dataSection="">
+<dataValue>2081402</dataValue>
+</node>
+<node dataInterval="23:21" dataSection="">
+<dataValue>2083315</dataValue>
+</node>
+<node dataInterval="23:26" dataSection="">
+<dataValue>2085751</dataValue>
+</node>
+<node dataInterval="23:31" dataSection="">
+<dataValue>2088465</dataValue>
+</node>
+<node dataInterval="23:35" dataSection="">
+<dataValue>2091578</dataValue>
+</node>
+<node dataInterval="23:40" dataSection="">
+<dataValue>2095692</dataValue>
+</node>
+<node dataInterval="23:45" dataSection="">
+<dataValue>2099877</dataValue>
+</node>
+<node dataInterval="23:50" dataSection="">
+<dataValue>2104412</dataValue>
+</node>
+<node dataInterval="23:54" dataSection="">
+<dataValue>2108980</dataValue>
+</node>
+<node dataInterval="23:59" dataSection="">
+<dataValue>2114842</dataValue>
+</node>
+<node dataInterval="00:04" dataSection="Jul 10, 2011">
+<dataValue>2125673</dataValue>
+</node>
+<node dataInterval="00:09" dataSection="Jul 10, 2011">
+<dataValue>2131251</dataValue>
+</node>
+<node dataInterval="00:13" dataSection="Jul 10, 2011">
+<dataValue>2139111</dataValue>
+</node>
+<node dataInterval="00:18" dataSection="Jul 10, 2011">
+<dataValue>2144285</dataValue>
+</node>
+<node dataInterval="00:23" dataSection="Jul 10, 2011">
+<dataValue>2152868</dataValue>
+</node>
+<node dataInterval="00:28" dataSection="Jul 10, 2011">
+<dataValue>2162128</dataValue>
+</node>
+<node dataInterval="00:32" dataSection="Jul 10, 2011">
+<dataValue>2171141</dataValue>
+</node>
+<node dataInterval="00:37" dataSection="Jul 10, 2011">
+<dataValue>2180883</dataValue>
+</node>
+<node dataInterval="00:42" dataSection="Jul 10, 2011">
+<dataValue>2190855</dataValue>
+</node>
+<node dataInterval="00:47" dataSection="Jul 10, 2011">
+<dataValue>2201183</dataValue>
+</node>
+<node dataInterval="00:51" dataSection="Jul 10, 2011">
+<dataValue>2212235</dataValue>
+</node>
+<node dataInterval="00:56" dataSection="Jul 10, 2011">
+<dataValue>2223623</dataValue>
+</node>
+<node dataInterval="01:01" dataSection="Jul 10, 2011">
+<dataValue>2236710</dataValue>
+</node>
+<node dataInterval="01:06" dataSection="Jul 10, 2011">
+<dataValue>2251495</dataValue>
+</node>
+<node dataInterval="01:10" dataSection="Jul 10, 2011">
+<dataValue>2264287</dataValue>
+</node>
+<node dataInterval="01:15" dataSection="Jul 10, 2011">
+<dataValue>2277575</dataValue>
+</node>
+<node dataInterval="01:20" dataSection="Jul 10, 2011">
+<dataValue>2290095</dataValue>
+</node>
+<node dataInterval="01:25" dataSection="Jul 10, 2011">
+<dataValue>2304251</dataValue>
+</node>
+<node dataInterval="01:29" dataSection="Jul 10, 2011">
+<dataValue>2318553</dataValue>
+</node>
+<node dataInterval="01:34" dataSection="Jul 10, 2011">
+<dataValue>2333122</dataValue>
+</node>
+<node dataInterval="01:39" dataSection="Jul 10, 2011">
+<dataValue>2347756</dataValue>
+</node>
+<node dataInterval="01:44" dataSection="Jul 10, 2011">
+<dataValue>2362275</dataValue>
+</node>
+<node dataInterval="01:48" dataSection="Jul 10, 2011">
+<dataValue>2377360</dataValue>
+</node>
+<node dataInterval="01:53" dataSection="Jul 10, 2011">
+<dataValue>2391937</dataValue>
+</node>
+<node dataInterval="01:58" dataSection="Jul 10, 2011">
+<dataValue>2406071</dataValue>
+</node>
+<node dataInterval="02:03" dataSection="">
+<dataValue>2421335</dataValue>
+</node>
+<node dataInterval="02:07" dataSection="">
+<dataValue>2435982</dataValue>
+</node>
+<node dataInterval="02:12" dataSection="">
+<dataValue>2450578</dataValue>
+</node>
+<node dataInterval="02:17" dataSection="">
+<dataValue>2465553</dataValue>
+</node>
+<node dataInterval="02:22" dataSection="">
+<dataValue>2480370</dataValue>
+</node>
+<node dataInterval="02:26" dataSection="">
+<dataValue>2494726</dataValue>
+</node>
+<node dataInterval="02:31" dataSection="">
+<dataValue>2509418</dataValue>
+</node>
+<node dataInterval="02:36" dataSection="">
+<dataValue>2524212</dataValue>
+</node>
+<node dataInterval="02:41" dataSection="">
+<dataValue>2537716</dataValue>
+</node>
+<node dataInterval="02:45" dataSection="">
+<dataValue>2551215</dataValue>
+</node>
+<node dataInterval="02:50" dataSection="">
+<dataValue>2565180</dataValue>
+</node>
+<node dataInterval="02:55" dataSection="">
+<dataValue>2579021</dataValue>
+</node>
+<node dataInterval="03:00" dataSection="">
+<dataValue>2591746</dataValue>
+</node>
+<node dataInterval="03:04" dataSection="">
+<dataValue>2607135</dataValue>
+</node>
+</detailNode>
+</dataNode>

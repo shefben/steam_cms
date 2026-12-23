@@ -1,0 +1,10 @@
+http://www.teamfortress.com/pyromania/script/prototype.js
+http://media.steampowered.com/apps/tf2/pyromania/pyromania_title.gif
+http://s.ytimg.com/yt/img/pixel-vfl3z5WfW.gif
+http://s.ytimg.com/yt/jsbin/www-embed_core_module-vflRHPI6i.js
+http://s.ytimg.com/yt/imgbin/www-refresh-vflMLqC23.png
+http://s.ytimg.com/yt/imgbin/www-sharing-vflO86qvG.png
+http://s.ytimg.com/yt/img/loader-vflff1Mjj.gif
+http://s.ytimg.com/yt/imgbin/player-common-vflzogr__.png
+http://s.ytimg.com/yt/imgbin/player-dark-vflf2FniH.png
+http://s.ytimg.com/yt/img/html5_play_button-vflpHsbZb.png

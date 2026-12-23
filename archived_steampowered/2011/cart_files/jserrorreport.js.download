@@ -1,0 +1,56 @@
+var _____WB$wombat$assign$function_____=function(name){return (self._wb_wombat && self._wb_wombat.local_init && self._wb_wombat.local_init(name))||self[name];};if(!self.__WB_pmw){self.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opens = _____WB$wombat$assign$function_____("opens");
+
+// Custom error reporting to use whenever prototype is included
+function ReportError( uri, identifier, message )
+{
+		new Ajax.Request('https://web.archive.org/web/20110501004139/http://store.steampowered.com/jserrorreport/',
+	{
+	    method:'post',
+	    parameters: { 
+	    	'identifier' : identifier,
+			'error' : message, 
+			'uri' : uri
+		},
+	    onSuccess: function(transport){
+	    	//alert( 'error ok' );
+			return;
+	    },
+	    onFailure: function(){
+	    	//alert( 'error fail' );
+			return;
+		}
+	});
+}
+
+
+
+
+}
+/*
+     FILE ARCHIVED ON 00:41:39 May 01, 2011 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 07:17:05 Dec 27, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.538
+  exclusion.robots: 0.019
+  exclusion.robots.policy: 0.008
+  esindex: 0.01
+  cdx.remote: 19.782
+  LoadShardBlock: 97.948 (3)
+  PetaboxLoader3.datanode: 101.143 (4)
+  load_resource: 130.652
+  PetaboxLoader3.resolve: 110.157
+*/

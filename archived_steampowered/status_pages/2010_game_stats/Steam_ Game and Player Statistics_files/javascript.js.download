@@ -1,0 +1,106 @@
+var _____WB$wombat$assign$function_____ = function(name) {return (self._wb_wombat && self._wb_wombat.local_init && self._wb_wombat.local_init(name)) || self[name]; };
+if (!self.__WB_pmw) { self.__WB_pmw = function(obj) { this.__WB_source = obj; return this; } }
+{
+  let window = _____WB$wombat$assign$function_____("window");
+  let self = _____WB$wombat$assign$function_____("self");
+  let document = _____WB$wombat$assign$function_____("document");
+  let location = _____WB$wombat$assign$function_____("location");
+  let top = _____WB$wombat$assign$function_____("top");
+  let parent = _____WB$wombat$assign$function_____("parent");
+  let frames = _____WB$wombat$assign$function_____("frames");
+  let opener = _____WB$wombat$assign$function_____("opener");
+
+function popup( url, x, y, s, r ) 
+{
+	day = new Date();
+	id = day.getTime();
+	window.open(url, id, 'scrollbars=' + s + 'resizable=' + r + ',width=' + x + ',height=' + y);
+}
+
+function popup_id( url, x, y, id, s, r ) 
+{
+	day = new Date();
+	window.open(url, id, 'scrollbars=' + s + 'resizable=' + r + ',width=' + x + ',height=' + y);
+}
+
+function HiLiteRow( id, color )
+{
+	document.getElementById(id).bgColor = color;
+}
+
+function clearSelect( select_id )
+{
+	var selected = document.getElementById( select_id );
+	selected.selectedIndex = -1;
+}
+
+// Function to add a package to a cart, assumes form setup on the page
+function addToCart( subid )
+{
+	try
+	{
+		document.forms['add_to_cart_'+subid].submit();
+	}
+	catch( e )
+	{
+			}
+}
+
+function addAllDlcToCart()
+{
+	try
+	{
+		document.forms['add_all_dlc_to_cart'].submit();
+	}
+	catch( e )
+	{
+	}
+}
+
+function removeFromCart( gid )
+{
+	try
+	{
+		document.getElementById('line_item_to_remove_gid').value = gid;
+		document.forms['remove_line_item'].submit();
+	} 
+	catch( e )
+	{
+			}
+}
+
+function doLogin()
+{
+	try
+	{
+		document.forms['logon'].submit();
+	}
+	catch( e )
+	{
+		 
+	}
+}
+
+
+
+}
+/*
+     FILE ARCHIVED ON 18:41:20 Jul 27, 2010 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 04:05:24 Jun 19, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.453
+  exclusion.robots: 0.013
+  exclusion.robots.policy: 0.006
+  esindex: 0.007
+  cdx.remote: 10.68
+  LoadShardBlock: 151.5 (3)
+  PetaboxLoader3.datanode: 110.307 (4)
+  PetaboxLoader3.resolve: 153.786 (2)
+  load_resource: 134.829
+*/

@@ -1,0 +1,6 @@
+http://www.dayofdefeat.com/stats/img/dods_logo.jpg
+http://www.dayofdefeat.com/stats/img/weapons/us_Bazooka_sm.gif
+http://www.dayofdefeat.com/stats/flash/graph_players.swf?dataURL=dod_player_data.xml
+http://steampowered.com/img/square.gif
+http://www.dayofdefeat.com/stats/img/paper.jpg
+http://www.dayofdefeat.com/stats/dods.css

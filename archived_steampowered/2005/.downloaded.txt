@@ -1,0 +1,17 @@
+http://steampowered.com/nav.js
+http://steampowered.com/img/steam_logo_onblack.gif
+http://steampowered.com/img/games.gif
+http://steampowered.com/img/news.gif
+http://steampowered.com/img/getSteamNow.gif
+http://steampowered.com/img/cafes.gif
+http://steampowered.com/img/support.gif
+http://steampowered.com/img/forums.gif
+http://steampowered.com/img/status.gif
+http://steampowered.com/img/RSS.gif
+http://steampowered.com/img/Graphic_box.jpg
+http://steampowered.com/img/readmore.gif
+http://steampowered.com/img/valve_greenlogo.gif
+http://steampowered.com/img/square.gif
+http://steampowered.com/steampowered.css
+http://steampowered.com/webicon.png
+http://www.steampowered.com/rss.xml

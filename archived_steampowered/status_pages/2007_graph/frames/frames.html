@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html>
+<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><script type="text/javascript" src="canvas.js"></script><style type="text/css">#resizable {position:relative; display:inline-block; margin:0; padding:0;font-size:0px;} #width_size {width:10px; position:absolute; right:-5px; top:0px; bottom:0px; cursor:e-resize;-webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;} #height_size {height:10px; position:absolute; bottom:-5px; left:0px; right:0px; cursor:n-resize;-webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;} #myCanvas {margin:0; padding:0;} </style></head><body>
+
+<div id="resizable"><canvas id="myCanvas" width="680" height="180" style="border:1px solid #c3c3c3;">
+Your browser does not support the HTML5 canvas tag.
+</canvas><div id="width_size">&nbsp;</div><div id="height_size">&nbsp;</div></div>
+
+<script>var canvas=document.getElementById("myCanvas");
+var ctx=canvas.getContext("2d");
+enhanceContext(ctx);
+var ctrans = new cxform(0,0,0,0,255,255,255,255);
+
+var scalingGrids = {};
+var boundRects = {};
+var imageObj96 = document.createElement("img");
+imageObj96.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCAAKAAoDASIAAhEBAxEB/9oADAMBAAIRAxEAPwDzl3GOtUieTRk+pplMD//Z";
+function image96(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 200 200 200 200 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.1,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj96);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+var imageObj97 = document.createElement("img");
+imageObj97.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCAAKAs8DASIAAhEBAxEB/9oADAMBAAIRAxEAPwDzvePWjePWqGT6mjJ9TTEX949aN49aoZPqaMn1NAF/ePWjePWqGT6mjJ9TQBf3j1o3j1qhk+poyfU0AX949aN49aoZPqaMn1NAF/ePWjePWqGT6mjJ9TQBf3j1o3j1qhk+poyfU0AX949aN49aoZPqaMn1NAF/ePWjePWqGT6mjJ9TQBf3j1o3j1qhk+poyfU0AX949aN49aoZPqaMn1NAF/ePWjePWqOT6mjJ9TQMvbx60bh61RyfU0ZPqaBF7cPWjcPWqOT6mjJ9TQBe3D1o3D1qjk+poyfU0AXtw9aNw9ao5PqaMn1NAF7cPWjcPWqOT6mjJ9TQBe3D1o3D1qjk+poyfU0AXtw9aNw9ao5PqaMn1NAF7cPWjcPWqOT6mjJ9TQBe3D1o3D1qjk+poyfU0AXtw9aNw9ao5PqaMn1NAF7cPWjcPWqOT6mjJ9TQBe3D1o3D1qjk+poyfU0AXtw9aNw9ao5PqaMn1NAF7cPWjcPWqOT6mjJ9TQBe3D1o3D1qjk+poyfU0AXtw9aNw9ao5PqaMn1NAF7cPWjcPWqOT6mjJ9TQBe3D1o3D1qjk+poyfU0AXtw9aNw9ao5PqaMn1NAF7cPWjcPWqOT6mjJ9TQBe3D1o3D1qjk+poyfU0AXtw9aNw9ao5PqaMn1NAy9uHrRuHrVHJ9TRk+poAvbh60bh61RyfU0ZPqaAL24etG4etUcn1NGT6mgC9uHrRuHrVHJ9TRk+poAvbh60bh61RyfU0ZPqaAL24etG4etUcn1NGT6mgC9uHrRuHrVHJ9TRk+poAvbh60bh61RyfU0ZPqaAL24etG4etUcn1NGT6mgC9uHrRuHrVHJ9TRk+poAvbh60bx61RyfU0mT6mgD/2Q==";
+function image97(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 200 14380 200 14380 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.0013908205841446,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj97);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+var imageObj98 = document.createElement("img");
+imageObj98.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCAAKAAoDASIAAhEBAxEB/9oADAMBAAIRAxEAPwDzaBwEAqXePWs8E460uT6mmB//2Q==";
+function image98(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 200 200 200 200 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.1,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj98);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+function shape99(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 2460 L 200 2460 200 2660 0 2660 0 2460";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,2460);
+	ctx.transform(1.1,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj98);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+	var pathData="M 14580 2660 L 200 2660 200 2460 14580 2460 14580 2660";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,200,2460);
+	ctx.transform(1.0013908205841446,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj97);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+	var pathData="M 14580 2460 L 14780 2460 14780 2660 14580 2660 14580 2460";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,14580,2460);
+	ctx.transform(1.1,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj96);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+	var pathData="M 200 200 L 200 2460 0 2460 0 200 200 200";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,200);
+	ctx.transform(1.1,0,0,1.008849557522124,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj95);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+	var pathData="M 14580 2460 L 200 2460 200 200 14580 200 14580 2460";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,200,200);
+	ctx.transform(1.0013908205841446,0,0,1.008849557522124,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj94);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+	var pathData="M 14780 200 L 14780 2460 14580 2460 14580 200 14780 200";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,14580,200);
+	ctx.transform(1.1,0,0,1.008849557522124,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj93);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+	var pathData="M 0 0 L 200 0 200 200 0 200 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.1,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj92);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+	var pathData="M 14580 200 L 200 200 200 0 14580 0 14580 200";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,200,0);
+	ctx.transform(1.0013908205841446,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj91);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+	var pathData="M 14580 0 L 14780 0 14780 200 14580 200 14580 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,14580,0);
+	ctx.transform(1.1,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj90);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+function sprite100(ctx,ctrans,frame,ratio,time){
+	var clips = [];
+	var frame_cnt = 1;
+	frame = frame % frame_cnt;
+	switch(frame){
+		case 0:
+			place("shape99",canvas,ctx,[1.0,0.0,0.0,1.0,0.0,0.0],ctrans,1,0,0,time);
+			break;
+	}
+}
+
+function sprite101(ctx,ctrans,frame,ratio,time){
+	var clips = [];
+	var frame_cnt = 1;
+	frame = frame % frame_cnt;
+	switch(frame){
+		case 0:
+			break;
+	}
+}
+
+function shape5(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 -80 L 80 -80 80 0 0 0 0 -80";
+	ctx.fillStyle=tocolor(ctrans.apply([111,159,200,1]));
+	drawPath(ctx,pathData,false);
+	ctx.fill("evenodd");
+}
+
+function sprite102(ctx,ctrans,frame,ratio,time){
+	var clips = [];
+	var frame_cnt = 1;
+	frame = frame % frame_cnt;
+	switch(frame){
+		case 0:
+			place("shape5",canvas,ctx,[4.5,0.0,0.0,8.0,0.0,640.0],ctrans,1,0,0,time);
+			break;
+	}
+}
+
+function sprite103(ctx,ctrans,frame,ratio,time){
+	var clips = [];
+	var frame_cnt = 1;
+	frame = frame % frame_cnt;
+	switch(frame){
+		case 0:
+			break;
+	}
+}
+
+function shape104(ctx,ctrans,frame,ratio,time){
+	var pathData="M 16141 9780 L 221 9780 221 0 16141 0 16141 9780";
+	ctx.fillStyle=tocolor(ctrans.apply([66,66,66,1]));
+	drawPath(ctx,pathData,false);
+	ctx.fill("evenodd");
+}
+
+function font105(ctx,ch,textColor){
+	defaultFill = textColor;
+	switch(ch){
+		case " ":
+			break;
+		case ".":
+			var pathData="M 4096 0 L 4096 2048 2048 2048 2048 0 4096 0";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "A":
+			var pathData="M 14336 0 L 14336 2048 12288 2048 12288 0 14336 0 M 2048 0 L 2048 2048 0 2048 0 0 2048 0 2048 -6144 4096 -6144 4096 -4096 10240 -4096 10240 -6144 12288 -6144 12288 0 10240 0 10240 -2048 4096 -2048 4096 0 2048 0 M 6144 -10240 L 6144 -6144 4096 -6144 4096 -10240 6144 -10240 6144 -12288 8192 -12288 8192 -10240 6144 -10240 M 10240 -10240 L 10240 -6144 8192 -6144 8192 -10240 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "B":
+			var pathData="M 12288 -4096 L 12288 0 10240 0 10240 -4096 12288 -4096 M 10240 -10240 L 4096 -10240 4096 -6144 10240 -6144 10240 -4096 4096 -4096 4096 0 10240 0 10240 2048 2048 2048 2048 -12288 10240 -12288 10240 -10240 12288 -10240 12288 -6144 10240 -6144 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "C":
+			var pathData="M 10240 0 L 10240 2048 4096 2048 4096 0 10240 0 10240 -2048 12288 -2048 12288 0 10240 0 M 4096 -10240 L 4096 0 2048 0 2048 -10240 4096 -10240 4096 -12288 10240 -12288 10240 -10240 12288 -10240 12288 -8192 10240 -8192 10240 -10240 4096 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "D":
+			var pathData="M 10240 -10240 L 4096 -10240 4096 0 10240 0 10240 2048 2048 2048 2048 -12288 10240 -12288 10240 -10240 12288 -10240 12288 0 10240 0 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "E":
+			var pathData="M 12288 -10240 L 4096 -10240 4096 -6144 12288 -6144 12288 -4096 4096 -4096 4096 0 12288 0 12288 2048 2048 2048 2048 -12288 12288 -12288 12288 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "F":
+			var pathData="M 10240 -10240 L 4096 -10240 4096 -6144 10240 -6144 10240 -4096 4096 -4096 4096 2048 2048 2048 2048 -12288 10240 -12288 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "G":
+			var pathData="M 12288 0 L 12288 2048 4096 2048 4096 0 12288 0 12288 -4096 8192 -4096 8192 -6144 14336 -6144 14336 0 12288 0 M 4096 -10240 L 4096 0 2048 0 2048 -10240 4096 -10240 4096 -12288 12288 -12288 12288 -10240 14336 -10240 14336 -8192 12288 -8192 12288 -10240 4096 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "H":
+			var pathData="M 12288 -12288 L 12288 2048 10240 2048 10240 -4096 4096 -4096 4096 2048 2048 2048 2048 -12288 4096 -12288 4096 -6144 10240 -6144 10240 -12288 12288 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "I":
+			var pathData="M 4096 -12288 L 4096 2048 2048 2048 2048 -12288 4096 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "J":
+			var pathData="M 8192 0 L 8192 2048 4096 2048 4096 0 8192 0 8192 -12288 10240 -12288 10240 0 8192 0 M 2048 -2048 L 4096 -2048 4096 0 2048 0 2048 -2048";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "K":
+			var pathData="M 6144 -8192 L 8192 -8192 8192 -6144 6144 -6144 6144 -8192 M 8192 -6144 L 10240 -6144 10240 -2048 8192 -2048 8192 -6144 M 12288 -2048 L 12288 2048 10240 2048 10240 -2048 12288 -2048 M 4096 -12288 L 4096 -6144 6144 -6144 6144 -4096 4096 -4096 4096 2048 2048 2048 2048 -12288 4096 -12288 M 8192 -10240 L 10240 -10240 10240 -8192 8192 -8192 8192 -10240 M 10240 -12288 L 12288 -12288 12288 -10240 10240 -10240 10240 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "L":
+			var pathData="M 4096 -12288 L 4096 0 10240 0 10240 2048 2048 2048 2048 -12288 4096 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "M":
+			var pathData="M 12288 -10240 L 14336 -10240 14336 -12288 16384 -12288 16384 2048 14336 2048 14336 -6144 12288 -6144 12288 -10240 M 10240 -2048 L 10240 2048 8192 2048 8192 -2048 10240 -2048 10240 -6144 12288 -6144 12288 -2048 10240 -2048 M 6144 -6144 L 8192 -6144 8192 -2048 6144 -2048 6144 -6144 4096 -6144 4096 2048 2048 2048 2048 -12288 4096 -12288 4096 -10240 6144 -10240 6144 -6144";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "N":
+			var pathData="M 6144 -6144 L 8192 -6144 8192 -4096 6144 -4096 6144 -6144 4096 -6144 4096 2048 2048 2048 2048 -12288 4096 -12288 4096 -10240 6144 -10240 6144 -6144 M 12288 -12288 L 12288 2048 10240 2048 10240 0 8192 0 8192 -4096 10240 -4096 10240 -12288 12288 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "O":
+			var pathData="M 12288 -10240 L 14336 -10240 14336 0 12288 0 12288 -10240 4096 -10240 4096 -12288 12288 -12288 12288 -10240 M 12288 0 L 12288 2048 4096 2048 4096 0 12288 0 M 4096 -10240 L 4096 0 2048 0 2048 -10240 4096 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "P":
+			var pathData="M 10240 -10240 L 4096 -10240 4096 -6144 10240 -6144 10240 -4096 4096 -4096 4096 2048 2048 2048 2048 -12288 10240 -12288 10240 -10240 12288 -10240 12288 -6144 10240 -6144 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "Q":
+			var pathData="M 14336 4096 L 12288 4096 12288 2048 14336 2048 14336 4096 M 10240 -2048 L 12288 -2048 12288 -10240 14336 -10240 14336 0 12288 0 12288 2048 4096 2048 4096 0 10240 0 10240 -2048 8192 -2048 8192 -4096 10240 -4096 10240 -2048 M 4096 -10240 L 4096 0 2048 0 2048 -10240 4096 -10240 4096 -12288 12288 -12288 12288 -10240 4096 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "R":
+			var pathData="M 12288 0 L 12288 2048 10240 2048 10240 0 12288 0 M 10240 -10240 L 4096 -10240 4096 -6144 10240 -6144 10240 0 8192 0 8192 -4096 4096 -4096 4096 2048 2048 2048 2048 -12288 10240 -12288 10240 -10240 12288 -10240 12288 -6144 10240 -6144 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "S":
+			var pathData="M 10240 0 L 10240 2048 4096 2048 4096 0 10240 0 10240 -4096 12288 -4096 12288 0 10240 0 M 2048 -2048 L 4096 -2048 4096 0 2048 0 2048 -2048 M 4096 -6144 L 10240 -6144 10240 -4096 4096 -4096 4096 -6144 2048 -6144 2048 -10240 4096 -10240 4096 -6144 M 10240 -10240 L 4096 -10240 4096 -12288 10240 -12288 10240 -10240 12288 -10240 12288 -8192 10240 -8192 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "T":
+			var pathData="M 10240 -10240 L 6144 -10240 6144 2048 4096 2048 4096 -10240 0 -10240 0 -12288 10240 -12288 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "U":
+			var pathData="M 10240 0 L 10240 2048 4096 2048 4096 0 10240 0 10240 -12288 12288 -12288 12288 0 10240 0 M 4096 -12288 L 4096 0 2048 0 2048 -12288 4096 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "V":
+			var pathData="M 8192 -2048 L 8192 2048 6144 2048 6144 -2048 8192 -2048 8192 -6144 10240 -6144 10240 -2048 8192 -2048 M 6144 -6144 L 6144 -2048 4096 -2048 4096 -6144 6144 -6144 M 4096 -10240 L 4096 -6144 2048 -6144 2048 -10240 4096 -10240 M 2048 -12288 L 2048 -10240 0 -10240 0 -12288 2048 -12288 M 12288 -10240 L 12288 -6144 10240 -6144 10240 -10240 12288 -10240 12288 -12288 14336 -12288 14336 -10240 12288 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "W":
+			var pathData="M 14336 -2048 L 14336 2048 12288 2048 12288 -2048 14336 -2048 14336 -8192 16384 -8192 16384 -2048 14336 -2048 M 18432 -8192 L 16384 -8192 16384 -12288 18432 -12288 18432 -8192 M 8192 -2048 L 6144 -2048 6144 -8192 8192 -8192 8192 -2048 M 6144 -2048 L 6144 2048 4096 2048 4096 -2048 6144 -2048 M 4096 -8192 L 4096 -2048 2048 -2048 2048 -8192 4096 -8192 M 2048 -8192 L 0 -8192 0 -12288 2048 -12288 2048 -8192 M 12288 -8192 L 12288 -2048 10240 -2048 10240 -8192 12288 -8192 M 10240 -8192 L 8192 -8192 8192 -12288 10240 -12288 10240 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "X":
+			var pathData="M 10240 0 L 8192 0 8192 -4096 10240 -4096 10240 0 12288 0 12288 2048 10240 2048 10240 0 M 4096 0 L 4096 2048 2048 2048 2048 0 4096 0 4096 -4096 6144 -4096 6144 0 4096 0 M 6144 -6144 L 8192 -6144 8192 -4096 6144 -4096 6144 -6144 4096 -6144 4096 -10240 6144 -10240 6144 -6144 M 4096 -10240 L 2048 -10240 2048 -12288 4096 -12288 4096 -10240 M 10240 -10240 L 10240 -6144 8192 -6144 8192 -10240 10240 -10240 10240 -12288 12288 -12288 12288 -10240 10240 -10240";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "Y":
+			var pathData="M 8192 -6144 L 8192 2048 6144 2048 6144 -6144 8192 -6144 8192 -8192 10240 -8192 10240 -6144 8192 -6144 M 4096 -8192 L 2048 -8192 2048 -12288 4096 -12288 4096 -8192 6144 -8192 6144 -6144 4096 -6144 4096 -8192 M 12288 -8192 L 10240 -8192 10240 -12288 12288 -12288 12288 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "Z":
+			var pathData="M 6144 -8192 L 8192 -8192 8192 -6144 6144 -6144 6144 -8192 M 4096 0 L 10240 0 10240 2048 2048 2048 2048 -2048 4096 -2048 4096 0 M 6144 -6144 L 6144 -2048 4096 -2048 4096 -6144 6144 -6144 M 10240 -8192 L 8192 -8192 8192 -10240 2048 -10240 2048 -12288 10240 -12288 10240 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "a":
+			var pathData="M 0 -6144 L 0 -8192 8192 -8192 8192 -6144 0 -6144 M 2048 -4096 L 8192 -4096 8192 -6144 10240 -6144 10240 2048 2048 2048 2048 0 8192 0 8192 -2048 2048 -2048 2048 -4096 M 2048 0 L 0 0 0 -2048 2048 -2048 2048 0";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "b":
+			var pathData="M 10240 0 L 8192 0 8192 -6144 10240 -6144 10240 0 M 2048 -8192 L 8192 -8192 8192 -6144 2048 -6144 2048 0 8192 0 8192 2048 0 2048 0 -12288 2048 -12288 2048 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "c":
+			var pathData="M 2048 -6144 L 2048 -8192 8192 -8192 8192 -6144 2048 -6144 2048 0 0 0 0 -6144 2048 -6144 M 8192 0 L 8192 2048 2048 2048 2048 0 8192 0 8192 -2048 10240 -2048 10240 0 8192 0 M 8192 -6144 L 10240 -6144 10240 -4096 8192 -4096 8192 -6144";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "d":
+			var pathData="M 2048 -6144 L 2048 0 0 0 0 -6144 2048 -6144 2048 -8192 8192 -8192 8192 -12288 10240 -12288 10240 2048 2048 2048 2048 0 8192 0 8192 -6144 2048 -6144";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "e":
+			var pathData="M 2048 -6144 L 2048 -8192 8192 -8192 8192 -6144 2048 -6144 2048 -4096 8192 -4096 8192 -6144 10240 -6144 10240 -2048 2048 -2048 2048 0 0 0 0 -6144 2048 -6144 M 10240 0 L 10240 2048 2048 2048 2048 0 10240 0";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "f":
+			var pathData="M 2048 -8192 L 4096 -8192 4096 -6144 2048 -6144 2048 2048 0 2048 0 -12288 4096 -12288 4096 -10240 2048 -10240 2048 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "g":
+			var pathData="M 0 4096 L 0 2048 2048 2048 2048 4096 0 4096 M 8192 6144 L 2048 6144 2048 4096 8192 4096 8192 6144 M 8192 -6144 L 2048 -6144 2048 -8192 10240 -8192 10240 4096 8192 4096 8192 2048 2048 2048 2048 0 8192 0 8192 -6144 M 2048 -6144 L 2048 0 0 0 0 -6144 2048 -6144";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "h":
+			var pathData="M 10240 -6144 L 10240 2048 8192 2048 8192 -6144 10240 -6144 M 2048 -8192 L 8192 -8192 8192 -6144 2048 -6144 2048 2048 0 2048 0 -12288 2048 -12288 2048 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "i":
+			var pathData="M 2048 -8192 L 2048 2048 0 2048 0 -8192 2048 -8192 M 2048 -12288 L 2048 -10240 0 -10240 0 -12288 2048 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "j":
+			var pathData="M 2048 4096 L 2048 6144 0 6144 0 4096 2048 4096 2048 -8192 4096 -8192 4096 4096 2048 4096 M 2048 -12288 L 4096 -12288 4096 -10240 2048 -10240 2048 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "k":
+			var pathData="M 4096 -12288 L 4096 -4096 6144 -4096 6144 -2048 4096 -2048 4096 2048 2048 2048 2048 -12288 4096 -12288 M 10240 0 L 10240 2048 8192 2048 8192 0 10240 0 M 6144 -2048 L 8192 -2048 8192 0 6144 0 6144 -2048 M 6144 -6144 L 8192 -6144 8192 -4096 6144 -4096 6144 -6144 M 10240 -8192 L 10240 -6144 8192 -6144 8192 -8192 10240 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "l":
+			var pathData="M 2048 -12288 L 2048 2048 0 2048 0 -12288 2048 -12288";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "m":
+			var pathData="M 16384 -6144 L 16384 2048 14336 2048 14336 -6144 16384 -6144 M 10240 -8192 L 14336 -8192 14336 -6144 10240 -6144 10240 -8192 M 4096 -6144 L 4096 2048 2048 2048 2048 -8192 8192 -8192 8192 -6144 4096 -6144 M 10240 -6144 L 10240 2048 8192 2048 8192 -6144 10240 -6144";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "n":
+			var pathData="M 2048 -6144 L 2048 2048 0 2048 0 -8192 8192 -8192 8192 -6144 2048 -6144 M 10240 -6144 L 10240 2048 8192 2048 8192 -6144 10240 -6144";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "o":
+			var pathData="M 2048 -6144 L 2048 -8192 8192 -8192 8192 -6144 2048 -6144 2048 0 0 0 0 -6144 2048 -6144 M 8192 0 L 8192 2048 2048 2048 2048 0 8192 0 8192 -6144 10240 -6144 10240 0 8192 0";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "p":
+			var pathData="M 10240 0 L 8192 0 8192 -6144 10240 -6144 10240 0 M 2048 0 L 8192 0 8192 2048 2048 2048 2048 6144 0 6144 0 -8192 8192 -8192 8192 -6144 2048 -6144 2048 0";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "q":
+			var pathData="M 8192 -6144 L 2048 -6144 2048 -8192 10240 -8192 10240 6144 8192 6144 8192 2048 2048 2048 2048 0 8192 0 8192 -6144 M 2048 -6144 L 2048 0 0 0 0 -6144 2048 -6144";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "r":
+			var pathData="M 6144 -8192 L 6144 -6144 2048 -6144 2048 2048 0 2048 0 -8192 6144 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "s":
+			var pathData="M 8192 0 L 8192 2048 0 2048 0 0 8192 0 8192 -2048 10240 -2048 10240 0 8192 0 M 2048 -6144 L 2048 -8192 10240 -8192 10240 -6144 2048 -6144 2048 -4096 0 -4096 0 -6144 2048 -6144 M 2048 -4096 L 8192 -4096 8192 -2048 2048 -2048 2048 -4096";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "t":
+			var pathData="M 2048 -8192 L 4096 -8192 4096 -6144 2048 -6144 2048 0 4096 0 4096 2048 0 2048 0 -12288 2048 -12288 2048 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "u":
+			var pathData="M 2048 -8192 L 2048 0 0 0 0 -8192 2048 -8192 M 10240 -8192 L 10240 2048 2048 2048 2048 0 8192 0 8192 -8192 10240 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "v":
+			var pathData="M 8192 -2048 L 8192 2048 4096 2048 4096 -2048 8192 -2048 8192 -6144 10240 -6144 10240 -2048 8192 -2048 M 2048 -6144 L 4096 -6144 4096 -2048 2048 -2048 2048 -6144 0 -6144 0 -8192 2048 -8192 2048 -6144 M 12288 -8192 L 12288 -6144 10240 -6144 10240 -8192 12288 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "w":
+			var pathData="M 14336 -2048 L 14336 2048 12288 2048 12288 -2048 14336 -2048 14336 -6144 16384 -6144 16384 -2048 14336 -2048 M 18432 -8192 L 18432 -6144 16384 -6144 16384 -8192 18432 -8192 M 12288 -4096 L 12288 -2048 10240 -2048 10240 -4096 12288 -4096 M 6144 -4096 L 8192 -4096 8192 -2048 6144 -2048 6144 -4096 M 2048 -6144 L 4096 -6144 4096 -2048 2048 -2048 2048 -6144 0 -6144 0 -8192 2048 -8192 2048 -6144 M 6144 -2048 L 6144 2048 4096 2048 4096 -2048 6144 -2048 M 10240 -8192 L 10240 -4096 8192 -4096 8192 -8192 10240 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "x":
+			var pathData="M 2048 0 L 2048 2048 0 2048 0 0 2048 0 2048 -2048 4096 -2048 4096 0 2048 0 M 2048 -8192 L 2048 -6144 0 -6144 0 -8192 2048 -8192 M 10240 0 L 10240 2048 8192 2048 8192 0 10240 0 M 6144 -2048 L 8192 -2048 8192 0 6144 0 6144 -2048 4096 -2048 4096 -4096 6144 -4096 6144 -2048 M 4096 -4096 L 2048 -4096 2048 -6144 4096 -6144 4096 -4096 M 6144 -6144 L 8192 -6144 8192 -4096 6144 -4096 6144 -6144 M 10240 -8192 L 10240 -6144 8192 -6144 8192 -8192 10240 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "y":
+			var pathData="M 0 6144 L 0 4096 4096 4096 4096 6144 0 6144 M 6144 -6144 L 8192 -6144 8192 0 6144 0 6144 -6144 M 4096 0 L 2048 0 2048 -6144 4096 -6144 4096 0 6144 0 6144 4096 4096 4096 4096 0 M 2048 -8192 L 2048 -6144 0 -6144 0 -8192 2048 -8192 M 10240 -8192 L 10240 -6144 8192 -6144 8192 -8192 10240 -8192";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+		case "z":
+			var pathData="M 2048 0 L 8192 0 8192 2048 0 2048 0 -2048 2048 -2048 2048 0 M 6144 -4096 L 4096 -4096 4096 -6144 0 -6144 0 -8192 8192 -8192 8192 -6144 6144 -6144 6144 -4096 M 4096 -2048 L 2048 -2048 2048 -4096 4096 -4096 4096 -2048";
+			ctx.fillStyle=defaultFill;
+			drawPath(ctx,pathData,false);
+			ctx.fill("evenodd");
+			break;
+	}
+}
+
+function text106(ctx,ctrans,frame,ratio,time){
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,-40.0,181.0);
+	font105(ctx,"L",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,92.0,181.0);
+	font105(ctx,"o",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,224.0,181.0);
+	font105(ctx,"a",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,345.0,181.0);
+	font105(ctx,"d",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,477.0,181.0);
+	font105(ctx,"i",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,543.0,181.0);
+	font105(ctx,"n",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,675.0,181.0);
+	font105(ctx,"g",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,807.0,181.0);
+	font105(ctx," ",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,873.0,181.0);
+	font105(ctx,"d",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1005.0,181.0);
+	font105(ctx,"a",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1126.0,181.0);
+	font105(ctx,"t",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1203.0,181.0);
+	font105(ctx,"a",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1324.0,181.0);
+	font105(ctx,".",textColor);
+	ctx.restore();
+}
+
+function shape107(ctx,ctrans,frame,ratio,time){
+	var pathData="M 248 43 Q 290 85 290 146 290 206 248 248 205 291 145 291 L 118 288 Q 74 280 43 248 0 206 0 146 0 85 43 43 85 0 145 1 L 172 3 145 146 248 43";
+	ctx.fillStyle=tocolor(ctrans.apply([255,255,255,0.2509804]));
+	drawPath(ctx,pathData,false);
+	ctx.fill("evenodd");
+}
+
+function sprite108(ctx,ctrans,frame,ratio,time){
+	var clips = [];
+	var frame_cnt = 1;
+	frame = frame % frame_cnt;
+	switch(frame){
+		case 0:
+			place("shape107",canvas,ctx,[1.0,0.0,0.0,1.0,0.0,0.0],ctrans,1,0,0,time);
+			break;
+	}
+}
+
+function sprite109(ctx,ctrans,frame,ratio,time){
+	var clips = [];
+	var frame_cnt = 10;
+	frame = frame % frame_cnt;
+	switch(frame){
+		case 0:
+			place("sprite108",canvas,ctx,[1.0,0.0,0.0,1.0,0.0,0.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 1:
+			place("sprite108",canvas,ctx,[0.8172607421875,0.573577880859375,-0.573577880859375,0.8172607421875,109.0,-57.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 2:
+			place("sprite108",canvas,ctx,[0.33892822265625,0.939697265625,-0.939697265625,0.33892822265625,232.0,-40.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 3:
+			place("sprite108",canvas,ctx,[-0.255645751953125,0.9659271240234375,-0.9659271240234375,-0.255645751953125,322.0,42.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 4:
+			place("sprite108",canvas,ctx,[-0.7639312744140625,0.642791748046875,-0.642791748046875,-0.7639312744140625,349.0,163.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 5:
+			place("sprite108",canvas,ctx,[-0.996185302734375,0.083892822265625,-0.083892822265625,-0.996185302734375,301.0,277.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 6:
+			place("sprite108",canvas,ctx,[-0.8643646240234375,-0.4999847412109375,0.5,-0.8643646240234375,198.0,343.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 7:
+			place("sprite108",canvas,ctx,[-0.4226226806640625,-0.9048919677734375,0.9048919677734375,-0.4226226806640625,75.0,337.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 8:
+			place("sprite108",canvas,ctx,[0.1704254150390625,-0.9847869873046875,0.9847869873046875,0.1704254150390625,-23.0,263.0],ctrans,1,(0+time)%1,0,time);
+			break;
+		case 9:
+			place("sprite108",canvas,ctx,[0.7071075439453125,-0.7071075439453125,0.7071075439453125,0.7071075439453125,-61.0,145.0],ctrans,1,(0+time)%1,0,time);
+			break;
+	}
+}
+
+function shape110(ctx,ctrans,frame,ratio,time){
+	var pathData="M 17480 10880 L 220 10880 220 0 17480 0 17480 10880";
+	ctx.fillStyle=tocolor(ctrans.apply([66,66,66,1]));
+	drawPath(ctx,pathData,false);
+	ctx.fill("evenodd");
+	var pathData="M 4859 2230 L 850 2230 850 1320 4859 1320 4859 2230 Z";
+	var scaleMode = "NORMAL";
+	ctx.strokeStyle=tocolor(ctrans.apply([221,142,37,1]));
+	ctx.lineWidth=1.0;
+	ctx.lineCap="round";
+	ctx.lineJoin="round";
+	drawPath(ctx,pathData,true,scaleMode);
+
+}
+
+function text111(ctx,ctrans,frame,ratio,time){
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,662.0,181.0);
+	font105(ctx,"F",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,794.0,181.0);
+	font105(ctx,"a",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,915.0,181.0);
+	font105(ctx,"i",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,981.0,181.0);
+	font105(ctx,"l",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1047.0,181.0);
+	font105(ctx,"e",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1168.0,181.0);
+	font105(ctx,"d",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1300.0,181.0);
+	font105(ctx," ",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1366.0,181.0);
+	font105(ctx,"t",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1443.0,181.0);
+	font105(ctx,"o",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1575.0,181.0);
+	font105(ctx," ",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1641.0,181.0);
+	font105(ctx,"l",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1707.0,181.0);
+	font105(ctx,"o",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1839.0,181.0);
+	font105(ctx,"a",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1960.0,181.0);
+	font105(ctx,"d",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2092.0,181.0);
+	font105(ctx," ",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2158.0,181.0);
+	font105(ctx,"x",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2279.0,181.0);
+	font105(ctx,"m",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2467.0,181.0);
+	font105(ctx,"l",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2533.0,181.0);
+	font105(ctx," ",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2599.0,181.0);
+	font105(ctx,"d",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2731.0,181.0);
+	font105(ctx,"a",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2852.0,181.0);
+	font105(ctx,"t",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2929.0,181.0);
+	font105(ctx,"a",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,3050.0,181.0);
+	font105(ctx,".",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,553.0,444.0);
+	font105(ctx,"P",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,696.0,444.0);
+	font105(ctx,"l",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,762.0,444.0);
+	font105(ctx,"e",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,883.0,444.0);
+	font105(ctx,"a",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1004.0,444.0);
+	font105(ctx,"s",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1125.0,444.0);
+	font105(ctx,"e",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1246.0,444.0);
+	font105(ctx," ",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1312.0,444.0);
+	font105(ctx,"t",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1389.0,444.0);
+	font105(ctx,"r",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1477.0,444.0);
+	font105(ctx,"y",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1598.0,444.0);
+	font105(ctx," ",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1664.0,444.0);
+	font105(ctx,"h",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1796.0,444.0);
+	font105(ctx,"i",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1862.0,444.0);
+	font105(ctx,"t",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,1939.0,444.0);
+	font105(ctx,"t",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2016.0,444.0);
+	font105(ctx,"i",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2082.0,444.0);
+	font105(ctx,"n",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2214.0,444.0);
+	font105(ctx,"g",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2346.0,444.0);
+	font105(ctx," ",textColor);
+	ctx.restore();
+	var textColor = tocolor(ctrans.apply([255,255,255,1]));
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2412.0,444.0);
+	font105(ctx,"r",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2500.0,444.0);
+	font105(ctx,"e",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2621.0,444.0);
+	font105(ctx,"f",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2698.0,444.0);
+	font105(ctx,"r",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2786.0,444.0);
+	font105(ctx,"e",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,2907.0,444.0);
+	font105(ctx,"s",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,3028.0,444.0);
+	font105(ctx,"h",textColor);
+	ctx.restore();
+	ctx.save();
+	ctx.transform(0.009765625,0.0,0.0,0.009765625,3160.0,444.0);
+	font105(ctx,".",textColor);
+	ctx.restore();
+}
+
+function sprite112(ctx,ctrans,frame,ratio,time){
+	var clips = [];
+	var frame_cnt = 3;
+	frame = frame % frame_cnt;
+	switch(frame){
+		case 0:
+			place("shape104",canvas,ctx,[1.0,0.0,0.0,1.0,0.0,0.0],ctrans,1,0,0,time);
+			place("text106",canvas,ctx,[1.0,0.0,0.0,1.0,1340.0,1440.0],ctrans,1,0,0,time);
+			place("sprite109",canvas,ctx,[0.7262725830078125,0.0,0.0,0.7262725830078125,930.0,1450.0],ctrans,1,(0+time)%10,0,time);
+			break;
+		case 1:
+			break;
+		case 2:
+			place("shape110",canvas,ctx,[1.0,0.0,0.0,1.0,0.0,0.0],ctrans,1,0,0,time);
+			place("text111",canvas,ctx,[1.0,0.0,0.0,1.0,960.0,1480.0],ctrans,1,0,2,time);
+			break;
+	}
+}
+
+var imageObj90 = document.createElement("img");
+imageObj90.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCAAKAAoDASIAAhEBAxEB/9oADAMBAAIRAxEAPwDzZ4VA4FVCBk1oN901RP3jTA//2Q==";
+function image90(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 200 200 200 200 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.1,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj90);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+var imageObj91 = document.createElement("img");
+imageObj91.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCAAKAs8DASIAAhEBAxEB/9oADAMBAAIRAxEAPwDzjyE9KPIT0qWimIi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooAi8hPSjyE9KlooA//2Q==";
+function image91(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 200 14380 200 14380 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.0013908205841446,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj91);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+var imageObj92 = document.createElement("img");
+imageObj92.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCAAKAAoDASIAAhEBAxEB/9oADAMBAAIRAxEAPwDzOKIMoJFS+QvpRB/qxUtMR//Z";
+function image92(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 200 200 200 200 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.1,0,0,1.1,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj92);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+var imageObj93 = document.createElement("img");
+imageObj93.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCABxAAoDASIAAhEBAxEB/9oADAMBAAIRAxEAPwDztvumqJ+8avt901QP3jTAvt901QP3jV9vumqB+8aAL7fdNUD941fb7pqgfvGgC+33TVA/eNX2+6aoH7xoAvt901QP3jV9vumqB+8aAL7fdNUD941fb7pqgfvGgC+33TVA/eNX2+6aoH7xoAvN901RP3jRRQB//9k=";
+function image93(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 2260 200 2260 200 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.1,0,0,1.008849557522124,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj93);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+var imageObj94 = document.createElement("img");
+imageObj94.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCABxAs8DASIAAhEBAxEB/9oADAMBAAIRAxEAPwDz2iiimIKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//Z";
+function image94(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 2260 14380 2260 14380 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.0013908205841446,0,0,1.008849557522124,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj94);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+var imageObj95 = document.createElement("img");
+imageObj95.src="data:image/JPEG;base64,/9j/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/4AAQSkZJRgABAQAAAQABAAD/wAARCABxAAoDASIAAhEBAxEB/9oADAMBAAIRAxEAPwDziD/Vipaig/1YqWmIig/1YqWooP8AVipaAIoP9WKlqKD/AFYqWgCKD/Vipaig/wBWKloAig/1YqWooP8AVipaAIoP9WKlqKD/AFYqWgCKD/Vipaig/wBWKloAig/1YqWiigD/2Q==";
+function image95(ctx,ctrans,frame,ratio,time){
+	var pathData="M 0 0 L 0 2260 200 2260 200 0 0 0";
+	drawPath(ctx,pathData,false);
+	ctx.save();
+	ctx.clip();
+	ctx.transform(20,0,0,20,0,0);
+	ctx.transform(1.1,0,0,1.008849557522124,-0.5,-0.5);
+	var fimg = ctrans.applyToImage(imageObj95);
+	var pat=ctx.createPattern(fimg,"repeat");
+	ctx.fillStyle = pat;
+	ctx.fillRect(-16384,-16384,32768,32768);
+	ctx.restore();
+}
+
+function main(ctx,ctrans,frame,ratio,time){
+	ctx.save();
+	ctx.transform(1,0,0,1,0.0,0.0);
+	var clips = [];
+	var frame_cnt = 1;
+	frame = frame % frame_cnt;
+	switch(frame){
+		case 0:
+			place("sprite100",canvas,ctx,[0.05,0.0,0.0,0.05,56.0,10.0],ctrans,1,(0+time)%1,0,time);
+			place("sprite101",canvas,ctx,[0.05,0.0,0.0,0.05,131.0,5.0],ctrans,1,(0+time)%1,0,time);
+			clips.push({ctx:ctx,canvas:canvas});
+			var ccanvas = createCanvas(canvas.width,canvas.height);
+			var cctx = ccanvas.getContext("2d");
+			enhanceContext(cctx);
+			cctx.applyTransforms(ctx._matrix);
+			canvas = ccanvas;
+			ctx = cctx;
+			place("sprite102",canvas,ctx,[1.63638916015625,0.0,0.0,0.20185089111328125,56.0,10.0],ctrans,1,(0+time)%1,0,time);
+			clips[clips.length-1].clipCanvas = canvas;
+			canvas = createCanvas(canvas.width,canvas.height);
+			var nctx = canvas.getContext("2d");
+			enhanceContext(nctx);
+			nctx.applyTransforms(ctx._matrix);
+			ctx = nctx;
+			place("sprite103",canvas,ctx,[0.05,0.0,0.0,0.05000991821289062,55.0,5.0],ctrans,1,(0+time)%1,0,time);
+			var o = clips.pop();
+			ctx.globalCompositeOperation = "destination-in";
+			ctx.setTransform(1,0,0,1,0,0);
+			ctx.drawImage(o.clipCanvas,0,0);
+			var ms=o.ctx._matrix;
+			o.ctx.setTransform(1,0,0,1,0,0);
+			o.ctx.globalCompositeOperation = "source-over";
+			o.ctx.drawImage(canvas,0,0);
+			o.ctx.applyTransforms(ms);
+			ctx = o.ctx;
+			canvas = o.canvas;
+			place("sprite112",canvas,ctx,[0.05,0.0,0.0,0.05,0.0,10.0],ctrans,1,(0+time)%3,0,time);
+			break;
+	}
+	ctx.restore();
+}
+
+var frame = -1;
+var time = 0;
+var frames = [];
+frames.push(0);
+
+var backgroundColor = "#333333";
+var originalWidth = 680;
+var originalHeight= 180;
+function nextFrame(ctx,ctrans){
+	var oldframe = frame;
+	frame = (frame+1)%frames.length;
+	if(frame==oldframe){time++;}else{time=0;};
+	drawFrame();
+}
+
+function drawFrame(){
+	ctx.fillStyle = backgroundColor;
+	ctx.fillRect(0,0,canvas.width,canvas.height);
+	ctx.save();
+	ctx.transform(canvas.width/originalWidth,0,0,canvas.height/originalHeight,0,0);
+	main(ctx,ctrans,frames[frame],0,time);
+	ctx.restore();
+}
+
+window.setInterval(function(){nextFrame(ctx,ctrans);},83);
+nextFrame(ctx,ctrans);
+</script>
+</body>
+</html>

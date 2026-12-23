@@ -1,0 +1,3 @@
+http://www.steampowered.com:80/platform/update_history/script.js
+http://www.steampowered.com/img/ie_dark.gif
+http://www.steampowered.com:80/platform/update_history/style.css

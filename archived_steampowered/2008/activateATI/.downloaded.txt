@@ -1,0 +1,11 @@
+http://www.steampowered.com/activateATI/GeneratedItems/CSScriptLib.js
+http://www.steampowered.com/activateATI/img/ATI_Radeon_01.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_02.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_03.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_04.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_05.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_06.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_07.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_08.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_09.jpg
+http://www.steampowered.com/activateATI/img/ATI_Radeon_10.jpg

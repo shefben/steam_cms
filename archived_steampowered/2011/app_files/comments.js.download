@@ -1,0 +1,149 @@
+var _____WB$wombat$assign$function_____=function(name){return (self._wb_wombat && self._wb_wombat.local_init && self._wb_wombat.local_init(name))||self[name];};if(!self.__WB_pmw){self.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opens = _____WB$wombat$assign$function_____("opens");
+
+var CommentControl = Class.create( {
+	m_elemTextarea: null,
+	m_elemButton: null,
+	m_strDefaultText: '',
+	
+	initialize: function( args )
+	{
+		this.m_elemTextarea = $(args.elemTextarea);
+		this.m_elemButton = $(args.elemButton);
+		this.m_strDefaultText = args.strDefaultText;
+
+		Event.observe( this.m_elemTextarea, 'keydown', this.handleNewLine.bindAsEventListener( this ) );
+		Event.observe( this.m_elemTextarea, 'keyup', this.checkCommentInput.bind( this ) );
+		Event.observe( this.m_elemTextarea, 'paste', this.checkCommentInput.bind( this ) );
+		Event.observe( this.m_elemTextarea, 'focus', this.clearCommentInput.bind( this ) );
+		Event.observe( this.m_elemTextarea, 'blur', this.restoreCommentInput.bind( this ) );
+		
+		if ( this.m_elemTextarea.value != this.m_strDefaultText )
+		{
+			this.m_elemButton.show();
+		}
+		else
+		{
+			this.m_elemButton.hide();
+		}
+		
+		this.checkCommentInput();
+	},
+
+	handleNewLine: function( event )
+	{
+		if ( event.keyCode == Event.KEY_RETURN )
+		{
+			// size the box ahead of time
+			this.updateTextareaRows( this.m_elemTextarea.rows + 1 );
+		}
+		
+		return false;
+	},
+
+	checkCommentInput: function()
+	{
+		var tbox = this.m_elemTextarea;
+		var savebutton = this.m_elemButton;
+		if ( !tbox )
+		{
+			if ( savebutton )
+				savebutton.hide();
+			return;
+		}
+		if ( tbox.value.length > 1000 )
+		{
+			tbox.value = tbox.value.slice( 0, 999 );
+		}
+		if ( tbox.value != '' && tbox.value != this.m_strDefaultText )
+		{
+			savebutton.show();
+		}
+		else
+		{
+			savebutton.hide();
+		}
+		curRows = tbox.rows;
+		newRows = 1;
+		c = 0;
+		for ( x = 0; x < tbox.value.length; x++ )
+		{
+			if ( tbox.value.charAt( x ) == "\n" )
+			{
+				c = 0;
+				newRows++;
+				continue;
+			}
+			c++;
+			if ( c >= tbox.cols )
+			{
+				c = 0;
+				newRows++;
+				continue;
+			}
+		}
+		if ( newRows != curRows )
+		{
+			this.updateTextareaRows( newRows );
+		}
+	},
+	
+	updateTextareaRows: function( rows )
+	{
+		var tbox = this.m_elemTextarea;
+		if ( Prototype.Browser.Gecko )
+		{
+			// get rid of the superfluous row firefox adds
+			tbox.style.height = (rows*1.25) + 'em';
+		}
+		tbox.rows = rows;
+	},
+
+	clearCommentInput: function()
+	{
+		var tbox = this.m_elemTextarea;
+		if ( tbox.value == this.m_strDefaultText )
+		{
+			tbox.value = '';
+		}
+	},
+
+	restoreCommentInput: function()
+	{
+		var tbox = this.m_elemTextarea;
+		if ( tbox.value == '' )
+		{
+			tbox.value = this.m_strDefaultText;
+		}
+	}
+	
+} );
+
+
+}
+/*
+     FILE ARCHIVED ON 10:00:16 Jun 08, 2012 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 06:00:32 Dec 27, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.576
+  exclusion.robots: 0.02
+  exclusion.robots.policy: 0.009
+  esindex: 0.01
+  cdx.remote: 7.709
+  LoadShardBlock: 76.905 (3)
+  PetaboxLoader3.datanode: 235.007 (5)
+  load_resource: 170.432 (2)
+*/

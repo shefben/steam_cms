@@ -1,0 +1,33 @@
+var _____WB$wombat$assign$function_____=function(name){return (globalThis._wb_wombat && globalThis._wb_wombat.local_init && globalThis._wb_wombat.local_init(name))||globalThis[name];};if(!globalThis.__WB_pmw){globalThis.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opener = _____WB$wombat$assign$function_____("opener");
+
+}
+
+/*
+     FILE ARCHIVED ON 23:09:21 Feb 07, 2005 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 18:18:15 Dec 07, 2026.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  capture_cache.get: 0.424
+  captures_list: 0.516
+  exclusion.robots: 0.045
+  exclusion.robots.policy: 0.033
+  esindex: 0.012
+  cdx.remote: 16.279
+  LoadShardBlock: 225.932 (3)
+  PetaboxLoader3.datanode: 93.367 (4)
+  PetaboxLoader3.resolve: 118.395 (2)
+  load_resource: 79.764
+*/

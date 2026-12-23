@@ -1,0 +1,1701 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<title>Steam: Game and Player Statistics</title>
+	<link href="http://cdn.store.steampowered.com/public/css/styles_storev5.css?v=746591418" rel="stylesheet" type="text/css" />
+<!--[if lte IE 6]> <link href="http://cdn.store.steampowered.com/public/css/styles_storev5_ie6.css?v=3002419554" rel="stylesheet" type="text/css" />
+ <![endif]-->
+<!--[if lte IE 7]> <style type="text/css"> .iepoupfix{ display: block; } </style> <![endif]-->
+	<link href="http://cdn.store.steampowered.com/public/css/styles_stats.css?v=798414715" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="http://cdn.store.steampowered.com/public/javascript/swfobject.js?v=3216748271&l=english"></script>
+
+<script type="text/javascript" src="http://cdn.store.steampowered.com/public/javascript/prototype-1.6.0.2.js?v=1627908004&l=english"></script>
+
+<script type="text/javascript" src="http://cdn.store.steampowered.com/public/javascript/scriptaculous/scriptaculous.js?v=1333279996&l=english&load=effects,controls,slider"></script>
+
+<script type="text/javascript" src="http://cdn.store.steampowered.com/public/javascript/javascript.js?v=853265233&l=english"></script>
+
+<script type="text/javascript" src="http://cdn.store.steampowered.com/public/javascript/main.js?v=199395227&l=english"></script>
+
+<script type="text/javascript" src="http://cdn.store.steampowered.com/public/javascript/jserrorreport.js?v=19341832&l=english"></script>
+
+<script type="text/javascript" src="http://cdn.store.steampowered.com/public/javascript/header.js?v=318945778&l=english"></script>
+
+<script type="text/javascript" src="http://cdn.store.steampowered.com/public/javascript/search.js?v=2251062485&l=english"></script>
+
+</head>
+
+<body>
+
+
+<div id="store_header">
+	<div class="content">
+		<div id="store_controls">
+			<div id="cart_status_data">
+								<!-- 									 
+											<a id="active_user_name" href="http://store.steampowered.com/account/">scottlayer160's account</a>
+										
+										
+								-->				
+											</div>
+		</div>		
+					<div id="store_nav_area">
+				<div class="store_nav_leftcap"></div>
+				<div class="store_nav_bg">
+					<div class="store_nav">
+						<a class="tab " href="http://store.steampowered.com/">
+							Featured Items						</a>
+													<div class="tab " href="http://store.steampowered.com/" id="genre_tab" onmouseover="FlyoutMenu( 'genre_tab', 'genre_flyout', 'left', 'bottom' );" onmouseout="HideFlyoutMenu( event, 'genre_tab', 'genre_flyout' );">
+								<div class="pulldown">Genres</div>
+				
+							</div>
+							<div class="popup_block" id="genre_flyout" style="display: none;" onmouseout="HideFlyoutMenu( event, 'genre_tab', 'genre_flyout' );">
+								<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>								<div class="popup_body popup_menu shadow_content">
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Action/">
+											<h5>Action</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Adventure/">
+											<h5>Adventure</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Strategy/">
+											<h5>Strategy</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/RPG/">
+											<h5>RPG</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Indie/">
+											<h5>Indie</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Massively%20Multiplayer/">
+											<h5>Massively Multiplayer</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Casual/">
+											<h5>Casual</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Family/">
+											<h5>Family Games</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Simulation/">
+											<h5>Simulation</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Racing/">
+											<h5>Racing</h5>
+										</a>
+																			<a class="popup_menu_item" href="http://store.steampowered.com/genre/Sports/">
+											<h5>Sports</h5>
+										</a>
+																	</div>
+							</div>
+															<a class="tab " href="http://store.steampowered.com/freestuff/demos/">
+							Demos						</a>
+						<a class="tab " href="http://store.steampowered.com/freestuff/videos/">
+							Videos						</a>
+															
+						<div id="store_search">
+							<form id="searchform" name="searchform" method="get" action="http://store.steampowered.com/search/" onsubmit="return SearchSuggestCheckTerm(this);">
+							<div class="searchbox">
+								<input id="store_nav_search_term" name="term" type="text" class="default" value="search the store" size="22" autocomplete="off"> 
+								<a href="#" id="store_search_link" onclick="var form = $(this).up('form'); if ( form.onsubmit() ) form.submit(); return false;"><img src="http://cdn.store.steampowered.com/public/images/blank.gif"></a>
+							</div>
+							</form>
+						</div>
+						<div id="searchterm_options" class="search_suggest popup_block" style="display: none;">
+							<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>							<div class="popup_body shadow_content" style="border-top: none;">
+								<div id="search_suggestion_contents">
+								</div>
+							</div>
+						</div>
+						<script language="JavaScript">
+						<!--
+						EnableSearchSuggestions( $('searchform').elements['term'] );
+						//-->
+						</script>
+												
+					</div>
+				</div>
+				<div class="store_nav_rightcap"></div>
+			</div>
+			</div>
+</div>
+<script type="text/javascript">
+	var g_SteamID = 76561197966227827;
+	var g_bIsV5 = true; 
+</script>
+
+<div id="main">
+	<div id="main_content">
+		<!-- Main Content -->
+		<h2 class="pageheader">Steam &amp; Game Stats <span class="statsTopSmall secondary_text">Updated: Apr 24, 2010 - 04:13 AM</span></h2>
+
+		<div class="">
+			<p class="underlined_links body_text">Our on-going goal with Steam is to improve the service we offer customers. We believe that by sharing this
+			data, we'll be able to spot problems earlier, improve the Steam service more efficiently, and ultimately build
+			better products and experiences. <a href="http://forums.steampowered.com/forums/">Let us know</a> what you think.</p>
+			<br>
+			<div class="block">
+				<div class="block_header"><div>Concurrent Steam Users <span id="community_activity_note">(most recent 48 hours)</span></div></div>
+				<div class="block_content block_content_inner" style="background-color: #333333;">
+					<div style="width: 670px; margin: 0px auto;">
+				    	<div id="player_count_flash_ctn">
+				        <p>If you wish to view these stats, you will need to <a href="http://www.adobe.com/go/getflashplayer" target="_blank">Download</a>  the Flash plugin.</p>
+				        </div>      
+				        <script type="text/javascript">
+				        swfobject.embedSWF("http://store.steampowered.com/public/swf/graph.swf?dataURL=http://store.steampowered.com/stats/userdata.xml", "player_count_flash_ctn", "670", "310", '8', false, null, {wmode: "transparent"} );
+				        </script>
+			
+						<div class="statsTop">
+					        <table style="margin-left:24px;" border="0" cellspacing="0" cellpadding="5">
+					                <tr>
+					                        <td align="left">&nbsp;</td>
+					                        <td align="right">current</td>
+					                        <td align="right">peak</td>
+					                        <td>&nbsp;</td>
+					                </tr>
+					                <tr>
+					                        <td align="left">Concurrent Steam Users:</td>
+					                        <td align="right" width="100"><span class="statsTopHi">1,897,961</span></td>
+					                        <td align="right" width="100"><span class="statsTopHi">2,386,338</span></td>
+					                        <td>&nbsp;</td>
+					                </tr>
+					        </table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="leftcol">
+	
+		
+			<script language="javascript">
+		 		function toggleDetailStats()
+		        {
+		     	   thediv = document.getElementById("detailStats");
+		           if(thediv.style.display == "block")
+		           {
+		         	  thediv.style.display = "none";
+		           }
+		           else
+		           {
+		           	thediv.style.display = "block";
+		           }
+		         }
+			</script>
+			
+			<div class="block">
+				<div class="block_header"><div>Top games by current player count</div></div>
+				<div class="block_content block_content_inner">
+		
+				    <div id="detailStats">
+						<table width="663">
+							<tr>
+								<td align="right" width="100"><b>Current Players</b></td>
+								<td align="right" width="100"><b>Peak Today</b></td>
+								<td width="20">&nbsp;</td>
+								<td align="left"><b>Game</b></td>
+							</tr>
+							<tr>
+								<td colspan="5">&nbsp;</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">57,895</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">77,452</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/10190/">Call of Duty: Modern Warfare 2 - Multiplayer</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">53,953</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">74,940</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/240/">Counter-Strike: Source</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">44,618</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">63,574</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/10/">Counter-Strike</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">14,744</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">25,144</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/550/">Left 4 Dead 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">13,200</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">18,057</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/34000/">Football Manager 2010</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">12,452</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">17,188</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/440/">Team Fortress 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">6,952</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">12,485</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/24960/">Battlefield: Bad Company 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">6,243</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">7,510</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/10180/">Call of Duty: Modern Warfare 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">5,702</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">7,259</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/10500/">Empire: Total War</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="">
+								<td align="right">
+									<span class="currentServers">5,254</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">7,706</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/80/">Condition Zero</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">4,568</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">5,654</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/34030/">Napoleon: Total War</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">3,817</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">5,700</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/4000/">Garry's Mod</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">2,782</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">3,844</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/10540/">Football Manager 2009</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">2,777</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">3,368</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/20570/">Warhammer 40,000: Dawn of War II - Chaos Rising</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">2,575</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">3,846</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/500/">Left 4 Dead</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">2,572</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">4,882</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/300/">Day of Defeat: Source</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">2,232</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">3,077</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/48700/">Mount&Blade: Warband</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">2,003</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">2,442</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/15620/">Warhammer 40,000: Dawn of War II</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">1,461</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">1,788</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/8190/">Just Cause 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">1,434</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">2,139</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/40100/">Supreme Commander 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">1,408</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">1,680</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/320/">Half-Life 2: Deathmatch</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">992</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">1,208</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/43110/">Metro 2033</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">923</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">1,222</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/220/">Half-Life 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">916</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">1,251</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/1250/">Killing Floor</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">857</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">1,257</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/17450/">Dragon Age: Origins</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">786</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">1,677</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/8980/">Borderlands</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">746</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">869</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/7940/">Call of Duty 4: Modern Warfare</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">734</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">911</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/10680/">Aliens vs Predator</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">660</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">1,268</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/30/">Day of Defeat</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">516</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">717</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/12220/">Grand Theft Auto: Episodes from Liberty City</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">489</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">639</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/11020/">TrackMania Nations Forever</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">486</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">784</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/3590/">Plants vs. Zombies</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">475</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">900</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/17020/">Global Agenda</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">466</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">661</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/12210/">Grand Theft Auto IV</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">463</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">701</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/41500/">Torchlight</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">453</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">774</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/13140/">America's Army 3</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">441</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">684</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/35700/">Trine</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">413</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">672</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/24980/">Mass Effect 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">410</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">448</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/9480/">Saints Row 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">395</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">562</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/400/">Portal</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">329</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">404</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/420/">Half-Life 2: Episode Two</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">327</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">560</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/8800/">Sid Meier's Civilization IV: Beyond the Sword</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">326</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">412</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/17500/">Zombie Panic! Source</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">308</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">528</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/49600/">Beat Hazard</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">288</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">490</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/20540/">Company of Heroes: Tales of Valor</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">283</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">554</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/6910/">Deus Ex: Game of the Year Edition</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">281</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">728</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/1200/">Red Orchestra: Ostfront 41-45</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">276</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">405</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/4560/">Company of Heroes</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">272</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">490</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/17050/">Global Agenda Trial</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">266</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">680</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/8600/">RACE 07</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">263</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">373</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/32430/">Star Wars: The Force Unleashed</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">254</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">279</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/48120/">The Settlers 7: Paths to a Kingdom</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">240</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">330</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/380/">Half-Life 2: Episode One</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">235</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">343</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/16450/">F.E.A.R. 2: Project Origin</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">229</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">262</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/7740/">NBA 2K9</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">220</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">408</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/17460/">Mass Effect</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">215</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">321</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/4550/">Titan Quest: Immortal Throne</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">213</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">319</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/22330/">The Elder Scrolls IV: Oblivion - Game of the Year Edition</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">205</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">408</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/17700/">Insurgency: Modern Infantry Combat</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">198</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">384</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/4760/">Rome: Total War - Gold Edition</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">191</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">316</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/33230/">Assassin's Creed II</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">188</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">293</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/70/">Half-Life</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">186</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">202</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/23310/">The Last Remnant</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">183</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">378</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/8500/">EVE Online</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">183</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">266</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/12840/">DiRT 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">183</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">234</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/41700/">S.T.A.L.K.E.R.: Call of Pripyat</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">182</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">297</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/12900/">Audiosurf</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">181</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">200</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/100/">Condition Zero Deleted Scenes</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">179</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">290</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/24010/">RailWorks</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">178</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">286</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/22100/">Mount and Blade</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">162</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">328</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/9340/">Company of Heroes: Opposing Fronts</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">161</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">242</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/17570/">Pirates, Vikings, and Knights II</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">151</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">254</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/25700/">Madballs in... Babo:Invasion</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">150</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">230</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/3900/">Sid Meier's Civilization IV</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">149</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">278</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/4700/">Medieval II: Total War</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">145</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">225</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/8510/">EVE Online Demo</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">140</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">180</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/18800/">Zero Gear Demo</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">139</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">272</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/20590/">League of Legends</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">134</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">154</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/25890/">Hearts of Iron III</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">131</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">177</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/40920/">NBA 2K10</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">127</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">218</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/18500/">Defense Grid: The Awakening</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">122</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">169</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/17510/">Age of Chivalry</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">122</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">164</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/21660/">Street Fighter IV</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">117</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">215</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/22370/">Fallout 3: Game of the Year Edition</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">111</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">201</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/24860/">Battlefield 2</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">111</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">180</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/7200/">TrackMania United Forever: Star Edition</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">110</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">145</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/2820/">X3: Terran Conflict</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">108</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">122</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/41000/">Serious Sam HD: The First Encounter</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">107</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">196</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/32370/">Star Wars: Knights of the Old Republic</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">99</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">187</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/13210/">Unreal Tournament 3</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">98</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">136</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/9450/">Warhammer 40,000: Dawn of War - Soulstorm</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">94</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">169</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/7760/">X-COM: UFO Defense</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">94</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">110</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/20900/">The Witcher: Enhanced Edition</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">91</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">123</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/34110/">Football Manager 2010 Demo</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">89</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">176</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/10090/">Call of Duty: World at War</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">89</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">148</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/40930/">The Misadventures of P.B. Winterbottom</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">87</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">416</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/9900/">Star Trek Online</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">85</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">114</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/25800/">Europa Universalis III: Complete</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">84</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">247</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/20/">Team Fortress Classic</a>
+								</td>
+							</tr>
+													<tr class="player_count_row" style="display: none;">
+								<td align="right">
+									<span class="currentServers">84</span>
+								</td>
+								<td align="right">
+									<span class="currentServers">126</span>
+								</td>
+								<td width="20">&nbsp;</td>
+								<td>
+									<a class="gameLink" href="http://store.steampowered.com/app/23490/">Tropico 3: Steam Special Edition</a>
+								</td>
+							</tr>
+												</table>
+						<br>
+				    <div id="more_player_count_link">
+				    	<img src="http://cdn.store.steampowered.com/public/images/ico/ico_arrow_blue_old.gif" />&nbsp;<a id="detailLink" href="javascript:void(0)" onclick="$$('tr.player_count_row').invoke('show'); $('more_player_count_link').hide();">View all of the top 100 most-played games</a>
+					</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="rightcol">
+			<div class="block">
+				<div class="block_header"><div>Steam Hardware Survey</div></div>
+				<div class="block_content block_content_inner">
+					
+					<a class="linkbar" href="http://store.steampowered.com/hwsurvey">Steam Hardware Survey</a>
+				</div>
+			</div>
+			<div class="block">
+				<div class="block_header"><div>Content Server Stats</div></div>
+				<div class="block_content block_content_inner">
+					<a class="linkbar" href="http://store.steampowered.com/stats/content/">Content Server Stats</a>
+				</div>
+			</div>
+			<div class="block">
+				<div class="block_header"><div>Gameplay Stats</div></div>
+				<div class="block_content block_content_inner">
+					<a class="linkbar" href="http://www.dayofdefeat.com/stats/">Day of Defeat Gameplay Stats </a>
+					<a class="linkbar" href="http://www.steampowered.com/status/ep1/">Half-Life 2: Episode One Gameplay Stats </a>
+			        <a class="linkbar" href="http://www.steampowered.com/status/ep2/ep2_stats.php">Half-Life 2: Episode Two Gameplay Stats </a>
+			        <a class="linkbar" href="http://www.steampowered.com/status/tf2/tf2_stats.php">Team Fortress 2 Gameplay Stats </a>
+        	        <a class="linkbar" href="http://steamcommunity.com/stats/L4D/achievements/">Left 4 Dead Gameplay Stats </a>
+			        <a class="linkbar" href="http://steamcommunity.com/stats/">Steam Achievement Stats </a>
+			        
+				</div>
+			</div>
+		</div>
+		<br clear="all" />
+	</div>
+</div>
+<!-- Footer -->
+<div id="footer">
+	<div class="footer_content">
+		<div class="rule"></div>
+		
+		<div id="footer_nav">
+		
+					
+							<span class="pulldown" id="footer_genre_pulldown">
+					SHOP BY GENRE				</span>
+				<div class="popup_block" id="footer_genre_dropdown" style="display: none;">
+					<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>					<div class="popup_body popup_menu shadow_content">
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Action/">
+								<h5>Action</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Adventure/">
+								<h5>Adventure</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Strategy/">
+								<h5>Strategy</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/RPG/">
+								<h5>RPG</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Indie/">
+								<h5>Indie</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Massively%20Multiplayer/">
+								<h5>Massively Multiplayer</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Casual/">
+								<h5>Casual</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Family/">
+								<h5>Family Games</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Simulation/">
+								<h5>Simulation</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Racing/">
+								<h5>Racing</h5>
+							</a>
+													<a class="popup_menu_item" href="http://store.steampowered.com/genre/Sports/">
+								<h5>Sports</h5>
+							</a>
+											</div>
+				</div>
+						<span class="pulldown" id="footer_category_pulldown">
+				SHOP BY CATEGORY			</span>
+			<div class="popup_block" id="footer_category_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="http://store.steampowered.com/freestuff/demos/">
+						<h5>Demos</h5>
+					</a>
+					<a class="popup_menu_item" href="http://store.steampowered.com/freestuff/videos/">
+						<h5>Videos</h5>
+					</a>
+					<a class="popup_menu_item" href="http://store.steampowered.com/search/?category2=21">
+						<h5>Downloadable Content</h5>
+					</a>
+					<a class="popup_menu_item" href="http://store.steampowered.com/browse/publishers">
+						<h5>Game Publisher Catalogs</h5>
+					</a>
+																<a class="popup_menu_item" href="http://store.steampowered.com/browse/under10">
+							<h5>Games Under &#36;10</h5>
+						</a>
+											<a class="popup_menu_item" href="http://store.steampowered.com/browse/under5">
+							<h5>Games Under &#36;5</h5>
+						</a>
+										<!--
+					<a class="popup_menu_item" href="">
+						<h5>#</h5>
+					</a>
+					-->
+				</div>
+			</div>
+			<span class="pulldown" id="footer_steam_pulldown">
+				ABOUT STEAM			</span>
+			<div class="popup_block" id="footer_steam_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="http://store.steampowered.com/about/">
+						<h5>What is Steam?</h5>
+					</a>
+					<!--
+					<a class="popup_menu_item" href="">
+						<h5>Download Steam now</h5>
+					</a>
+					-->
+					<a class="popup_menu_item" href="steam://openurl/https://support.steampowered.com/kb_article.php?p_faqid=549#gifts">
+						<h5>Gifting on Steam</h5>
+					</a>
+					<a class="popup_menu_item" href="https://steamcommunity.com/">
+						<h5>The Steam Community</h5>
+					</a>
+				</div>
+			</div>
+	
+			<span class="pulldown" id="footer_valve_pulldown">
+				ABOUT VALVE			</span>
+			<div class="popup_block" id="footer_valve_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="steam://openurl/http://www.valvesoftware.com/about.html">
+						<h5>About Valve</h5>
+					</a>
+					<a class="popup_menu_item" href="steam://openurl/http://www.valvesoftware.com/business/">
+						<h5>Business Solutions</h5>
+					</a>
+					<a class="popup_menu_item" href="steam://openurl/http://www.steampowered.com/steamworks/">
+						<h5>Steamworks</h5>
+					</a>
+					<a class="popup_menu_item" href="steam://openurl/http://source.valvesoftware.com/">
+						<h5>Source Engine</h5>
+					</a>
+					<a class="popup_menu_item" href="steam://openurl/https://cafe.steampowered.com">
+						<h5>Cyber Caf&eacute;s</h5>
+					</a>
+					<a class="popup_menu_item" href="steam://openurl/http://www.valvesoftware.com/jobs.html">
+						<h5>Jobs</h5>
+					</a>
+				</div>
+			</div>
+			
+			
+			<span class="pulldown" id="footer_help_pulldown">
+				HELP			</span>
+			<div class="popup_block" id="footer_help_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="steam://openurl/http://support.steampowered.com/">
+						<h5>Support</h5>
+					</a>
+					<a class="popup_menu_item" href="steam://openurl/http://store.steampowered.com/forums/">
+						<h5>Forums</h5>
+					</a>
+					<a class="popup_menu_item" href="steam://openurl/http://store.steampowered.com/stats/">
+						<h5>Stats</h5>
+					</a>
+				</div>
+			</div>
+			
+			
+			<span class="pulldown" id="footer_tools_pulldown">
+				TOOLS			</span>
+			<div class="popup_block" id="footer_tools_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="steam://openurl/http://storefront.steampowered.com/download/hldsupdatetool.exe">
+						<h5>Windows HLDS Update Tool</h5>
+					</a>
+					<a class="popup_menu_item" href="steam://openurl/http://storefront.steampowered.com/download/hldsupdatetool.bin">
+						<h5>Linux HLDS Update Tool</h5>
+					</a>
+				</div>
+			</div>
+			
+			
+			<span class="pulldown" id="footer_feeds_pulldown">
+				NEWS FEEDS			</span>
+			<div class="popup_block" id="footer_feeds_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div><div class="iepoupfix"><img class="iepoupfix_img" src="http://cdn.store.steampowered.com/public/images/blank.gif"></div>				<div class="popup_body popup_menu shadow_content">
+					<a class="popup_menu_item" href="steam://openurl/http://store.steampowered.com/feeds/news.xml">
+						<img src="http://cdn.store.steampowered.com/public/images/ico/ico_rss2.gif" width="13" height="13" border="0" alt="" align="top">&nbsp;&nbsp;Steam News					</a>
+					<a class="popup_menu_item" href="steam://openurl/http://store.steampowered.com/feeds/newreleases.xml">
+						<img src="http://cdn.store.steampowered.com/public/images/ico/ico_rss2.gif" width="13" height="13" border="0" alt="" align="top">&nbsp;&nbsp;Game Releases					</a>
+				</div>
+			</div>
+			<div style="clear: left;"></div>
+			
+			<script type="text/javascript">
+				RegisterFlyout( 'footer_genre_pulldown', 'footer_genre_dropdown' );
+				RegisterFlyout( 'footer_category_pulldown', 'footer_category_dropdown' );
+				RegisterFlyout( 'footer_steam_pulldown', 'footer_steam_dropdown' );
+				RegisterFlyout( 'footer_valve_pulldown', 'footer_valve_dropdown' );
+				RegisterFlyout( 'footer_help_pulldown', 'footer_help_dropdown' );
+				RegisterFlyout( 'footer_tools_pulldown', 'footer_tools_dropdown' );
+				RegisterFlyout( 'footer_feeds_pulldown', 'footer_feeds_dropdown' );
+			</script>
+		</div>
+		
+		<div class="footer_box">
+			<h3>Publisher Catalogs</h3>
+			<div class="publishercol">
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/1C Company">1C Company</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/2K Games">2K Games</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Activision">Activision</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Atari">Atari</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Bethesda Softworks">Bethesda</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Big Fish Games">Big Fish Games</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Capcom">Capcom</a></div>
+												</div>
+					<div class="publishercol">
+								<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Codemasters">Codemasters</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Electronic Arts">Electronic Arts</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Epic Games, Inc.">Epic Games</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Focus Home Interactive">Focus</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Her Interactive">Her Interactive</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/id Software">id Software</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Interplay Inc.">Interplay</a></div>
+												</div>
+					<div class="publishercol">
+								<div class="ellipsis"><a href="http://store.steampowered.com/publisher/iWin">iWin</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/JoWooD Entertainment, DreamCatcher">JoWooD / DreamCatcher</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Kalypso Media Digital">Kalypso</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/LucasArts">LucasArts</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Majesco">Majesco</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Meridian4">Meridian4</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/MumboJumbo">MumboJumbo</a></div>
+												</div>
+					<div class="publishercol">
+								<div class="ellipsis"><a href="http://store.steampowered.com/publisher/NCsoft">NCsoft</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/NovaLogic">NovaLogic</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Paradox Interactive">Paradox Interactive</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/PlayFirst">PlayFirst</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/PopCap Games, Inc.">PopCap</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/RailSimulator.com">RailSimulator.com</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Rockstar Games">Rockstar Games</a></div>
+												</div>
+					<div class="publishercol">
+								<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Sandlot Games">Sandlot Games</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/SEGA">SEGA</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Sony Online Entertainment">Sony Online</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/SouthPeak Games">SouthPeak Games</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/SQUARE ENIX, Eidos Interactive">SQUARE ENIX, Eidos Interactive</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Strategy First">Strategy First</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Telltale Games">Telltale Games</a></div>
+												</div>
+					<div class="publishercol">
+								<div class="ellipsis"><a href="http://store.steampowered.com/publisher/THQ">THQ</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Tilted Mill Entertainment, Inc.">Tilted Mill</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Topware Interactive">Topware</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Ubisoft">Ubisoft</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Valve">Valve</a></div>
+											<div class="ellipsis"><a href="http://store.steampowered.com/publisher/Warner Bros. Interactive Entertainment">Warner Bros.</a></div>
+						</div>
+			<div style="clear: left;"></div>
+		</div>
+
+		<div>
+			<a href="steam://openurl/http://www.valvesoftware.com/about.html">About Valve</a> 
+			| <a href="steam://openurl/http://www.valvesoftware.com/business/">Business Solutions</a> 
+			| <a href="steam://openurl/http://www.steampowered.com/steamworks/">Steamworks</a>
+			| <a href="steam://openurl/http://source.valvesoftware.com/">Source Engine</a>
+			| <a href="steam://openurl/https://cafe.steampowered.com">Cyber Caf&eacute;s</a> 
+			| <a href="steam://openurl/http://www.valvesoftware.com/jobs.html">Jobs</a>
+		</div>		
+
+		<div class="rule"></div>
+		<div id="footer_text">
+			<div id="footer_logo"><a href="steam://openurl/http://www.valvesoftware.com"><img src="http://cdn.store.steampowered.com/public/images/logo_valve_footer.jpg" alt="Valve Software" border="0" /></a></div>
+			<div>&copy; 2010 Valve Corporation.  All rights reserved.  All trademarks are property of their respective owners in the US and other countries.</div>
+			<div class="valve_links">
+			<a href="steam://openurl/http://www.valvesoftware.com/privacy.htm">Privacy Policy</a>
+			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			<a href="steam://openurl/http://www.valvesoftware.com/legal.htm">Legal</a>
+			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			<a href="http://store.steampowered.com/subscriber_agreement/">Steam Subscriber Agreement</a>
+			</div>
+       		<div style="clear: left;"></div>
+		</div>
+	</div>
+</div>
+<!-- End Footer -->
+</body>
+</html>

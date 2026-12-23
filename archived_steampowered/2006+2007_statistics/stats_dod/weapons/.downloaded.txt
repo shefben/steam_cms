@@ -1,0 +1,8 @@
+http://www.dayofdefeat.com/stats/img/dods_logo.jpg
+http://www.dayofdefeat.com/stats/img/ico_Allied_lg.gif
+http://www.dayofdefeat.com/stats/img/ico_key_Allied.gif
+http://www.dayofdefeat.com/stats/img/ico_Axis.gif
+http://www.dayofdefeat.com/stats/img/ico_key_Axis.gif
+http://steampowered.com/img/square.gif
+http://www.dayofdefeat.com/stats/img/paper.jpg
+http://www.dayofdefeat.com/stats/dods.css

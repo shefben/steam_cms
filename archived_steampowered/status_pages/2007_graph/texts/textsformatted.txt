@@ -1,0 +1,248 @@
+ID: 19
+[
+xmin -40
+ymin -40
+xmax 160
+ymax 181
+readonly 1
+noselect 1
+useoutlines 1
+font 18
+height 160
+color #ffaf1e24
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]
+--- SEPARATOR ---
+ID: 20
+[
+xmin -40
+ymin -40
+xmax 160
+ymax 181
+readonly 1
+noselect 1
+useoutlines 1
+font 18
+height 160
+color #ffaf1e24
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]
+--- SEPARATOR ---
+ID: 25
+[
+xmin 20
+ymin -20
+xmax 360
+ymax 120
+][
+font 18
+height 160
+color #000000
+y 120
+spacingpair "e" "d" 5
+spacingpair "d" "i" 6
+spacingpair "i" "t" 3
+spacingpair "t" "" 5
+]edit
+--- SEPARATOR ---
+ID: 33
+[
+xmin -40
+ymin -40
+xmax 160
+ymax 181
+readonly 1
+noselect 1
+useoutlines 1
+font 18
+height 160
+color #ff666666
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]
+--- SEPARATOR ---
+ID: 37
+[
+xmin -40
+ymin -40
+xmax 2040
+ymax 263
+readonly 1
+noselect 1
+font 36
+height 200
+color #ff636c53
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]NOV 22
+--- SEPARATOR ---
+ID: 40
+[
+xmin 1186
+ymin -40
+xmax 2004
+ymax 281
+readonly 1
+noselect 1
+useoutlines 1
+font 39
+height 200
+color #ff787878
+align right
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]0:06
+--- SEPARATOR ---
+ID: 41
+[
+xmin 1186
+ymin -40
+xmax 2004
+ymax 281
+readonly 1
+noselect 1
+useoutlines 1
+font 39
+height 200
+color #ffffffff
+align right
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]0:00
+--- SEPARATOR ---
+ID: 60
+[
+xmin 1186
+ymin -40
+xmax 4755
+ymax 263
+readonly 1
+noselect 1
+useoutlines 1
+font 59
+height 200
+color #ff787878
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]0:00
+--- SEPARATOR ---
+ID: 74
+[
+xmin -40
+ymin -40
+xmax 2040
+ymax 330
+readonly 1
+noselect 1
+useoutlines 1
+font 59
+height 200
+color #ff7f7f7f
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]test
+--- SEPARATOR ---
+ID: 85
+[
+xmin 20
+ymin -20
+xmax 1580
+ymax 120
+][
+font 18
+height 160
+color #000000
+y 120
+spacing "a" 6
+spacing "d" 6
+spacing "n" 7
+spacing "o" 6
+spacing "t" 5
+spacingpair " " "a" 4
+spacingpair "i" "o" 3
+]add annotation
+--- SEPARATOR ---
+ID: 86
+[
+xmin 20
+ymin -20
+xmax 680
+ymax 120
+][
+font 18
+height 160
+color #000000
+y 120
+spacing "C" 6
+spacingpair "A" "N" 6
+spacingpair "N" "C" 7
+spacingpair "E" "L" 5
+spacingpair "L" "" 5
+]CANCEL
+--- SEPARATOR ---
+ID: 106
+[
+xmin -40
+ymin -40
+xmax 3819
+ymax 740
+readonly 1
+noselect 1
+html 1
+useoutlines 1
+font 105
+height 200
+color #ffffffff
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]<p align="left"><font face="Arial_10pt_st" size="10" color="#ffffff" letterSpacing="0.500000" kerning="0"><b>Loading data.</b></font></p>
+--- SEPARATOR ---
+ID: 111
+[
+xmin -40
+ymin -40
+xmax 3819
+ymax 536
+wordwrap 1
+multiline 1
+readonly 1
+noselect 1
+html 1
+useoutlines 1
+font 105
+height 200
+color #ffffffff
+align center
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]<p align="center"><font face="Arial_10pt_st" size="10" color="#ffffff" letterSpacing="0.500000" kerning="0"><b>Failed to load xml data.</b></font></p><p align="center"><font face="Arial_10pt_st" size="10" color="#ffffff" letterSpacing="0.500000" kerning="0"><b>Please try hitting refresh.</b></font></p>
+--- SEPARATOR ---

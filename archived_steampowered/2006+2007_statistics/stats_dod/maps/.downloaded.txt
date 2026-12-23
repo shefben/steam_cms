@@ -1,0 +1,10 @@
+http://dayofdefeat.com/stats/img/dods_logo.jpg
+http://dayofdefeat.com/stats/img/Maps/avalanche_tn.jpg
+http://dayofdefeat.com/stats/img/Maps/anzio_tn.jpg
+http://dayofdefeat.com/stats/img/Maps/donner_tn.jpg
+http://dayofdefeat.com/stats/img/Maps/flash_tn.jpg
+http://dayofdefeat.com/stats/img/Maps/kalt_tn.jpg
+http://dayofdefeat.com/stats/img/Maps/argentan_tn.jpg
+http://steampowered.com/img/square.gif
+http://dayofdefeat.com/stats/img/paper.jpg
+http://dayofdefeat.com/stats/dods.css

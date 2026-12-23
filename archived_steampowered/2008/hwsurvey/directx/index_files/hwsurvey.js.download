@@ -1,0 +1,83 @@
+var _____WB$wombat$assign$function_____=function(name){return (globalThis._wb_wombat && globalThis._wb_wombat.local_init && globalThis._wb_wombat.local_init(name))||globalThis[name];};if(!globalThis.__WB_pmw){globalThis.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opener = _____WB$wombat$assign$function_____("opener");
+
+function toggleRow( statID )
+{
+	details = document.getElementById( statID + '_details' );
+	if ( details.style.display != 'block' )
+	{
+		details.style.display = 'block';
+		crow = document.getElementById( statID + '_stats_row' );
+		crow.className += ' stats_row_on';
+		document.getElementById( statID + '_val_1_on' ).style.display = 'none';
+		document.getElementById( statID + '_val_2_on' ).style.display = 'none';
+		document.getElementById( statID + '_val_3_on' ).style.display = 'none';
+		document.getElementById( statID + '_val_1_off' ).style.display = 'inline';
+		document.getElementById( statID + '_val_2_off' ).style.display = 'inline';
+		document.getElementById( statID + '_val_3_off' ).style.display = 'inline';
+	}
+	else
+	{
+		details.style.display = 'none';
+		crow = document.getElementById( statID + '_stats_row' );
+		crow.className = crow.className.replace( /stats_row_on/, '' );
+		document.getElementById( statID + '_val_1_on' ).style.display = 'inline';
+		document.getElementById( statID + '_val_2_on' ).style.display = 'inline';
+		document.getElementById( statID + '_val_3_on' ).style.display = 'inline';
+		document.getElementById( statID + '_val_1_off' ).style.display = 'none';
+		document.getElementById( statID + '_val_2_off' ).style.display = 'none';
+		document.getElementById( statID + '_val_3_off' ).style.display = 'none';
+	}
+}
+
+function iSwap( imgID, t )
+{
+	e = document.getElementById( imgID );
+	if ( e.src.indexOf( '_on.' ) != -1 )
+	{
+		if ( t == 'g' )
+		{
+			e.src = e.src.replace( /_on\.gif/, '.gif' );
+		}
+		else
+		{
+			e.src = e.src.replace( /_on\.jpg/, '.jpg' );
+		}
+	}
+	else
+	{
+		if ( t == 'g' )
+		{
+			e.src = e.src.replace( /\.gif/, '_on.gif' );
+		}
+		else
+		{
+			e.src = e.src.replace( /\.jpg/, '_on.jpg' );
+		}
+	}
+}
+
+}
+
+/*
+     FILE ARCHIVED ON 07:39:34 Apr 01, 2011 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 15:14:47 Dec 08, 2026.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  capture_cache.get: 0.703
+  load_resource: 76.996
+  PetaboxLoader3.resolve: 26.706
+  PetaboxLoader3.datanode: 36.298
+*/

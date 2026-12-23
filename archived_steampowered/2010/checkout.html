@@ -1,0 +1,780 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<title>Purchase</title>
+<link href="https://store.steampowered.com/public/css/styles_storev5.css?v=3452998843" rel="stylesheet" type="text/css" />
+<!--[if lte IE 6]> <link href="https://store.steampowered.com/public/css/styles_storev5_ie6.css?v=2590378024" rel="stylesheet" type="text/css" />
+ <![endif]-->
+<!--[if lte IE 7]> <style type="text/css"> .iepopupfix{ display: block; } </style> <![endif]-->
+<link href="https://store.steampowered.com/public/css/styles_cartv5.css?v=565873947" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/swfobject.js?v=3232048110&l=english"></script>
+
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/prototype-1.7.js?v=217749759&l=english"></script>
+
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/scriptaculous/scriptaculous.js?v=2785393168&l=english&load=effects,controls,slider"></script>
+
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/javascript.js?v=2832291505&l=english"></script>
+
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/main.js?v=3548403665&l=english"></script>
+
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/jserrorreport.js?v=1373056320&l=english"></script>
+
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/header.js?v=2696276940&l=english"></script>
+
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/search.js?v=2451727438&l=english"></script>
+
+
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/checkout.js?v=2819514465&l=english"></script>
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/dselect.js?v=4266473939&l=english"></script>
+<script type="text/javascript" src="https://store.steampowered.com/public/javascript/submitonenter.js?v=1450707259&l=english"></script>
+
+<script language="javascript">
+	var g_bIsInClientOrOverlay = true;
+	var g_bIsInOverlay = false;
+	var g_bIsGiftForm = false;
+	var g_bRequiresShipping = false;
+	var rgValidTabs = [ 'payment_info', 'review' ];
+	var rgFocusOnTabSelect = { gift_recipient : 'email_input', gift_note : 'gift_recipient_name', payment_info : 'payment_method_trigger' };	
+	
+
+		var g_nSteamAccountBalance = 0;
+	var g_strSteamAccountBalance = '';
+
+		var g_bUseRemainingSteamAccount = false;
+
+</script>
+</head>
+
+<body onLoad="OnLoadCheckoutForm();" >
+<!-- Main Background -->
+<div id="main">
+	<div id="main_content">
+
+
+		<div id="checkout_header">
+	<div class="content">
+		<div id="checkout_steam_logo">
+			<span id="logo_holder">
+				<a href="http://store.steampowered.com/?snr=1_506_4_508_504" id="checkout_logo_default">
+					<img src="https://store.steampowered.com/public/images/v5/globalheader_logo.png" width="176" height="44">
+				</a>
+				<a href="http://store.steampowered.com/?snr=1_506_4_508_510" id="checkout_logo_receipt" style="display: none;">
+					<img src="https://store.steampowered.com/public/images/v5/globalheader_logo.png" width="176" height="44">
+				</a>
+			</span>
+			<!--[if lt IE 7]>
+			<style type="text/css">
+			#logo_holder img { filter:progid:DXImageTransform.Microsoft.Alpha(opacity=0); }
+			#logo_holder { display: inline-block; width: 176px; height: 44px; filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src='https://store.steampowered.com/public/images/v5/globalheader_logo.png'); }
+			</style>
+			<![endif]-->
+		</div>
+				<div id="checkout_pipeline">
+												
+			
+			
+
+			<div class="cart_tab">
+				<div class="cart_tab_left_on" id="payment_info_tab_select_left"></div>
+				<div class="cart_tab_on" id="payment_info_tab_select">Payment Info</div>
+				<div class="cart_tab_right_on" id="payment_info_tab_select_right"></div>
+			</div>
+					
+			<div class="cart_tab_spacer"></div>
+
+			<div class="cart_tab">
+				<div class="cart_tab_left_off" id="review_tab_select_left"></div>
+				<div class="cart_tab_off" id="review_tab_select">Review + Purchase</div>
+				<div class="cart_tab_right_off" id="review_tab_select_right"></div>
+			</div>
+			
+			
+		</div>
+		<div id="receipt_pipeline" style="display: none;">
+			<div class="cart_tab">
+				<div class="cart_tab_left_on"></div>
+				<div class="cart_tab_on">THANK YOU</div>
+				<div class="cart_tab_right_on"></div>
+			</div>
+		
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	var g_bIsV5 = true;
+</script>
+		<!-- Center Column -->
+		<div class="leftcol" id="cart_area">
+			
+			<div class="checkout_content_box checkout_main">
+			<span id="error_display" class="checkout_error" style="display: none;"></span>
+			
+			<form method="post" name="checkout_form" id="checkout_form" action="">
+			<input type="hidden" name="transaction_id" id="transaction_id" value="-1" />
+			<input type="hidden" name="shopping_cart_gid" id="shopping_cart_gid" value="1100219383434686036" />
+			<input type="hidden" name="paypaltoken" id="paypaltoken" value="" />
+			<input type="hidden" name="cb_vip_status" id="cb_vip_status" value="0" />
+			<input type="hidden" name="saved_cb_accountnum" id="saved_cb_accountnum" value="80062722" />
+			<input type="hidden" name="saved_cb_state" id="saved_cb_state" value="" />
+			<input type="hidden" name="saved_cb_countrycode" id="saved_cb_countrycode" value="NO" />
+			<input type="hidden" name="saved_cb_paymentid" id="saved_cb_paymentid" value="198308384112593870" />
+			<input type="hidden" name="is_external_finalize_transaction" id="is_external_finalize_transaction" value="0" />
+			<input type="hidden" name="currency_code" id="currency_code" value="EUR" />
+			<input type="hidden" name="microtxn_id" id="microtxn_id" value="-1" />
+			</form>
+
+						
+			<form method="post" accept-charset="utf-8" name="payment_info_form" id="payment_info_form" action="" onsubmit="SubmitPaymentInfoForm(); return false;">
+			<div id="payment_info_tab" class="checkout_tab" style="display:block">
+				<div class="checkout_content">
+					<h3 id="payment_header" class="tab_header"></h3>
+					<input type="hidden" name="stored_card_id" id="stored_card_id" value="">
+					<div class="form_row" id="payment_row_step2">
+						<p id="payment_row_step2_header">
+							Your Steam Wallet balance is too low to cover this transaction!							<br>
+							<span id="payment_row_step2_remaining"></span>						
+						</p>
+					</div>
+					<div class="form_row" id="payment_row_one">
+						<div>
+							<div class="form_left"><label for="payment_method">Please select a payment method</label></div>
+							<div class="form_right">
+								<label for="card_number" id="card_number_label">Card number</label>
+								<label for="bank_account" id="bank_account_label">Account number</label>
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+																<input type="hidden" name="stored_payment_method" id="stored_payment_method" value="">
+								<div class="dselect_container" id="payment_method_dselect_container">
+					<input id="payment_method" type="hidden" name="payment_method" value="paypal" onchange="UpdatePaymentInfoForm();"/>
+					<a class="trigger" tabindex="100" id="payment_method_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( 'payment_method');" onblur="DSelectOnBlur( 'payment_method');" onclick="DSelectOnTriggerClick('payment_method');">PayPal</a>
+					<div class="dropcontainer">
+					<ul class="dropdownhidden" id="payment_method_droplist"><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 0, false );" id="savedcbaccount" onclick="DHighlightItem( 'payment_method', 0, true );" >ClickandBuy account ***2722</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 1, false );" id="paysafe" onclick="DHighlightItem( 'payment_method', 1, true );" >PaySafeCard</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 2, false );" id="visa" onclick="DHighlightItem( 'payment_method', 2, true );" >Visa</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 3, false );" id="mastercard" onclick="DHighlightItem( 'payment_method', 3, true );" >MasterCard</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 4, false );" id="amex" onclick="DHighlightItem( 'payment_method', 4, true );" >American Express</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 5, false );" id="discover" onclick="DHighlightItem( 'payment_method', 5, true );" >Discover</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 6, false );" id="jcb" onclick="DHighlightItem( 'payment_method', 6, true );" >JCB</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 7, false );" id="paypal" onclick="DHighlightItem( 'payment_method', 7, true );" >PayPal</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'payment_method', 8, false );" id="clickandbuy" onclick="DHighlightItem( 'payment_method', 8, true );" >ClickandBuy</a></li></ul>
+			</div>
+		</div><script language="javascript">Event.observe( $('payment_method_dselect_container'), 'keydown', HandleKeyDown );</script>							</div>
+							<div class="form_right">
+								<input type="hidden" name="stored_card_number" id="stored_card_number" value="">
+								<input tabindex="200" type="text" class="text" maxlength="16" name="card_number" id="card_number" onkeypress="return IsDigitOrEditKeypress( event );" value=""/>
+								<input tabindex="200" type="text" class="text" name="bank_account" id="bank_account" value=""/>
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>		
+					<div class="form_row" id="bank_code_row">
+						<div>
+							<div class="form_left">
+								&nbsp;
+							</div>
+							<div class="form_right">
+								<label id="bank_code_label" for="bank_code">Bank code</label>
+							</div>
+						</div>
+						<div>
+							<div class="form_left">
+								&nbsp;
+							</div>
+							<div class="form_right">
+								<input type="text" name="bank_code" id="bank_code" tabindex="202">
+							</div>
+						</div>
+					</div>
+					<div class="form_row" id="payment_row_two">
+						<div>
+							<div class="form_left">
+								<label for="first_name" id="first_name_label">First name</label>
+								<label for="last_name" id="last_name_label">Last name</label>
+							</div>
+							<div class="form_right">
+								<label id="expiration_date_label" for="expiration_month">Expiration date</label>
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="101" type="text" class="text" maxlength="255" name="first_name" id="first_name" value="joe" />
+								<input tabindex="102" type="text" class="text" maxlength="255" name="last_name" id="last_name" value="job" />
+							</div>
+							<div class="form_right">
+																<div class="dselect_container" id="expiration_month_dselect_container">
+					<input id="expiration_month" type="hidden" name="expiration_month" value="01"/>
+					<a class="trigger" tabindex="201" id="expiration_month_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( 'expiration_month');" onblur="DSelectOnBlur( 'expiration_month');" onclick="DSelectOnTriggerClick('expiration_month');">01</a>
+					<div class="dropcontainer">
+					<ul class="dropdownhidden" id="expiration_month_droplist"><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 0, false );" id="01" onclick="DHighlightItem( 'expiration_month', 0, true );" >01</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 1, false );" id="02" onclick="DHighlightItem( 'expiration_month', 1, true );" >02</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 2, false );" id="03" onclick="DHighlightItem( 'expiration_month', 2, true );" >03</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 3, false );" id="04" onclick="DHighlightItem( 'expiration_month', 3, true );" >04</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 4, false );" id="05" onclick="DHighlightItem( 'expiration_month', 4, true );" >05</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 5, false );" id="06" onclick="DHighlightItem( 'expiration_month', 5, true );" >06</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 6, false );" id="07" onclick="DHighlightItem( 'expiration_month', 6, true );" >07</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 7, false );" id="08" onclick="DHighlightItem( 'expiration_month', 7, true );" >08</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 8, false );" id="09" onclick="DHighlightItem( 'expiration_month', 8, true );" >09</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 9, false );" id="10" onclick="DHighlightItem( 'expiration_month', 9, true );" >10</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 10, false );" id="11" onclick="DHighlightItem( 'expiration_month', 10, true );" >11</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_month', 11, false );" id="12" onclick="DHighlightItem( 'expiration_month', 11, true );" >12</a></li></ul>
+			</div>
+		</div><script language="javascript">Event.observe( $('expiration_month_dselect_container'), 'keydown', HandleKeyDown );</script>																<div class="dselect_container" id="expiration_year_dselect_container">
+					<input id="expiration_year" type="hidden" name="expiration_year" value="2011"/>
+					<a class="trigger" tabindex="202" id="expiration_year_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( 'expiration_year');" onblur="DSelectOnBlur( 'expiration_year');" onclick="DSelectOnTriggerClick('expiration_year');">2011</a>
+					<div class="dropcontainer">
+					<ul class="dropdownhidden" id="expiration_year_droplist"><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 0, false );" id="2011" onclick="DHighlightItem( 'expiration_year', 0, true );" >2011</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 1, false );" id="2012" onclick="DHighlightItem( 'expiration_year', 1, true );" >2012</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 2, false );" id="2013" onclick="DHighlightItem( 'expiration_year', 2, true );" >2013</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 3, false );" id="2014" onclick="DHighlightItem( 'expiration_year', 3, true );" >2014</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 4, false );" id="2015" onclick="DHighlightItem( 'expiration_year', 4, true );" >2015</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 5, false );" id="2016" onclick="DHighlightItem( 'expiration_year', 5, true );" >2016</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 6, false );" id="2017" onclick="DHighlightItem( 'expiration_year', 6, true );" >2017</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 7, false );" id="2018" onclick="DHighlightItem( 'expiration_year', 7, true );" >2018</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 8, false );" id="2019" onclick="DHighlightItem( 'expiration_year', 8, true );" >2019</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 9, false );" id="2020" onclick="DHighlightItem( 'expiration_year', 9, true );" >2020</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 10, false );" id="2021" onclick="DHighlightItem( 'expiration_year', 10, true );" >2021</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 11, false );" id="2022" onclick="DHighlightItem( 'expiration_year', 11, true );" >2022</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'expiration_year', 12, false );" id="2023" onclick="DHighlightItem( 'expiration_year', 12, true );" >2023</a></li></ul>
+			</div>
+		</div><script language="javascript">Event.observe( $('expiration_year_dselect_container'), 'keydown', HandleKeyDown );</script>							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>	
+					<div class="form_row" id="payment_row_three">
+						<div>
+							<div class="form_left"><label for="billing_address">Billing address</label></div>
+							<div id="security_code_label" class="form_right"><label for="security_code">Security code</label></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="103" type="text" class="text" maxlength="255" name="billing_address" id="billing_address" value="dsdasasd 3" />
+							</div>
+							<div id="security_code_input" class="form_right">
+								<input tabindex="203" type="text" class="text" maxlength="4" name="security_code" id="security_code" /><span id="what_is_this"><a href="javascript:PopupCVV2Explanation();">What's this?</a></span>
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>		
+					<div class="form_row" id="payment_row_four">
+						<div>
+							<div class="form_left"><label for="billing_address_two">Billing address, line 2</label></div>
+							<div class="form_right"><label for="billing_country">Country</label></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="104" type="text" class="text" maxlength="255" name="billing_address_two" id="billing_address_two" value=""/>
+							</div>
+							<div class="form_right">
+																<div class="dselect_container" id="billing_country_dselect_container">
+					<input id="billing_country" type="hidden" name="billing_country" value="NO" onchange="UpdateStateSelectState();"/>
+					<a class="trigger" tabindex="105" id="billing_country_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( 'billing_country');" onblur="DSelectOnBlur( 'billing_country');" onclick="DSelectOnTriggerClick('billing_country');">Norway</a>
+					<div class="dropcontainer">
+					<ul class="dropdownhidden" id="billing_country_droplist"><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 0, false );" id="AF" onclick="DHighlightItem( 'billing_country', 0, true );" >Afghanistan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 1, false );" id="AX" onclick="DHighlightItem( 'billing_country', 1, true );" >Aland Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 2, false );" id="AL" onclick="DHighlightItem( 'billing_country', 2, true );" >Albania</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 3, false );" id="DZ" onclick="DHighlightItem( 'billing_country', 3, true );" >Algeria</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 4, false );" id="AS" onclick="DHighlightItem( 'billing_country', 4, true );" >American Samoa</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 5, false );" id="AD" onclick="DHighlightItem( 'billing_country', 5, true );" >Andorra</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 6, false );" id="AO" onclick="DHighlightItem( 'billing_country', 6, true );" >Angola</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 7, false );" id="AI" onclick="DHighlightItem( 'billing_country', 7, true );" >Anguilla</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 8, false );" id="AQ" onclick="DHighlightItem( 'billing_country', 8, true );" >Antarctica</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 9, false );" id="AG" onclick="DHighlightItem( 'billing_country', 9, true );" >Antigua and Barbuda</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 10, false );" id="AR" onclick="DHighlightItem( 'billing_country', 10, true );" >Argentina</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 11, false );" id="AM" onclick="DHighlightItem( 'billing_country', 11, true );" >Armenia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 12, false );" id="AW" onclick="DHighlightItem( 'billing_country', 12, true );" >Aruba</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 13, false );" id="AU" onclick="DHighlightItem( 'billing_country', 13, true );" >Australia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 14, false );" id="AT" onclick="DHighlightItem( 'billing_country', 14, true );" >Austria</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 15, false );" id="AZ" onclick="DHighlightItem( 'billing_country', 15, true );" >Azerbaijan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 16, false );" id="BS" onclick="DHighlightItem( 'billing_country', 16, true );" >Bahamas</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 17, false );" id="BH" onclick="DHighlightItem( 'billing_country', 17, true );" >Bahrain</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 18, false );" id="BD" onclick="DHighlightItem( 'billing_country', 18, true );" >Bangladesh</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 19, false );" id="BB" onclick="DHighlightItem( 'billing_country', 19, true );" >Barbados</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 20, false );" id="BY" onclick="DHighlightItem( 'billing_country', 20, true );" >Belarus</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 21, false );" id="BE" onclick="DHighlightItem( 'billing_country', 21, true );" >Belgium</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 22, false );" id="BZ" onclick="DHighlightItem( 'billing_country', 22, true );" >Belize</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 23, false );" id="BJ" onclick="DHighlightItem( 'billing_country', 23, true );" >Benin</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 24, false );" id="BM" onclick="DHighlightItem( 'billing_country', 24, true );" >Bermuda</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 25, false );" id="BT" onclick="DHighlightItem( 'billing_country', 25, true );" >Bhutan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 26, false );" id="BO" onclick="DHighlightItem( 'billing_country', 26, true );" >Bolivia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 27, false );" id="BA" onclick="DHighlightItem( 'billing_country', 27, true );" >Bosnia and Herzegovina</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 28, false );" id="BW" onclick="DHighlightItem( 'billing_country', 28, true );" >Botswana</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 29, false );" id="BV" onclick="DHighlightItem( 'billing_country', 29, true );" >Bouvet Island</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 30, false );" id="BR" onclick="DHighlightItem( 'billing_country', 30, true );" >Brazil</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 31, false );" id="IO" onclick="DHighlightItem( 'billing_country', 31, true );" >British Indian Ocean Territory</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 32, false );" id="BN" onclick="DHighlightItem( 'billing_country', 32, true );" >Brunei Darussalam</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 33, false );" id="BG" onclick="DHighlightItem( 'billing_country', 33, true );" >Bulgaria</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 34, false );" id="BF" onclick="DHighlightItem( 'billing_country', 34, true );" >Burkina Faso</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 35, false );" id="BI" onclick="DHighlightItem( 'billing_country', 35, true );" >Burundi</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 36, false );" id="KH" onclick="DHighlightItem( 'billing_country', 36, true );" >Cambodia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 37, false );" id="CM" onclick="DHighlightItem( 'billing_country', 37, true );" >Cameroon</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 38, false );" id="CA" onclick="DHighlightItem( 'billing_country', 38, true );" >Canada</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 39, false );" id="CV" onclick="DHighlightItem( 'billing_country', 39, true );" >Cape Verde</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 40, false );" id="KY" onclick="DHighlightItem( 'billing_country', 40, true );" >Cayman Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 41, false );" id="CF" onclick="DHighlightItem( 'billing_country', 41, true );" >Central African Republic</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 42, false );" id="TD" onclick="DHighlightItem( 'billing_country', 42, true );" >Chad</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 43, false );" id="CL" onclick="DHighlightItem( 'billing_country', 43, true );" >Chile</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 44, false );" id="CN" onclick="DHighlightItem( 'billing_country', 44, true );" >China</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 45, false );" id="CX" onclick="DHighlightItem( 'billing_country', 45, true );" >Christmas Island</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 46, false );" id="CC" onclick="DHighlightItem( 'billing_country', 46, true );" >Cocos (Keeling) Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 47, false );" id="CO" onclick="DHighlightItem( 'billing_country', 47, true );" >Colombia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 48, false );" id="KM" onclick="DHighlightItem( 'billing_country', 48, true );" >Comoros</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 49, false );" id="CG" onclick="DHighlightItem( 'billing_country', 49, true );" >Congo</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 50, false );" id="CD" onclick="DHighlightItem( 'billing_country', 50, true );" >Congo, the Democratic Republic of the</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 51, false );" id="CK" onclick="DHighlightItem( 'billing_country', 51, true );" >Cook Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 52, false );" id="CR" onclick="DHighlightItem( 'billing_country', 52, true );" >Costa Rica</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 53, false );" id="CI" onclick="DHighlightItem( 'billing_country', 53, true );" >Cote d'Ivoire</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 54, false );" id="HR" onclick="DHighlightItem( 'billing_country', 54, true );" >Croatia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 55, false );" id="CY" onclick="DHighlightItem( 'billing_country', 55, true );" >Cyprus</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 56, false );" id="CZ" onclick="DHighlightItem( 'billing_country', 56, true );" >Czech Republic</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 57, false );" id="DK" onclick="DHighlightItem( 'billing_country', 57, true );" >Denmark</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 58, false );" id="DJ" onclick="DHighlightItem( 'billing_country', 58, true );" >Djibouti</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 59, false );" id="DM" onclick="DHighlightItem( 'billing_country', 59, true );" >Dominica</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 60, false );" id="DO" onclick="DHighlightItem( 'billing_country', 60, true );" >Dominican Republic</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 61, false );" id="EC" onclick="DHighlightItem( 'billing_country', 61, true );" >Ecuador</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 62, false );" id="EG" onclick="DHighlightItem( 'billing_country', 62, true );" >Egypt</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 63, false );" id="SV" onclick="DHighlightItem( 'billing_country', 63, true );" >El Salvador</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 64, false );" id="GQ" onclick="DHighlightItem( 'billing_country', 64, true );" >Equatorial Guinea</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 65, false );" id="ER" onclick="DHighlightItem( 'billing_country', 65, true );" >Eritrea</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 66, false );" id="EE" onclick="DHighlightItem( 'billing_country', 66, true );" >Estonia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 67, false );" id="ET" onclick="DHighlightItem( 'billing_country', 67, true );" >Ethiopia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 68, false );" id="FK" onclick="DHighlightItem( 'billing_country', 68, true );" >Falkland Islands (Malvinas)</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 69, false );" id="FO" onclick="DHighlightItem( 'billing_country', 69, true );" >Faroe Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 70, false );" id="FJ" onclick="DHighlightItem( 'billing_country', 70, true );" >Fiji</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 71, false );" id="FI" onclick="DHighlightItem( 'billing_country', 71, true );" >Finland</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 72, false );" id="FR" onclick="DHighlightItem( 'billing_country', 72, true );" >France</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 73, false );" id="GF" onclick="DHighlightItem( 'billing_country', 73, true );" >French Guiana</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 74, false );" id="PF" onclick="DHighlightItem( 'billing_country', 74, true );" >French Polynesia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 75, false );" id="TF" onclick="DHighlightItem( 'billing_country', 75, true );" >French Southern Territories</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 76, false );" id="GA" onclick="DHighlightItem( 'billing_country', 76, true );" >Gabon</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 77, false );" id="GM" onclick="DHighlightItem( 'billing_country', 77, true );" >Gambia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 78, false );" id="GE" onclick="DHighlightItem( 'billing_country', 78, true );" >Georgia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 79, false );" id="DE" onclick="DHighlightItem( 'billing_country', 79, true );" >Germany</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 80, false );" id="GH" onclick="DHighlightItem( 'billing_country', 80, true );" >Ghana</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 81, false );" id="GI" onclick="DHighlightItem( 'billing_country', 81, true );" >Gibraltar</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 82, false );" id="GR" onclick="DHighlightItem( 'billing_country', 82, true );" >Greece</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 83, false );" id="GL" onclick="DHighlightItem( 'billing_country', 83, true );" >Greenland</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 84, false );" id="GD" onclick="DHighlightItem( 'billing_country', 84, true );" >Grenada</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 85, false );" id="GP" onclick="DHighlightItem( 'billing_country', 85, true );" >Guadeloupe</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 86, false );" id="GU" onclick="DHighlightItem( 'billing_country', 86, true );" >Guam</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 87, false );" id="GT" onclick="DHighlightItem( 'billing_country', 87, true );" >Guatemala</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 88, false );" id="GG" onclick="DHighlightItem( 'billing_country', 88, true );" >Guernsey</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 89, false );" id="GN" onclick="DHighlightItem( 'billing_country', 89, true );" >Guinea</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 90, false );" id="GW" onclick="DHighlightItem( 'billing_country', 90, true );" >Guinea-Bissau</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 91, false );" id="GY" onclick="DHighlightItem( 'billing_country', 91, true );" >Guyana</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 92, false );" id="HT" onclick="DHighlightItem( 'billing_country', 92, true );" >Haiti</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 93, false );" id="HM" onclick="DHighlightItem( 'billing_country', 93, true );" >Heard and Mc Donald Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 94, false );" id="VA" onclick="DHighlightItem( 'billing_country', 94, true );" >Holy See(Vatican City State)</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 95, false );" id="HN" onclick="DHighlightItem( 'billing_country', 95, true );" >Honduras</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 96, false );" id="HK" onclick="DHighlightItem( 'billing_country', 96, true );" >Hong Kong</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 97, false );" id="HU" onclick="DHighlightItem( 'billing_country', 97, true );" >Hungary</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 98, false );" id="IS" onclick="DHighlightItem( 'billing_country', 98, true );" >Iceland</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 99, false );" id="IN" onclick="DHighlightItem( 'billing_country', 99, true );" >India</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 100, false );" id="ID" onclick="DHighlightItem( 'billing_country', 100, true );" >Indonesia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 101, false );" id="IE" onclick="DHighlightItem( 'billing_country', 101, true );" >Ireland</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 102, false );" id="IM" onclick="DHighlightItem( 'billing_country', 102, true );" >Isle of Man</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 103, false );" id="IL" onclick="DHighlightItem( 'billing_country', 103, true );" >Israel</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 104, false );" id="IT" onclick="DHighlightItem( 'billing_country', 104, true );" >Italy</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 105, false );" id="JM" onclick="DHighlightItem( 'billing_country', 105, true );" >Jamaica</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 106, false );" id="JP" onclick="DHighlightItem( 'billing_country', 106, true );" >Japan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 107, false );" id="JE" onclick="DHighlightItem( 'billing_country', 107, true );" >Jersey</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 108, false );" id="JO" onclick="DHighlightItem( 'billing_country', 108, true );" >Jordan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 109, false );" id="KZ" onclick="DHighlightItem( 'billing_country', 109, true );" >Kazakhstan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 110, false );" id="KE" onclick="DHighlightItem( 'billing_country', 110, true );" >Kenya</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 111, false );" id="KI" onclick="DHighlightItem( 'billing_country', 111, true );" >Kiribati</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 112, false );" id="KR" onclick="DHighlightItem( 'billing_country', 112, true );" >Korea, Republic of</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 113, false );" id="KW" onclick="DHighlightItem( 'billing_country', 113, true );" >Kuwait</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 114, false );" id="KG" onclick="DHighlightItem( 'billing_country', 114, true );" >Kyrgyzstan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 115, false );" id="LA" onclick="DHighlightItem( 'billing_country', 115, true );" >Lao People's Democratic Republic</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 116, false );" id="LV" onclick="DHighlightItem( 'billing_country', 116, true );" >Latvia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 117, false );" id="LB" onclick="DHighlightItem( 'billing_country', 117, true );" >Lebanon</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 118, false );" id="LS" onclick="DHighlightItem( 'billing_country', 118, true );" >Lesotho</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 119, false );" id="LR" onclick="DHighlightItem( 'billing_country', 119, true );" >Liberia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 120, false );" id="LI" onclick="DHighlightItem( 'billing_country', 120, true );" >Liechtenstein</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 121, false );" id="LT" onclick="DHighlightItem( 'billing_country', 121, true );" >Lithuania</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 122, false );" id="LU" onclick="DHighlightItem( 'billing_country', 122, true );" >Luxembourg</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 123, false );" id="MO" onclick="DHighlightItem( 'billing_country', 123, true );" >Macau</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 124, false );" id="MK" onclick="DHighlightItem( 'billing_country', 124, true );" >Macedonia, the former Yugoslav Republic of</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 125, false );" id="MG" onclick="DHighlightItem( 'billing_country', 125, true );" >Madagascar</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 126, false );" id="MW" onclick="DHighlightItem( 'billing_country', 126, true );" >Malawi</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 127, false );" id="MY" onclick="DHighlightItem( 'billing_country', 127, true );" >Malaysia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 128, false );" id="MV" onclick="DHighlightItem( 'billing_country', 128, true );" >Maldives</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 129, false );" id="ML" onclick="DHighlightItem( 'billing_country', 129, true );" >Mali</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 130, false );" id="MT" onclick="DHighlightItem( 'billing_country', 130, true );" >Malta</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 131, false );" id="MH" onclick="DHighlightItem( 'billing_country', 131, true );" >Marshall Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 132, false );" id="MQ" onclick="DHighlightItem( 'billing_country', 132, true );" >Martinique</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 133, false );" id="MR" onclick="DHighlightItem( 'billing_country', 133, true );" >Mauritania</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 134, false );" id="MU" onclick="DHighlightItem( 'billing_country', 134, true );" >Mauritius</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 135, false );" id="YT" onclick="DHighlightItem( 'billing_country', 135, true );" >Mayotte</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 136, false );" id="MX" onclick="DHighlightItem( 'billing_country', 136, true );" >Mexico</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 137, false );" id="FM" onclick="DHighlightItem( 'billing_country', 137, true );" >Micronesia, Federated States of</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 138, false );" id="MD" onclick="DHighlightItem( 'billing_country', 138, true );" >Moldova, Republic of</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 139, false );" id="MC" onclick="DHighlightItem( 'billing_country', 139, true );" >Monaco</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 140, false );" id="MN" onclick="DHighlightItem( 'billing_country', 140, true );" >Mongolia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 141, false );" id="ME" onclick="DHighlightItem( 'billing_country', 141, true );" >Montenegro</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 142, false );" id="MS" onclick="DHighlightItem( 'billing_country', 142, true );" >Montserrat</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 143, false );" id="MA" onclick="DHighlightItem( 'billing_country', 143, true );" >Morocco</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 144, false );" id="MZ" onclick="DHighlightItem( 'billing_country', 144, true );" >Mozambique</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 145, false );" id="NA" onclick="DHighlightItem( 'billing_country', 145, true );" >Namibia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 146, false );" id="NR" onclick="DHighlightItem( 'billing_country', 146, true );" >Nauru</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 147, false );" id="NP" onclick="DHighlightItem( 'billing_country', 147, true );" >Nepal</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 148, false );" id="NL" onclick="DHighlightItem( 'billing_country', 148, true );" >Netherlands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 149, false );" id="AN" onclick="DHighlightItem( 'billing_country', 149, true );" >Netherlands Antilles</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 150, false );" id="NC" onclick="DHighlightItem( 'billing_country', 150, true );" >New Caledonia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 151, false );" id="NZ" onclick="DHighlightItem( 'billing_country', 151, true );" >New Zealand</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 152, false );" id="NI" onclick="DHighlightItem( 'billing_country', 152, true );" >Nicaragua</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 153, false );" id="NE" onclick="DHighlightItem( 'billing_country', 153, true );" >Niger</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 154, false );" id="NG" onclick="DHighlightItem( 'billing_country', 154, true );" >Nigeria</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 155, false );" id="NU" onclick="DHighlightItem( 'billing_country', 155, true );" >Niue</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 156, false );" id="NF" onclick="DHighlightItem( 'billing_country', 156, true );" >Norfolk Island</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 157, false );" id="MP" onclick="DHighlightItem( 'billing_country', 157, true );" >Northern Mariana Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 158, false );" id="NO" onclick="DHighlightItem( 'billing_country', 158, true );" >Norway</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 159, false );" id="OM" onclick="DHighlightItem( 'billing_country', 159, true );" >Oman</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 160, false );" id="PK" onclick="DHighlightItem( 'billing_country', 160, true );" >Pakistan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 161, false );" id="PW" onclick="DHighlightItem( 'billing_country', 161, true );" >Palau</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 162, false );" id="PS" onclick="DHighlightItem( 'billing_country', 162, true );" >Palestinian Territory, Occupied</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 163, false );" id="PA" onclick="DHighlightItem( 'billing_country', 163, true );" >Panama</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 164, false );" id="PG" onclick="DHighlightItem( 'billing_country', 164, true );" >Papua New Guinea</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 165, false );" id="PY" onclick="DHighlightItem( 'billing_country', 165, true );" >Paraguay</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 166, false );" id="PE" onclick="DHighlightItem( 'billing_country', 166, true );" >Peru</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 167, false );" id="PH" onclick="DHighlightItem( 'billing_country', 167, true );" >Philippines</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 168, false );" id="PN" onclick="DHighlightItem( 'billing_country', 168, true );" >Pitcairn</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 169, false );" id="PL" onclick="DHighlightItem( 'billing_country', 169, true );" >Poland</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 170, false );" id="PT" onclick="DHighlightItem( 'billing_country', 170, true );" >Portugal</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 171, false );" id="PR" onclick="DHighlightItem( 'billing_country', 171, true );" >Puerto Rico</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 172, false );" id="QA" onclick="DHighlightItem( 'billing_country', 172, true );" >Qatar</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 173, false );" id="RE" onclick="DHighlightItem( 'billing_country', 173, true );" >Reunion</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 174, false );" id="RO" onclick="DHighlightItem( 'billing_country', 174, true );" >Romania</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 175, false );" id="RU" onclick="DHighlightItem( 'billing_country', 175, true );" >Russian Federation</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 176, false );" id="RW" onclick="DHighlightItem( 'billing_country', 176, true );" >Rwanda</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 177, false );" id="SH" onclick="DHighlightItem( 'billing_country', 177, true );" >Saint Helena</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 178, false );" id="KN" onclick="DHighlightItem( 'billing_country', 178, true );" >Saint Kitts and Nevis</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 179, false );" id="LC" onclick="DHighlightItem( 'billing_country', 179, true );" >Saint Lucia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 180, false );" id="PM" onclick="DHighlightItem( 'billing_country', 180, true );" >Saint Pierre and Miquelon</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 181, false );" id="VC" onclick="DHighlightItem( 'billing_country', 181, true );" >Saint Vincent and the Grenadines</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 182, false );" id="WS" onclick="DHighlightItem( 'billing_country', 182, true );" >Samoa</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 183, false );" id="SM" onclick="DHighlightItem( 'billing_country', 183, true );" >San Marino</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 184, false );" id="ST" onclick="DHighlightItem( 'billing_country', 184, true );" >Sao Tome and Principe</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 185, false );" id="SA" onclick="DHighlightItem( 'billing_country', 185, true );" >Saudi Arabia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 186, false );" id="SN" onclick="DHighlightItem( 'billing_country', 186, true );" >Senegal</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 187, false );" id="RS" onclick="DHighlightItem( 'billing_country', 187, true );" >Serbia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 188, false );" id="SC" onclick="DHighlightItem( 'billing_country', 188, true );" >Seychelles</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 189, false );" id="SL" onclick="DHighlightItem( 'billing_country', 189, true );" >Sierra Leone</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 190, false );" id="SG" onclick="DHighlightItem( 'billing_country', 190, true );" >Singapore</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 191, false );" id="SK" onclick="DHighlightItem( 'billing_country', 191, true );" >Slovakia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 192, false );" id="SI" onclick="DHighlightItem( 'billing_country', 192, true );" >Slovenia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 193, false );" id="SB" onclick="DHighlightItem( 'billing_country', 193, true );" >Solomon Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 194, false );" id="SO" onclick="DHighlightItem( 'billing_country', 194, true );" >Somalia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 195, false );" id="ZA" onclick="DHighlightItem( 'billing_country', 195, true );" >South Africa</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 196, false );" id="GS" onclick="DHighlightItem( 'billing_country', 196, true );" >South Georgia and the South Sandwich Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 197, false );" id="ES" onclick="DHighlightItem( 'billing_country', 197, true );" >Spain</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 198, false );" id="LK" onclick="DHighlightItem( 'billing_country', 198, true );" >Sri Lanka</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 199, false );" id="SR" onclick="DHighlightItem( 'billing_country', 199, true );" >Suriname</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 200, false );" id="SJ" onclick="DHighlightItem( 'billing_country', 200, true );" >Svalbard and Jan Mayen</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 201, false );" id="SZ" onclick="DHighlightItem( 'billing_country', 201, true );" >Swaziland</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 202, false );" id="SE" onclick="DHighlightItem( 'billing_country', 202, true );" >Sweden</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 203, false );" id="CH" onclick="DHighlightItem( 'billing_country', 203, true );" >Switzerland</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 204, false );" id="TW" onclick="DHighlightItem( 'billing_country', 204, true );" >Taiwan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 205, false );" id="TJ" onclick="DHighlightItem( 'billing_country', 205, true );" >Tajikistan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 206, false );" id="TZ" onclick="DHighlightItem( 'billing_country', 206, true );" >Tanzania, United Republic of</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 207, false );" id="TH" onclick="DHighlightItem( 'billing_country', 207, true );" >Thailand</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 208, false );" id="TL" onclick="DHighlightItem( 'billing_country', 208, true );" >Timor-Leste</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 209, false );" id="TG" onclick="DHighlightItem( 'billing_country', 209, true );" >Togo</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 210, false );" id="TK" onclick="DHighlightItem( 'billing_country', 210, true );" >Tokelau</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 211, false );" id="TO" onclick="DHighlightItem( 'billing_country', 211, true );" >Tonga</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 212, false );" id="TT" onclick="DHighlightItem( 'billing_country', 212, true );" >Trinidad and Tobago</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 213, false );" id="TN" onclick="DHighlightItem( 'billing_country', 213, true );" >Tunisia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 214, false );" id="TR" onclick="DHighlightItem( 'billing_country', 214, true );" >Turkey</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 215, false );" id="TM" onclick="DHighlightItem( 'billing_country', 215, true );" >Turkmenistan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 216, false );" id="TC" onclick="DHighlightItem( 'billing_country', 216, true );" >Turks and Caicos Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 217, false );" id="TV" onclick="DHighlightItem( 'billing_country', 217, true );" >Tuvalu</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 218, false );" id="UG" onclick="DHighlightItem( 'billing_country', 218, true );" >Uganda</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 219, false );" id="UA" onclick="DHighlightItem( 'billing_country', 219, true );" >Ukraine</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 220, false );" id="AE" onclick="DHighlightItem( 'billing_country', 220, true );" >United Arab Emirates</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 221, false );" id="GB" onclick="DHighlightItem( 'billing_country', 221, true );" >United Kingdom</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 222, false );" id="US" onclick="DHighlightItem( 'billing_country', 222, true );" >United States</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 223, false );" id="UM" onclick="DHighlightItem( 'billing_country', 223, true );" >United States Minor Outlying Islands</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 224, false );" id="UY" onclick="DHighlightItem( 'billing_country', 224, true );" >Uruguay</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 225, false );" id="UZ" onclick="DHighlightItem( 'billing_country', 225, true );" >Uzbekistan</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 226, false );" id="VU" onclick="DHighlightItem( 'billing_country', 226, true );" >Vanuatu</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 227, false );" id="VE" onclick="DHighlightItem( 'billing_country', 227, true );" >Venezuela</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 228, false );" id="VN" onclick="DHighlightItem( 'billing_country', 228, true );" >Viet Nam</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 229, false );" id="VG" onclick="DHighlightItem( 'billing_country', 229, true );" >Virgin Islands, British</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 230, false );" id="VI" onclick="DHighlightItem( 'billing_country', 230, true );" >Virgin Islands, U.S.</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 231, false );" id="WF" onclick="DHighlightItem( 'billing_country', 231, true );" >Wallis and Futuna</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 232, false );" id="EH" onclick="DHighlightItem( 'billing_country', 232, true );" >Western Sahara</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 233, false );" id="YE" onclick="DHighlightItem( 'billing_country', 233, true );" >Yemen</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 234, false );" id="ZM" onclick="DHighlightItem( 'billing_country', 234, true );" >Zambia</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_country', 235, false );" id="ZW" onclick="DHighlightItem( 'billing_country', 235, true );" >Zimbabwe</a></li></ul>
+			</div>
+		</div><script language="javascript">Event.observe( $('billing_country_dselect_container'), 'keydown', HandleKeyDown );</script>							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>			
+					<div class="form_row" id="payment_row_five">
+						<div>
+							<div class="form_left"><label for="billing_city">City</label></div>
+							<div class="form_right"></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input type="text" class="text" tabindex="106" maxlength="255" name="billing_city" id="billing_city" value="asddsasdasd" />
+							</div>
+							<div class="form_right">
+								<input type="checkbox" class="two_line_check" tabindex="107" name="verify_country" id="verify_country" checked="checked"><span id="i_verify_country"><label id="label_verify_country" for="verify_country"  class="highlight_on_error">I currently live in the country selected above</label></span>
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>		
+					<div class="form_row" id="payment_row_six">
+						<div>
+							<div class="form_left"><label for="billing_state">State or Province</label></div>
+							<div class="form_right"><label for="billing_phone">Phone number</label></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="108" type="text" class="text" maxlength="33" name="billing_state_text" id="billing_state_text" value="dassdadas" />
+																<div class="dselect_container" id="billing_state_select_dselect_container" style="display:none">
+					<input id="billing_state_select" type="hidden" name="billing_state_select" value="dassdadas"/>
+					<a class="trigger" tabindex="108" id="billing_state_select_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( 'billing_state_select');" onblur="DSelectOnBlur( 'billing_state_select');" onclick="DSelectOnTriggerClick('billing_state_select');">Select State or Province</a>
+					<div class="dropcontainer">
+					<ul class="dropdownhidden" id="billing_state_select_droplist"><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 0, false );" id="" onclick="DHighlightItem( 'billing_state_select', 0, true );" >Select State or Province</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 1, false );" id="AL" onclick="DHighlightItem( 'billing_state_select', 1, true );" >AL</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 2, false );" id="AK" onclick="DHighlightItem( 'billing_state_select', 2, true );" >AK</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 3, false );" id="AS" onclick="DHighlightItem( 'billing_state_select', 3, true );" >AS</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 4, false );" id="AZ" onclick="DHighlightItem( 'billing_state_select', 4, true );" >AZ</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 5, false );" id="AR" onclick="DHighlightItem( 'billing_state_select', 5, true );" >AR</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 6, false );" id="CA" onclick="DHighlightItem( 'billing_state_select', 6, true );" >CA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 7, false );" id="CO" onclick="DHighlightItem( 'billing_state_select', 7, true );" >CO</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 8, false );" id="CT" onclick="DHighlightItem( 'billing_state_select', 8, true );" >CT</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 9, false );" id="DE" onclick="DHighlightItem( 'billing_state_select', 9, true );" >DE</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 10, false );" id="DC" onclick="DHighlightItem( 'billing_state_select', 10, true );" >DC</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 11, false );" id="FM" onclick="DHighlightItem( 'billing_state_select', 11, true );" >FM</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 12, false );" id="FL" onclick="DHighlightItem( 'billing_state_select', 12, true );" >FL</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 13, false );" id="GA" onclick="DHighlightItem( 'billing_state_select', 13, true );" >GA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 14, false );" id="GU" onclick="DHighlightItem( 'billing_state_select', 14, true );" >GU</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 15, false );" id="HI" onclick="DHighlightItem( 'billing_state_select', 15, true );" >HI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 16, false );" id="ID" onclick="DHighlightItem( 'billing_state_select', 16, true );" >ID</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 17, false );" id="IL" onclick="DHighlightItem( 'billing_state_select', 17, true );" >IL</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 18, false );" id="IN" onclick="DHighlightItem( 'billing_state_select', 18, true );" >IN</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 19, false );" id="IA" onclick="DHighlightItem( 'billing_state_select', 19, true );" >IA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 20, false );" id="KS" onclick="DHighlightItem( 'billing_state_select', 20, true );" >KS</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 21, false );" id="KY" onclick="DHighlightItem( 'billing_state_select', 21, true );" >KY</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 22, false );" id="LA" onclick="DHighlightItem( 'billing_state_select', 22, true );" >LA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 23, false );" id="ME" onclick="DHighlightItem( 'billing_state_select', 23, true );" >ME</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 24, false );" id="MH" onclick="DHighlightItem( 'billing_state_select', 24, true );" >MH</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 25, false );" id="MD" onclick="DHighlightItem( 'billing_state_select', 25, true );" >MD</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 26, false );" id="MA" onclick="DHighlightItem( 'billing_state_select', 26, true );" >MA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 27, false );" id="MI" onclick="DHighlightItem( 'billing_state_select', 27, true );" >MI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 28, false );" id="MN" onclick="DHighlightItem( 'billing_state_select', 28, true );" >MN</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 29, false );" id="MS" onclick="DHighlightItem( 'billing_state_select', 29, true );" >MS</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 30, false );" id="MO" onclick="DHighlightItem( 'billing_state_select', 30, true );" >MO</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 31, false );" id="MT" onclick="DHighlightItem( 'billing_state_select', 31, true );" >MT</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 32, false );" id="NE" onclick="DHighlightItem( 'billing_state_select', 32, true );" >NE</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 33, false );" id="NV" onclick="DHighlightItem( 'billing_state_select', 33, true );" >NV</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 34, false );" id="NH" onclick="DHighlightItem( 'billing_state_select', 34, true );" >NH</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 35, false );" id="NJ" onclick="DHighlightItem( 'billing_state_select', 35, true );" >NJ</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 36, false );" id="NM" onclick="DHighlightItem( 'billing_state_select', 36, true );" >NM</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 37, false );" id="NY" onclick="DHighlightItem( 'billing_state_select', 37, true );" >NY</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 38, false );" id="NC" onclick="DHighlightItem( 'billing_state_select', 38, true );" >NC</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 39, false );" id="ND" onclick="DHighlightItem( 'billing_state_select', 39, true );" >ND</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 40, false );" id="MP" onclick="DHighlightItem( 'billing_state_select', 40, true );" >MP</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 41, false );" id="OH" onclick="DHighlightItem( 'billing_state_select', 41, true );" >OH</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 42, false );" id="OK" onclick="DHighlightItem( 'billing_state_select', 42, true );" >OK</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 43, false );" id="OR" onclick="DHighlightItem( 'billing_state_select', 43, true );" >OR</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 44, false );" id="PW" onclick="DHighlightItem( 'billing_state_select', 44, true );" >PW</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 45, false );" id="PA" onclick="DHighlightItem( 'billing_state_select', 45, true );" >PA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 46, false );" id="PR" onclick="DHighlightItem( 'billing_state_select', 46, true );" >PR</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 47, false );" id="RI" onclick="DHighlightItem( 'billing_state_select', 47, true );" >RI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 48, false );" id="SC" onclick="DHighlightItem( 'billing_state_select', 48, true );" >SC</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 49, false );" id="SD" onclick="DHighlightItem( 'billing_state_select', 49, true );" >SD</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 50, false );" id="TN" onclick="DHighlightItem( 'billing_state_select', 50, true );" >TN</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 51, false );" id="TX" onclick="DHighlightItem( 'billing_state_select', 51, true );" >TX</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 52, false );" id="UT" onclick="DHighlightItem( 'billing_state_select', 52, true );" >UT</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 53, false );" id="VT" onclick="DHighlightItem( 'billing_state_select', 53, true );" >VT</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 54, false );" id="VI" onclick="DHighlightItem( 'billing_state_select', 54, true );" >VI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 55, false );" id="VA" onclick="DHighlightItem( 'billing_state_select', 55, true );" >VA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 56, false );" id="WA" onclick="DHighlightItem( 'billing_state_select', 56, true );" >WA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 57, false );" id="WV" onclick="DHighlightItem( 'billing_state_select', 57, true );" >WV</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 58, false );" id="WI" onclick="DHighlightItem( 'billing_state_select', 58, true );" >WI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'billing_state_select', 59, false );" id="WY" onclick="DHighlightItem( 'billing_state_select', 59, true );" >WY</a></li></ul>
+			</div>
+		</div><script language="javascript">Event.observe( $('billing_state_select_dselect_container'), 'keydown', HandleKeyDown );</script>	
+							</div>
+							<div class="form_right">
+								<input tabindex="109" type="text" class="text" maxlength="255" name="billing_phone" id="billing_phone" value="12345678" />
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>	
+					<div class="form_row" id="payment_row_seven">
+						<div>
+							<div class="form_left"><label for="billing_postal_code">Zip or Postal code</label></div>
+							<div class="form_right"></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="110" type="text" class="text" maxlength="255" name="billing_postal_code" id="billing_postal_code" value="1234" />
+							</div>
+							<div class="form_right" id="save_my_address_input">
+								<input tabindex="111" type="checkbox" class="two_line_check" name="save_my_address" id="save_my_address" checked="checked"><span id="i_want_to_save_address"><label for="save_my_address">Save my payment information so checkout is easy next time</label></span>
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>	
+					<div class="form_row" id="payment_row_country_verification" style="display: none;">
+						<br>
+						<div>
+														<div id="verify_country_check">
+								<input type="checkbox" name="verify_country_only" value="1" id="verify_country_only">&nbsp;
+							</div>
+							<div id="verify_country_notes">
+								<label id="verify_country_only_label" for="verify_country_only" style="display: inline;" class="highlight_on_error">
+									I verify that I live in Norway								</label>
+								<div>
+									If this is not correct, please contact <a href="steam://openurl/http://support.steampowered.com/">Steam Support</a>								</div>
+							</div>
+							<div style="clear: left;"></div>
+						</div>
+					</div>
+					<div class="form_row" id="payment_row_eight" style="display:none">
+						<br/>
+						<p id="external_payment_processor_notice"></p>
+					</div>
+					<div class="checkout_error" id="cant_use_payment_method_in_overlay">The selected payment method cannot be used from within the game to fund your Steam Wallet.<br><br>
+								To complete any item purchases with the selected payment method, you will need to add funds to your Steam Wallet through an internet browser first.<br><br>
+								You can fund your Wallet using this link in your web browser: <a href="http://store.steampowered.com/steamaccount/addfunds">http://store.steampowered.com/steamaccount/addfunds</a><br><br>
+								After adding funds to your Steam Wallet, you will then be able to complete your item transaction through the in game store using your Steam Wallet balance.</div>		
+					<br/>
+					<p id="youll_get_to_review">You'll have a chance to review your order before it's placed.</p>		
+					<br clear="all">			
+					<div class="button_row">
+						<div id="payment_method_previous_button">
+							<a href="javascript:ShowFirstPaymentStep();">Back</a>
+						</div>
+						<a tabindex="300" href="javascript:SubmitPaymentInfoForm();" id="submit_payment_info_btn" class="btn_checkout_green">
+							<div class="leftcap"></div><div class="rightcap"></div>
+							Continue						</a>
+						<div id="submit_payment_info_btn_in_progress" class="btn_checkout_working" style="display:none">
+							Working						</div>	
+					</div>
+					<br/><br/><br/>
+				</div>
+			</div>
+			</form>
+
+			<form method="post" accept-charset="utf-8" name="shipping_info_form" id="shipping_info_form" action="" onsubmit="SubmitShippingInfoForm(); return false;">
+			<div id="shipping_info_tab" class="checkout_tab" style="display: none;">
+				<div class="checkout_content">
+					<h3 id="shipping_header" class="tab_header">Shipping information</h3>
+					<div class="form_row" id="shipping_row_one">
+						<div>
+							<div class="form_left">
+								<label for="first_name" id="first_name_label">First name</label>
+							</div>
+							<div class="form_right"><label for="shipping_state">State or Province</label></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="101" type="text" class="text" maxlength="255" name="shipping_first_name" id="shipping_first_name" value="joe" />
+							</div>
+							<div class="form_right">
+								<input tabindex="106" type="text" class="text" maxlength="33" name="shipping_state_text" id="shipping_state_text" value="dassdadas" />
+																<div class="dselect_container" id="shipping_state_select_dselect_container" style="display:none">
+					<input id="shipping_state_select" type="hidden" name="shipping_state_select" value="dassdadas"/>
+					<a class="trigger" tabindex="106" id="shipping_state_select_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( 'shipping_state_select');" onblur="DSelectOnBlur( 'shipping_state_select');" onclick="DSelectOnTriggerClick('shipping_state_select');">Select State or Province</a>
+					<div class="dropcontainer">
+					<ul class="dropdownhidden" id="shipping_state_select_droplist"><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 0, false );" id="" onclick="DHighlightItem( 'shipping_state_select', 0, true );" >Select State or Province</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 1, false );" id="AL" onclick="DHighlightItem( 'shipping_state_select', 1, true );" >AL</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 2, false );" id="AK" onclick="DHighlightItem( 'shipping_state_select', 2, true );" >AK</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 3, false );" id="AS" onclick="DHighlightItem( 'shipping_state_select', 3, true );" >AS</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 4, false );" id="AZ" onclick="DHighlightItem( 'shipping_state_select', 4, true );" >AZ</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 5, false );" id="AR" onclick="DHighlightItem( 'shipping_state_select', 5, true );" >AR</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 6, false );" id="CA" onclick="DHighlightItem( 'shipping_state_select', 6, true );" >CA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 7, false );" id="CO" onclick="DHighlightItem( 'shipping_state_select', 7, true );" >CO</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 8, false );" id="CT" onclick="DHighlightItem( 'shipping_state_select', 8, true );" >CT</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 9, false );" id="DE" onclick="DHighlightItem( 'shipping_state_select', 9, true );" >DE</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 10, false );" id="DC" onclick="DHighlightItem( 'shipping_state_select', 10, true );" >DC</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 11, false );" id="FM" onclick="DHighlightItem( 'shipping_state_select', 11, true );" >FM</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 12, false );" id="FL" onclick="DHighlightItem( 'shipping_state_select', 12, true );" >FL</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 13, false );" id="GA" onclick="DHighlightItem( 'shipping_state_select', 13, true );" >GA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 14, false );" id="GU" onclick="DHighlightItem( 'shipping_state_select', 14, true );" >GU</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 15, false );" id="HI" onclick="DHighlightItem( 'shipping_state_select', 15, true );" >HI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 16, false );" id="ID" onclick="DHighlightItem( 'shipping_state_select', 16, true );" >ID</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 17, false );" id="IL" onclick="DHighlightItem( 'shipping_state_select', 17, true );" >IL</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 18, false );" id="IN" onclick="DHighlightItem( 'shipping_state_select', 18, true );" >IN</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 19, false );" id="IA" onclick="DHighlightItem( 'shipping_state_select', 19, true );" >IA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 20, false );" id="KS" onclick="DHighlightItem( 'shipping_state_select', 20, true );" >KS</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 21, false );" id="KY" onclick="DHighlightItem( 'shipping_state_select', 21, true );" >KY</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 22, false );" id="LA" onclick="DHighlightItem( 'shipping_state_select', 22, true );" >LA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 23, false );" id="ME" onclick="DHighlightItem( 'shipping_state_select', 23, true );" >ME</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 24, false );" id="MH" onclick="DHighlightItem( 'shipping_state_select', 24, true );" >MH</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 25, false );" id="MD" onclick="DHighlightItem( 'shipping_state_select', 25, true );" >MD</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 26, false );" id="MA" onclick="DHighlightItem( 'shipping_state_select', 26, true );" >MA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 27, false );" id="MI" onclick="DHighlightItem( 'shipping_state_select', 27, true );" >MI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 28, false );" id="MN" onclick="DHighlightItem( 'shipping_state_select', 28, true );" >MN</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 29, false );" id="MS" onclick="DHighlightItem( 'shipping_state_select', 29, true );" >MS</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 30, false );" id="MO" onclick="DHighlightItem( 'shipping_state_select', 30, true );" >MO</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 31, false );" id="MT" onclick="DHighlightItem( 'shipping_state_select', 31, true );" >MT</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 32, false );" id="NE" onclick="DHighlightItem( 'shipping_state_select', 32, true );" >NE</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 33, false );" id="NV" onclick="DHighlightItem( 'shipping_state_select', 33, true );" >NV</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 34, false );" id="NH" onclick="DHighlightItem( 'shipping_state_select', 34, true );" >NH</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 35, false );" id="NJ" onclick="DHighlightItem( 'shipping_state_select', 35, true );" >NJ</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 36, false );" id="NM" onclick="DHighlightItem( 'shipping_state_select', 36, true );" >NM</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 37, false );" id="NY" onclick="DHighlightItem( 'shipping_state_select', 37, true );" >NY</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 38, false );" id="NC" onclick="DHighlightItem( 'shipping_state_select', 38, true );" >NC</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 39, false );" id="ND" onclick="DHighlightItem( 'shipping_state_select', 39, true );" >ND</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 40, false );" id="MP" onclick="DHighlightItem( 'shipping_state_select', 40, true );" >MP</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 41, false );" id="OH" onclick="DHighlightItem( 'shipping_state_select', 41, true );" >OH</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 42, false );" id="OK" onclick="DHighlightItem( 'shipping_state_select', 42, true );" >OK</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 43, false );" id="OR" onclick="DHighlightItem( 'shipping_state_select', 43, true );" >OR</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 44, false );" id="PW" onclick="DHighlightItem( 'shipping_state_select', 44, true );" >PW</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 45, false );" id="PA" onclick="DHighlightItem( 'shipping_state_select', 45, true );" >PA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 46, false );" id="PR" onclick="DHighlightItem( 'shipping_state_select', 46, true );" >PR</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 47, false );" id="RI" onclick="DHighlightItem( 'shipping_state_select', 47, true );" >RI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 48, false );" id="SC" onclick="DHighlightItem( 'shipping_state_select', 48, true );" >SC</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 49, false );" id="SD" onclick="DHighlightItem( 'shipping_state_select', 49, true );" >SD</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 50, false );" id="TN" onclick="DHighlightItem( 'shipping_state_select', 50, true );" >TN</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 51, false );" id="TX" onclick="DHighlightItem( 'shipping_state_select', 51, true );" >TX</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 52, false );" id="UT" onclick="DHighlightItem( 'shipping_state_select', 52, true );" >UT</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 53, false );" id="VT" onclick="DHighlightItem( 'shipping_state_select', 53, true );" >VT</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 54, false );" id="VI" onclick="DHighlightItem( 'shipping_state_select', 54, true );" >VI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 55, false );" id="VA" onclick="DHighlightItem( 'shipping_state_select', 55, true );" >VA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 56, false );" id="WA" onclick="DHighlightItem( 'shipping_state_select', 56, true );" >WA</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 57, false );" id="WV" onclick="DHighlightItem( 'shipping_state_select', 57, true );" >WV</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 58, false );" id="WI" onclick="DHighlightItem( 'shipping_state_select', 58, true );" >WI</a></li><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_state_select', 59, false );" id="WY" onclick="DHighlightItem( 'shipping_state_select', 59, true );" >WY</a></li></ul>
+			</div>
+		</div><script language="javascript">Event.observe( $('shipping_state_select_dselect_container'), 'keydown', HandleKeyDown );</script>							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>	
+					<div class="form_row" id="shipping_row_two">
+						<div>
+							<div class="form_left">
+								<label for="last_name" id="last_name_label">Last name</label>
+							</div>
+							<div class="form_right"><label for="shipping_postal_code">Zip or Postal code</label></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="102" type="text" class="text" maxlength="255" name="shipping_last_name" id="shipping_last_name" value="job" />
+							</div>
+							<div class="form_right"><input tabindex="107" type="text" class="text" maxlength="255" name="shipping_postal_code" id="shipping_postal_code" value="1234" /></div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>	
+					<div class="form_row" id="shipping_row_three">
+						<div>
+							<div class="form_left"><label for="shipping_address">Shipping address</label></div>
+							<div class="form_right"><label for="shipping_country">Country</label></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="103" type="text" class="text" maxlength="255" name="shipping_address" id="shipping_address" value="dsdasasd 3" />
+							</div>
+							<div class="form_right">
+																<div class="dselect_container" id="shipping_country_dselect_container">
+					<input id="shipping_country" type="hidden" name="shipping_country" value="US" onchange="UpdateStateSelectState();"/>
+					<a class="trigger" tabindex="108" id="shipping_country_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( 'shipping_country');" onblur="DSelectOnBlur( 'shipping_country');" onclick="DSelectOnTriggerClick('shipping_country');">United States</a>
+					<div class="dropcontainer">
+					<ul class="dropdownhidden" id="shipping_country_droplist"><li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( 'shipping_country', 0, false );" id="US" onclick="DHighlightItem( 'shipping_country', 0, true );" >United States</a></li></ul>
+			</div>
+		</div><script language="javascript">Event.observe( $('shipping_country_dselect_container'), 'keydown', HandleKeyDown );</script>							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>		
+					<div class="form_row" id="shipping_row_four">
+						<div>
+							<div class="form_left"><label for="shipping_address_two">Shipping address, line 2</label></div>
+							<div class="form_right"><label for="shipping_phone">Phone number</label></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input tabindex="104" type="text" class="text" maxlength="255" name="shipping_address_two" id="shipping_address_two" value=""/>
+							</div>
+							<div class="form_right">
+								<input tabindex="109" type="text" class="text" maxlength="255" name="shipping_phone" id="shipping_phone" value="12345678" />
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>			
+					<div class="form_row" id="shipping_row_five">
+						<div>
+							<div class="form_left"><label for="shipping_city">City</label></div>
+							<div class="form_right"></div>
+							<div style="clear: both;"></div>
+						</div>
+						<div>
+							<div class="form_left">
+								<input type="text" class="text" tabindex="105" maxlength="255" name="shipping_city" id="shipping_city" value="asddsasdasd" />
+							</div>
+							<div style="clear: both;"></div>
+						</div>
+					</div>		
+					<br/>
+					<p id="shipping_info_note">Shipment of physical items cannot be delivered to P.O. Boxes and can only be fulfilled within the United States.</p>		
+					<br clear="all">			
+					<div class="button_row">
+						<a tabindex="300" href="javascript:SubmitShippingInfoForm(false);" id="submit_payment_info_btn" class="btn_checkout_green">
+							<div class="leftcap"></div><div class="rightcap"></div>
+							Continue						</a>
+						<div id="submit_payment_info_btn_in_progress" class="btn_checkout_working" style="display:none">
+							Working						</div>	
+					</div>
+					<br/><br/><br/>
+				</div>
+			</div>
+			</form>
+			
+						<div id="stored_card_processing" style="display:none">
+				<h1 id="stored_card_processing_label">
+				</h1>
+			</div>
+			
+			<div id="review_tab" class="checkout_tab" style="display:none">
+				<div id="purchase_top">
+				</div>
+				<div id="checkout_review_cart_area">
+				</div>
+				<div class="checkout_content">	
+					<div class="cart_totals_area">
+						<div id="cart_price_summary" class="cart_total_row">
+							<div id="review_subtotal_value" class="price"></div>
+							<div id="cart_price_summary_subtotal">
+								Subtotal:
+							</div>
+						</div>
+						<div id="cart_price_summary_text" class="cart_total_row">
+							<div id="review_shipping_value" class="price"></div>
+							<div id="cart_price_summary_shipping">
+								Shipping &amp; Handling:
+							</div>
+						</div>
+						<div id="cart_price_summary_text" class="cart_total_row">
+							<div id="review_taxes_value" class="price"></div>
+							<div id="cart_price_summary_taxes">
+								Tax:
+							</div>
+						</div>
+						<div class="cart_total_rule"></div>
+						<div id="cart_price_total" class="cart_total_row">
+							<div id="review_total_value" class="price"></div>
+							<div id="cart_price_total_text">
+								Total:
+							</div>
+						</div>
+						<div id="checkout_review_tax_notice" class="checkout_review_tax_notice"></div>
+					</div>
+					<div class="rule"></div>
+					<div id="checkout_review_rebate_area">
+						<div class="cart_totals_area">
+							<div id="cart_price_total" class="cart_total_row rebate_total_row">
+								<div id="payment_method_review_rebate_total" class="price"></div>
+								<div id="payment_method_review_rebate_text">
+									Instant rebate:
+								</div>
+							</div>
+						</div>
+						<div id="checkout_review_rebate_note">
+							Amount to be added to your Steam Wallet for future use						</div>
+						<div class="rule"></div>
+					</div>
+					
+					<div id="checkout_review_purchase_notice_area" style="display: none;">
+						<div class="review_notice" id="checkout_review_purchase_notice"></div>
+						<div class="rule"></div>
+					</div>
+					
+										<div>
+						<div class="review_row" id="checkout_review_shipping_address_area">
+							<div class="review_row_label">Shipping Address:</div>
+							<div class="review_row_value">
+								<p id="review_shipping_address_body"></p>
+							</div>
+						</div>
+					</div>	
+					<div class="checkout_review_payment_method_area">
+						<div id="payment_method_review_row" class="review_row">
+							<div class="review_row_label">Payment method:</div>
+							<div class="review_row_value">
+								<div class="payment_method_review_row" id="payment_method_review_row_provider">
+									<span id="payment_method_review_text" class="payment_method_review_method_label"></span> (<a href="javascript:SetTabEnabled('payment_info');">Change</a>)
+									<div class="payment_method_total" id="payment_method_review_provider_total"></div>
+									
+									<div class="checkout_review_hit_min_provider_amount_div" id="payment_method_review_row_min_provider_amount">
+										<span class="checkout_review_hit_min_provider_amount">* minimum allowed</span>
+									</div>
+								</div>
+								<div class="payment_method_review_row" id="payment_method_review_row_steam_account" >
+									<div id="payment_method_review_text_steam_account">
+										<span class="payment_method_review_method_label">My Steam Wallet</span> (<a href="javascript:SetTabEnabled('payment_info');">Change</a>)
+									</div>
+									<div class="payment_method_total" id="payment_method_review_steam_account_total"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div id="payment_method_review_row_provider_cvv" style="display: none;">
+						<div id="payment_method_review_row" class="review_row">
+							<div class="review_row_label">Security code:</div>
+							<div class="review_row_value">
+								<div class="payment_method_review_row">
+									<input type="text" class="text" maxlength="4" name="security_code_cached" id="security_code_cached" /><span id="what_is_this"><a href="javascript:PopupCVV2Explanation();">What's this?</a></span>
+									<div class="payment_method_total" id="payment_method_review_provider_total"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+					
+					<div class="checkout_review_gift_area">
+						<div class="review_row">
+							<div class="review_row_label">Gift options:</div>
+							<div class="review_row_value">
+																	<p>None, this purchase is for your own account.</p>
+															</div>
+						</div>
+					</div>
+	
+					<div id="checkout_review_payment_info_area">
+						<div class="review_row" id="checkout_review_payment_info_area">
+							<div class="review_row_label">Billing Address:</div>
+							<div class="review_row_value">
+								<p id="review_address_body"></p>
+							</div>
+						</div>
+						<div class="review_row">
+							<div class="review_row_label">Phone:</div>
+							<div class="review_row_value">
+								<p id="review_phone_body"></p>
+							</div>
+						</div>
+					</div>
+					<div>
+						<div class="review_row">
+							<div class="review_row_label">Steam account:</div>
+							<div class="review_row_value">
+																<p id="review_account_body">threedotonefour</p>
+							</div>
+						</div>
+					</div>
+					
+					<div class="rule"></div>
+					
+					<div id="purchase_bottom">
+						<div id="purchase_confirm_ssa" class="highlight_on_error">
+							<input type="checkbox" name="accept_ssa" value="1" id="accept_ssa">
+							<span>
+								I agree to the terms of the <a href="javascript:SSAPopup();" class="body_link" >Steam Subscriber Agreement</a> (last updated 09/09/2010.)							</span>
+						</div>
+						
+						<div id="purchase_bottom_note_paypalgc" style="display:none">PayPal transactions are authorized through the PayPal web site. Click the button below to open a new web browser window to initiate the transaction.</div>
+
+						<br/>
+
+						<div id="purchase_button_container_bottom" class="cart_checkout_buttons">
+							<a id="purchase_button_bottom" href="javascript:FinalizeTransaction();" class="btn_checkout_green">
+								<div class="leftcap"></div>
+								<div class="rightcap"></div>
+								<span id="purchase_button_bottom_text">Purchase</span>
+							</a>
+							<div id="purchase_button_disabled_bottom" class="btn_checkout_green disabled" style="display:none">
+								<div class="leftcap"></div>
+								<div class="rightcap"></div>
+								Purchase							</div>
+							<div id="purchase_button_inprogress_bottom" class="btn_checkout_working" style="display:none">
+								Working							</div>
+
+							<a id="change_payment_method_button_bottom" href="javascript:SetTabEnabled('payment_info');" class="btn_checkout_green" style="display:none">
+								<div class="leftcap"></div>
+								<div class="rightcap"></div>
+								<span id="change_payment_method_button_bottom_text">Change payment method</span>
+							</a>
+
+							<a id="cancel_button_bottom" href="http://store.steampowered.com/?snr=1_506_4_508_502" class="btn_checkout_blue" style="float: left; display:none">
+								<div class="leftcap"></div>
+								<div class="rightcap"></div>
+								Continue Shopping							</a>
+						</div>
+					</div>
+					<br/>
+				</div>
+				</div>
+			</div>
+			<div class="checkout_footer_notes">
+									<div id="footer_note_review" style="display: none;">Confirmation will be emailed to your address at gmail.com</div>
+							</div>
+			<br/><br/><br/> 		</div>
+
+		<div id="receipt_area" style="display:none" class="leftcol">
+									<div class="cart_area_body checkout_content_box">
+				<div class="checkout_tab checkout_content">
+					<h2>Thank you for your purchase!</h2>
+					<div class="purchase_summary_area" id="purchase_summary_area">
+						<p>
+															Your funds are available for use immediately, and a receipt will be emailed to you shortly.																				</p>
+					</div>
+					<div id="receipt_error_display" class="checkout_error" style="display: none;"></div>
+					
+					<div class="rule"></div>
+					
+								
+																															
+																<h2>Your purchase receipt</h2>
+					
+					<div class="receipt_body">
+						<p>Confirmation of your purchase is provided below. This information will also be emailed to you shortly.</p>
+												<div class="receipt_confirmation_row">
+							<div class="receipt_confirmation_label">Account Name</div>
+							<div class="receipt_confirmation_data" id="receipt_accountname">threedotonefour</div>
+						</div>
+						<div class="receipt_confirmation_row">
+							<div class="receipt_confirmation_label">Total</div>
+							<div class="receipt_confirmation_data" id="receipt_total_price">&nbsp;</div>
+						</div>
+						<div class="receipt_confirmation_row">
+							<div class="receipt_confirmation_label">Confirmation code</div>
+							<div class="receipt_confirmation_data" id="receipt_confirmation_code">&nbsp;</div>
+						</div>
+						 
+						<div class="receipt_print_button_row">
+							<a href="javascript:window.print()" class="btn_checkout_print">
+								<div class="text">Print</div>
+							</a>
+						</div>
+											</div>
+										<div id="receipt_track_img"></div>
+				</div>
+			</div>
+			 
+			<a href="http://store.steampowered.com/?snr=1_506_4_508_509" class="btn_checkout_blue" style="float: left; margin-top: 14px;">
+				<div class="leftcap"></div>
+				<div class="rightcap"></div>
+				Return to the store			</a>
+					</div>
+		<!-- End Center Column -->
+
+
+
+
+		<!-- Right Column -->
+		<div class="rightcol">
+						
+			<div id="col_right_payment_info" class="block" style="display:block">
+				<div class="block_header"><h4>Payment Methods</h4></div>
+				<div class="block_content block_content_inner">
+					<p>We accept the following secure payment methods:</p>
+					<p>
+																													<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_paysafe.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_visa.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_mastercard.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_amex.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_discover.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_jcb.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_pyapal.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_clickandbuy.png">
+																</p>
+					<p>When you submit your payment information your data is protected by Secure Socket Layer (SSL) technology certified by a digital certificate.</p>
+				</div>
+			</div>
+
+			<div id="col_right_shipping_info" class="block" style="display:none">
+				<div class="block_header"><h4>Payment Methods</h4></div>
+				<div class="block_content block_content_inner">
+					<p>We accept the following secure payment methods:</p>
+					<p>
+																													<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_paysafe.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_visa.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_mastercard.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_amex.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_discover.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_jcb.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_pyapal.png">
+																								<img width="55" height="42" src="https://store.steampowered.com/public/images/payment_methods/payment_clickandbuy.png">
+																</p>
+					<p>When you submit your payment information your data is protected by Secure Socket Layer (SSL) technology certified by a digital certificate.</p>
+				</div>
+			</div>
+			
+			<div id="col_right_review" class="block" style="display:none">
+				<div class="block_header"><h4>Purchasing on Steam</h4></div>
+				<div class="block_content block_content_inner">
+					<p>When you submit your payment information your data is protected by Secure Socket Layer (SSL) technology certified by a digital certificate.</p>
+					<p>Once you've completed this transaction, you'll receive an email message confirming receipt of your purchase.</p>
+				</div>
+			</div>
+			
+			<div id="col_right_receipt" class="block" style="display:none">
+				<div class="block_header"><h4>NEED ASSISTANCE?</h4></div>
+				<div class="block_content block_content_inner">
+					<p>For help or product support, please visit <a href="http://support.steampowered.com">Steam Support online</a>.</p>
+				</div>
+			</div>
+		</div>
+		<!-- End Right Column -->
+	
+		<div style="clear: both;"></div>
+		
+		<form style="display: none;" id="logsuccessfulpurchase_form" method="POST" action="https://store.steampowered.com/checkout/logsuccessfulpurchase">
+			<input type="hidden" name="snr" value="1_506_4_508_505">
+		</form>
+
+	</div>
+	
+	
+</div>
+<!-- End Main Background -->
+
+<!-- Footer -->
+<div id="footer">
+	<div class="footer_content">
+		<div class="rule"></div>
+		<div id="footer_text">
+			<div id="footer_logo"><a href="steam://openurl/http://www.valvesoftware.com"><img src="https://store.steampowered.com/public/images/logo_valve_footer.jpg" alt="Valve Software" border="0" /></a></div>
+			<div>&copy; 2011 Valve Corporation.  All rights reserved.  All trademarks are property of their respective owners in the US and other countries.</div>
+			<div class="valve_links">
+			<a href="steam://openurl/http://www.valvesoftware.com/privacy.htm">Privacy Policy</a>
+			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			<a href="steam://openurl/http://www.valvesoftware.com/legal.htm">Legal</a>
+			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			<a href="steam://openurl/http://store.steampowered.com/subscriber_agreement/">Steam Subscriber Agreement</a>
+			</div>
+       		<div style="clear: left;"></div>
+		</div>
+	</div>
+</div><!-- End Footer -->
+
+
+
+</body>
+</html>

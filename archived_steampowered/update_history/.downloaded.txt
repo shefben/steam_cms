@@ -1,0 +1,3 @@
+http://storefront.steampowered.com/platform/update_history/img/launch.gif
+http://storefront.steampowered.com/platform/update_history/img/extImg_0.jpg
+http://storefront.steampowered.com/platform/update_history/styles_updateHistory_0.css

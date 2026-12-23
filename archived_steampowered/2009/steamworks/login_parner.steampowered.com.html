@@ -1,0 +1,277 @@
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+
+<html>
+<head>
+<link href="public/favicon.ico" rel="shortcut icon" type="image/x-icon"/>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<title>Steamworks</title>
+<link href="public/css/styles_global_new.css" rel="stylesheet" type="text/css"/>
+<link href="public/css/styles_print.css" media="print" rel="stylesheet" type="text/css"/>
+<style type="text/css">
+	#pageContainer, #mainbody, body, html {
+		min-height:100%;
+	}
+	</style>
+<!--[if lt IE 7]>
+	<style type="text/css">
+	#pageContainer {
+		height:100%;
+	}
+	</style>
+	<![endif]-->
+<script src="public/javascript/webtoolkit.aim.js" type="text/javascript"></script>
+<script language="JavaScript" type="text/JavaScript">
+<!--
+function Begin()
+{
+	document.getElementById( "steamAccountName" ).focus();
+}
+//-->
+	</script>
+</head>
+<body onload="Begin();">
+<!-- primary page container, everything should be inside it -->
+<div id="pageContainer">
+<!-- header -->
+<div id="header"><img border="0" height="76" src="public/images/logo_steamworks.gif" width="240"/></div>
+<!-- /header -->
+<center>
+<!-- main content area -->
+<div id="mainbody">
+<!-- right column, floated right -->
+<div id="rightCol">
+<!-- signin block -->
+<div id="signInBlockTop"><img border="0" height="12" src="public/images/signInBlockTop.gif" width="266"/></div>
+<div id="signInBlock">
+<form action="index.php" enctype="application/x-www-form-urlencoded" id="loginForm" method="POST" name="loginForm">
+<input name="action" type="hidden" value="doLogin"/>
+<input name="universe" type="hidden" value="public"/>
+<div id="signInName">Steamworks account name:</div>
+<input class="textField" id="steamAccountName" name="steamAccountName" type="text" value=""/>
+<div id="signInPass">Password:</div>
+<input class="textField" id="steamPassword" name="steamPassword" type="password" value=""/>
+<br/>
+<input name="login_button" style="margin:12px 0px 6px 0px;" type="submit" value="Login"/>
+</form>
+<hr style="margin:8px 0px 8px 0px;"/>
+				Get a login for this site by becoming a Steamworks partner. If you're already a partner but you don't know your username or password, <a class="contentsLink" href="mailto:steampublish@valvesoftware.com">email us</a>.<br/>
+<br/>
+</div>
+<div id="signInBlockBottom"><img border="0" height="4" src="public/images/signInBlockBottom.gif" width="266"/></div>
+<!-- /signin block -->
+<br>
+<!-- news section -->
+<div class="newsBlock">
+
+			﻿<div class="newsHead">Version 1.15 Steamworks SDK released</div>
+<div class="newsDate">6/01/11</div>
+<div class="newsBody">The Steamworks SDK has been updated, fixing two bugs: exposing the HTTP interface and setting the AppID for game processes under certain circumstances.. Click the link above to download</div>
+<br>
+<div class="newsHead">Steamworks documentation updated</div>
+<div class="newsDate">05/19/11</div>
+<div class="newsBody">The Steamworks SDK documentation has been updated, and new documentation is available for: <a href="documentation/cloud">Cloud</a> and <a href="documentation/ugs">Stats &amp; Achievements</a>.</div>
+<br/>
+<div class="newsHead">Version 1.14 Steamworks SDK released</div>
+<div class="newsDate">05/16/11</div>
+<div class="newsBody">The Steamworks SDK has been updated, adding global stats and progress for HTTP downloads. Click the link above to download</div>
+<br/>
+<div class="newsHead">Version 1.13 Steamworks SDK released</div>
+<div class="newsDate">04/26/11</div>
+<div class="newsBody">The Steamworks SDK has been updated, adding Rich Presence for sharing game specific user data, an HTTP client, Content Tool improvements and the Valve's OSX DirectX to OpenGL layer. Click the link above to download</div>
+<br/>
+<div class="newsHead">Steamworks documentation updated</div>
+<div class="newsDate">03/20/11</div>
+<div class="newsBody">The Steamworks SDK documentation has been updated, and new documentation is available for checking <a href="documentation/auth">Authentication &amp; Ownership</a>.</div>
+<br/>
+<div class="newsHead">Steamworks documentation updated</div>
+<div class="newsDate">02/25/11</div>
+<div class="newsBody">The Steamworks SDK documentation has been updated, and new documentation is available for: In-Game Purchasing and the <a href="documentation/webapi">Web API</a>.</div>
+<br/>
+<div class="newsHead">Version 1.12 Steamworks SDK released</div>
+<div class="newsDate">11/10/10</div>
+<div class="newsBody">The Steamworks SDK has been updated, adding sharing of User Generated Content (UGC), OSX support for the Steamworks Example and additions to leaderboards, friends, matchmaking, and authentication APIs. Click the link above to download</div>
+<br/>
+<div class="newsHead">Version 1.11 Steamworks SDK released</div>
+<div class="newsDate">08/26/10</div>
+<div class="newsBody">The Steamworks SDK has been updated, adding virtual ports for P2P networking, 64-bit binaries for windows and access to larger avatar images. Click the link above to download</div>
+<br/>
+<div class="newsHead">Version 1.10 Steamworks SDK released</div>
+<div class="newsDate">07/20/10</div>
+<div class="newsBody">The Steamworks SDK has been updated, with new functions to access the abbreviation for a group ('clag tag'), and the ability to open the 'invite to lobby' for a specified lobby. Click the link above to download</div>
+<br/>
+<div class="newsHead">Steamworks documentation updated</div>
+<div class="newsDate">07/08/10</div>
+<div class="newsBody">The Steamworks SDK documentation has been updated, with new documentation on Steamworks supported platforms: <a href="documentation/platforms">Platforms</a>.</div>
+<br/>
+<div class="newsHead">Steamworks documentation updated</div>
+<div class="newsDate">05/27/10</div>
+<div class="newsBody">The Steamworks SDK documentation has been updated, with new documentation detailing the Steamworks skill-based matchmaking solution: <a href="documentation/skill_based_matchmaking">Skill-based Matchmaking</a>.</div>
+<br/>
+<div class="newsHead">Version 1.09 Steamworks SDK released</div>
+<div class="newsDate">05/12/10</div>
+<div class="newsBody">Mac support for Steamworks has arrived! The Steamworks SDK has been updated with OSX binaries, along with some minor changes.</div>
+<br/>
+<div class="newsHead">Version 1.08 Steamworks SDK released</div>
+<div class="newsDate">01/27/10</div>
+<div class="newsBody">The Steamworks SDK has been updated, with a new interface for game servers to access users' stats and achievements, and some new matchmaking methods.</div>
+<br/>
+<div class="newsHead">Version 1.07 Steamworks SDK released</div>
+<div class="newsDate">12/16/09</div>
+<div class="newsBody">The Steamworks SDK has been updated with a method to restart a CEG application through Steam and a method to detect if the overlay needs to draw.</div>
+<br/>
+<div class="newsHead">Version 1.06 Steamworks SDK released</div>
+<div class="newsDate">09/30/09</div>
+<div class="newsBody">The Steamworks SDK has been updated with improvements to the Steamworks Setup application and to the voice and matchmaking APIs. Download it to make use of the changes.</div>
+<br/>
+<div class="newsHead">Steamworks documentation updated</div>
+<div class="newsDate">06/18/09</div>
+<div class="newsBody">The Steamworks SDK documentation has been updated, and new documentation is available for: <a href="documentation/cloud">Cloud</a>, <a href="documentation/community_data">Community Data</a>, <a href="documentation/leaderboards">Leaderboards</a>, <a href="documentation/matchmaking">Matchmaking &amp; Lobbies</a>, and <a href="documentation/ugs">Stats &amp; Achievements</a>.</div>
+<br/>
+<div class="newsHead">Version 1.05 Steamworks SDK released</div>
+<div class="newsDate">06/11/09</div>
+<div class="newsBody">The Steamworks SDK has been updated, with improvements to the P2P networking, leaderboards, matchmaking and in-game downloadable content API's. Download it to make use of the changes.</div>
+<br/>
+<div class="newsHead">Version 1.04 Steamworks SDK released</div>
+<div class="newsDate">03/09/09</div>
+<div class="newsBody">The Steamworks SDK has been updated, adding P2P multiplayer authentication, leaderboards and in-game downloadable content. Download it to make use of the changes.</div>
+<br/>
+<div class="newsHead">Version 1.03 Steamworks SDK released</div>
+<div class="newsDate">01/16/09</div>
+<div class="newsBody">The Steamworks SDK has been updated, adding the Steam Cloud API, and several matchmaking and game-overlay integration improvements. Download it to make use of the changes.</div>
+<br/>
+<div class="newsHead">Steam Community: Official Avatars</div>
+<div class="newsDate">11/26/08</div>
+<div class="newsBody">Official Game Groups (OGGs) can now host game-inspired images that users can select to use for their own Steam Profile.
+To find out more about OGGs and Official Avatars visit the new
+<a class="contentsLink" href="documentation/community_integration">Steam Community Integration</a> page.
+When you're ready to get started, select your game in the
+<a class="contentsLink" href="apps">App Admin</a>
+and then go to the 'Community' section.</div>
+<br/>
+<div class="newsHead">Steamworks SDK update</div>
+<div class="newsDate">11/10/08</div>
+<div class="newsBody">
+The installers have been updated with a few changes.
+Setup.exe now has a new feature to run 3rd party installers, and also has lots of small fixes.
+SteamInstall.msi is now the ‘quick’ retail version, with only 2 dialogs. We've also added a Thai Steam installer. 
+</div>
+<br/>
+<div class="newsHead">Steam Community: Official Game Groups</div>
+<div class="newsDate">10/23/08</div>
+<div class="newsBody">Official Game Groups, or OGGs, are a new feature we just added to the Steam Community. OGGs give Steamworks partners the ability to communicate directly with members of the community by doing things like posting announcements, scheduling events and displaying game art on a dedicated community page.<br/><br/><a class="contentsLink" href="http://steamcommunity.com/actions/GroupList?sortby=SortByName&amp;filter=ogg">Click here</a> to check out some OGGs currently live in the community.<br/><br/>To get create an OGG of your own, go to the <a class="contentsLink" href="apps">app admin</a> and click the ‘Community’ tab today.</div>
+<br/>
+<div class="newsHead">Achievement localization support</div>
+<div class="newsDate">10/03/08</div>
+<div class="newsBody">The Steamworks web site now allows you to localize your achievement text. Support for this is already in the Steam client; the API results and user-visible "toast" notification are both localized based on the game language.</div>
+<br/>
+<div class="newsHead">Version 1.02 Steamworks SDK released</div>
+<div class="newsDate">09/04/08</div>
+<div class="newsBody">The Steamworks SDK has been updated, with improvements to the matchmaking API, and the addition of a voice API. Download it to make use of the changes.</div>
+<br/>
+<div class="newsHead">Steamworks site updates</div>
+<div class="newsDate">08/26/08</div>
+<div class="newsBody">The Steamworks web site now includes a richer user model for you to use when managing your games. You can also now upload new kinds of application images when editing a game's metadata.</div>
+<br/>
+<div class="newsHead">Version 1.01 Steamworks SDK released</div>
+<div class="newsDate">08/08/08</div>
+<div class="newsBody">The Steamworks SDK has been updated to simplfy game server authentication and better expose application state; download it to make use of the changes.</div>
+<br/>
+<div class="newsHead">Application Error Reporting Available</div>
+<div class="newsDate">6/4/08</div>
+<div class="newsBody">You can now <a href="errors">view errors reported by your games</a> on the Steamworks web site. The <a href="documentation/example">sample application</a> explains how to use the error reporting API.</div>
+<br/>
+<div class="newsHead">Steam Operational Details</div>
+<div class="newsDate">6/4/08</div>
+<div class="newsBody">We have added a page that talks about <a href="documentation/operations">the operational details</a> of how we run Steam.</div>
+<br/>
+<div class="newsHead">Gold Master Documentation Available</div>
+<div class="newsDate">5/21/08</div>
+<div class="newsBody">The Steamworks web site now includes documentation about <a href="documentation/goldmaster">creating Gold Masters</a> using the Steamworks SDK.</div>
+<br/>
+<div class="newsHead">Version 1.0 of Steamworks SDK Released</div>
+<div class="newsDate">5/1/08</div>
+<div class="newsBody">The Steamworks SDK and the official Steamworks C++ API are ready for you to use in your game. Start using it today to take advantage of all of the free features of the Steam platform.</div>
+<br/>
+<div class="newsHead">Steamworks Partner Site Open</div>
+<div class="newsDate">5/1/08</div>
+<div class="newsBody">This site is now officially open for all Steamworks participants. You're welcome to log in and try out the Steamworks API, and to administer your Steamworks games. Have a look around and try things out. If you have any questions, please <a class="contentsLink" href="mailto:jasonh@valvesoftware.com">let us know</a>.</div>
+</br></div>
+<!-- /news section -->
+</br></div>
+<!-- /right column -->
+<!-- main content -->
+<div id="leftAreaTop"><img border="0" height="12" src="public/images/bg_left_top.gif" width="683"/></div>
+<div id="leftAreaContainer">
+<br/><h1>Welcome to Steamworks</h1>
+<br/>
+<div class="rule"><img border="0" height="1" src="public/images/hr.gif" width="619"/></div>
+<div class="copy">
+				Are you a PC developer or publisher who isn't using Steam or Steamworks yet?<br>
+				If so, read about why <a class="contentsLink" href="http://www.steampowered.com/steamworks/index.php">Steamworks</a> is the PC gaming platform of the future. Once you’ve read the <a class="contentsLink" href="http://www.steampowered.com/steamworks/FAQ.php">FAQ</a> and are ready to get started, <a class="contentsLink" href="http://www.steampowered.com/steamworks/gettingstarted.php">get in touch</a>.
+			</br></div>
+<br>
+<div class="copy">
+				This site covers many of the technical details under Steamworks' hood. The links below cover some of the basics; once you've signed up you'll get access to much more in depth information about how to make use of all Steamworks has to offer.<br/>
+<br/>
+<a class="contentsLink" href="documentation/api">Steamworks API overview</a><br/>
+<a class="contentsLink" href="documentation/running_on_steam">Running your game on Steam</a><br/>
+<a class="contentsLink" href="documentation/operations">Steamworks operations</a> (Notes on server infrastructure, etc.)<br/>
+<a class="contentsLink" href="documentation/community_data">Community Data</a><br/>
+</div>
+<br>
+<div class="rule"><img height="1" src="public/images/hr.gif" width="619"/></div>
+<div class="copy">Inside this site, Steamworks members get access to:</div>
+<br>
+<h1>Steamworks SDK</h1>
+<div class="copyIndent">
+				C++ code, including all currently-available platform features<br/>
+				Sample Steamworks application<br/>
+</div>
+<br/>
+<h1>How-to Docs</h1>
+<div class="copyIndent">
+				Steam publishing process<br/>
+				Steamworks process<br/>
+				Steamworks - tech/SDK<br/>
+</div>
+<br/>
+<h1>Steamworks tools</h1>
+<div class="copyIndent">
+				Edit your game's Steamworks metadata<br/>
+				Add and edit Achievements<br/>
+				Add and edit Game images for use in the Steam Community<br/>
+				Author gameplay stats definitions and descriptions<br/>
+</div>
+<br>
+<h1>Steam Community Integration</h1>
+<div class="copyIndent">
+				Official Game Groups - Communicate directly with users by using your dedicated game group<br/>
+				Official Avatars - Create official avatars that users can use for their Steam Profile<br/>
+</div>
+<br>
+<br>
+<div class="rule"><img border="0" height="1" src="public/images/hr.gif" width="619"/></div>
+<div class="copy">
+			Note: Are you a Mod team or just starting out in game development? If so, <a class="contentsLink" href="documentation/mod_team">go here</a>.<br/>
+<br/>
+</div>
+</br></br></br></br></br></br></div>
+<br clear="all">
+<div id="leftAreaBottom"><img border="0" height="4" src="public/images/bg_left_bottom.gif" width="683"/></div>
+<!-- /main content -->
+</br></div>
+</center>
+<img border="0" height="89" src="public/images/trans.gif" width="1"/><br>
+<!-- Footer -->
+<div id="footer">
+<div id="footer_logo"><img alt="Valve Software" src="public/images/footer_logo.jpg"/></div>
+<div id="footer_text">
+<div id="footer_bold"> </div>
+				© Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.
+	</div>
+</div>
+<!-- End Footer -->
+</br></div>
+<!-- /primary page container -->
+</body>
+</html>

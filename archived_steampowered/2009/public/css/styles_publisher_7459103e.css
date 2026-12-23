@@ -1,0 +1,38 @@
+/* CSS Document */
+#publisher_area_header {
+	width: 717px;
+	float: left;
+	margin: 0px 0px 0px 17px;
+	
+	margin-bottom: 25px;
+}
+#publisher_area_title {
+	height: 93px;
+	background-image: url('images/header_publisher_default_bg.jpg');
+	background-repeat: no-repeat;
+	padding-left: 8px;
+}
+#publisher_area_title h3 {
+	font-family: Georgia, "Times New Roman", Times, serif;
+	font-size: 28px;
+	color: #DFDCD6;
+	font-weight: bold;
+	padding-top: 0px;
+	padding-left: 15px;
+	text-transform: none;
+	
+}
+#publisher_area_title h2 {
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light, sans-serif;
+	font-size: 12px;
+	color: #626366;
+	font-weight: bold;
+	padding-top: 25px;
+	padding-left: 15px;
+	
+}
+#publisher_area_title #logo 
+{
+	float: right;
+	margin: 2px 2px 0px 0px;
+}

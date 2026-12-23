@@ -1,0 +1,42 @@
+body {
+	font-size: 62.5%;
+	background-color: #424242;
+	margin: 0px;
+	padding: 0px;
+	color: #CCCCCC;
+	text-align: left;
+}
+p {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 12px;
+}
+h1 {
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light, sans-serif;
+	font-size: 24px;
+	color: #FFFFFF;
+}
+p strong {
+	color: #6F9FC8;
+	font-weight: normal;
+}
+.gotSteam_yes, .gotSteam_yes_ovr, .gotSteam_no, .gotSteam_no_ovr {
+	font-weight: bold;
+	cursor: pointer;
+	background-repeat: no-repeat;
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
+	font-size: 13px;
+	font-weight: bold;
+	color: #000000;
+}
+.gotSteam_yes {
+	background-image: url('images/btn_gotSteam_yes.jpg');
+}
+.gotSteam_yes_ovr {
+	background-image: url('images/btn_gotSteam_yes_ovr.jpg');
+}
+.gotSteam_no {
+	background-image: url('images/btn_gotSteam_no.jpg');
+}
+.gotSteam_no_ovr {
+	background-image: url('images/btn_gotSteam_no_ovr.jpg');
+}

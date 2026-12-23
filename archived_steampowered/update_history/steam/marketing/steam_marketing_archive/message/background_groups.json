@@ -1,0 +1,14 @@
+{
+  "root": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\update_history\\steam\\marketing\\steam_marketing_archive\\message",
+  "groups": [],
+  "uniques": [
+    {
+      "group_number": 1,
+      "reference_gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\update_history\\steam\\marketing\\steam_marketing_archive\\message\\2269\\img\\background.gif",
+      "folder": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\update_history\\steam\\marketing\\steam_marketing_archive\\message\\2269",
+      "gif": "F:\\development\\steam\\emulator_v2\\files\\webroot\\2004_cms\\archived_steampowered\\update_history\\steam\\marketing\\steam_marketing_archive\\message\\2269\\img\\background.gif",
+      "sha1": "bbaf4fdf4148418b42b658f69d6bc998d14e1d4f",
+      "dest_background": "img/background1.gif"
+    }
+  ]
+}

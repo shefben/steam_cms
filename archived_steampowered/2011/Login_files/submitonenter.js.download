@@ -1,0 +1,73 @@
+var _____WB$wombat$assign$function_____=function(name){return (self._wb_wombat && self._wb_wombat.local_init && self._wb_wombat.local_init(name))||self[name];};if(!self.__WB_pmw){self.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opens = _____WB$wombat$assign$function_____("opens");
+
+
+
+(function() {
+		function CreateOnInputEnterEventClosure( form_element )
+	{
+		var form = form_element;
+		return function( e ) {
+			var keynum = 0;
+			
+			if( e.keyCode ) 		  	{
+				keynum = e.keyCode;
+			}
+			else if( e.which ) 			{
+				keynum = e.which;
+			}
+			
+			if ( keynum == 13 ) 
+			{
+				if ( form.onsubmit == undefined || form.onsubmit() )
+					form.submit();
+				Event.stop( e );
+			}
+		};
+	}
+	
+		function Initialize() {
+		Event.observe( window, 'load', function() {
+			var forms = document.getElementsByTagName('form');
+		
+		    for (var i = 0; i < forms.length; i++ ) 
+		    {
+		        var inputs = forms[i].getElementsByTagName('input');
+		
+		        for ( var j = 0; j < inputs.length; j++ )
+		        	Event.observe( inputs[j], 'keydown', CreateOnInputEnterEventClosure( forms[i] ) );
+		    }
+		} );
+	}
+	
+		Initialize();
+})();
+
+
+}
+/*
+     FILE ARCHIVED ON 00:01:33 Nov 09, 2011 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 06:03:05 Dec 27, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.5
+  exclusion.robots: 0.018
+  exclusion.robots.policy: 0.009
+  esindex: 0.01
+  cdx.remote: 5.395
+  LoadShardBlock: 177.012 (3)
+  PetaboxLoader3.datanode: 188.62 (4)
+  load_resource: 45.558
+*/

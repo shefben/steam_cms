@@ -1,0 +1,121 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Café Manual - Valve Cyber Café Program</title>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta content="no-cache" http-equiv="pragma"/>
+<meta content="ALL" name="ROBOTS"/>
+<meta content="SteamPowered" name="DESCRIPTION"/>
+<meta content="Steam, account, account creation, signup" name="KEYWORDS"/>
+<meta content="Valve LLC" name="AUTHOR"/>
+<link href="includes/css/steampowered.css" rel="stylesheet" type="text/css"/>
+<link href="includes/css/cafePilot_c3.css" rel="stylesheet" type="text/css"/>
+<link href="includes/css/styles_cafe.css" rel="stylesheet" type="text/css"/>
+<link href="webicon.png" rel="Shortcut Icon" type="image/png"/>
+<script src="https://cafe.steampowered.com/dom-drag.js" type="text/javascript"></script>
+<script src="includes/js/common.js" type="text/javascript"></script>
+<script src="includes/js/css.js" type="text/javascript"></script>
+<script src="includes/js/standardista-table-sorting.js" type="text/javascript"></script>
+</head>
+<body>
+<!-- begin header -->
+<div class="header">
+<div align="center" class="globalHeadBar">
+<div class="globalNavItem"><a href="http://storefront.steampowered.com/v2/"><span class="globalNavLink">GAMES</span></a></div>
+<div class="globalNavItem"><a href="http://www.steampowered.com/index.php?area=news"><span class="globalNavLink">NEWS</span></a></div>
+<div class="globalNavItem"><a href="http://www.steampowered.com/index.php?area=getsteamnow"><span class="globalNavLink">GET STEAM NOW</span></a></div>
+<div class="globalNavItem"><a href=""><span class="globalNavLink">CYBER CAFÉS</span></a></div>
+<div class="globalNavItem"><a href="http://support.steampowered.com/"><span class="globalNavLink">SUPPORT</span></a></div>
+<div class="globalNavItem"><a href="http://steampowered.com/index.php?area=forums"><span class="globalNavLink">FORUMS</span></a></div>
+<div class="globalNavItem"><a href="http://steampowered.com/status/status.html"><span class="globalNavLink">STATUS</span></a></div>
+</div>
+
+</div>
+<!-- end header -->
+<center>
+<div align="center" class="fullContentBG">
+<div class="fullHeaderBG">
+<!-- Left Collumn Content -->
+<div class="fullCol">
+<div align="center" class="leftHeader_hl01_885">
+<h1>CAFÉ MANUAL </h1>
+<h3>OF VALVE'S OFFICIAL CYBER CAFÉ PROGRAM </h3>
+</div>
+<div class="leftBody">
+<!--//<a href="/includes/cafe/pdf/pdf.php" target="_blank"><img src="img/downloadmanual.gif" align="right" border="0"></a><br>//-->
+<!--NewPage-->
+<h1>Advanced Café Configurations (CAS 2.x) </h1>
+<p class="textTight"> For advanced configurations, cafés can install Café Administration Server 2.x to better manage downloads from the Internet. CAS 2.x performs the download from Steam over the Internet and distributes to game PC's as directed over the café LAN saving external bandwidth. CAS 2.x even allows you to time when downloads occur. CAS 2.x also provides end-user support with the ability to save game settings and save single player game state. CAS 2.x also includes a graphical user interface configuration tool. </p>
+<br/>
+<!--
+	<IMG SRC="/img/screenshots/advancedinstallprocess.jpg" >
+//-->
+<div>
+<h1>CAS Machine Requirements</h1>
+<p class="textTight">	
+		Pentium 4 or better <br/>
+		Windows XP Pro <br/>
+		60 GB free hard drive space. Recommended 7200 RPMs with 8MB + Cache. <br/>
+		1 GB RAM <br/>
+</p>
+<p class="textTight"> <i>Note: Café Adminstration Server must be run on a non-game machine, although it may run other programs. </i></p>
+</div>
+<hr/>
+<h1>Step 1 - Install a certificate on the non-game PC </h1>
+<div class="instructions" style="width: 600px">
+<p>• If you are not currently logged into the Cafe Administration Web site, <br/>
+<a href="index.php?area=cafe/cafeLogin">Login to the Café Administration Website.</a>  Use your café id and password to login. </p>
+<p>• <a href="index.php?area=cafe/managepcs">Install a certificate on each PC.</a> <br/> </p>
+</div>
+<!--
+		<p>&bull; <a href="index.php?area=cafe/cafeManual&page=usingmyCafe">Caf&eacute Administration Website Instructions.</a> <br>Step by step instructions on how to properly use the Caf&eacute; Administration Website. </p>
+//-->
+
+<h1>Step 2 - Install the Café Administration Server</h1>
+<div class="instructions" style="width: 600px">
+<p>• <a href="CAS/steamcafe_cas.exe">Click here to download and run the CAS installer </a>. </p>
+</div>
+<p>• <a href="index.php?area=cafe/cafeManual&amp;page=casinstall">CAS INSTALLATION INSTRUCTIONS</a><br/>
+					Step by step instructions on how to properly install Café Administration Server. </p>
+<p>• <a href="index.php?area=cafe/cafeManual&amp;page=castroubleshooting">CAS INSTALLATION TROUBLESHOOTING</a><br/>
+					Solutions to common problems experience during CAS Installation. </p>
+<h1>Step 3 - Configure Game PC's to work with CAS </h1>
+<p> To get game downloads from CAS over your LAN rather than Steam, you must configure all Game PC's to use CAS and specify the IP address of the CAS machine. You may edit on one PC and copy the configuration files to all other PC's </p>
+<div class="instructions" style="width: 600px">
+<p> Edit $STEAMFOLDER\cac with Notepad</p>
+<pre> UseCAS = true </pre>
+<p> Edit $STEAMFOLDER\CASClient with Notepad </p>
+<pre> CAServerIP = xxx.xxx.xxx.xx </pre>
+</div>
+<p>•<a href="index.php?area=cafe/cafeManual&amp;page=locateip">LOCATE YOUR IP ADDRESS</a><br/>
+					Instructions on how to locate your CAC's <b>Internal IP Address.</b> This will be used when installing the client on your cafe pcs. </p>
+<p> If you have connected correctly to CAS, you will see the following dialog the next time you start Steam for Cafés. </p>
+<img src="img/screenshots/CASrunning.gif"/>
+<h1>Step 4 - Configure the Café Administration Server</h1>
+<p>
+<div class="instructions" style="width: 600px">
+<p>
+							• <a href="index.php?area=cafe/cafeManual&amp;page=casconfig">CAS CONFIGURATION TOOL</a><br/>
+<font color="#ffffff"><b>You <i>must</i> use the config tool to specify which games you want CAS to download. You can do this on the <i><a href="index.php?area=cafe/cafeManual&amp;page=casconfig#games">Games Tab</a>.</i></b></font></p></div>
+</p>
+<p>•<a href="index.php?area=cafe/cafeManual&amp;page=userfiles">ENABLE USER FILES</a> (OPTIONAL)<br/>
+					How to enable User Files (Introduced in CAS 2.1). </p>
+<p>•<a href="index.php?area=cafe/cafeManual&amp;page=locateip">LOCATE YOUR IP ADDRESS</a><br/>
+					Instructions on how to locate your CAC's <b>Internal IP Address.</b> This will be used when installing the client on your cafe pcs. </p>
+<h1>Step 5 - PLAY! <h2>
+<br/>
+<br/>
+<hr/>
+<p class="textTight"> <a href="index.php?area=cafe/cafeManual&amp;page=manual">Click here to return to the Install page </a> </p>
+</h2></h1></div>
+</div>
+<!-- End Left Collumn Content -->
+</div>
+<br clear="left">
+</br></div>
+<div align="center" class="footer"><table background="img/img_footer_bg.jpg" border="0" cellpadding="0" cellspacing="0" width="910px"><tr> <td background="img/img_footer_l.jpg" height="73" width="12"> </td> <td align="center" width="110"><a href="http://www.valvesoftware.com"><img alt="link: Valve Software" border="0" height="26" src="img/logo_valve_footer.jpg" width="92"/></a></td> <td class="tightText_NoMargin"><div class="legal">© 2006 Valve Corporation. All rights reserved. All trademarks are property of their respective owners in the US and other countries.<br> <a class="tightText_NoMargin" href="http://www.valvesoftware.com/privacy.htm"> Privacy Policy.</a> <a href="http://www.valvesoftware.com/legal.htm">Legal.</a> <a href="http://storefront.steampowered.com/v/?area=subscriber_agreement">Steam Subscriber Agreement.</a></br></div></td> <td background="img/img_footer_r.jpg" height="73" width="14"> </td></tr></table></div>
+<br>
+</br></center>
+</body>
+</html>

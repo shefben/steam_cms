@@ -1,0 +1,56 @@
+ID: 8
+[
+xmin -40
+ymin -40
+xmax 164
+ymax 263
+readonly 1
+noselect 1
+useoutlines 1
+font 7
+height 200
+color #ffffffff
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+].
+--- SEPARATOR ---
+ID: 12
+[
+xmin -40
+ymin -40
+xmax 2040
+ymax 260
+readonly 1
+noselect 1
+font 11
+height 160
+color #ff000000
+align left
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]NOV 22
+--- SEPARATOR ---
+ID: 16
+[
+xmin 1186
+ymin -40
+xmax 2004
+ymax 263
+readonly 1
+noselect 1
+useoutlines 1
+font 15
+height 200
+color #ff000000
+align center
+leftmargin 0
+rightmargin 0
+indent 0
+leading 40
+]0:00
+--- SEPARATOR ---

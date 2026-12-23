@@ -1,0 +1,48 @@
+var _____WB$wombat$assign$function_____=function(name){return (self._wb_wombat && self._wb_wombat.local_init && self._wb_wombat.local_init(name))||self[name];};if(!self.__WB_pmw){self.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opens = _____WB$wombat$assign$function_____("opens");
+function popup( url, x, y, s, r ) 
+{
+	day = new Date();
+	id = day.getTime();
+	window.open(url, id, 'scrollbars=' + s + 'resizable=' + r + ',width=' + x + ',height=' + y);
+}
+
+function HiLiteRow( id, color )
+{
+	document.getElementById(id).bgColor = color;
+}
+
+function clearSelect( select_id )
+{
+	var selected = document.getElementById( select_id );
+	selected.selectedIndex = -1;
+}
+
+}
+/*
+     FILE ARCHIVED ON 06:15:27 Jan 07, 2010 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 05:10:43 Dec 27, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.751
+  exclusion.robots: 0.028
+  exclusion.robots.policy: 0.017
+  esindex: 0.011
+  cdx.remote: 12.879
+  LoadShardBlock: 141.201 (3)
+  PetaboxLoader3.datanode: 157.963 (4)
+  load_resource: 80.486
+  PetaboxLoader3.resolve: 43.216
+*/

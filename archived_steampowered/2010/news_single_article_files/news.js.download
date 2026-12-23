@@ -1,0 +1,94 @@
+var _____WB$wombat$assign$function_____=function(name){return (self._wb_wombat && self._wb_wombat.local_init && self._wb_wombat.local_init(name))||self[name];};if(!self.__WB_pmw){self.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opens = _____WB$wombat$assign$function_____("opens");
+
+var g_bLoading = false;
+var g_bMorePosts = true;
+var LOAD_OFFSET_PX = 400; 
+function PullNewsPost( gid ) {
+	var content = $('postcontent_' + gid);
+	var header = $('posthead_' + gid);
+	if ( content.visible() )
+	{
+		content.hide();
+		header.style.borderBottom = '';
+	}
+	else
+	{
+		content.show();
+		header.style.borderBottom = 'none';
+		if ( content.empty() )
+		{
+			new Ajax.Updater( 
+					content,
+					'https://web.archive.org/web/20100525131222/http://store.steampowered.com//news/post/' + gid, 
+					{ method: 'get' } );
+		}
+	}
+}
+
+function LoadMoreNews()
+{
+	var linkElem = $('more_posts_url'); 
+	if ( !g_bLoading && linkElem )
+	{
+		var url = linkElem.href;
+		linkElem.remove();
+
+		g_bLoading = true;
+		new Ajax.Updater(
+				$('news'),
+				url,
+				{ method: 'get', insertion: Insertion.Bottom, onSuccess: function() { g_bLoading = false; }, onComplete: OnScrollNews } );
+	}
+	else if ( !g_bLoading && $('more_posts') )
+	{
+				$('more_posts').remove();
+		g_bMorePosts = false;
+	}
+}
+
+function OnScrollNews()
+{
+	if ( !g_bLoading && g_bMorePosts && $('more_posts') )
+	{
+		var iViewBottom = document.viewport.getHeight() + document.viewport.getScrollOffsets()[1];
+		var iLoaderTop = $('more_posts').offsetTop;
+		if ( iViewBottom > iLoaderTop - LOAD_OFFSET_PX )
+		{
+			LoadMoreNews();
+		}
+	}
+}
+Event.observe( window, 'scroll', OnScrollNews );
+Event.observe( window, 'resize', OnScrollNews );
+Event.observe( window, 'load', OnScrollNews );
+
+
+}
+/*
+     FILE ARCHIVED ON 13:12:22 May 25, 2010 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 17:38:07 Nov 15, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.562
+  exclusion.robots: 0.017
+  exclusion.robots.policy: 0.008
+  esindex: 0.009
+  cdx.remote: 7.523
+  LoadShardBlock: 48.068 (3)
+  PetaboxLoader3.datanode: 71.509 (4)
+  load_resource: 84.286
+  PetaboxLoader3.resolve: 44.176
+*/

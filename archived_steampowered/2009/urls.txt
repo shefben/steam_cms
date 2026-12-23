@@ -1,0 +1,12 @@
+search - category mods:
+http://store.steampowered.com/search/?advanced=0&term=&category1=997
+search - videos/trailers:
+http://store.steampowered.com/search/?advanced=0&term=&category1=999
+search - demos:
+http://store.steampowered.com/search/?advanced=0&term=&category1=10
+search - games:
+http://store.steampowered.com/search/?advanced=0&term=&category1=998
+search - all:
+http://store.steampowered.com/search/?advanced=0&term=&category1=
+advanced search:
+http://store.steampowered.com/search/?advanced=1

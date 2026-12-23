@@ -1,0 +1,83 @@
+var _____WB$wombat$assign$function_____=function(name){return (globalThis._wb_wombat && globalThis._wb_wombat.local_init && globalThis._wb_wombat.local_init(name))||globalThis[name];};if(!globalThis.__WB_pmw){globalThis.__WB_pmw=function(obj){this.__WB_source=obj;return this;}}{
+let window = _____WB$wombat$assign$function_____("window");
+let self = _____WB$wombat$assign$function_____("self");
+let document = _____WB$wombat$assign$function_____("document");
+let location = _____WB$wombat$assign$function_____("location");
+let top = _____WB$wombat$assign$function_____("top");
+let parent = _____WB$wombat$assign$function_____("parent");
+let frames = _____WB$wombat$assign$function_____("frames");
+let opener = _____WB$wombat$assign$function_____("opener");
+function addEvent(el, ev, fn, useCapture)
+{
+	if(el.addEventListener)
+	{
+		el.addEventListener(ev, fn, useCapture);
+	}
+	else if(el.attachEvent)
+	{
+		var ret = el.attachEvent("on"+ev, fn);
+		return ret;
+	}
+	else
+	{
+		el["on"+ev] = fn;
+	}
+}
+function fixFloatHeight(floatDiv, fixedDiv, type, topDiv)
+{
+	floatDivEl = document.getElementById(floatDiv);
+	fixedDivEl = document.getElementById(fixedDiv);
+	if(floatDivEl && fixedDivEl)
+	{
+		floatHeight = floatDivEl.offsetHeight;
+		fixedHeight = fixedDivEl.offsetHeight;
+		if(type == 1)
+		{
+			if(topDiv)
+			{
+				floatHeight += document.getElementById(topDiv).offsetHeight;
+			}
+			if(floatHeight > fixedHeight)
+			{
+				fixedDivEl.style.height = floatHeight+'px';
+			}
+		}
+		else
+		{
+			if(fixedHeight > floatHeight)
+			{
+				floatDivEl.style.height = fixedHeight+'px';
+			}
+		}
+	}
+}
+function fixFloatHeights()
+{
+	fixFloatHeight('flash_movie_label','flash_movie',1,false);
+}
+
+addEvent(window, "load", fixFloatHeights, false);
+
+}
+
+/*
+     FILE ARCHIVED ON 07:19:21 Jan 02, 2007 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 02:03:17 Oct 18, 2026.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  capture_cache.get: 0.413
+  captures_list: 0.376
+  exclusion.robots: 0.044
+  exclusion.robots.policy: 0.037
+  esindex: 0.007
+  cdx.remote: 5.94
+  LoadShardBlock: 67.065 (3)
+  PetaboxLoader3.datanode: 57.361 (4)
+  PetaboxLoader3.resolve: 90.314 (3)
+  load_resource: 92.897
+*/
