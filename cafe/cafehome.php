@@ -5,7 +5,7 @@ if ( $user->bAuthenticated )
 {
 	$DISPLAY[ 'reload' ] = "index.php?area=cafe/myCafe";
 } else {
-	$DISPLAY[ 'content' ] = file_get_contents( 'includes/cafe/cafeHome.html' );
+	$DISPLAY[ 'content' ] = file_get_contents( 'includes/cafe/cafehome.html' );
 	$DISPLAY[ 'title' ] = "Home - Valve Cyber Caf&eacute; Program";
 	$c3 = new C3_Wrapper();
 	//Get countries for directory

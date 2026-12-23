@@ -1,0 +1,38 @@
+{#
+  Shell of the store's account pages (cart, login, join, checkout, account,
+  wallet). Their bodies are storefront/steam/*.twig, rendered by
+  storefront/steam_store.php.
+#}
+{% set era = 2011 %}
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+{% set account_css = {
+	'cart': ['styles_cartv5.css'],
+	'login': ['styles_cartv5.css', 'styles_loginv5.css'],
+	'join': ['styles_cartv5.css', 'styles_loginv5.css'],
+	'checkout': ['styles_cartv5.css'],
+	'account': ['styles_youraccountv5.css'],
+	'addfunds': ['styles_gamev5.css', 'styles_youraccountv5.css', 'styles_steamaccount.css'],
+	'redeemwalletcode': ['styles_youraccountv5.css', 'styles_cartv5.css'],
+}[store_page]|default(['styles_cartv5.css']) %}
+{% include '_v5_head.twig' with {v5_title: page_title, v5_extra_css: account_css} %}
+<script type="text/javascript" src="js/dselect.js"></script>
+<script type="text/javascript">var STORE_BASE = '{{ BASE|e('js') }}';</script>
+<script type="text/javascript" src="{{ BASE }}/storefront/steam/steam_store.js"></script>
+</head>
+<body>
+{% if store_page != 'checkout' %}
+{% include '_v5_header.twig' %}
+{% endif %}
+<!-- Main Background -->
+<div id="main">
+<div id="main_content"{% if store_page in ['login', 'join', 'redeemwalletcode'] %} class="{{ {'login': 'login_page', 'join': 'joinsteam_page', 'redeemwalletcode': 'redeem_wallet_background'}[store_page] }}"{% endif %}>
+{{ body|raw }}
+	<div style="clear: both;"></div>
+</div>
+</div>
+<!-- End Main Background -->
+{% include '_v5_footer.twig' %}
+</body>
+</html>

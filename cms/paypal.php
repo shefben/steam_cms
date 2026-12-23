@@ -35,6 +35,9 @@ function cms_paypal_checkout(string $token): ?array
     if (!cms_paypal_valid_token($token)) {
         return null;
     }
+    if ($web = cms_paypal_web_checkout($token)) {
+        return $web;
+    }
     try {
         $st = cms_get_db()->prepare(
             'SELECT e.UniqueID AS entry_id, e.TransactionData AS token, e.PayerID AS payer_id,
@@ -68,6 +71,44 @@ function cms_paypal_checkout(string $token): ?array
     $row['state'] = $row['date_completed'] ? 'completed'
         : (($row['date_cancelled'] || $row['transaction_cancelled']) ? 'cancelled'
         : ($row['date_approved'] ? 'approved' : 'pending'));
+    return $row;
+}
+
+/**
+ * A checkout of the website's own store (cms/steam_store.php): it may hold
+ * several packages, or money for the Steam Wallet, under one token.
+ */
+function cms_paypal_web_checkout(string $token): ?array
+{
+    try {
+        $st = cms_get_db()->prepare(
+            'SELECT o.id AS order_id, o.status, e.UniqueID AS entry_id, e.TransactionData AS token, e.PayerID AS payer_id,
+                    e.PayPalTxnID AS paypal_txn_id, e.DateApproved AS date_approved, e.DateCancelled AS date_cancelled,
+                    o.account_id, MAX(i.subid) AS package_id, SUM(i.base) AS base, SUM(i.discount) AS discount, SUM(i.tax) AS tax,
+                    GROUP_CONCAT(i.title ORDER BY i.id SEPARATOR \', \') AS package_name,
+                    COALESCE(CAST(MIN(i.transaction_id) AS CHAR), CONCAT(\'W\', o.id)) AS transid,
+                    o.gift_name AS giftee_name, o.gift_email AS giftee_email, u.UniqueUserName AS account_name
+               FROM store_orders o
+               JOIN store_order_items i ON i.order_id = o.id
+               JOIN stmserver.external_purchase_record e ON e.TransactionData = o.paypal_token AND e.AccountID = o.account_id
+               LEFT JOIN stmserver.userregistry u ON u.UniqueID = o.account_id
+              WHERE o.paypal_token = ? GROUP BY o.id');
+        $st->execute([$token]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        return null;    // no website store on this installation
+    }
+    if (!$row) {
+        return null;
+    }
+    foreach (['base', 'discount', 'tax'] as $k) {
+        $row[$k] = (int)$row[$k];
+    }
+    $row['shipping'] = 0;
+    $row['total'] = max(0, $row['base'] - $row['discount'] + $row['tax']);
+    $row['web'] = true;
+    $row['state'] = $row['status'] === 'completed' ? 'completed'
+        : (($row['date_cancelled'] || $row['status'] === 'cancelled') ? 'cancelled' : ($row['date_approved'] ? 'approved' : 'pending'));
     return $row;
 }
 
@@ -132,8 +173,11 @@ function cms_paypal_decide(array $checkout, bool $approve): bool
  */
 function cms_paypal_return_url(array $checkout, bool $success, ?string $theme = null): string
 {
-    $rank   = cms_theme_era_rank($theme ?? cms_get_current_theme()) ?? 20040;
     $status = $success ? 'success' : 'cancel';
+    if (!empty($checkout['web'])) {      // bought on the website: back to its checkout
+        return rtrim(cms_base_url(), '/') . '/checkout/?' . http_build_query(['paypal' => $checkout['token'], 'status' => $status]);
+    }
+    $rank   = cms_theme_era_rank($theme ?? cms_get_current_theme()) ?? 20040;
     if ($rank < 20090) {
         $path = "$status.html";
     } elseif ($rank < 20130) {

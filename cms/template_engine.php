@@ -1425,44 +1425,15 @@ function cms_twig_env(string $tpl_dir): Environment
             return $out;
         }, ['is_safe' => ['html']]));
 
-        $env->addFunction(new TwigFunction('tournament_calendar', function(int $months = 4) {
-            $db = cms_get_db();
-            $start = new DateTime('first day of this month');
-            $end = (clone $start)->modify('+' . $months . ' months');
-            $stmt = $db->prepare('SELECT event_date,title FROM tournaments WHERE event_date >= ? AND event_date < ?');
-            $stmt->execute([$start->format('Y-m-d'), $end->format('Y-m-d')]);
-            $events = [];
-            foreach ($stmt as $row) {
-                $events[$row['event_date']][] = $row['title'];
-            }
-            $html = '<table align="center" cellspacing="0" cellpadding="0"><tr><td>';
-            for ($m = 0; $m < $months; $m++) {
-                $month = (clone $start)->modify('+' . $m . ' months');
-                $days = (int)$month->format('t');
-                $html .= '<b>'.$month->format('F Y').'</b><br><span style="font-family: courier new;">';
-                $firstDow = (int)$month->format('w');
-                for ($i=0;$i<$firstDow;$i++) {
-                    $html .= '<span style="border: 1px solid #282E22;" title="">&nbsp;&nbsp;</span>&nbsp;';
-                }
-                for ($d=1;$d<=$days;$d++) {
-                    $date = $month->format('Y-m-') . str_pad((string)$d,2,'0',STR_PAD_LEFT);
-                    $dow = ($firstDow + $d -1) % 7;
-                    if (isset($events[$date])) {
-                        $count = count($events[$date]);
-                        $title = $count.' event'.($count>1?'s':'').' is running today';
-                        $html .= '<a href="index.php?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="'.htmlspecialchars($title).'">'.($d<10?'&nbsp;'.$d:$d).'</span></a>';
-                    } else {
-                        $html .= '<span style="border: 1px solid #282E22;;">'.($d<10?'&nbsp;'.$d:$d).'</span>';
-                    }
-                    $html .= ($dow===6)?' <br>':' ';
-                }
-                $html .= '</span><br><br>';
-            }
-            $html .= '</td></tr></table>';
-            return $html;
+        // Side bar calendar of approved tournaments (2005_v2 cyber cafe page).
+        $env->addFunction(new TwigFunction('tournament_calendar', function(int $months = 2) {
+            require_once __DIR__ . '/tournament_pages.php';
+            return cms_tourney_side_calendar_html(cms_tournaments_service(), $months);
         }, ['is_safe' => ['html']]));
 
         // 2008 Theme Functions
+
+        $env->addFunction(new TwigFunction('money', static fn($cents) => ($cents < 0 ? '-' : '') . '$' . number_format(abs((int)$cents) / 100, 2)));
 
         $env->addFunction(new TwigFunction('cart_status', cms_hookable(function() {
             return '';
@@ -2372,9 +2343,61 @@ function cms_rewrite_stats_links(string $html, string $theme): string
  * Last pass over a public page before it is sent. Runs after the template
  * cache so per-visitor markup (the admin link) is never stored in it.
  */
+/**
+ * Sign-in link and cart of the 2009+ store header, per visitor (the templates
+ * always print them for somebody who is not signed in and has an empty cart).
+ */
+function cms_store_visitor_html(string $html, string $theme): string
+{
+    $rank = cms_theme_era_rank($theme) ?? 0;
+    if ($rank < 20090 || strpos($html, 'area=login') === false) {
+        return $html;
+    }
+    $root = cms_root_path();
+    $user = null;
+    $count = 0;
+    if (isset($_COOKIE['steamLogin']) || isset($_COOKIE['shoppingCartGID'])) {
+        try {
+            require_once __DIR__ . '/steam_store.php';
+            $user = steam_user();
+            $count = steam_cart_count();
+        } catch (Throwable $e) {
+            error_log('store header: ' . $e->getMessage());     // the page itself does not need them
+        }
+    }
+    $login = '~<a((?: class="[^"]*")?) href="[^"]*index\.php\?area=login">(login)</a>~i';
+    if ($user) {
+        $name = htmlspecialchars($user['name']);
+        $token = steam_store_token();
+        $html = preg_replace($login, '<a$1 href="' . $root . '/account/">' . $name . '</a>&nbsp;|&nbsp;<a$1 href="' . $root . '/logout/?t=' . $token . '">'
+            . ($rank < 20110 ? 'Logout' : 'logout') . '</a>', $html, 1) ?? $html;
+    } else {
+        $html = preg_replace($login, '<a$1 href="' . $root . '/login/">$2</a>', $html) ?? $html;
+        $html = str_replace('href="index.php?area=login"', 'href="' . $root . '/login/"', $html);
+    }
+    $html = str_replace('href="index.php?area=cart"', 'href="' . $root . '/cart/"', $html);
+    if ($count > 0) {
+        $button = '<div class="store_header_btn_green store_header_btn" id="store_header_cart_btn"><div class="store_header_btn_caps store_header_btn_leftcap"></div>'
+            . '<div class="store_header_btn_caps store_header_btn_rightcap"></div><a id="cart_link" class="store_header_btn_content" href="' . $root . '/cart/">Cart (<span id="cart_item_count_value">'
+            . $count . '</span>)</a></div>';
+        if ($rank < 20100) {
+            $html = str_replace('<div id="cart_status_data"></div>', '<div id="cart_status_data"><a href="' . $root . '/cart/">Cart (' . $count . ')</a></div>', $html);
+        } elseif (strpos($html, 'id="store_header_cart_btn"') !== false) {
+            $html = str_replace(['id="store_header_cart_btn" style="display: none;"', '<span id="cart_item_count_value">0</span>'],
+                ['id="store_header_cart_btn"', '<span id="cart_item_count_value">' . $count . '</span>'], $html);
+        } else {
+            $html = preg_replace('~(<div id="cart_status_data">)~', '$1' . $button, $html, 1) ?? $html;
+        }
+    }
+    return $html;
+}
+
 function cms_finalize_public_html(string $html, string $theme): string
 {
     $html = cms_rewrite_stats_links($html, $theme);
+    require_once __DIR__ . '/contact_emails.php';
+    $html = cms_contact_replace($html);
+    $html = cms_store_visitor_html($html, $theme);
     $root = cms_root_path();
 
     // Content copied from the period site (custom pages, FAQ bodies, news)

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/cms/db.php';
 require_once __DIR__ . '/cms/template_engine.php';
+require_once __DIR__ . '/cms/form_thanks.php';
 
 $page_title = 'Report a Bug';
 $theme = cms_get_setting('theme', '2004');
@@ -18,10 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'reporter_comments'=> $_POST['reporter_comments'] ?? '',
     ];
     cms_insert_bug_report($data);
-    cms_render_template($tpl, [
-        'content'    => '<p>Thank you for submitting your bug report.</p>',
-        'page_title' => $page_title,
-    ]);
+    cms_form_thanks_page($page_title, 'REPORT A BUG', '<p>Thank you for submitting your bug report.</p>'
+        . '<p>Your report has been received. We will only use your email address to contact you about this bug.</p>', 'default_with_sidebar.twig');
     return;
 }
 

@@ -43,7 +43,7 @@ function cms_save_news_settings($data){
  * WHERE conditions for the news articles visible on $theme: published, not
  * newer than the theme's era (CDRDATE when news_cdr_date_limit is on, else
  * December 31st of the theme's year) and from the configured news source.
- * Shared by the news pages and the new.xml feed.
+ * Used by the news pages.
  */
 function cms_news_visible_where(string $theme, ?array $settings = null): array
 {

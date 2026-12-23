@@ -19,7 +19,7 @@ if ( $user->bAuthenticated )
 
 } else {
 	session_destroy();
-	$DISPLAY[ 'content' ] = file_get_contents('includes/cafe/loggedOut.html');
+	$DISPLAY[ 'content' ] = file_get_contents('includes/cafe/loggedout.html');
 	$DISPLAY[ 'title' ] = "Logged Out - Valve Cyber Caf&eacute; Program";
 	
 	if ($loc){

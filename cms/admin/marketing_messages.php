@@ -2,6 +2,7 @@
 require_once 'admin_header.php';
 cms_require_any_permission(['manage_content', 'admin']);
 $db = cms_get_db();
+$mmTable = cms_table_name($db, 'MarketingMessages');
 $csrfToken = cms_get_csrf_token();
 $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
@@ -15,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !cms_verify_csrf($_POST['csrf_token
 // Handle delete
 if (isset($_POST['delete'])) {
     $gid = $_POST['delete'];
-    $stmt = $db->prepare('DELETE FROM MarketingMessages WHERE GID = ?');
+    $stmt = $db->prepare('DELETE FROM ' . $mmTable . ' WHERE GID = ?');
     $stmt->execute([$gid]);
     cms_admin_log('Deleted marketing message GID: ' . $gid);
     if ($isAjax) {
@@ -44,7 +45,7 @@ if (isset($_POST['save'])) {
 
     if ($isNew) {
         // Check if GID already exists
-        $checkStmt = $db->prepare('SELECT COUNT(*) FROM MarketingMessages WHERE GID = ?');
+        $checkStmt = $db->prepare('SELECT COUNT(*) FROM ' . $mmTable . ' WHERE GID = ?');
         $checkStmt->execute([$gid]);
         if ($checkStmt->fetchColumn() > 0) {
             if ($isAjax) {
@@ -54,11 +55,11 @@ if (isset($_POST['save'])) {
             }
         }
 
-        $stmt = $db->prepare('INSERT INTO MarketingMessages (GID, DATETIME, HTML) VALUES (?, ?, ?)');
+        $stmt = $db->prepare('INSERT INTO ' . $mmTable . ' (GID, DATETIME, HTML) VALUES (?, ?, ?)');
         $stmt->execute([$gid, $datetime, $html]);
         cms_admin_log('Created marketing message GID: ' . $gid);
     } else {
-        $stmt = $db->prepare('UPDATE MarketingMessages SET DATETIME = ?, HTML = ? WHERE GID = ?');
+        $stmt = $db->prepare('UPDATE ' . $mmTable . ' SET DATETIME = ?, HTML = ? WHERE GID = ?');
         $stmt->execute([$datetime, $html, $gid]);
         cms_admin_log('Updated marketing message GID: ' . $gid);
     }
@@ -75,7 +76,7 @@ if (isset($_POST['save'])) {
 // Handle fetch single record for editing
 if (isset($_GET['fetch']) && isset($_GET['gid'])) {
     $gid = $_GET['gid'];
-    $stmt = $db->prepare('SELECT GID, DATETIME, HTML FROM MarketingMessages WHERE GID = ?');
+    $stmt = $db->prepare('SELECT GID, DATETIME, HTML FROM ' . $mmTable . ' WHERE GID = ?');
     $stmt->execute([$gid]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     header('Content-Type: application/json');
@@ -102,7 +103,7 @@ $gidFilter = trim($_GET['gid'] ?? '');
 
 // Ensure table exists
 try {
-    $db->query('SELECT 1 FROM MarketingMessages LIMIT 1');
+    $db->query('SELECT 1 FROM ' . $mmTable . ' LIMIT 1');
 } catch (PDOException $e) {
     if ($e->getCode() === '42S02') {
         // Table doesn't exist, create it
@@ -120,7 +121,7 @@ try {
 }
 
 // Count total records
-$countSql = 'SELECT COUNT(*) FROM MarketingMessages';
+$countSql = 'SELECT COUNT(*) FROM ' . $mmTable;
 $countParams = [];
 if ($gidFilter !== '') {
     $countSql .= ' WHERE GID LIKE ?';
@@ -132,7 +133,7 @@ $total = (int)$countStmt->fetchColumn();
 $pages = max(1, (int)ceil($total / $perPage));
 
 // Fetch records
-$sql = 'SELECT GID, DATETIME, SUBSTRING(HTML, 1, 256) AS html_snippet FROM MarketingMessages';
+$sql = 'SELECT GID, DATETIME, SUBSTRING(HTML, 1, 256) AS html_snippet FROM ' . $mmTable;
 $params = [];
 if ($gidFilter !== '') {
     $sql .= ' WHERE GID LIKE ?';

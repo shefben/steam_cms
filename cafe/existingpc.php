@@ -16,7 +16,7 @@ elseif ( $user->bAuthenticated )
 	if (!$_REQUEST['loc']){
 	$loc = $user->nAccountId;
 	}
-	$DISPLAY['content'] = file_get_contents('includes/cafe/existingPC.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/existingpc.html');
 	$DISPLAY['title'] = "Add Certificate To This PC - Valve Cyber Caf&eacute; Program";
 	$show_add_error_single = "none";
 	$single_error_icon = "";

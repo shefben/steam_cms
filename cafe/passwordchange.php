@@ -79,7 +79,7 @@ if ( $user->bAuthenticated && $_event == "passwordChange" )
 }
 elseif ( $user->bAuthenticated )
 {
-	$DISPLAY['content'] = file_get_contents('includes/cafe/passwordChange.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/passwordchange.html');
 	$DISPLAY['title'] = "Change Password - Valve Cyber Caf&eacute; Program";
 
 	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );

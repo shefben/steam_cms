@@ -51,7 +51,7 @@ try {
     $db = cms_get_db();
     // The messages live in the emulator's database (the same table the CM
     // server sends the GIDs from), not in the CMS one.
-    $stmt = $db->prepare('SELECT HTML FROM stmserver.MarketingMessages WHERE GID = ? LIMIT 1');
+    $stmt = $db->prepare('SELECT HTML FROM ' . cms_table_name($db, 'MarketingMessages', 'stmserver') . ' WHERE GID = ? LIMIT 1');
     $stmt->execute([$gid]);
     $html = $stmt->fetchColumn();
 

@@ -1781,9 +1781,12 @@ final class HorizontalTextRaster
             }
             return array($explicit, max(0, (int) RuntimeConfig::value($this->runtime, 'horizontal_font_index', 'FLASH_GRAPH_HORIZONTAL_FONT_INDEX')));
         }
-        $bundledFont = $this->fontDirectory . '/Arial.TTF';
-        if (is_file($bundledFont) && is_readable($bundledFont)) {
-            return array($bundledFont, 0);
+        // Any spelling: file names are case-sensitive on Linux.
+        foreach (array('Arial.ttf', 'Arial.TTF', 'arial.ttf') as $fontName) {
+            $bundledFont = $this->fontDirectory . '/' . $fontName;
+            if (is_file($bundledFont) && is_readable($bundledFont)) {
+                return array($bundledFont, 0);
+            }
         }
         try {
             $fc = \FFI::cdef('typedef struct _FcPattern FcPattern;

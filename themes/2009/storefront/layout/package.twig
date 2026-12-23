@@ -113,7 +113,7 @@
 				{% if package.purchase_offer %}
 					<p>{{ package.purchase_offer|raw }}</p>
 				{% endif %}
-					<div class="game_area_purchase_button"><a href="steam://purchase/{{ package.subid }}" class="btn_yellow">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a></div>
+					<div class="game_area_purchase_button">{% if v4_late %}<form name="add_to_cart_{{ package.subid }}" action="{{ BASE }}/cart/" method="POST" style="margin: 0;"><input type="hidden" name="action" value="add_to_cart"><input type="hidden" name="subid" value="{{ package.subid }}"></form>{% endif %}<a href="{{ v4_late ? "javascript:document.forms['add_to_cart_" ~ package.subid ~ "'].submit();" : "steam://purchase/" ~ package.subid }}" class="btn_yellow">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a></div>
 					<br clear="all">
 				</div>
 			</div>

@@ -81,7 +81,7 @@
 		{% endif %}
 			<div class="game_area_purchase_button">
 			{% if own.subid %}
-				<a class="btn_yellow" href="steam://purchase/{{ own.subid }}">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a>
+				{% if v4_late %}<form name="add_to_cart_{{ own.subid }}" action="{{ BASE }}/cart/" method="POST" style="margin: 0;"><input type="hidden" name="action" value="add_to_cart"><input type="hidden" name="subid" value="{{ own.subid }}"></form>{% endif %}<a class="btn_yellow" href="{{ v4_late ? "javascript:document.forms['add_to_cart_" ~ own.subid ~ "'].submit();" : "steam://purchase/" ~ own.subid }}">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a>
 			{% endif %}
 			</div>
 			<br clear="all">
@@ -98,7 +98,7 @@
 			<div class="game_area_purchase_button">
 			{% if p.subid %}
 				<a href="index.php?area=package&amp;SubId={{ p.subid }}" class="btn_blue">Package info</a>
-				<a class="btn_yellow" href="steam://purchase/{{ p.subid }}">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a>
+				{% if v4_late %}<form name="add_to_cart_{{ p.subid }}" action="{{ BASE }}/cart/" method="POST" style="margin: 0;"><input type="hidden" name="action" value="add_to_cart"><input type="hidden" name="subid" value="{{ p.subid }}"></form>{% endif %}<a class="btn_yellow" href="{{ v4_late ? "javascript:document.forms['add_to_cart_" ~ p.subid ~ "'].submit();" : "steam://purchase/" ~ p.subid }}">{{ v4_late ? 'Add to Cart' : 'Purchase' }}</a>
 			{% endif %}
 			</div>
 			<br clear="all">
@@ -125,7 +125,7 @@
 			{% set first_dlc = game.dlc|filter(d => d.subid)|first %}
 			{% if first_dlc %}
 			<div class="game_area_dlc_purchase_all_button">
-				<a href="steam://purchase/{{ first_dlc.subid }}" class="btn_yellow">Add all DLC to Cart</a>
+				<form name="add_all_dlc" action="{{ BASE }}/cart/" method="POST" style="margin: 0;"><input type="hidden" name="action" value="add_to_cart">{% for d in game.dlc %}{% if d.subid %}<input type="hidden" name="subid[]" value="{{ d.subid }}">{% endif %}{% endfor %}</form><a href="javascript:document.forms['add_all_dlc'].submit();" class="btn_yellow">Add all DLC to Cart</a>
 			</div>
 			{% endif %}
 			<div style="clear: both;"></div>

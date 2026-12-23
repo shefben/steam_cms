@@ -2704,7 +2704,8 @@ class accountRecord {
 				// None of those exist on an emulator. AddCafe now files the request
 				// in ccafe_registration (Admin > Cafe Management > Cafe Signup
 				// Requests) and opens the café account in the CMS database in one
-				// step, so the café ID shown below logs in straight away. Card
+				// step, so the café ID shown below logs in, once
+				// approved if signups need approval. Card
 				// details are deliberately not stored.
 				// (The duplicate-account check went with C3; the block is kept so
 				// the "account already exists" branch below still pairs with it.)
@@ -2775,8 +2776,9 @@ class accountRecord {
 				} else {
 				?>
 				<br /><br />
-				<h1>Congratulations!</h1>
-				<p>Thank you for joining the Valve Cyber Caf&eacute; Program!</p>
+				<?php $waiting = $user->sStatus === 'Pending'; // an administrator has to accept it first ?>
+				<h1><?= $waiting ? 'Thank you!' : 'Congratulations!'; ?></h1>
+				<p><?= $waiting ? 'Your request to join the Valve Cyber Caf&eacute; Program has been received and is waiting for approval.' : 'Thank you for joining the Valve Cyber Caf&eacute; Program!'; ?></p>
 				<?php
 				
 				//prepare login service
@@ -2801,13 +2803,17 @@ class accountRecord {
 				
 				<p><b>Please write down your Caf&eacute; ID: you will need it with your password to log in to the caf&eacute; site.</b></p>
 				
+				<?php if ( $waiting ) { ?>
+				<p>You will be able to log in as soon as your sign-up has been approved.</p>
+				<?php } else { ?>
 				<p>Your account is ready. Click Continue to log in to your Steam for Caf&eacute;s Account and set up your PCs.</p>
+				<?php } ?>
 				
 				<br />
 				<table width="675" cellpadding="0" cellspacing="0" border="0">
 					<tr>
 						<td align="left" valign="top"><a href="index.php?area=cafe/loggedOut&_event=logout">Log-out</a></td>
-						<td align="right" valign="top"><input type="hidden" name="change" id="change"><input onclick="needToConfirm = false;window.location = 'index.php?area=cafe/cafeLogin';" type="image" class="tableButtonText" src="img/continue2.gif" value="Continue" alt="Continue" name="submit" title="Continue" onclick="needToConfirm = false;"></td>
+						<td align="right" valign="top"><input type="hidden" name="change" id="change"><input onclick="needToConfirm = false;window.location = 'index.php?area=cafe/<?= $waiting ? 'cafeHome' : 'cafeLogin'; ?>';" type="image" class="tableButtonText" src="img/continue2.gif" value="Continue" alt="Continue" name="submit" title="Continue" onclick="needToConfirm = false;"></td>
 					</tr>
 				</table>
 				<br />

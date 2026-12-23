@@ -22,7 +22,7 @@ elseif ( $user->bAuthenticated )
 
 	//echo "diags: $user->sAccountId - $user->sPassword - US10025";
 	//echo $GetLocationDetail->error;
-	$DISPLAY['content'] = file_get_contents('includes/cafe/locationDetails.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/locationdetails.html');
 	$DISPLAY['title'] = "Location Details - Valve Cyber Caf&eacute; Program";
 	
 	if (strtoupper($GetLocationDetail->sCafeAccountId) == strtoupper($user->sCafeAccountId)){

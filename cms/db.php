@@ -164,6 +164,23 @@ function cms_set_setting($key, $value): void
     $cms_settings_cache[$key] = $value;
 }
 
+/**
+ * The stored spelling of a table's name, quoted for use in a query.
+ *
+ * MariaDB on Windows keeps table names in lower case while on Linux they are
+ * case-sensitive, so a database moved from Windows has "marketingmessages"
+ * where one created on Linux has "MarketingMessages". Falls back to the name
+ * as given when there is no such table.
+ */
+function cms_table_name(PDO $db, string $table, string $schema = ''): string
+{
+    $stmt = $db->prepare('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = '
+        . ($schema === '' ? 'DATABASE()' : '?') . ' AND LOWER(TABLE_NAME) = ? ORDER BY BINARY TABLE_NAME = ? DESC LIMIT 1');
+    $stmt->execute(array_merge($schema === '' ? [] : [$schema], [strtolower($table), $table]));
+    $name = (string)($stmt->fetchColumn() ?: $table);
+    return ($schema === '' ? '' : '`' . $schema . '`.') . '`' . $name . '`';
+}
+
 function cms_get_custom_page($slug,$theme=null){
     $db = cms_get_db();
     try {
@@ -950,6 +967,7 @@ function cms_insert_support_request(string $page, array $fields, string $lang = 
         'troubleshooter'   => 'Troubleshooter request',
         'cd_account_form'  => 'CD key form submission',
         'cheat_form'       => 'Cheat form submission',
+        'cybercafe_changeform' => 'Cyber cafe change request',
     ];
     if (isset($map[$page])) {
         cms_create_notification('form', $map[$page]);
@@ -1671,7 +1689,6 @@ function cms_header_buttons(string $theme): array {
             'news.php' => 'news', 'news_archive.php' => 'news', 'productnews.php' => 'news',
             'support.php' => 'support', 'faq.php' => 'support', 'troubleshooter.php' => 'support',
             'status.php' => 'stats', 'stats_pages.php' => 'stats', 'hwsurvey.php' => 'stats',
-            'forum.php' => 'forums', 'cybercafes.php' => 'cafe/cafeHome',
         ][$script] ?? (str_contains((string)($_SERVER['SCRIPT_NAME'] ?? ''), '/storefront/') && $script !== 'index.php' ? 'search' : '');
     }
     // The v5 store (2010+) lit STORE on every store page - search, product,

@@ -27,7 +27,7 @@ elseif ( $user->bAuthenticated )
 	$loc = $user->nAccountId;
 	}
 
-	$DISPLAY['content'] = file_get_contents('includes/cafe/addPC.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/addpc.html');
 
 	$DISPLAY['title'] = "Add Computer - Valve Cyber Caf&eacute; Program";
 	$show_add_error_single = "none";

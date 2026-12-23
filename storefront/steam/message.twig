@@ -1,0 +1,4 @@
+{% import '_macros.twig' as m %}
+<div class="{{ v4 ? '' : 'leftcol' }}"{% if v4 %} id="cart_area"{% endif %}><div class="{{ v4 ? 'cart_area_body' : 'checkout_content_box' }}"><div class="checkout_content">
+<p>{{ message|raw }}</p><br>{{ m.button(v4, 'Continue Shopping', BASE ~ '/index.php?area=store', 'blue') }}<br><br>
+</div></div></div>

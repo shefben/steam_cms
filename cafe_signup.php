@@ -2,6 +2,7 @@
 require_once __DIR__ . '/cms/db.php';
 require_once __DIR__ . '/cms/template_engine.php';
 require_once __DIR__ . '/cms/cafe_accounts.php';
+require_once __DIR__ . '/cms/form_thanks.php';
 
 $page_title = 'Cyber Café Sign-up';
 $theme      = cms_get_setting('theme', '2004');
@@ -15,7 +16,7 @@ function field(string $n): string
 
 /**
  * File the signup and open the café account it asks for, so the visitor can
- * log in to the café site (cafe/) straight away. Returns the thank-you markup
+ * log in to the café site (cafe/), at once or after an administrator's approval. Returns the thank-you markup
  * with the new Café ID and its one-time password, or null if it failed.
  */
 function cafe_signup_complete(PDO $db, array $data): ?string
@@ -26,12 +27,13 @@ function cafe_signup_complete(PDO $db, array $data): ?string
         error_log('cafe signup failed: ' . $e->getMessage());
         return null;
     }
-    cms_create_notification('Cafe Signup', 'New cyber cafe signup from ' . $data['company']);
+    cms_create_notification('Cafe Signup', 'New cyber cafe signup from ' . $data['company'] . ($res['status'] === 'Pending' ? ' (waiting for approval)' : ''));
     $login = cms_root_path() . '/cafe/index.php?area=cafe/cafeLogin';
-    return '<p>Thank you for registering!</p>'
+    $waiting = $res['status'] === 'Pending';
+    return '<p>Thank you, your request has been received' . ($waiting ? ' and is waiting for approval' : '') . '.</p>'
         . '<p>Your Caf&eacute; ID is: <b>' . htmlspecialchars($res['cafe_account_id']) . '</b><br>'
         . 'Your temporary password is: <b>' . htmlspecialchars((string)$res['password']) . '</b></p>'
-        . '<p>Please write these down. Log in to the <a href="' . htmlspecialchars($login) . '">Valve Cyber Caf&eacute; site</a> '
+        . '<p>Please write these down. ' . ($waiting ? 'Once your sign-up has been approved, log' : 'Log') . ' in to the <a href="' . htmlspecialchars($login) . '">Valve Cyber Caf&eacute; site</a> '
         . 'to choose your own password, add your locations and register your PCs.</p>';
 }
 
@@ -84,13 +86,32 @@ if ($theme === '2004' && $page_html) {
             'ship_phone'    => field('ship_phone'),
             'wire_transfer' => field('wire_transfer') ? 'yes' : 'no',
         ];
-        $thanks = cafe_signup_complete($db, $data);
-        cms_render_template($tpl, [
-            'page_title' => $page_title,
-            'content'    => $thanks ?? '<p style="color:red;">Sorry, your signup could not be saved. Please try again later.</p>',
-            'show_title' => false,
-        ]);
-        return;
+        if ($data['company'] === '') {
+            $errors[] = 'Please enter your company name.';
+        }
+        if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Please enter a valid email address.';
+        }
+        $thanks = $errors ? null : cafe_signup_complete($db, $data);
+        if ($thanks !== null) {
+            cms_form_thanks_page($page_title, 'CYBER CAFE PROGRAM SIGN-UP', $thanks);
+            return;
+        }
+        // Show the form again with the reason and what was typed.
+        $list = '';
+        foreach ($errors ?: ['Sorry, your signup could not be saved. Please try again later.'] as $e) {
+            $list .= '<li>' . htmlspecialchars($e) . '</li>';
+        }
+        $page_html = preg_replace_callback('/<input\b[^>]*\bname="(form_\w+)"[^>]*>/i', static function (array $m): string {
+            $v = $_POST[$m[1]] ?? '';
+            if (!is_string($v) || $v === '' || stripos($m[0], 'type="text"') === false) {
+                return $m[0];
+            }
+            $tag = preg_replace('/\s+value="[^"]*"/i', '', $m[0]);
+            return substr($tag, 0, 6) . ' value="' . htmlspecialchars($v, ENT_QUOTES) . '"' . substr($tag, 6);
+        }, $page_html);
+        $at = stripos($page_html, '<form');
+        $page_html = substr_replace($page_html, '<ul style="color:#ff6600;">' . $list . '</ul>', $at === false ? 0 : $at, 0);
     }
     cms_render_template($tpl, [
         'page_title' => $page_title,
@@ -151,7 +172,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($thanks === null) {
             $errors[] = 'Your signup could not be saved. Please try again later.';
         } else {
-            $success = true;
+            cms_form_thanks_page($page_title, 'CYBER CAFE PROGRAM SIGN-UP', $thanks);
+            return;
         }
     }
 }

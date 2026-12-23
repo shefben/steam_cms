@@ -23,8 +23,10 @@ $page = preg_replace('/[^a-zA-Z0-9_-]/', '', $page);
 if (empty($page)) {
     $page = 's_main';
 }
+$requested_page = $page;
 
 // Get page content from database
+// ("submitted" is the confirmation shown after a request is sent, see below)
 $stmt = $pdo->prepare('SELECT title, content FROM troubleshooter_pages WHERE lang = ? AND slug = ?');
 $stmt->execute([$lang, $page]);
 $troubleshooter_page = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -47,6 +49,19 @@ if (!$troubleshooter_page) {
 // Extract and process the content
 $content = $troubleshooter_page['content'] ?? '';
 $title = $troubleshooter_page['title'] ?? 'Steam Troubleshooter';
+
+// Confirmation after troubleshooter_form.php stored a request: markup and
+// wording of Valve's process_form.php, without its automatic redirect.
+if ($requested_page === 'submitted') {
+    $title = 'Steam Troubleshooter';
+    $content = '<table class="content_area"><tr valign="top"><td class="content" valign="top">'
+        . '<h1>Request Submitted</h1><hr>'
+        . '<p>Thank you for submitting your request.</p>'
+        . '<p>Your request has been received. We will respond to the email address you provided as soon as possible.</p>'
+        . '</td></tr><tr valign="bottom"><td class="bottom"><hr>'
+        . '<p><a href="s_main.php" class="boldlink">Return to the Steam Troubleshooter page</a></p>'
+        . '</td></tr></table>';
+}
 
 // Convert internal links to use new URL structure. Requests that arrive at
 // the historic address (/troubleshooter/live/<lang>/<page>.php, rewritten
@@ -73,7 +88,7 @@ if (preg_match('/<body[^>]*>(.*?)<\/body>/s', $processed_content, $matches)) {
 $is_form_page = strpos($body_content, '<form') !== false;
 if ($is_form_page) {
     // Update form action to use our form handler
-    $body_content = preg_replace('/action=["\']process_form\.php["\']/', 'action="troubleshooter_form.php"', $body_content);
+    $body_content = preg_replace('/action=["\']process_form\.php["\']/', 'action="' . htmlspecialchars(cms_root_path()) . '/troubleshooter_form.php"', $body_content);
 
     // Add hidden fields for language
     $body_content = preg_replace('/(<form[^>]*>)/', '$1<input type="hidden" name="language" value="' . htmlspecialchars($lang) . '">', $body_content);

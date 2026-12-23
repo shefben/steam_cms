@@ -5,6 +5,6 @@ if ( $user->bAuthenticated && $user->dPasswordLastChanged == "1900-01-01T00:00:0
 {
 	$DISPLAY[ 'reload' ] = "index.php?area=cafe/passwordChange";
 }
-	$DISPLAY['content'] = file_get_contents('includes/cafe/tournamentLimited.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/tournamentlimited.html');
 	$DISPLAY['title'] = "Cyber Caf&eacute; Tournament Licenses - Valve Cyber Caf&eacute; Program";
 ?>

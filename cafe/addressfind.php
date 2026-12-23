@@ -10,7 +10,7 @@ if ( $user->bAuthenticated && $user->dPasswordLastChanged == "1900-01-01T00:00:0
 
 elseif ( $user->bAuthenticated )
 {
-	$DISPLAY['content'] = file_get_contents('includes/cafe/addressFind.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/addressfind.html');
 	$DISPLAY['title'] = "Find IP / MAC Address - Valve Cyber Caf&eacute; Program";
 
 	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );

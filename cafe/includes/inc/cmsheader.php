@@ -255,6 +255,13 @@ if ( is_file( $cafe_cms_bootstrap ) )
 }
 unset( $cafe_cms_bootstrap );
 
+// Valve's contact addresses in the cafe pages -> the ones entered at installation.
+if ( function_exists( 'cms_get_setting' ) && is_file( cafe_cms_root_dir() . '/cms/contact_emails.php' ) )
+{
+	require_once cafe_cms_root_dir() . '/cms/contact_emails.php';
+	ob_start( function( $html ) { return cms_contact_replace( $html ); } );
+}
+
 // cms/db.php ends with error_reporting(E_ALL) for the CMS's own code. The cafe
 // pages were written against PHP 4 and rely on the mask cafe/index.php sets --
 // without this, loading the CMS put 29 "Undefined variable" warnings per

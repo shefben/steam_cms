@@ -17,7 +17,9 @@
  * Both signup forms -- the café site's own and the CMS cafe_signup.php -- file
  * the request in ccafe_registration (Admin > Cafe Signup Requests) and open an
  * account through cafe_account_register(), so either one gives a working café
- * login. Every function takes the PDO handle so the café app, which opens its
+ * login. A new account is Pending until an administrator accepts it, or Active
+ * at once when the setting cafe_auto_approve is 1 (Admin > Cafe Signup Requests).
+ * Every function takes the PDO handle so the café app, which opens its
  * own connection, and the CMS can both use them.
  */
 
@@ -288,8 +290,9 @@ function cafe_account_insert(PDO $db, array $fields, ?int $parent_id = null,
  * $reg holds ccafe_registration columns (company, address1, ..., email);
  * $account holds extra cafe_accounts columns (contacts, billing, plan).
  * With no password one is generated and the café site makes the owner change
- * it at first login. Returns registration_id, account_id, cafe_account_id and
- * the plain password when one was generated, so it can be shown once.
+ * it at first login. Returns registration_id, account_id, cafe_account_id,
+ * status (Active, or Pending while it waits for an administrator) and the
+ * plain password when one was generated, so it can be shown once.
  */
 function cafe_account_register(PDO $db, array $reg, array $account = [], ?string $password = null): array
 {
@@ -360,6 +363,7 @@ function cafe_account_register(PDO $db, array $reg, array $account = [], ?string
             $fields['bill_country'] = cafe_country_code($db, (string)$fields['bill_country']);
         }
 
+        $fields['status'] = cafe_auto_approve($db) ? 'Active' : 'Pending';
         $id = cafe_account_insert($db, $fields, null, $password, $reg_id, $generated !== null);
         $db->commit();
     } catch (Throwable $e) {
@@ -372,7 +376,33 @@ function cafe_account_register(PDO $db, array $reg, array $account = [], ?string
         'account_id'      => $id,
         'cafe_account_id' => $cafe_id,
         'password'        => $generated,
+        'status'          => $fields['status'],
     ];
+}
+
+/** Are new signups accepted without an administrator? Off unless switched on. */
+function cafe_auto_approve(PDO $db): bool
+{
+    return $db->query("SELECT value FROM settings WHERE `key` = 'cafe_auto_approve'")->fetchColumn() === '1';
+}
+
+/** Accept (Active) or deny / close (Closed) a café and all its locations. */
+function cafe_account_set_status(PDO $db, int $account_id, string $status): void
+{
+    $closed = $status === 'Closed';
+    $db->prepare('UPDATE cafe_accounts SET status = ?, closed = ? WHERE id = ? OR parent_id = ?')
+       ->execute([$status, $closed ? date('Y-m-d H:i:s') : null, $account_id, $account_id]);
+    if ($closed) {
+        $db->prepare('DELETE FROM cafe_sessions WHERE account_id = ?')->execute([$account_id]);
+    }
+}
+
+/** True for the right password of an account still waiting for approval. */
+function cafe_account_is_pending(PDO $db, string $cafe_account_id, string $password): bool
+{
+    $acct = cafe_account_by_login($db, $cafe_account_id);
+    return $acct && $acct['status'] === 'Pending' && $acct['password_hash'] !== null
+        && password_verify($password, $acct['password_hash']);
 }
 
 /** A café (top-level) account by its login ID, or null. */
@@ -421,7 +451,7 @@ function cafe_account_authenticate(PDO $db, string $cafe_account_id, string $sec
         return null;
     }
     $acct = cafe_account_by_login($db, $cafe_account_id);
-    if (!$acct || strcasecmp($acct['status'], 'Closed') === 0) {
+    if (!$acct || in_array(strtolower($acct['status']), ['closed', 'pending'], true)) {
         return null;
     }
     $hash = hash('sha256', $secret);

@@ -17,7 +17,7 @@ if (!cms_current_admin()) {
     }
     if (!cms_current_admin()) {
         $ret = urlencode($_SERVER['REQUEST_URI']);
-        header("Location: login.php?ret=$ret");
+        header("Location: ../login.php?return=$ret");
         exit;
     }
 }

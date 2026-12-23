@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+{#
+  Content-page frame for 2007_v2 (custom pages and other non-store pages).
+  The 2007 site kept the 2006 content frame (header bar, store sidebar,
+  710px column under a header banner); its stylesheets and art live in this
+  theme's storefront/ folder.
+#}
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>{{ html_title() }}</title>
+<link href="{{ BASE }}/themes/2007_v2/storefront/css/storefront.css" rel="stylesheet" type="text/css">
+<link href="{{ BASE }}/themes/2007_v2/css/styles_global.css" rel="stylesheet" type="text/css">
+<link href="{{ BASE }}/themes/2007_v2/storefront/css/styles_capsules.css" rel="stylesheet" type="text/css">
+<link href="{{ BASE }}/themes/2007_v2/storefront/css/styles_content.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+{{ header(true) }}
+<center>
+<div class="contentBG_3">
+<div class="headerBG_3">
+<div class="leftMenu_2">{{ store_sidebar()|raw }}</div>
+<div class="leftCol_3">
+<table cellpadding="0" cellspacing="0" width="710">
+{% if not (own_banner ?? false) %}<tr><td background="{{ BASE }}/themes/2007_v2/storefront/images/headers/header_710_hl03.jpg" height="110" width="710"><h1>&nbsp;&nbsp;{{ page_title }}</h1></td></tr>{% endif %}
+<tr><td>{{ content|raw }}</td></tr>
+</table>
+</div>
+<br clear="left">
+</div>
+<br clear="all">
+</div>
+{{ footer() }}
+</center>
+</body>
+</html>

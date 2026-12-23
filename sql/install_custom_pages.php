@@ -1138,57 +1138,96 @@ $insertArray[] = [
 ];
 
 $cafe_setup = <<<HTML
-<h1>CAFÉ SETUP INSTRUCTIONS</h1>
-<h2>HOW TO<em> GET UP AND RUNNING WITH STEAM</em></h2><img src="./images/Graphic_box.jpg" height="6" width="24" alt=""><br>
-<br>
-<div class="narrower">
+<style type="text/css">
+.cafesetup h1 { font-size: 2.8em; line-height: normal; letter-spacing: 2px; text-transform: none; margin: 14px 0px 6px 0px; padding: 0px; }
+.cafesetup .instructions { background-color: #313131; border: 1px dashed #999999; margin: 15px 40px 5px 35px; padding: 10px 20px 0px 15px; }
+</style>
+<div class="cafesetup">
+<!-- begin setup.html -->
+<h1>TO Upgrade AN EXISTING Valve Cyber CAF&Eacute;</h1>
+<p> If you are currently in the Valve Cyber Caf&eacute; program and using Steam Keys or the Caf&eacute; Administration Server 1.4, <a href="index.php?area=cafe/migrate">Click here to upgrade an existing caf&eacute;</a>.</p>
+<h1>FOR NEW CYBER CAF&Eacute;S</h1>
+<p>If you have never installed Steam or CAS in your caf&eacute;, please follow the 3 steps below.</p>
+<hr>
+<h1>Step 1 - (Optional) Install Caf&eacute; Administration Server</h1>
 
-Here are instructions for setting up Steam in your café. Before you begin this process, you must be a member of the <a href="./?area=cybercafes">official Valve Cyber Café Program</a>. For additional information not covered here, please check the <a href="./?area=faq&amp;section=cybercafe">café section of our FAQ</a>.<br>
-<br>
-<h3 style="text-transform:uppercase;">1. Download the Steam Installer (or use the supplied DVD-ROM)</h3>
-When you join the Cyber Café Program, we will send you a DVD-ROM containing the Steam installer. If you would rather not wait for that to arrive, you can download the Steam client installer from the <a href="./?area=getsteamnow">Get Steam Now</a> page on this site. If you choose to download this installer rather than using the DVD-ROM, be sure to save the installer to disk -- you'll need to use it on each licensed computer in your café.<br>
-<br>
+<p>While not required, we recommend that you install Valve's Caf&eacute; Administration Server (CAS).    </p>
 
-<h3 style="text-transform:uppercase;">2. Run the Steam Installer</h3>
-To make things simple, you will probably want to choose the same install location on every machine in your café. We recommend that you have at least 1GB of free space on the drive before installing Steam.<br>
-<br>
-<h3 style="text-transform:uppercase;">3. Create an Account</h3>
-Follow these steps to create a Steam account:<br>
-<br>
-<img src="./images/square2.gif"> <strong>Email Address</strong><br>
-The first thing the Create Account wizard will ask you to do is enter a valid email address. Please note that for café Steam accounts, the address that you enter into this box does not actually need to be a valid email address. Instead, it should be an address like "computer1@the_name_of_your_cafe.com". Again, this does NOT need to be a valid email address -- it only needs to uniquely identify the specific machine in your café. The second machine on which you install Steam can use the address "computer2@the_name_of_your_cafe.com", and so on.<br>
-<br>
-<img src="./images/square2.gif"> <strong style="margin-bottom:4px;">Choose a Password and Secret Question &amp; Answer</strong><br>
-The normal security concerns apply when choosing your Steam password. Note that it is possible to use the same password on all of the machines in your café (but obviously, somewhat less secure).<br>
-<br>
-As an added security feature for cyber cafés, Steam will require this password to be entered in order to log OUT. A customer in your café will therefore not be able to log out of Steam or log in as a different user. Also, Steam will run automatically when your computer starts up, and will log in to the Steam servers using the credentials you've supplied during account creation.<br>
-<br>
-<img src="./images/square2.gif"> <strong>Enter a Nickname</strong><br>
-When entering a "Nickname" for each of your café computers, you should again use the name of the computer ("computer1" or similar). It is not necessary to enter a First or Last name.<br>
-<br>
-<img src="./images/square2.gif"> <strong>Finished creating account</strong><br>
-That's it for account creation. All that's left is entering your Product Keys.<br>
-<br>
-<h3 style="text-transform:uppercase;">4. Enter Your Cyber Café Product Key</h3>
-When Valve adds you to the Official Cyber Café Program, you will receive (via email and/or FedEx) a set of Product Keys. You will receive one for each computer you wish to license.<br>
-<br>
-After Steam is installed, open the "My Games" list. There, you'll see a list of all Steam Games. Double-Click on one that you intend to offer in your café. Steam will ask you for a product key at this point. Each computer will use one of the keys in your list. (Once you have used each Product Key in this way, it will be associated with the Steam account that you've created on that computer. Your Product Keys will, from this point on, not be usable by other people to create accounts or to play Steam games.)<br>
-<br>
-<h3 style="text-transform:uppercase;">5. Repeat Steps 2-4 for Each Computer</h3>
-Repeat these steps for every licensed computer on your network, using unique "email addresses" and Nicknames each time.<br>
-<br>
-<h3 style="text-transform:uppercase;">6. Configure Internet Ports</h3>
-Note that Steam requires certain ports to be open from your gaming machines to the Internet. If you haven't already done so, check that the following ports must are "open":<br>
-<br>
-UDP 1200<br>
-UDP 27000 to 27015 inclusive<br>
-TCP 27030 to 27039 inclusive<br>
-<br>
-<h3 style="text-transform:uppercase;">7. Start Playing!</h3>
-Log in to Steam and sit your first customer down. Be sure to have them try the Server Browser (for finding Internet game servers). Also, they can send instant messages through "Friends" to any other Steam user. Automatic updates will be sent to each of your computers automatically, and new games will be added as they become available. <a href="mailto:cafe@steampowered.com">Let us know</a> if you have any difficulty.<br>
-<br>
+<p>
+CAS enhances Steam for Caf&eacute;s in the following ways:<br>
+&nbsp; &nbsp;- Download game updates and distributes them to each PC saving critical bandwidth <br>
+&nbsp; &nbsp;- Allows caf&eacute; patrons to save games and setting and retrieve them on a different PC later  <br>
+&nbsp; &nbsp;- Works with caf&eacute; management software (e.g. SmartLaunch, CyberCafe Pro) <br>
+</p>         
 
-<a href="./?area=cybercafes">Return to main Cyber Café page</a>
+<div  class="instructions">
+<p>1.   Register the Caf&eacute; Administration Server's address on cafe.steampowered.com. Before the CAS can communicate with Steam, its external IP and/or MAC address must be registered for you account.  CAS must be on a machine that is not used for game play although CAS can share hardware with other programs.   <a href="index.php?area=cafe/manage">Click here to register your CAS Server</a>. </p>
+
+<p> 2. Install CAS.  <a href="http://cafe.steampowered.com/CAS/steamcafe_cas.exe">Click here to download and run the CAS installer </a>.</p>
+
+</div>
+
+
+<p>
+For more information on CAS features or configuration information, please go to (<a href="https://cafe.steampowered.com/CAS">https://cafe.steampowered.com/CAS</a>). </p>
+
+<hr>
+
+<h1>Step 2 - Install Steam for Caf&eacute;s on each game machine</h1>
+<p>You must install the Steam for Caf&eacute;s client on every machine where you want to offer Valve games. If you have not run Steam previously on a machine, Steam for Cyber Caf&eacute;s will download each game on the first run of the game. We recommend that you first install and run CAS so that it downloads all game files to your LAN. If you do not run the CAS, each Steam for Caf&eacute; PC will download the game files over the Internet from Steam. </p>
+
+<div  class="instructions">
+<p>1.  Register each PC's external IP and or MAC address with your caf&eacute; account on cafe.steampowered.com. <a href="index.php?area=cafe/manage">Click here to register your computers</a></p>
+
+<p>2. Install the Steam for Caf&eacute;s Client on each PC. <a href="http://cafe.steampowered.com/cac/SteamCafe_Install.exe">Click here to download the Steam for Caf&eacute;s client</a>. </p>
+</div>
+
+<p>If you are using a Caf&eacute; Administration Server, you will be prompted for the IP address of the server when you first run the Steam for Caf&eacute;s client. </p>
+
+<hr>
+
+<h1>Step 3 - Configure your Firewall and Router</h1>
+<p>If you are experiencing any connectivity issues with Steam for Caf&eacute;s or CAS, please open the following ports in your firewall and router.  </p>
+
+<div  class="instructions">
+<p>&bull; TCP 27046<br>
+&bull; UDP 1200 (used for Friends service)<br>
+&bull; UDP 27000 to 27015 inclusive<br>
+&bull; UDP 27020 to 27050 inclusive</p>
+</div>
+
+<p>If you continue to experience connectivity issues, please read <a href="http://support.steampowered.com/cgi-bin/steampowered.cfg/php/enduser/std_adp.php?p_faqid=11">more about ports </a>.</p>
+
+
+<div>
+
+
+<hr>
+	
+		<h1>PREFERRED SYSTEM CONFIGURATION</h1>
+		<p class="textTight">2.4 GHz Processor <br>
+		512MB RAM <br>
+		100 GB Hard Drive <br>
+		DirectX 9 capable graphics card <br>
+		Windows 2000/XP/ME/98 <br>
+		Mouse <br>
+		Keyboard <br>
+		Hi-Speed Internet Connection<br>
+		</p>
+		
+		<h1>MINIMUM SYSTEM CONFIGURATION</h1>
+		<p class="textTight">1.2 GHz Processor <br>
+		256MB RAM <br>
+		DirectX 7 capable graphics card <br>
+		Windows 2000/XP/ME/98 <br>
+		Mouse <br>
+		Keyboard <br>
+		Internet Connection </p>
+
+</div>
+<br>
+<!-- end setup.html -->
+</div>
 HTML;
 $insertArray[] = [
     'cafe_setup',
@@ -1439,6 +1478,136 @@ $insertArray[] = [
     null,
     'Counter-Strike: Condition Zero',
     $get_cz,
+    null,
+    "default.twig",
+    null,
+    date('Y-m-d H:i:s'),
+    date('Y-m-d H:i:s')
+];
+
+$getHalfLife2 = <<<'HTML'
+<!-- Q's get HL2 page -->
+
+		<table width="100%" border="0" cellspacing="0" cellpadding="0" height="100%">
+			<tr>
+				<td align="center" valign="top"><br>
+					<table width="800" border="0" cellspacing="0" cellpadding="0" background="./images/productpage/ProductBanner_HL2.gif" cool gridx="16" gridy="16" height="172" showgridx showgridy>
+						<tr height="171">
+							<td width="799" height="171"></td>
+							<td width="1" height="171"><spacer type="block" width="1" height="171"></td>
+						</tr>
+						<tr height="1" cntrlrow>
+							<td width="799" height="1"><spacer type="block" width="799" height="1"></td>
+							<td width="1" height="1"></td>
+						</tr>
+					</table>
+					<table width="800" border="0" cellspacing="0" cellpadding="0" bgcolor="#3e4637" cool gridx="16" gridy="16" height="745" showgridx showgridy>
+						<tr height="33">
+							<td width="26" height="744" rowspan="5"><spacer type="block" width="26" height="744"></td>
+							<td width="476" height="33"><spacer type="block" width="476" height="33"></td>
+							<td width="34" height="744" rowspan="5"><spacer type="block" width="34" height="744"></td>
+							<td width="36" height="36" rowspan="3"><spacer type="block" width="36" height="36"></td>
+							<td width="227" height="34" rowspan="2"><spacer type="block" width="227" height="34"></td>
+							<td width="1" height="33"><spacer type="block" width="1" height="33"></td>
+						</tr>
+						<tr height="1">
+							<td content csheight="711" width="476" height="711" rowspan="4" valign="top" xpos="26"><font size="4" color="#bfba50"><b>Pre-load it now. Purchase when ready.<br>
+										Play the moment it's available.</b></font>
+								<p><span class="navBar"><span class="statusContent2"><font size="3"><br>
+											</font></span></span></p>
+								<p class="statusContent2"><span class="statusContent2">Half-Life 2, the most anticipated PC game of all time, is available now for pre-load via Steam. Pre-loading is free of charge, with no obligation to buy. Purchase is required to play, and those who pre-load will be ready to play the game the moment it's made available.</span></p>
+								<p><span class="statusContent2"><span class="statusContent2"><b>About Half-Life 2<br>
+											</b></span>Half-Life 2 take the suspense, challenge and visceral charge of the original, and adds startling new realism and responsiveness to open the door to a world where the player's presence affects everything around him.<br>
+										<br>
+									</span><img src="./images/productpage/screenthumbs_hl2.gif" alt="" height="115" width="452" border="0"></p>
+								<p><span class="statusContent2"><br>
+										The intense, real-time gameplay of Half-Life 2 is made possible only by Source&#153;, Valve's new proprietary engine technology, which provides major enhancements in:<br>
+										<br>
+										<b>Digital Actors:</b> Experience the most sophisticated in-game characters ever witnessed.<br>
+									</span></p>
+								<p><span class="statusContent2"><b>Advanced AI:</b> Friends and foes assess threats and fashion weapons from what is at hand.<br>
+									</span></p>
+								<p><span class="statusContent2"><b>Stunning Graphics:</b> Incredibly realistic environments and special effects.<br>
+									</span></p>
+								<p><span class="statusContent2"><b>Physical Gameplay:</b> Objects obey the laws of gravity, friction, and buoyancy.</span></p>
+								<p><span class="statusContent2">To pre-load your copy now, see details on the upper right side of this page.</span></p>
+							</td>
+							<td width="1" height="1"><spacer type="block" width="1" height="1"></td>
+						</tr>
+						<tr height="2">
+							<td width="227" height="32" rowspan="2" valign="top" align="left" xpos="572"><img src="./images/productpage/hed_preloaditnow!.gif" alt="" width="198" height="32" border="0"></td>
+							<td width="1" height="2"><spacer type="block" width="1" height="2"></td>
+						</tr>
+						<tr height="30">
+							<td width="36" height="708" rowspan="2" valign="top" align="left" xpos="536"><img src="./images/productpage/VerticalRule.gif" alt="" width="2" height="409" border="0"></td>
+							<td width="1" height="30"><spacer type="block" width="1" height="30"></td>
+						</tr>
+						<tr height="678">
+							<td width="227" height="678" valign="top" align="left" xpos="572">
+								<table width="198" border="0" cellspacing="0" cellpadding="0" bgcolor="#282e22" cool gridx="16" gridy="16" height="295" showgridx showgridy>
+									<tr height="9">
+										<td width="197" height="9" colspan="6"><spacer type="block" width="197" height="9"></td>
+										<td width="1" height="9"><spacer type="block" width="1" height="9"></td>
+									</tr>
+									<tr height="106">
+										<td width="11" height="106"><spacer type="block" width="11" height="106"></td>
+										<td content csheight="106" width="176" height="106" colspan="4" valign="top" xpos="11">
+											<p><b><span class="statusContent2">Here's how to pre-load your copy of Half-Life 2:</span></b></p>
+											<p><span class="statusContent2">If you already have a Steam account, just click the button below.<br>
+													<br>
+												</span></p>
+										</td>
+										<td width="10" height="106"><spacer type="block" width="10" height="106"></td>
+										<td width="1" height="106"><spacer type="block" width="1" height="106"></td>
+									</tr>
+									<tr height="43">
+										<td width="30" height="43" colspan="3"><spacer type="block" width="30" height="43"></td>
+										<td width="154" height="43" valign="top" align="left" xpos="30"><a href="steam://preload/220"><img src="./images/productpage/but_ihavesteam.gif" alt="" width="124" height="24" border="0"></a></td>
+										<td width="13" height="179" colspan="2" rowspan="3"><spacer type="block" width="13" height="179"></td>
+										<td width="1" height="43"><spacer type="block" width="1" height="43"></td>
+									</tr>
+									<tr height="94">
+										<td width="11" height="94"><spacer type="block" width="11" height="94"></td>
+										<td content csheight="89" width="173" height="94" colspan="3" valign="top" xpos="11"><span class="statusContent2">If you do not have Steam installled, click the button below to download and set your up account in minutes.</span></td>
+										<td width="1" height="94"><spacer type="block" width="1" height="94"></td>
+									</tr>
+									<tr height="42">
+										<td width="29" height="42" colspan="2"><spacer type="block" width="29" height="42"></td>
+										<td width="155" height="42" colspan="2" valign="top" align="left" xpos="29"><a href="index.php?area=getsteamnow"><img src="./images/productpage/but_downloadsteam.gif" alt="" width="124" height="24" border="0"></a></td>
+										<td width="1" height="42"><spacer type="block" width="1" height="42"></td>
+									</tr>
+									<tr height="1" cntrlrow>
+										<td width="11" height="1"><spacer type="block" width="11" height="1"></td>
+										<td width="18" height="1"><spacer type="block" width="18" height="1"></td>
+										<td width="1" height="1"><spacer type="block" width="1" height="1"></td>
+										<td width="154" height="1"><spacer type="block" width="154" height="1"></td>
+										<td width="3" height="1"><spacer type="block" width="3" height="1"></td>
+										<td width="10" height="1"><spacer type="block" width="10" height="1"></td>
+										<td width="1" height="1"><spacer type="block" width="1" height="1"></td>
+									</tr>
+								</table>
+							</td>
+							<td width="1" height="678"><spacer type="block" width="1" height="678"></td>
+						</tr>
+						<tr height="1" cntrlrow>
+							<td width="26" height="1"><spacer type="block" width="26" height="1"></td>
+							<td width="476" height="1"><spacer type="block" width="476" height="1"></td>
+							<td width="34" height="1"><spacer type="block" width="34" height="1"></td>
+							<td width="36" height="1"><spacer type="block" width="36" height="1"></td>
+							<td width="227" height="1"><spacer type="block" width="227" height="1"></td>
+							<td width="1" height="1"><spacer type="block" width="1" height="1"></td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+HTML;
+
+$insertArray[] = [
+    'getHalf-Life2',
+    null,
+    'Get Half-Life 2!',
+    $getHalfLife2,
     null,
     "default.twig",
     null,

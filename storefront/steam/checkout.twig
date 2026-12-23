@@ -1,0 +1,177 @@
+{% import '_macros.twig' as m %}
+{% macro tab(on, id, label) %}
+<div class="cart_tab">
+	<div class="cart_tab_left_{{ on ? 'on' : 'off' }}" id="{{ id }}_left"></div><div class="cart_tab_{{ on ? 'on' : 'off' }}" id="{{ id }}">{{ label }}</div><div class="cart_tab_right_{{ on ? 'on' : 'off' }}" id="{{ id }}_right"></div>
+</div>
+{% endmacro %}
+{% macro review(label, id, v4) %}<div class="review_row" id="{{ id }}_row"{% if v4 %} style="clear: both; padding: 4px 0; font-size: 11px;"{% endif %}><div class="review_row_label"{% if v4 %} style="float: left; width: 130px; color: #5D802F; font-weight: bold;"{% endif %}>{{ label }}</div><div class="review_row_value"{% if v4 %} style="margin-left: 130px;"{% endif %}><p id="{{ id }}"></p></div></div>{% endmacro %}
+{# two labelled fields side by side, as the archived form lays them out #}
+{% macro field(id, tab, value, max) %}<input tabindex="{{ tab }}" type="text" class="text" maxlength="{{ max|default(255) }}" name="{{ id }}" id="{{ id }}" value="{{ value }}"/>{% endmacro %}
+{% macro row(id, l1, f1, l2, f2) %}
+<div class="form_row" id="{{ id }}">
+	<div><div class="form_left">{{ l1|raw }}</div><div class="form_right">{{ l2|raw }}</div><div style="clear: both;"></div></div>
+	<div><div class="form_left">{{ f1|raw }}</div><div class="form_right">{{ f2|raw }}</div><div style="clear: both;"></div></div>
+</div>
+{% endmacro %}
+{% import _self as c %}
+{% set tabs %}
+<div id="checkout_pipeline"{% if v4 %} style="height: 29px;"{% endif %}>
+{% if gift %}{{ c.tab(true, 'gift_info_tab_select', 'Gift Info') }}{% endif %}
+{{ c.tab(not gift, 'payment_info_tab_select', 'Payment Info') }}
+{{ c.tab(false, 'review_tab_select', 'Review + Purchase') }}
+</div>
+<div id="receipt_pipeline" style="display: none;{{ v4 ? ' height: 29px;' }}">{{ c.tab(true, 'receipt_tab_select', 'THANK YOU!') }}</div>
+{% endset %}
+{% set names = saved.bill_name|default('')|split(' ', 2) %}
+{% if not v4 %}
+<div id="checkout_header"><div class="content">
+	<div id="checkout_steam_logo"><span id="logo_holder"><a href="{{ BASE }}/index.php"><img src="{{ BASE }}/images/v5/globalheader_logo.png" width="176" height="44"></a></span></div>
+	{{ tabs }}
+</div></div>
+<div class="leftcol" id="cart_area">
+<div class="checkout_content_box checkout_main">
+{% else %}
+<div id="cart_area">
+<h2>Checkout</h2>
+<div id="cart_area_top_tabs"></div>{{ tabs }}
+<div class="cart_area_body">
+{% endif %}
+<span id="error_display" class="checkout_error" style="display: none;"></span>
+
+{% if gift %}
+<form name="gift_info_form" id="gift_info_form" action="" onsubmit="SubmitGiftInfoForm(); return false;">
+<div id="gift_info_tab" class="checkout_tab"><div class="checkout_content">
+	<div class="cart_send_choice"><div class="send_choice_txt">Email my gift to a friend</div><div style="clear: both;"></div></div>
+	{{ c.row('gift_row_one', '<label for="giftee_name">Recipient\'s first name</label>', c.field('giftee_name', 1), '<label for="giftee_email">Recipient\'s email address</label>', c.field('giftee_email', 2)) }}
+	<div class="form_row_sizable">
+		<label id="gift_message_text_label" for="gift_message">Gift message</label>
+		<textarea name="gift_message" id="gift_message" tabindex="3" maxlength="500" style="height: 70px; font-size: 12px;">I hope you enjoy these games!</textarea>
+	</div>
+	{{ c.row('gift_row_two', '<label for="gift_sentiment">Sentiment</label>', m.select(v4, 'gift_sentiment', {'Best Wishes': 'Best Wishes', 'Game On': 'Game On', 'Yours': 'Yours', 'Rawr!': 'Rawr!'}, 'Best Wishes', 4), '<label for="gift_signature">Your signature</label>', c.field('gift_signature', 5, user.name)) }}
+	<br clear="all">
+	<div class="button_row">{{ m.button(v4, 'Continue', 'javascript:SubmitGiftInfoForm();', 'green', 'tabindex="6"') }}</div>
+	<br/><br/><br/>
+</div></div>
+</form>
+{% endif %}
+
+<form name="payment_info_form" id="payment_info_form" action="" onsubmit="SubmitPaymentInfoForm(); return false;">
+<input type="hidden" name="is_gift" value="{{ gift ? 1 : 0 }}">
+<div id="payment_info_tab" class="checkout_tab"{% if gift %} style="display: none;"{% endif %}><div class="checkout_content">
+	{% set methods = cards|merge({'paypal': 'PayPal'}) %}
+	{% if wallet_on and not cart.wallet and balance > 0 and balance >= cart.total %}{% set methods = {'steamaccount': 'My Steam Wallet (' ~ money(balance) ~ ')'}|merge(methods) %}{% endif %}
+	{% if cart.total == 0 %}{% set methods = {'none': 'No payment needed'} %}{% endif %}
+	{% if wallet_on and not cart.wallet and balance > 0 and balance < cart.total %}<p>Your Steam Wallet balance ({{ money(balance) }}) is too low to cover this transaction!</p><br>{% endif %}
+	{{ c.row('payment_row_one', '<label for="payment_method">Please select a payment method</label>', m.select(v4, 'payment_method', methods, methods|keys|first, 100, 'UpdatePaymentInfoForm();'),
+		'<label for="card_number">Card number</label>', c.field('card_number', 200, '', 19)) }}
+	<div class="form_row" id="payment_row_two">
+		<div>
+			<div class="form_left"><label for="first_name" id="first_name_label">First name</label><label for="last_name" id="last_name_label">Last name</label></div>
+			<div class="form_right"><label id="expiration_date_label" for="expiration_month">Expiration date</label></div>
+			<div style="clear: both;"></div>
+		</div>
+		<div>
+			<div class="form_left">{{ c.field('first_name', 101, names[0]|default('')) }} {{ c.field('last_name', 102, names[1]|default('')) }}</div>
+			<div class="form_right">{{ m.select(v4, 'expiration_month', month_list, '%02d'|format(month), 201) }} {{ m.select(v4, 'expiration_year', year_list, years[0], 202) }}</div>
+			<div style="clear: both;"></div>
+		</div>
+	</div>
+	{{ c.row('payment_row_three', '<label for="billing_address">Billing address</label>', c.field('billing_address', 103, saved.bill_address1|default('')),
+		'<label for="security_code">Security code</label>', '<input tabindex="203" type="text" class="text" maxlength="4" name="security_code" id="security_code" autocomplete="off"/><span id="what_is_this" title="The last three digits on the back of the card; four digits on the front of an American Express card">What\'s this?</span>') }}
+	{{ c.row('payment_row_four', '<label for="billing_address_two">Billing address, line 2</label>', c.field('billing_address_two', 104, saved.bill_address2|default('')),
+		'<label for="billing_country">Country</label>', m.select(v4, 'billing_country', countries, saved.bill_country|default('US') ?: 'US', 105, 'UpdateStateSelectState();')) }}
+	{{ c.row('payment_row_five', '<label for="billing_city">City</label>', c.field('billing_city', 106, saved.bill_city|default('')),
+		'<label for="billing_phone">Phone number</label>', c.field('billing_phone', 109, saved.bill_phone|default(''), 64)) }}
+	{% set state %}<span id="state_text">{{ c.field('billing_state_text', 108, saved.bill_state|default(''), 64) }}</span><span id="state_select">{{ m.select(v4, 'billing_state_select', {'': 'Select State'}|merge(states), states[saved.bill_state|default('')] is defined ? saved.bill_state : '', 108) }}</span>{% endset %}
+	{{ c.row('payment_row_six', '<label for="billing_state">State or Province</label>', state,
+		'<label for="billing_postal_code">Zip or Postal code</label>', c.field('billing_postal_code', 110, saved.bill_postcode|default(''), 25)) }}
+	<br clear="all">
+	<p id="test_card_note"><b>This is not the real Steam store and no card is ever charged.</b> Please do not enter a real card; a test number such as Visa 4111 1111 1111 1111 will do. Only its last four digits are kept.</p>
+	<p id="youll_get_to_review">You'll have a chance to review your order before it's placed.</p>
+	<br clear="all">
+	<div class="button_row">
+		<span id="submit_payment_info_btn">{{ m.button(v4, 'Continue', 'javascript:SubmitPaymentInfoForm();', 'green', 'tabindex="300"') }}</span>
+		<div id="submit_payment_info_btn_in_progress" class="btn_checkout_working" style="display:none">Working</div>
+	</div>
+	<br/><br/><br/>
+</div></div>
+</form>
+
+<div id="review_tab" class="checkout_tab" style="display:none">
+	<div id="checkout_review_cart_area"></div>
+	<div class="checkout_content">
+		<div class="cart_totals_area"{% if v4 %} style="text-align: right; font-size: 11px; line-height: 19px;"{% endif %}>
+			<div class="cart_total_row"><div id="review_subtotal_value" class="price"{% if v4 %} style="float: right; width: 80px;"{% endif %}></div><div>Subtotal:</div></div>
+			<div class="cart_total_row"><div id="review_taxes_value" class="price"{% if v4 %} style="float: right; width: 80px;"{% endif %}></div><div>Tax:</div></div>
+			<div class="cart_total_rule"></div>
+			<div class="cart_total_row"><div id="review_total_value" class="price"{% if v4 %} style="float: right; width: 80px;"{% endif %}></div><div>Total:</div></div>
+		</div>
+		<div class="rule"></div>
+		{{ c.review('Payment method:', 'review_payment', v4) }}
+		{{ c.review('Gift options:', 'review_gift', v4) }}
+		{{ c.review('Billing address:', 'review_address_body', v4) }}
+		{{ c.review('Phone:', 'review_phone_body', v4) }}
+		{{ c.review('Steam account:', 'review_account_body', v4) }}
+		<div style="clear: both;"></div>
+		<p><a id="change_payment" href="javascript:SetTabEnabled('payment_info');"{% if v4 %} style="color: #436614;"{% endif %}>Change payment information</a></p>
+		<div class="rule"></div>
+		<div id="purchase_bottom"{% if v4 %} style="height: auto;"{% endif %}>
+			<div id="purchase_confirm_ssa" class="highlight_on_error">
+				<input type="checkbox" name="accept_ssa" value="1" id="accept_ssa">
+				<span>I agree to the terms of the <a href="{{ BASE }}/index.php?area=subscriber_agreement" target="_blank" class="body_link"{% if v4 %} style="color: #436614;"{% endif %}>Steam Subscriber Agreement</a></span>
+			</div>
+			<div id="purchase_bottom_note_paypalgc" style="display:none">PayPal transactions are authorized through the PayPal web site. Click the button below to go there.</div>
+			<br/>
+			<div id="purchase_button_container_bottom" class="cart_checkout_buttons">
+				<span id="purchase_button_bottom">{{ m.button(v4, 'Purchase', 'javascript:FinalizeTransaction();', 'green') }}</span>
+				<div id="purchase_button_inprogress_bottom" class="btn_checkout_working" style="display:none">Working</div>
+				<div style="clear: right;"></div>
+			</div>
+		</div>
+		<br/>
+	</div>
+</div>
+</div>
+{% if v4 %}<div class="cart_area_bottom"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_bottom.gif" width="478"/></div>{% endif %}
+</div>
+
+<div id="receipt_area" style="display:none"{% if not v4 %} class="leftcol"{% endif %}>
+{% if v4 %}<div class="cart_area_top"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_top.gif" width="478"/></div>{% endif %}
+<div class="cart_area_body checkout_content_box"><div class="checkout_tab checkout_content">
+	<{{ v4 ? 'h1' : 'h2' }}>Thank you for your purchase!</{{ v4 ? 'h1' : 'h2' }}>
+	<div class="purchase_summary_area" id="purchase_summary_area"><p id="receipt_text"></p></div>
+	<br><div class="rule"></div>
+	<{{ v4 ? 'h1' : 'h2' }}>Your purchase receipt</{{ v4 ? 'h1' : 'h2' }}>
+	<div class="receipt_body">
+		<p>Confirmation of your purchase is provided below. It is also listed on your account page.</p><br>
+		{% for r in [['Account Name', 'receipt_accountname'], ['Items', 'receipt_items'], ['Payment method', 'receipt_method'], ['Total', 'receipt_total_price'], ['Confirmation code', 'receipt_confirmation_code']] %}
+		<div class="receipt_confirmation_row"{% if v4 %} style="padding: 3px 0; font-size: 11px;"{% endif %}><div class="receipt_confirmation_label"{% if v4 %} style="float: left; width: 130px; color: #5D802F; font-weight: bold;"{% endif %}>{{ r[0] }}</div><div class="receipt_confirmation_data" id="{{ r[1] }}"{% if v4 %} style="margin-left: 130px;"{% endif %}>&nbsp;</div></div>
+		{% endfor %}
+		<br><p><a href="javascript:window.print()"{% if v4 %} style="color: #436614;"{% endif %}>Print</a> &nbsp;|&nbsp; <a href="{{ BASE }}/account/"{% if v4 %} style="color: #436614;"{% endif %}>See my account details</a></p>
+	</div>
+</div></div>
+{% if v4 %}<div class="cart_area_bottom"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_bottom.gif" width="478"/></div><br>{% endif %}
+{{ m.button(v4, 'Return to store', BASE ~ '/index.php?area=store', 'blue', 'style="float: left; margin-top: 14px;"') }}
+</div>
+
+{% if v4 %}
+<div id="col_right"><h2>PAYMENT METHODS</h2><div id="recommendations"><p>We accept the following payment methods:</p><p>{{ cards|merge({'paypal': 'PayPal'})|join('<br>')|raw }}</p><br></div></div>
+{% else %}
+<div class="rightcol">
+	<div id="col_right_payment_info" class="block">
+		<div class="block_header"><h4>Payment Methods</h4></div>
+		<div class="block_content block_content_inner"><p>We accept the following payment methods:</p><p>{{ cards|merge({'paypal': 'PayPal'})|join(', ') }}{{ wallet_on ? ' and your Steam Wallet' }}.</p></div>
+	</div>
+	<div id="col_right_receipt" class="block" style="display:none">
+		<div class="block_header"><h4>NEED ASSISTANCE?</h4></div>
+		<div class="block_content block_content_inner"><p>For help or product support, please visit <a href="{{ BASE }}/index.php?area=support">Steam Support online</a>.</p></div>
+	</div>
+</div>
+{% endif %}
+<script type="text/javascript">
+var g_strAccountName = '{{ user.name|e('js') }}';
+var g_bGift = {{ gift ? 'true' : 'false' }};
+var g_ReturnedOrder = {{ order_view ? order_view|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw : 'null' }};
+var g_strReturned = '{{ returned|default('')|e('js') }}';
+InitCheckout();
+</script>

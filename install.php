@@ -5,21 +5,38 @@ session_start();
 // Front-end page views must never do it - see cms_plugin_ddl_allowed().
 define('CMS_ALLOW_PLUGIN_DDL', true);
 
-// The installer can run for a long time (esp. step that imports the 2.3GB
-// vBulletin dump). Disable PHP execution / input timeouts and raise memory
-// from inside the script so this works even if Apache hasn't been restarted
-// to pick up php.ini changes.
+// The installer can run for a long time. Disable PHP execution / input timeouts
+// and raise memory from inside the script so this works even if Apache hasn't
+// been restarted to pick up php.ini changes.
 @set_time_limit(0);
 @ini_set('max_execution_time', '0');
 @ini_set('max_input_time',     '-1');
 @ini_set('memory_limit',       '2048M');
 @ignore_user_abort(true);
 
-if (file_exists(__DIR__.'/cms/config.php')) {
+$step = isset($_GET['step']) ? (int)$_GET['step'] : 1;
+// The forum (step 3) and the closing page (step 4) come after cms/config.php has
+// been written: only for the browser session that is doing the installation.
+if (file_exists(__DIR__.'/cms/config.php') && !($step > 2 && isset($_SESSION['forum_install']))) {
     echo 'CMS already installed.';
     exit;
 }
-$step = isset($_GET['step']) ? (int)$_GET['step'] : 1;
+require_once __DIR__ . '/sql/install_vbulletin.php';
+
+// Step 3 calls this again and again until the forum is in; each call works for a few seconds.
+if ($step === 3 && isset($_GET['run'])) {
+    $forumInstall = $_SESSION['forum_install'] ?? null;
+    session_write_close();
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    try {
+        echo json_encode((new VBulletinInstall($forumInstall))->run(5));
+    } catch (Throwable $e) {
+        error_log('Forum installation error: ' . $e->getMessage());
+        echo json_encode(['error' => $e->getMessage()]);
+    }
+    exit;
+}
 $errors = [];
 
 /**
@@ -33,147 +50,6 @@ function normalizeDate(string $raw): string
     $clean = trim($raw, " \t\n\r\0\x0B'\"");
     $ts    = strtotime($clean);
     return $ts !== false ? date('Y-m-d H:i:s', $ts) : $raw;
-}
-
-/**
- * Split a multi_query batch buffer back into individual statements when the
- * whole-batch path fails. We built the buffer ourselves with `;\n` between
- * statements, so a literal split is safe here — no need for a full SQL parser.
- */
-function self_split_sql_batch(string $buf): array
-{
-    $parts = explode(";\n", $buf);
-    $out   = [];
-    foreach ($parts as $p) {
-        $t = trim($p);
-        if ($t !== '' && $t !== ';') {
-            $out[] = $t;
-        }
-    }
-    return $out;
-}
-
-/**
- * Convert a single SQL VALUES-tuple line into one TSV row.
- *
- * Input  : "(1005, '[2004] Steam Discussions', '', 0, NULL, 1),"
- * Output : "1005\t[2004] Steam Discussions\t\t0\t\\N\t1\n"
- *
- * Critical correctness note: mysqldump's INSERT-string escape sequences
- * (\n, \r, \t, \0, \\, \', \") decode byte-for-byte the same way under
- * LOAD DATA's default escape rules. So we copy the bytes between the outer
- * `'` quotes verbatim — no decoding+re-encoding pass needed. This is what
- * makes the conversion fast enough for a 2GB+ dump.
- *
- * Returns "" on parse failure (caller skips the row).
- */
-function vbimport_tuple_to_tsv(string $line): string
-{
-    $n = strlen($line);
-    $i = 0;
-
-    // Skip to opening `(`
-    while ($i < $n && $line[$i] !== '(') $i++;
-    if ($i >= $n) return '';
-    $i++;
-
-    $fields = [];
-    while ($i < $n) {
-        // Skip whitespace
-        while ($i < $n) {
-            $c = $line[$i];
-            if ($c === ' ' || $c === "\t" || $c === "\n" || $c === "\r") $i++;
-            else break;
-        }
-        if ($i >= $n) break;
-
-        $c = $line[$i];
-
-        if ($c === "'") {
-            // Quoted string: walk to matching `'`, skipping `\X` pairs
-            $i++;
-            $start = $i;
-            while ($i < $n) {
-                $ch = $line[$i];
-                if ($ch === '\\') {
-                    $i += 2;        // skip escaped char (incl. its body byte)
-                } elseif ($ch === "'") {
-                    break;
-                } else {
-                    $i++;
-                }
-            }
-            $fields[] = substr($line, $start, $i - $start);
-            if ($i < $n) $i++;       // past closing '
-        } elseif (($c === 'N' || $c === 'n')
-                  && $i + 3 < $n
-                  && strcasecmp(substr($line, $i, 4), 'NULL') === 0) {
-            $fields[] = "\\N";
-            $i += 4;
-        } else {
-            // Unquoted (number / boolean / unquoted ident) — copy until `,` or `)`
-            $start = $i;
-            while ($i < $n && $line[$i] !== ',' && $line[$i] !== ')') $i++;
-            $fields[] = trim(substr($line, $start, $i - $start));
-        }
-
-        // Skip whitespace, then expect `,` (next field) or `)` (end of tuple)
-        while ($i < $n) {
-            $c = $line[$i];
-            if ($c === ' ' || $c === "\t") $i++;
-            else break;
-        }
-        if ($i >= $n) break;
-        if ($line[$i] === ',') { $i++; continue; }
-        if ($line[$i] === ')') break;
-        // Anything else is a parse error — bail
-        return '';
-    }
-
-    return implode("\t", $fields) . "\n";
-}
-
-/**
- * Split a tail-of-line tuple sequence like:
- *   "(1, 'a'), (2, 'b'), (3, 'c');"
- * into ["(1, 'a')", "(2, 'b')", "(3, 'c')"]
- *
- * Handles strings (so commas/parens inside `'...'` don't split the tuple).
- * Used only when an INSERT header has tuples appended on the same line —
- * mysqldump's default extended-INSERT format puts each tuple on its own line,
- * so this path is rare but cheap to support.
- */
-function vbimport_split_inline_tuples(string $s): array
-{
-    $n = strlen($s);
-    $i = 0;
-    $out = [];
-    while ($i < $n) {
-        while ($i < $n && $s[$i] !== '(') $i++;
-        if ($i >= $n) break;
-        $start = $i;
-        $i++;
-        // Walk to matching `)`, respecting strings
-        while ($i < $n) {
-            $c = $s[$i];
-            if ($c === "'") {
-                $i++;
-                while ($i < $n) {
-                    $cc = $s[$i];
-                    if ($cc === '\\')      { $i += 2; }
-                    elseif ($cc === "'")   { $i++; break; }
-                    else                   { $i++; }
-                }
-            } elseif ($c === ')') {
-                $i++;
-                break;
-            } else {
-                $i++;
-            }
-        }
-        $out[] = substr($s, $start, $i - $start);
-    }
-    return $out;
 }
 
 /**
@@ -339,1035 +215,6 @@ function run_sql_file(PDO $pdo, string $file): void
     }
 }
 
-/**
- * Convert phpBB schema.json type to MySQL column definition
- */
-function phpbb_type_to_mysql($type, $default = null, $extra = null): string
-{
-    $unsigned = '';
-    $mysql_type = '';
-
-    // Handle type with size specifier (e.g., VCHAR:50, TINT:2)
-    if (strpos($type, ':') !== false) {
-        [$base_type, $size] = explode(':', $type, 2);
-    } else {
-        $base_type = $type;
-        $size = null;
-    }
-
-    switch ($base_type) {
-        case 'UINT':
-            $mysql_type = 'INT(10) UNSIGNED';
-            break;
-        case 'ULINT':
-            $mysql_type = 'BIGINT(20) UNSIGNED';
-            break;
-        case 'USINT':
-            $mysql_type = 'SMALLINT(4) UNSIGNED';
-            break;
-        case 'BINT':
-            $mysql_type = 'BIGINT(20)';
-            break;
-        case 'TINT':
-            $mysql_type = 'TINYINT(' . ($size ?? 4) . ')';
-            break;
-        case 'INT':
-            $mysql_type = 'INT(' . ($size ?? 11) . ')';
-            break;
-        case 'VCHAR':
-        case 'VCHAR_UNI':
-        case 'VCHAR_CI':
-            $mysql_type = 'VARCHAR(' . ($size ?? 255) . ')';
-            break;
-        case 'CHAR':
-            $mysql_type = 'CHAR(' . ($size ?? 1) . ')';
-            break;
-        case 'XSTEXT':
-        case 'XSTEXT_UNI':
-            $mysql_type = 'VARCHAR(' . ($size ?? 1000) . ')';
-            break;
-        case 'STEXT':
-        case 'STEXT_UNI':
-            $mysql_type = 'TEXT';
-            break;
-        case 'TEXT':
-        case 'TEXT_UNI':
-            $mysql_type = 'TEXT';
-            break;
-        case 'MTEXT':
-        case 'MTEXT_UNI':
-            $mysql_type = 'MEDIUMTEXT';
-            break;
-        case 'TIMESTAMP':
-            $mysql_type = 'INT(11) UNSIGNED';
-            break;
-        case 'BOOL':
-            $mysql_type = 'TINYINT(1) UNSIGNED';
-            break;
-        case 'PDEC':
-            // Decimal with precision, size format is "precision,scale"
-            $mysql_type = 'DECIMAL(' . ($size ?? '5,2') . ')';
-            break;
-        default:
-            $mysql_type = 'TEXT';
-    }
-
-    // Build the column definition
-    $def = $mysql_type;
-
-    // MySQL 5.7+ strict mode and MySQL 8 reject DEFAULT clauses on TEXT/BLOB columns
-    // (error 1101). phpBB's native installer omits DEFAULT for these types and uses
-    // NOT NULL, requiring callers to supply an explicit value on INSERT. MariaDB
-    // 10.2.1+ allows it, but skipping is safe on both engines.
-    $is_text_blob = in_array($mysql_type, ['TEXT', 'MEDIUMTEXT', 'LONGTEXT', 'BLOB', 'MEDIUMBLOB', 'LONGBLOB'], true);
-
-    // Handle default value
-    if ($default !== null) {
-        if ($is_text_blob) {
-            $def .= ' NOT NULL';
-        } elseif (is_string($default) && $default !== '') {
-            $def .= " DEFAULT '" . addslashes($default) . "'";
-        } elseif (is_numeric($default)) {
-            $def .= " DEFAULT " . $default;
-        } elseif ($default === '') {
-            $def .= " DEFAULT ''";
-        }
-    } else {
-        $def .= ' NOT NULL';
-    }
-
-    // Handle auto_increment
-    if ($extra === 'auto_increment') {
-        $def .= ' AUTO_INCREMENT';
-    }
-
-    return $def;
-}
-
-/**
- * Generate MySQL CREATE TABLE statements from phpBB schema.json
- */
-function generate_phpbb_schema(string $schema_json_path): array
-{
-    $statements = [];
-
-    if (!file_exists($schema_json_path)) {
-        throw new Exception("Schema file not found: $schema_json_path");
-    }
-
-    $json_content = file_get_contents($schema_json_path);
-    if ($json_content === false) {
-        throw new Exception("Failed to read schema file: $schema_json_path");
-    }
-
-    $schema = json_decode($json_content, true);
-    if ($schema === null) {
-        $json_error = json_last_error_msg();
-        throw new Exception("Failed to parse schema JSON: $json_error (file: $schema_json_path)");
-    }
-
-    if (empty($schema)) {
-        throw new Exception("Schema is empty: $schema_json_path");
-    }
-
-    foreach ($schema as $table_name => $table_def) {
-        $columns = [];
-        $primary_key = null;
-        $keys = [];
-
-        // Process columns
-        if (isset($table_def['COLUMNS'])) {
-            foreach ($table_def['COLUMNS'] as $col_name => $col_def) {
-                $type = $col_def[0];
-                $default = $col_def[1] ?? null;
-                $extra = $col_def[2] ?? null;
-
-                $col_sql = "`$col_name` " . phpbb_type_to_mysql($type, $default, $extra);
-                $columns[] = $col_sql;
-            }
-        }
-
-        // Process primary key
-        if (isset($table_def['PRIMARY_KEY'])) {
-            $pk = $table_def['PRIMARY_KEY'];
-            if (is_array($pk)) {
-                $primary_key = 'PRIMARY KEY (`' . implode('`, `', $pk) . '`)';
-            } else {
-                $primary_key = "PRIMARY KEY (`$pk`)";
-            }
-        }
-
-        // Process indexes
-        if (isset($table_def['KEYS'])) {
-            foreach ($table_def['KEYS'] as $key_name => $key_def) {
-                $key_type = $key_def[0];
-                $key_cols = $key_def[1];
-
-                // Handle column definitions - may include prefix length like "column_name:255"
-                $format_key_col = function($col) {
-                    if (strpos($col, ':') !== false) {
-                        // Format: column_name:prefix_length -> `column_name`(prefix_length)
-                        [$col_name, $prefix_len] = explode(':', $col, 2);
-                        return "`$col_name`($prefix_len)";
-                    }
-                    return "`$col`";
-                };
-
-                if (is_array($key_cols)) {
-                    $cols_str = implode(', ', array_map($format_key_col, $key_cols));
-                } else {
-                    $cols_str = $format_key_col($key_cols);
-                }
-
-                switch ($key_type) {
-                    case 'UNIQUE':
-                        $keys[] = "UNIQUE KEY `$key_name` ($cols_str)";
-                        break;
-                    case 'INDEX':
-                    default:
-                        $keys[] = "KEY `$key_name` ($cols_str)";
-                        break;
-                }
-            }
-        }
-
-        // Build CREATE TABLE statement
-        $parts = array_merge($columns, $primary_key ? [$primary_key] : [], $keys);
-        $sql = "CREATE TABLE IF NOT EXISTS `$table_name` (\n  " . implode(",\n  ", $parts) . "\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
-
-        $statements[] = $sql;
-    }
-
-    return $statements;
-}
-
-/**
- * Install phpBB modules (ACP, MCP, UCP)
- * This is required for the admin control panel to function
- */
-function install_phpbb_modules(PDO $pdo): void
-{
-    echo "  [phpBB] Installing modules...\n";
-
-    // Module structure based on phpBB's add_modules.php
-    // Format: [class => [category => [subcategories]]]
-    $module_categories = [
-        'acp' => [
-            'ACP_CAT_GENERAL' => [
-                'ACP_QUICK_ACCESS',
-                'ACP_BOARD_CONFIGURATION',
-                'ACP_CLIENT_COMMUNICATION',
-                'ACP_SERVER_CONFIGURATION',
-            ],
-            'ACP_CAT_FORUMS' => [
-                'ACP_MANAGE_FORUMS',
-                'ACP_FORUM_BASED_PERMISSIONS',
-            ],
-            'ACP_CAT_POSTING' => [
-                'ACP_MESSAGES',
-                'ACP_ATTACHMENTS',
-            ],
-            'ACP_CAT_USERGROUP' => [
-                'ACP_CAT_USERS',
-                'ACP_GROUPS',
-                'ACP_USER_SECURITY',
-            ],
-            'ACP_CAT_PERMISSIONS' => [
-                'ACP_GLOBAL_PERMISSIONS',
-                'ACP_FORUM_BASED_PERMISSIONS',
-                'ACP_PERMISSION_ROLES',
-                'ACP_PERMISSION_MASKS',
-            ],
-            'ACP_CAT_CUSTOMISE' => [
-                'ACP_STYLE_MANAGEMENT',
-                'ACP_EXTENSION_MANAGEMENT',
-                'ACP_LANGUAGE',
-            ],
-            'ACP_CAT_MAINTENANCE' => [
-                'ACP_FORUM_LOGS',
-                'ACP_CAT_DATABASE',
-            ],
-            'ACP_CAT_SYSTEM' => [
-                'ACP_AUTOMATION',
-                'ACP_GENERAL_TASKS',
-                'ACP_MODULE_MANAGEMENT',
-            ],
-            'ACP_CAT_DOT_MODS' => [],
-        ],
-        'mcp' => [
-            'MCP_MAIN' => [],
-            'MCP_QUEUE' => [],
-            'MCP_REPORTS' => [],
-            'MCP_NOTES' => [],
-            'MCP_WARN' => [],
-            'MCP_LOGS' => [],
-            'MCP_BAN' => [],
-        ],
-        'ucp' => [
-            'UCP_MAIN' => [],
-            'UCP_PROFILE' => [],
-            'UCP_PREFS' => [],
-            'UCP_PM' => [],
-            'UCP_USERGROUPS' => [],
-            'UCP_ZEBRA' => [],
-        ],
-    ];
-
-    // Module basenames for categories that have them
-    $category_basenames = [
-        'UCP_PM' => 'ucp_pm',
-    ];
-
-    // ACP module info - maps basename to modes with their categories
-    // Based on acp_* info files in phpBB
-    $acp_modules = [
-        'acp_main' => [
-            'main' => ['cat' => ['ACP_QUICK_ACCESS'], 'title' => 'ACP_INDEX', 'auth' => 'acl_a_'],
-        ],
-        'acp_board' => [
-            'settings' => ['cat' => ['ACP_BOARD_CONFIGURATION'], 'title' => 'ACP_BOARD_SETTINGS', 'auth' => 'acl_a_board'],
-            'features' => ['cat' => ['ACP_BOARD_CONFIGURATION'], 'title' => 'ACP_BOARD_FEATURES', 'auth' => 'acl_a_board'],
-            'avatar' => ['cat' => ['ACP_BOARD_CONFIGURATION'], 'title' => 'ACP_AVATAR_SETTINGS', 'auth' => 'acl_a_board'],
-            'message' => ['cat' => ['ACP_MESSAGES'], 'title' => 'ACP_MESSAGE_SETTINGS', 'auth' => 'acl_a_board'],
-            'post' => ['cat' => ['ACP_MESSAGES'], 'title' => 'ACP_POST_SETTINGS', 'auth' => 'acl_a_board'],
-            'signature' => ['cat' => ['ACP_MESSAGES'], 'title' => 'ACP_SIGNATURE_SETTINGS', 'auth' => 'acl_a_board'],
-            'registration' => ['cat' => ['ACP_CAT_USERS'], 'title' => 'ACP_REGISTER_SETTINGS', 'auth' => 'acl_a_board'],
-            'auth' => ['cat' => ['ACP_CAT_USERS'], 'title' => 'ACP_AUTH_SETTINGS', 'auth' => 'acl_a_board'],
-            'cookie' => ['cat' => ['ACP_CLIENT_COMMUNICATION'], 'title' => 'ACP_COOKIE_SETTINGS', 'auth' => 'acl_a_board'],
-            'load' => ['cat' => ['ACP_SERVER_CONFIGURATION'], 'title' => 'ACP_LOAD_SETTINGS', 'auth' => 'acl_a_board'],
-            'server' => ['cat' => ['ACP_SERVER_CONFIGURATION'], 'title' => 'ACP_SERVER_SETTINGS', 'auth' => 'acl_a_board'],
-            'security' => ['cat' => ['ACP_SERVER_CONFIGURATION'], 'title' => 'ACP_SECURITY_SETTINGS', 'auth' => 'acl_a_board'],
-            'email' => ['cat' => ['ACP_CLIENT_COMMUNICATION'], 'title' => 'ACP_EMAIL_SETTINGS', 'auth' => 'acl_a_board'],
-        ],
-        'acp_users' => [
-            'overview' => ['cat' => ['ACP_CAT_USERS'], 'title' => 'ACP_MANAGE_USERS', 'auth' => 'acl_a_user'],
-        ],
-        'acp_groups' => [
-            'manage' => ['cat' => ['ACP_GROUPS'], 'title' => 'ACP_GROUPS_MANAGE', 'auth' => 'acl_a_group'],
-        ],
-        'acp_forums' => [
-            'manage' => ['cat' => ['ACP_MANAGE_FORUMS'], 'title' => 'ACP_MANAGE_FORUMS', 'auth' => 'acl_a_forum'],
-        ],
-        'acp_permissions' => [
-            'intro' => ['cat' => ['ACP_GLOBAL_PERMISSIONS'], 'title' => 'ACP_PERMISSIONS', 'auth' => 'acl_a_viewauth'],
-            'admins' => ['cat' => ['ACP_GLOBAL_PERMISSIONS'], 'title' => 'ACP_ADMINISTRATORS', 'auth' => 'acl_a_aauth'],
-            'global' => ['cat' => ['ACP_GLOBAL_PERMISSIONS'], 'title' => 'ACP_GLOBAL_MODERATORS', 'auth' => 'acl_a_aauth'],
-            'forum' => ['cat' => ['ACP_FORUM_BASED_PERMISSIONS'], 'title' => 'ACP_FORUM_PERMISSIONS', 'auth' => 'acl_a_fauth'],
-            'moderators' => ['cat' => ['ACP_FORUM_BASED_PERMISSIONS'], 'title' => 'ACP_FORUM_MODERATORS', 'auth' => 'acl_a_fauth'],
-        ],
-        'acp_permission_roles' => [
-            'admin_roles' => ['cat' => ['ACP_PERMISSION_ROLES'], 'title' => 'ACP_ADMIN_ROLES', 'auth' => 'acl_a_roles'],
-            'user_roles' => ['cat' => ['ACP_PERMISSION_ROLES'], 'title' => 'ACP_USER_ROLES', 'auth' => 'acl_a_roles'],
-            'mod_roles' => ['cat' => ['ACP_PERMISSION_ROLES'], 'title' => 'ACP_MOD_ROLES', 'auth' => 'acl_a_roles'],
-            'forum_roles' => ['cat' => ['ACP_PERMISSION_ROLES'], 'title' => 'ACP_FORUM_ROLES', 'auth' => 'acl_a_roles'],
-        ],
-        'acp_styles' => [
-            'style' => ['cat' => ['ACP_STYLE_MANAGEMENT'], 'title' => 'ACP_STYLES', 'auth' => 'acl_a_styles'],
-            'install' => ['cat' => ['ACP_STYLE_MANAGEMENT'], 'title' => 'ACP_STYLES_INSTALL', 'auth' => 'acl_a_styles'],
-        ],
-        'acp_extensions' => [
-            'main' => ['cat' => ['ACP_EXTENSION_MANAGEMENT'], 'title' => 'ACP_EXTENSIONS', 'auth' => 'acl_a_extensions'],
-        ],
-        'acp_language' => [
-            'lang_packs' => ['cat' => ['ACP_LANGUAGE'], 'title' => 'ACP_LANGUAGE_PACKS', 'auth' => 'acl_a_language'],
-        ],
-        'acp_logs' => [
-            'admin' => ['cat' => ['ACP_FORUM_LOGS'], 'title' => 'ACP_ADMIN_LOGS', 'auth' => 'acl_a_viewlogs'],
-            'mod' => ['cat' => ['ACP_FORUM_LOGS'], 'title' => 'ACP_MOD_LOGS', 'auth' => 'acl_a_viewlogs'],
-            'users' => ['cat' => ['ACP_FORUM_LOGS'], 'title' => 'ACP_USERS_LOGS', 'auth' => 'acl_a_viewlogs'],
-            'critical' => ['cat' => ['ACP_FORUM_LOGS'], 'title' => 'ACP_CRITICAL_LOGS', 'auth' => 'acl_a_viewlogs'],
-        ],
-        'acp_database' => [
-            'backup' => ['cat' => ['ACP_CAT_DATABASE'], 'title' => 'ACP_BACKUP', 'auth' => 'acl_a_backup'],
-            'restore' => ['cat' => ['ACP_CAT_DATABASE'], 'title' => 'ACP_RESTORE', 'auth' => 'acl_a_backup'],
-        ],
-        'acp_bots' => [
-            'bots' => ['cat' => ['ACP_CAT_USERS'], 'title' => 'ACP_BOTS', 'auth' => 'acl_a_bots'],
-        ],
-        'acp_php_info' => [
-            'info' => ['cat' => ['ACP_GENERAL_TASKS'], 'title' => 'ACP_PHP_INFO', 'auth' => 'acl_a_phpinfo'],
-        ],
-        'acp_prune' => [
-            'users' => ['cat' => ['ACP_CAT_USERS'], 'title' => 'ACP_PRUNE_USERS', 'auth' => 'acl_a_userdel'],
-            'forums' => ['cat' => ['ACP_MANAGE_FORUMS'], 'title' => 'ACP_PRUNE_FORUMS', 'auth' => 'acl_a_prune'],
-        ],
-        'acp_modules' => [
-            'acp' => ['cat' => ['ACP_MODULE_MANAGEMENT'], 'title' => 'ACP_MODULE_MANAGEMENT', 'auth' => 'acl_a_modules'],
-            'ucp' => ['cat' => ['ACP_MODULE_MANAGEMENT'], 'title' => 'UCP', 'auth' => 'acl_a_modules'],
-            'mcp' => ['cat' => ['ACP_MODULE_MANAGEMENT'], 'title' => 'MCP', 'auth' => 'acl_a_modules'],
-        ],
-        'acp_attachments' => [
-            'attach' => ['cat' => ['ACP_ATTACHMENTS'], 'title' => 'ACP_ATTACHMENT_SETTINGS', 'auth' => 'acl_a_attach'],
-            'extensions' => ['cat' => ['ACP_ATTACHMENTS'], 'title' => 'ACP_MANAGE_EXTENSIONS', 'auth' => 'acl_a_attach'],
-            'ext_groups' => ['cat' => ['ACP_ATTACHMENTS'], 'title' => 'ACP_EXTENSION_GROUPS', 'auth' => 'acl_a_attach'],
-            'orphan' => ['cat' => ['ACP_ATTACHMENTS'], 'title' => 'ACP_ORPHAN_ATTACHMENTS', 'auth' => 'acl_a_attach'],
-        ],
-        'acp_search' => [
-            'settings' => ['cat' => ['ACP_SERVER_CONFIGURATION'], 'title' => 'ACP_SEARCH_SETTINGS', 'auth' => 'acl_a_search'],
-            'index' => ['cat' => ['ACP_GENERAL_TASKS'], 'title' => 'ACP_SEARCH_INDEX', 'auth' => 'acl_a_search'],
-        ],
-    ];
-
-    // MCP modules
-    $mcp_modules = [
-        'mcp_main' => [
-            'front' => ['cat' => ['MCP_MAIN'], 'title' => 'MCP_MAIN_FRONT', 'auth' => ''],
-            'forum_view' => ['cat' => ['MCP_MAIN'], 'title' => 'MCP_MAIN_FORUM_VIEW', 'auth' => 'acl_m_'],
-            'topic_view' => ['cat' => ['MCP_MAIN'], 'title' => 'MCP_MAIN_TOPIC_VIEW', 'auth' => 'acl_m_'],
-            'post_details' => ['cat' => ['MCP_MAIN'], 'title' => 'MCP_MAIN_POST_DETAILS', 'auth' => 'acl_m_'],
-        ],
-        'mcp_queue' => [
-            'unapproved_topics' => ['cat' => ['MCP_QUEUE'], 'title' => 'MCP_QUEUE_UNAPPROVED_TOPICS', 'auth' => 'acl_m_approve'],
-            'unapproved_posts' => ['cat' => ['MCP_QUEUE'], 'title' => 'MCP_QUEUE_UNAPPROVED_POSTS', 'auth' => 'acl_m_approve'],
-            'deleted_topics' => ['cat' => ['MCP_QUEUE'], 'title' => 'MCP_QUEUE_DELETED_TOPICS', 'auth' => 'acl_m_approve'],
-            'deleted_posts' => ['cat' => ['MCP_QUEUE'], 'title' => 'MCP_QUEUE_DELETED_POSTS', 'auth' => 'acl_m_approve'],
-        ],
-        'mcp_reports' => [
-            'reports' => ['cat' => ['MCP_REPORTS'], 'title' => 'MCP_REPORTS_OPEN', 'auth' => 'acl_m_report'],
-            'reports_closed' => ['cat' => ['MCP_REPORTS'], 'title' => 'MCP_REPORTS_CLOSED', 'auth' => 'acl_m_report'],
-            'report_details' => ['cat' => ['MCP_REPORTS'], 'title' => 'MCP_REPORT_DETAILS', 'auth' => 'acl_m_report', 'display' => 0],
-        ],
-        'mcp_notes' => [
-            'front' => ['cat' => ['MCP_NOTES'], 'title' => 'MCP_NOTES_FRONT', 'auth' => ''],
-            'user_notes' => ['cat' => ['MCP_NOTES'], 'title' => 'MCP_NOTES_USER', 'auth' => ''],
-        ],
-        'mcp_warn' => [
-            'front' => ['cat' => ['MCP_WARN'], 'title' => 'MCP_WARN_FRONT', 'auth' => 'acl_m_warn'],
-            'list' => ['cat' => ['MCP_WARN'], 'title' => 'MCP_WARN_LIST', 'auth' => 'acl_m_warn'],
-            'warn_user' => ['cat' => ['MCP_WARN'], 'title' => 'MCP_WARN_USER', 'auth' => 'acl_m_warn'],
-            'warn_post' => ['cat' => ['MCP_WARN'], 'title' => 'MCP_WARN_POST', 'auth' => 'acl_m_warn', 'display' => 0],
-        ],
-        'mcp_logs' => [
-            'front' => ['cat' => ['MCP_LOGS'], 'title' => 'MCP_LOGS_FRONT', 'auth' => 'acl_m_'],
-            'forum_logs' => ['cat' => ['MCP_LOGS'], 'title' => 'MCP_LOGS_FORUM_VIEW', 'auth' => 'acl_m_'],
-            'topic_logs' => ['cat' => ['MCP_LOGS'], 'title' => 'MCP_LOGS_TOPIC_VIEW', 'auth' => 'acl_m_'],
-        ],
-        'mcp_ban' => [
-            'user' => ['cat' => ['MCP_BAN'], 'title' => 'MCP_BAN_USERNAMES', 'auth' => 'acl_m_ban'],
-            'ip' => ['cat' => ['MCP_BAN'], 'title' => 'MCP_BAN_IPS', 'auth' => 'acl_m_ban'],
-            'email' => ['cat' => ['MCP_BAN'], 'title' => 'MCP_BAN_EMAILS', 'auth' => 'acl_m_ban'],
-        ],
-    ];
-
-    // UCP modules
-    $ucp_modules = [
-        'ucp_main' => [
-            'front' => ['cat' => ['UCP_MAIN'], 'title' => 'UCP_MAIN_FRONT', 'auth' => ''],
-            'subscribed' => ['cat' => ['UCP_MAIN'], 'title' => 'UCP_MAIN_SUBSCRIBED', 'auth' => ''],
-            'bookmarks' => ['cat' => ['UCP_MAIN'], 'title' => 'UCP_MAIN_BOOKMARKS', 'auth' => 'cfg_allow_bookmarks'],
-            'drafts' => ['cat' => ['UCP_MAIN'], 'title' => 'UCP_MAIN_DRAFTS', 'auth' => ''],
-        ],
-        'ucp_profile' => [
-            'profile_info' => ['cat' => ['UCP_PROFILE'], 'title' => 'UCP_PROFILE_PROFILE_INFO', 'auth' => ''],
-            'signature' => ['cat' => ['UCP_PROFILE'], 'title' => 'UCP_PROFILE_SIGNATURE', 'auth' => ''],
-            'avatar' => ['cat' => ['UCP_PROFILE'], 'title' => 'UCP_PROFILE_AVATAR', 'auth' => ''],
-            'reg_details' => ['cat' => ['UCP_PROFILE'], 'title' => 'UCP_PROFILE_REG_DETAILS', 'auth' => ''],
-            'autologin_keys' => ['cat' => ['UCP_PROFILE'], 'title' => 'UCP_PROFILE_AUTOLOGIN_KEYS', 'auth' => ''],
-        ],
-        'ucp_prefs' => [
-            'personal' => ['cat' => ['UCP_PREFS'], 'title' => 'UCP_PREFS_PERSONAL', 'auth' => ''],
-            'post' => ['cat' => ['UCP_PREFS'], 'title' => 'UCP_PREFS_POST', 'auth' => ''],
-            'view' => ['cat' => ['UCP_PREFS'], 'title' => 'UCP_PREFS_VIEW', 'auth' => ''],
-        ],
-        'ucp_pm' => [
-            'view' => ['cat' => ['UCP_PM'], 'title' => 'UCP_PM_VIEW', 'auth' => 'cfg_allow_privmsg'],
-            'compose' => ['cat' => ['UCP_PM'], 'title' => 'UCP_PM_COMPOSE', 'auth' => 'cfg_allow_privmsg'],
-            'drafts' => ['cat' => ['UCP_PM'], 'title' => 'UCP_PM_DRAFTS', 'auth' => 'cfg_allow_privmsg'],
-            'options' => ['cat' => ['UCP_PM'], 'title' => 'UCP_PM_OPTIONS', 'auth' => 'cfg_allow_privmsg'],
-        ],
-        'ucp_groups' => [
-            'membership' => ['cat' => ['UCP_USERGROUPS'], 'title' => 'UCP_USERGROUPS_MEMBER', 'auth' => ''],
-            'manage' => ['cat' => ['UCP_USERGROUPS'], 'title' => 'UCP_USERGROUPS_MANAGE', 'auth' => ''],
-        ],
-        'ucp_zebra' => [
-            'friends' => ['cat' => ['UCP_ZEBRA'], 'title' => 'UCP_ZEBRA_FRIENDS', 'auth' => ''],
-            'foes' => ['cat' => ['UCP_ZEBRA'], 'title' => 'UCP_ZEBRA_FOES', 'auth' => ''],
-        ],
-        'ucp_notifications' => [
-            'notification_options' => ['cat' => ['UCP_PREFS'], 'title' => 'UCP_NOTIFICATION_OPTIONS', 'auth' => ''],
-        ],
-        'ucp_attachments' => [
-            'attachments' => ['cat' => ['UCP_MAIN'], 'title' => 'UCP_MAIN_ATTACHMENTS', 'auth' => 'acl_u_attach'],
-        ],
-    ];
-
-    // Clear existing modules
-    $pdo->exec("DELETE FROM phpbb_modules");
-
-    // Helper to insert module and return its ID
-    $insert_module = function($module_class, $parent_id, $langname, $basename = '', $mode = '', $auth = '', $display = 1) use ($pdo) {
-        // Get max right_id for this class
-        $stmt = $pdo->query("SELECT MAX(right_id) as max_right FROM phpbb_modules WHERE module_class = " . $pdo->quote($module_class));
-        $row = $stmt->fetch();
-        $left_id = ($row['max_right'] ?? 0) + 1;
-        $right_id = $left_id + 1;
-
-        $stmt = $pdo->prepare("INSERT INTO phpbb_modules
-            (module_enabled, module_display, module_basename, module_class, parent_id, left_id, right_id, module_langname, module_mode, module_auth)
-            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$display, $basename, $module_class, $parent_id, $left_id, $right_id, $langname, $mode, $auth]);
-        return $pdo->lastInsertId();
-    };
-
-    $category_ids = [];
-    $module_count = 0;
-
-    // First pass: Create all categories
-    foreach ($module_categories as $module_class => $categories) {
-        $category_ids[$module_class] = [];
-
-        foreach ($categories as $cat_name => $subs) {
-            // Check if this category has a basename
-            $basename = $category_basenames[$cat_name] ?? '';
-
-            // Insert top-level category
-            $cat_id = $insert_module($module_class, 0, $cat_name, $basename);
-            $category_ids[$module_class][$cat_name] = $cat_id;
-            $module_count++;
-
-            // Insert subcategories
-            if (is_array($subs) && !empty($subs)) {
-                foreach ($subs as $sub_name) {
-                    $sub_basename = $category_basenames[$sub_name] ?? '';
-                    $sub_id = $insert_module($module_class, $cat_id, $sub_name, $sub_basename);
-                    $category_ids[$module_class][$sub_name] = $sub_id;
-                    $module_count++;
-                }
-            }
-        }
-    }
-
-    // Second pass: Add ACP modules
-    foreach ($acp_modules as $basename => $modes) {
-        foreach ($modes as $mode => $info) {
-            foreach ($info['cat'] as $cat_name) {
-                if (isset($category_ids['acp'][$cat_name])) {
-                    $display = $info['display'] ?? 1;
-                    $insert_module('acp', $category_ids['acp'][$cat_name], $info['title'], $basename, $mode, $info['auth'], $display);
-                    $module_count++;
-                }
-            }
-        }
-    }
-
-    // Third pass: Add MCP modules
-    foreach ($mcp_modules as $basename => $modes) {
-        foreach ($modes as $mode => $info) {
-            foreach ($info['cat'] as $cat_name) {
-                if (isset($category_ids['mcp'][$cat_name])) {
-                    $display = $info['display'] ?? 1;
-                    $insert_module('mcp', $category_ids['mcp'][$cat_name], $info['title'], $basename, $mode, $info['auth'], $display);
-                    $module_count++;
-                }
-            }
-        }
-    }
-
-    // Fourth pass: Add UCP modules
-    foreach ($ucp_modules as $basename => $modes) {
-        foreach ($modes as $mode => $info) {
-            foreach ($info['cat'] as $cat_name) {
-                if (isset($category_ids['ucp'][$cat_name])) {
-                    $display = $info['display'] ?? 1;
-                    $insert_module('ucp', $category_ids['ucp'][$cat_name], $info['title'], $basename, $mode, $info['auth'], $display);
-                    $module_count++;
-                }
-            }
-        }
-    }
-
-    // Rebuild nested set tree (left_id, right_id) properly
-    // This is a simplified rebuild that just numbers everything sequentially
-    foreach (['acp', 'mcp', 'ucp'] as $module_class) {
-        $counter = 1;
-
-        // Get all top-level categories
-        $stmt = $pdo->prepare("SELECT module_id FROM phpbb_modules WHERE module_class = ? AND parent_id = 0 ORDER BY module_id");
-        $stmt->execute([$module_class]);
-        $top_cats = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-        foreach ($top_cats as $cat_id) {
-            $left = $counter++;
-
-            // Get all children
-            $stmt = $pdo->prepare("SELECT module_id FROM phpbb_modules WHERE module_class = ? AND parent_id = ? ORDER BY module_id");
-            $stmt->execute([$module_class, $cat_id]);
-            $children = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-            foreach ($children as $child_id) {
-                $child_left = $counter++;
-
-                // Get grandchildren
-                $stmt2 = $pdo->prepare("SELECT module_id FROM phpbb_modules WHERE module_class = ? AND parent_id = ? ORDER BY module_id");
-                $stmt2->execute([$module_class, $child_id]);
-                $grandchildren = $stmt2->fetchAll(PDO::FETCH_COLUMN);
-
-                foreach ($grandchildren as $gchild_id) {
-                    $pdo->prepare("UPDATE phpbb_modules SET left_id = ?, right_id = ? WHERE module_id = ?")
-                        ->execute([$counter, $counter + 1, $gchild_id]);
-                    $counter += 2;
-                }
-
-                $child_right = $counter++;
-                $pdo->prepare("UPDATE phpbb_modules SET left_id = ?, right_id = ? WHERE module_id = ?")
-                    ->execute([$child_left, $child_right, $child_id]);
-            }
-
-            $right = $counter++;
-            $pdo->prepare("UPDATE phpbb_modules SET left_id = ?, right_id = ? WHERE module_id = ?")
-                ->execute([$left, $right, $cat_id]);
-        }
-    }
-
-    echo "  [phpBB] Installed $module_count modules\n";
-}
-
-/**
- * Install phpBB forum database and config
- */
-function install_phpbb_forum(PDO $pdo, array $config, string $admin_user, string $admin_pass, string $admin_email): bool
-{
-    $forum_dir = __DIR__ . '/forum';
-    $schema_json = $forum_dir . '/install1/schemas/schema.json';
-    $schema_data_sql = $forum_dir . '/install1/schemas/schema_data.sql';
-
-    echo "  [phpBB] Forum dir: $forum_dir\n";
-
-    // Generate and run schema
-    if (!file_exists($schema_json)) {
-        throw new Exception("phpBB schema.json not found at: $schema_json");
-    }
-    echo "  [phpBB] Schema JSON found\n";
-
-    $schema_statements = generate_phpbb_schema($schema_json);
-    if (empty($schema_statements)) {
-        throw new Exception("Failed to generate phpBB schema from: $schema_json");
-    }
-    echo "  [phpBB] Generated " . count($schema_statements) . " schema statements\n";
-
-    // Drop existing phpBB tables first (clean install)
-    $result = $pdo->query("SHOW TABLES LIKE 'phpbb_%'");
-    $tables = $result->fetchAll(PDO::FETCH_COLUMN);
-    if (!empty($tables)) {
-        echo "  [phpBB] Dropping " . count($tables) . " existing tables\n";
-        $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
-        foreach ($tables as $table) {
-            $pdo->exec("DROP TABLE IF EXISTS `$table`");
-        }
-        $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
-    }
-
-    // Create tables
-    echo "  [phpBB] Creating tables...\n";
-    $table_count = 0;
-    foreach ($schema_statements as $sql) {
-        try {
-            $pdo->exec($sql);
-            $table_count++;
-        } catch (PDOException $e) {
-            // Extract table name from CREATE TABLE statement for better error message
-            if (preg_match('/CREATE TABLE.*?`(\w+)`/i', $sql, $m)) {
-                throw new Exception("Failed to create table {$m[1]}: " . $e->getMessage());
-            }
-            throw $e;
-        }
-    }
-    echo "  [phpBB] Created $table_count tables\n";
-
-    // Verify critical tables were created
-    $verify_tables = ['phpbb_styles', 'phpbb_config', 'phpbb_users', 'phpbb_forums', 'phpbb_topics', 'phpbb_posts', 'phpbb_modules'];
-    foreach ($verify_tables as $table) {
-        $check = $pdo->query("SHOW TABLES LIKE '$table'");
-        if (!$check->fetch()) {
-            throw new Exception("Critical table '$table' was not created. Schema generation may have failed.");
-        }
-    }
-    echo "  [phpBB] Verified critical tables exist\n";
-
-    // Load schema_data.sql (initial configuration)
-    if (file_exists($schema_data_sql)) {
-        echo "  [phpBB] Loading schema_data.sql...\n";
-        $data_sql = file_get_contents($schema_data_sql);
-        // The file has # POSTGRES BEGIN # and # POSTGRES COMMIT # markers as comments
-        // split_sql_statements already skips comment lines starting with #
-
-        // Replace phpBB language placeholders with actual English text
-        $lang_replacements = [
-            '{L_FORUMS_FIRST_CATEGORY}' => 'Your first category',
-            '{L_FORUMS_TEST_FORUM_TITLE}' => 'Your first forum',
-            '{L_FORUMS_TEST_FORUM_DESC}' => 'Description of your first forum.',
-            '{L_TOPICS_TOPIC_TITLE}' => 'Welcome to phpBB3',
-        ];
-        $data_sql = str_replace(array_keys($lang_replacements), array_values($lang_replacements), $data_sql);
-
-        $statements = split_sql_statements($data_sql);
-        $data_count = 0;
-        foreach ($statements as $stmt) {
-            $stmt = trim($stmt);
-            if ($stmt === '' || strpos($stmt, '#') === 0) {
-                continue;
-            }
-            try {
-                $pdo->exec($stmt);
-                $data_count++;
-            } catch (PDOException $e) {
-                // Ignore duplicate key errors on initial data
-            }
-        }
-        echo "  [phpBB] Executed $data_count data statements\n";
-    }
-
-    // Install phpBB modules (ACP, MCP, UCP) - required for admin panel to work
-    install_phpbb_modules($pdo);
-
-    // Get phpBB settings from config
-    $cookie_name = $config['phpbb_cookie_name'] ?? 'stmserverbb__';
-    $board_email = $config['phpbb_board_email'] ?? 'forum@steampowered.com';
-    $root_path = $config['root_path'] ?? '';
-    $script_path = $root_path . '/forum';
-    $server_name = $_SERVER['HTTP_HOST'] ?? 'localhost';
-
-    // Update phpBB configuration values
-    $config_updates = [
-        'sitename' => 'Steam Users Forums',
-        'site_desc' => '',
-        'board_email' => $board_email,
-        'board_contact' => $board_email,
-        'server_name' => $server_name,
-        'script_path' => $script_path,
-        'cookie_name' => $cookie_name,
-        'cookie_domain' => '',
-        'cookie_path' => '/',
-        'default_style' => '1',
-        // vBulletin 2004-style date formats
-        'default_dateformat' => 'm-d-Y h:i A',
-        'board_timezone' => 'UTC',
-    ];
-
-    echo "  [phpBB] Updating config values...\n";
-    $update_stmt = $pdo->prepare('UPDATE phpbb_config SET config_value = ? WHERE config_name = ?');
-    foreach ($config_updates as $name => $value) {
-        $update_stmt->execute([$value, $name]);
-    }
-
-    // Update admin user (user_id 2 is the admin created by schema_data.sql)
-    echo "  [phpBB] Setting up admin user...\n";
-    $now = time();
-    $password_hash = password_hash($admin_pass, PASSWORD_BCRYPT);
-
-    $pdo->prepare('UPDATE phpbb_users SET username = ?, username_clean = ?, user_email = ?, user_password = ?, user_regdate = ? WHERE user_id = 2')
-        ->execute([$admin_user, strtolower($admin_user), $admin_email, $password_hash, $now]);
-
-    // Also update the forum post author name to match
-    $pdo->prepare('UPDATE phpbb_forums SET forum_last_poster_name = ? WHERE forum_last_poster_id = 2')
-        ->execute([$admin_user]);
-
-    // Update user_group for admin
-    $pdo->exec("INSERT IGNORE INTO phpbb_user_group (group_id, user_id, user_pending, group_leader) VALUES (5, 2, 0, 1)");
-
-    try {
-        // Register Steam styles in phpbb_styles table
-        // Style names must match what get_steam_theme_by_date() returns in functions_steam_theme.php
-        echo "  [phpBB] Registering Steam styles...
-    ";
-
-
-        // Get prosilver style_id for parent inheritance (incomplete styles fall back to prosilver)
-        // Use try-catch in case table doesn't have prosilver yet
-        $prosilver_id = 1; // Default prosilver ID
-        try {
-            $prosilver_check = $pdo->query("SELECT style_id FROM phpbb_styles WHERE style_path = 'prosilver' LIMIT 1");
-            $prosilver_result = $prosilver_check->fetchColumn();
-            if ($prosilver_result) {
-                $prosilver_id = $prosilver_result;
-            }
-        } catch (PDOException $e) {
-            // Table might not have prosilver yet, use default ID
-        }
-
-        // All Steam styles that can be selected by date-based theme selection
-        // These names MUST match the theme names returned by get_steam_theme_by_date()
-        // Styles with 'needs_parent' => true have incomplete templates and inherit from prosilver
-        $steam_styles = [
-            '2002_v1'        => ['copyright' => 'Valve Corporation, 2002', 'path' => '2002_v1', 'needs_parent' => true],
-            '2002_v2'        => ['copyright' => 'Valve Corporation, 2002', 'path' => '2002_v2', 'needs_parent' => true],
-            'steam_2003_v1'  => ['copyright' => 'Valve Corporation, 2003', 'path' => 'steam_2003_v1', 'needs_parent' => false],
-            'steam_2003_v2'  => ['copyright' => 'Valve Corporation, 2003', 'path' => 'steam_2003_v2', 'needs_parent' => false],
-            'steam_2004'     => ['copyright' => 'Valve Corporation, 2004', 'path' => 'steam_2004', 'needs_parent' => true],
-            'steam_2008'     => ['copyright' => 'Valve Corporation, 2008', 'path' => 'steam_2008', 'needs_parent' => false],
-            'steam_2011'     => ['copyright' => 'Valve Corporation, 2011', 'path' => 'steam_2011', 'needs_parent' => false],
-        ];
-
-        foreach ($steam_styles as $style_name => $style_data) {
-            $parent_id = $style_data['needs_parent'] ? $prosilver_id : 0;
-            $parent_tree = $style_data['needs_parent'] ? 'prosilver' : '';
-            $pdo->exec("INSERT IGNORE INTO phpbb_styles (style_name, style_copyright, style_active, style_path, bbcode_bitfield, style_parent_id, style_parent_tree)
-                VALUES (" . $pdo->quote($style_name) . ", " . $pdo->quote($style_data['copyright']) . ", 1, " . $pdo->quote($style_data['path']) . ", 'kNg=', $parent_id, " . $pdo->quote($parent_tree) . ")");
-        }
-        echo "  [phpBB] Registered " . count($steam_styles) . " Steam styles
-    ";
-
-
-        // Update existing styles to have proper parent inheritance (for upgrades)
-        $pdo->exec("UPDATE phpbb_styles SET style_parent_id = $prosilver_id, style_parent_tree = 'prosilver'
-                    WHERE style_path IN ('2002_v1', '2002_v2', 'steam_2004', 'steam_2006_v1') AND style_parent_id = 0");
-
-        // Get the steam_2004 style_id and set it as default
-        $steam2004_check = $pdo->query("SELECT style_id FROM phpbb_styles WHERE style_name = 'steam_2004' LIMIT 1");
-        $steam2004_id = $steam2004_check->fetchColumn();
-        if ($steam2004_id) {
-            $pdo->prepare("UPDATE phpbb_config SET config_value = ? WHERE config_name = 'default_style'")->execute([$steam2004_id]);
-            echo "  [phpBB] Set default style to steam_2004 (ID: $steam2004_id)\n";
-        } else {
-            echo "  [phpBB] Warning: Could not find steam_2004 style to set as default\n";
-        }
-
-    } catch (PDOException $e) {
-        echo "  [phpBB] Warning: Failed to register Steam styles: " . $e->getMessage() . "
-";
-        echo "  [phpBB] This may indicate the phpbb_styles table was not created properly.
-";
-        // Continue with installation - styles can be registered manually later
-    }
-
-    // Enable the steamcms/theme_sync extension
-    $pdo->exec("INSERT IGNORE INTO phpbb_ext (ext_name, ext_active, ext_state)
-        VALUES ('steamcms/theme_sync', 1, 'b:0;')");
-
-    // Add is_historical columns for historical forum data filtering
-    echo "  [phpBB] Adding is_historical columns...\n";
-    // This is done manually instead of via phpBB migrations since we're installing from scratch
-    $historical_columns = [
-        'phpbb_users' => 'is_historical',
-        'phpbb_forums' => 'is_historical',
-        'phpbb_topics' => 'is_historical',
-        'phpbb_posts' => 'is_historical',
-    ];
-
-    foreach ($historical_columns as $table => $column) {
-        // Check if column exists
-        $check = $pdo->query("SHOW COLUMNS FROM `$table` LIKE '$column'")->fetch();
-        if (!$check) {
-            $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$column` TINYINT(1) NOT NULL DEFAULT 0");
-        }
-    }
-
-    // Add indexes for is_historical columns
-    $tables_with_index = ['phpbb_users', 'phpbb_topics', 'phpbb_posts'];
-    foreach ($tables_with_index as $table) {
-        // Check if index exists
-        $check = $pdo->query("SHOW INDEX FROM `$table` WHERE Key_name = 'is_historical'")->fetch();
-        if (!$check) {
-            try {
-                $pdo->exec("CREATE INDEX `is_historical` ON `$table` (`is_historical`)");
-            } catch (PDOException $e) {
-                // Ignore if index already exists
-            }
-        }
-    }
-
-    // Enable the steamcms/historical_filter extension
-    // ext_state serialized format indicates migration has been run
-    $migration_state = serialize([
-        'steamcms\\historical_filter\\migrations\\add_historical_columns' => [
-            'effectively_installed' => true,
-            'state' => 'installed',
-        ]
-    ]);
-    $pdo->exec("INSERT IGNORE INTO phpbb_ext (ext_name, ext_active, ext_state)
-        VALUES ('steamcms/historical_filter', 1, " . $pdo->quote($migration_state) . ")");
-    echo "  [phpBB] Enabled historical_filter extension\n";
-
-    // Enable the steamcms/historical_manager extension
-    $manager_migration_state = serialize([
-        'steamcms\\historical_manager\\migrations\\install_acp_module' => [
-            'effectively_installed' => true,
-            'state' => 'installed',
-        ]
-    ]);
-    $pdo->exec("INSERT IGNORE INTO phpbb_ext (ext_name, ext_active, ext_state)
-        VALUES ('steamcms/historical_manager', 1, " . $pdo->quote($manager_migration_state) . ")");
-    echo "  [phpBB] Enabled historical_manager extension\n";
-
-    // Register Historical Manager ACP module in phpbb_modules
-    // Find parent module for extensions category (ACP_CAT_DOT_MODS)
-    $ext_cat_id = 0;
-    $stmt = $pdo->query("SELECT module_id FROM phpbb_modules WHERE module_class = 'acp' AND module_langname = 'ACP_CAT_DOT_MODS' LIMIT 1");
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if ($row) {
-        $ext_cat_id = (int) $row['module_id'];
-    } else {
-        // Create the extensions category if it doesn't exist
-        $max_stmt = $pdo->query("SELECT MAX(right_id) as max_right FROM phpbb_modules WHERE module_class = 'acp'");
-        $max_row = $max_stmt->fetch();
-        $left = ($max_row['max_right'] ?? 0) + 1;
-        $pdo->prepare("INSERT INTO phpbb_modules (module_enabled, module_display, module_basename, module_class, parent_id, left_id, right_id, module_langname, module_mode, module_auth) VALUES (1, 1, '', 'acp', 0, ?, ?, 'ACP_CAT_DOT_MODS', '', '')")
-             ->execute([$left, $left + 1]);
-        $ext_cat_id = (int) $pdo->lastInsertId();
-    }
-
-    if ($ext_cat_id) {
-        // Create the Historical Manager parent module
-        $max_stmt = $pdo->query("SELECT MAX(right_id) as max_right FROM phpbb_modules WHERE module_class = 'acp'");
-        $max_row = $max_stmt->fetch();
-        $left = ($max_row['max_right'] ?? 0) + 1;
-        $pdo->prepare("INSERT INTO phpbb_modules (module_enabled, module_display, module_basename, module_class, parent_id, left_id, right_id, module_langname, module_mode, module_auth) VALUES (1, 1, '', 'acp', ?, ?, ?, 'ACP_HISTORICAL_MANAGER', '', '')")
-             ->execute([$ext_cat_id, $left, $left + 1]);
-        $hist_parent_id = (int) $pdo->lastInsertId();
-
-        // Add sub-modules (modes)
-        $modes = [
-            ['dashboard', 'ACP_HISTORICAL_MANAGER_DASHBOARD'],
-            ['users', 'ACP_HISTORICAL_MANAGER_USERS'],
-            ['forums', 'ACP_HISTORICAL_MANAGER_FORUMS'],
-            ['topics', 'ACP_HISTORICAL_MANAGER_TOPICS'],
-            ['import', 'ACP_HISTORICAL_MANAGER_IMPORT'],
-        ];
-        foreach ($modes as $m) {
-            $max_stmt = $pdo->query("SELECT MAX(right_id) as max_right FROM phpbb_modules WHERE module_class = 'acp'");
-            $max_row = $max_stmt->fetch();
-            $left = ($max_row['max_right'] ?? 0) + 1;
-            $pdo->prepare("INSERT INTO phpbb_modules (module_enabled, module_display, module_basename, module_class, parent_id, left_id, right_id, module_langname, module_mode, module_auth) VALUES (1, 1, '\\\\steamcms\\\\historical_manager\\\\acp\\\\main_module', 'acp', ?, ?, ?, ?, ?, 'ext_steamcms/historical_manager && acl_a_board')")
-                 ->execute([$hist_parent_id, $left, $left + 1, $m[1], $m[0]]);
-        }
-        echo "  [phpBB] Registered Historical Manager ACP modules\n";
-    }
-
-    // Run steam_theme_setup.sql for Steam-specific settings
-    $steam_theme_sql = $forum_dir . '/install/steam_theme_setup.sql';
-    if (file_exists($steam_theme_sql)) {
-        $sql_content = file_get_contents($steam_theme_sql);
-        $statements = array_filter(array_map('trim', explode(';', $sql_content)));
-        foreach ($statements as $stmt) {
-            if (!empty($stmt) && strpos($stmt, '--') !== 0) {
-                try {
-                    $pdo->exec($stmt);
-                } catch (PDOException $e) {
-                    // Ignore errors for INSERT IGNORE type statements
-                }
-            }
-        }
-    }
-
-    // Ensure the historical_filter extension files exist
-    // These provide the event listeners for style-based filtering
-    $ext_dir = $forum_dir . '/ext/steamcms/historical_filter';
-    $config_dir = $ext_dir . '/config';
-
-    // Create config directory if needed
-    if (!is_dir($config_dir)) {
-        @mkdir($config_dir, 0755, true);
-    }
-
-    // Create services.yml if it doesn't exist
-    $services_file = $config_dir . '/services.yml';
-    if (!file_exists($services_file)) {
-        $services_yml = "services:\n    steamcms.historical_filter.listener:\n        class: steamcms\\historical_filter\\event\\main_listener\n        arguments:\n            - '@user'\n            - '@template'\n            - '@dbal.conn'\n        tags:\n            - { name: event.listener }\n";
-        file_put_contents($services_file, $services_yml);
-    }
-
-    // Create helper functions file for phpBB integration
-    $helper_file = $forum_dir . '/includes/historical_filter.php';
-    if (!file_exists($helper_file)) {
-        $helper_code = '<?php
-/**
- * Historical Data Filter Helper Functions
- * Style names must match what get_steam_theme_by_date() returns in functions_steam_theme.php
- */
-if (!defined(\'IN_PHPBB\')) { exit; }
-
-function is_historical_style_active() {
-    global $user;
-    $style_name = isset($user->style[\'style_name\']) ? $user->style[\'style_name\'] : \'\';
-    // All styles that should show historical forum data
-    $allowed_styles = [
-        \'steam_2003_v1\', \'steam_2003_v2\', \'steam_2004\',  // Date-based theme names
-        \'Steam 2003\', \'Steam 2004\', \'steam_2003\', \'2003_v2\', \'2004\'  // Legacy names
-    ];
-    return in_array($style_name, $allowed_styles, true);
-}
-
-function get_historical_filter_sql($table_alias = \'\') {
-    if (is_historical_style_active()) { return \'\'; }
-    $prefix = $table_alias ? $table_alias . \'.\' : \'\';
-    return \' AND (\' . $prefix . \'is_historical IS NULL OR \' . $prefix . \'is_historical = 0)\';
-}
-';
-        file_put_contents($helper_file, $helper_code);
-    }
-
-    // Clear phpBB cache to ensure extension is loaded properly
-    echo "  [phpBB] Clearing cache...\n";
-    $cache_dirs = [
-        $forum_dir . '/cache/',
-        $forum_dir . '/cache/production/',
-        $forum_dir . '/cache/production/twig/',
-    ];
-    foreach ($cache_dirs as $cache_dir) {
-        if (is_dir($cache_dir)) {
-            $files = glob($cache_dir . '*');
-            foreach ($files as $file) {
-                if (is_file($file)) {
-                    @unlink($file);
-                } elseif (is_dir($file) && basename($file) !== '.' && basename($file) !== '..') {
-                    // Recursively delete subdirectories
-                    $subfiles = glob($file . '/*');
-                    foreach ($subfiles as $subfile) {
-                        if (is_file($subfile)) {
-                            @unlink($subfile);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    // Also remove container cache files
-    $container_files = glob($forum_dir . '/cache/production/container_*.php');
-    foreach ($container_files as $cf) {
-        @unlink($cf);
-    }
-
-    // Generate phpBB config.php
-    echo "  [phpBB] Generating config.php...\n";
-    $phpbb_config = "<?php
-// phpBB 3.x auto-generated configuration file
-// Created by SteamCMS installer
-
-\$dbms = 'phpbb\\\\db\\\\driver\\\\mysqli';
-\$dbhost = '{$config['host']}';
-\$dbport = '{$config['port']}';
-\$dbname = '{$config['dbname']}';
-\$dbuser = '{$config['user']}';
-\$dbpasswd = '{$config['pass']}';
-
-\$table_prefix = 'phpbb_';
-\$phpbb_adm_relative_path = 'adm/';
-\$acm_type = 'phpbb\\\\cache\\\\driver\\\\file';
-
-@define('PHPBB_INSTALLED', true);
-@define('PHPBB_ENVIRONMENT', 'production');
-// @define('DEBUG_CONTAINER', true);
-";
-
-    $config_path = $forum_dir . '/config.php';
-    echo "  [phpBB] Writing config to: $config_path\n";
-    $result = file_put_contents($config_path, $phpbb_config);
-    if ($result === false) {
-        throw new Exception("Failed to write phpBB config.php to: $config_path - Check directory permissions");
-    }
-    echo "  [phpBB] Config written ($result bytes)\n";
-
-    // Remove the install directory placeholder to prevent redirect loops
-    $install_dir = $forum_dir . '/install';
-    if (is_dir($install_dir)) {
-        // Create a simple index.php that redirects to forum root
-        file_put_contents($install_dir . '/app.php', "<?php\nheader('Location: ../index.php');\nexit;\n");
-    }
-
-    echo "  [phpBB] Installation complete!\n";
-    return true;
-}
-
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($step == 1) {
         $host = trim($_POST['host']);
@@ -1384,8 +231,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $pass = trim($_POST['dbpass']);
         $dbname = trim($_POST['dbname']);
         $root_path = trim($_POST['root_path'] ?? '');
-        $phpbb_cookie_name = trim($_POST['phpbb_cookie_name'] ?? 'stmserverbb__');
-        $phpbb_board_email = trim($_POST['phpbb_board_email'] ?? 'forum@steampowered.com');
+        $forum_dbname = trim($_POST['forum_dbname'] ?? '') ?: 'vb_steam';
+        $forum_email = trim($_POST['forum_email'] ?? 'forum@steampowered.com');
+        $forum_password = (string)($_POST['forum_password'] ?? '');
         try {
             $dsn = "mysql:host=$host;port=$dbPort;charset=utf8mb4";
             $pdo = new PDO($dsn, $user, $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -1399,24 +247,32 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 'pass' => $pass,
                 'dbname' => $dbname,
                 'root_path' => $root_path,
-                'phpbb_cookie_name' => $phpbb_cookie_name,
-                'phpbb_board_email' => $phpbb_board_email,
+                'forum_dbname' => $forum_dbname,
+                'forum_email' => $forum_email,
+                'forum_password' => $forum_password,
             ];
+            // vBulletin hashes the password in the visitor's browser; plain ASCII is the same in every one
+            if (!preg_match('/^[\x21-\x7E]{5,50}$/', $forum_password)) {
+                throw new RuntimeException('The password for the forum accounts needs 5 to 50 letters, digits or symbols, without spaces or accents.');
+            }
+            if (strcasecmp($forum_dbname, $dbname) === 0) {
+                throw new RuntimeException('The forum needs a database of its own: its tables have the same names as some of the CMS.');
+            }
+            (new VBulletinInstall($_SESSION['cms_install']))->state();   // rejects a bad name while it can still be changed
             header('Location: install.php?step=2');
             exit;
-        } catch (PDOException $e) {
+        } catch (RuntimeException $e) {   // PDOException is one
             $errors[] = $e->getMessage();
         }
     } elseif ($step == 2 && isset($_SESSION['cms_install'])) {
-        // The phpBB installer and the sql/*.php seeders echo progress lines.
+        // The sql/*.php seeders echo progress lines.
         // Unbuffered, anything past php.ini's output_buffering (4 KB) is sent
         // before the final header('Location: ...step=3') and the browser is
         // left on a page of log text instead of the finish screen. Buffer it;
         // on success it is discarded before the redirect, on failure it is
         // printed above the error.
         ob_start();
-        // Disable execution timeout entirely — the vBulletin import alone can
-        // run for a long time. The top-of-file ini_set already disables this,
+        // Disable execution timeout entirely. The top-of-file ini_set already disables this,
         // but call again here to override any SAPI-level reset between requests.
         @set_time_limit(0);
         @ini_set('max_execution_time', '0');
@@ -1434,10 +290,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $admin_user = trim($_POST['admin_user']);
         $admin_pass = trim($_POST['admin_pass']);
         $admin_email = trim($_POST['admin_email']);
-        $install_historical_data = isset($_POST['install_2004_forum_data']) ? 1 : 0;
-        $install_historical_data = isset($_POST['install_2004_forum_data']) ? 1 : 0;
-        $install_historical_data = isset($_POST['install_2004_forum_data']) ? 1 : 0;
-        $install_historical_data = isset($_POST['install_2004_forum_data']) ? 1 : 0;
+        $install_forum = isset($_POST['install_forum']);
+        require_once __DIR__ . '/cms/contact_emails.php';
+        $contacts = [];
+        foreach (cms_contact_groups() as $group => $unused) {
+            $address = trim((string)($_POST['contact_' . $group] ?? ''));
+            $contacts[$group] = filter_var($address, FILTER_VALIDATE_EMAIL) ? $address : '';
+        }
         try {
             $dsn = "mysql:host=$host;port=$dbPort;charset=utf8mb4";
             $pdo = new PDO($dsn, $user, $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -2520,7 +1379,8 @@ VALUES
     ('hl2dm', 'Half-Life 2 Deathmatch', 11),
     ('hls', 'Half-Life: Source', 12),
     ('rico', 'Ricochet', 13),
-    ('tfc', 'Team Fortress Classic', 14)
+    ('tfc', 'Team Fortress Classic', 14),
+    ('tf2', 'Team Fortress 2', 15)
 ON DUPLICATE KEY UPDATE label = VALUES(label), sort_order = VALUES(sort_order), active = 1;
 -- Index already created inline in news table (line ~225)
 -- Removed duplicate: CREATE INDEX idx_news_publish_date ON news(publish_date);
@@ -2620,10 +1480,8 @@ ALTER TABLE product_discounts
                     'install_storefront.sql',
                     'install_official_survey_stats.sql',
                     'install_sidebar_sections.sql',
+                    // Patches for the phpBB forum the CMS used before vBulletin.
                     'fix_forum_style_parents.sql',
-                    // The fix_* files below operate on phpbb_* tables which don't
-                    // exist yet at this point — phpBB is installed later. They run
-                    // after install_phpbb_forum() further down.
                     'fix_forum_categories.sql',
                     'fix_topic_views.sql',
                     // Run explicitly after install_custom_pages.php further down.
@@ -2761,6 +1619,9 @@ ALTER TABLE product_discounts
                 $pdo->exec($cafe_sql);
             }
             @unlink(__DIR__ . '/cms/cache/schema/cafe_accounts_v1.ok');
+            // Website store of the 2009+ themes: its tables are made on first use
+            // (cms/steam_store.php); a marker left by an earlier installation would stop that.
+            array_map('unlink', array_merge(glob(__DIR__ . '/cms/cache/schema/store_*.ok') ?: [], glob(__DIR__ . '/cms/cache/schema/stmserver_*.ok') ?: []));
             if (!empty($_POST['use_official_survey'])) {
                 run_sql_file($pdo, __DIR__.'/sql/install_official_survey_stats.sql');
             }
@@ -2895,12 +1756,9 @@ HTML;
                 'theme' => '2004',
                 // STMServer writes CDRDATE (and theme) from its blob date when it
                 // starts with use_cms enabled (utilities/database/cmsdb.py). Until
-                // then the forum picks its style from this value
-                // (forum/includes/functions_steam_theme.php): with no CDRDATE it
-                // falls back to 2002_v1, whose era filter hides every archived
-                // forum, so a fresh board showed "No forums to display". A date
-                // inside the 2004 theme's era keeps the forum in step with the
-                // default theme above.
+                // then the forum shows its posts up to this date
+                // (forum/includes/steam2002/steamera.php), one inside the era of
+                // the default theme above.
                 'CDRDATE' => '06/01/2004',
                 'admin_theme' => 'v2',
                 'site_title' => 'Steam',
@@ -3360,13 +2218,13 @@ The calendar below displays all of the Valve licensed tournaments occurring in t
 
 <img src="./images/yellowSquare.gif"> &nbsp;<a href="index.php?area=tourney_calendar">view the full calendar</a><br><br>
 
-<table align="center" cellspacing="0" cellpadding="0"><tbody><tr><td><b>December 2005</b><br><span style="font-family: courier new;"><span style="border: 1px solid #282E22;" title="">&nbsp;&nbsp;</span>&nbsp;<span style="border: 1px solid #282E22;" title="">&nbsp;&nbsp;</span>&nbsp;<span style="border: 1px solid #282E22;" title="">&nbsp;&nbsp;</span>&nbsp;<span style="border: 1px solid #282E22;" title="">&nbsp;&nbsp;</span>&nbsp;<a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid red;" title="1 event is running today">&nbsp;1</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="2 events are running today">&nbsp;2</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="4 events are running today">&nbsp;3</span></a> <br><a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="3 events are running today">&nbsp;4</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">&nbsp;5</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">&nbsp;6</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">&nbsp;7</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">&nbsp;8</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">&nbsp;9</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">10</span></a> <br><a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">11</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">12</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">13</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="2 events are running today">14</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="4 events are running today">15</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="4 events are running today">16</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="5 events are running today">17</span></a> <br><a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="4 events are running today">18</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">19</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">20</span></a> <a href="https://web.archive.org/web/20051201224756/http://steampowered.com/?area=tourney_calendar"><span style="background-color: #4B5640; border: 1px solid silver;" title="1 event is running today">21</span></a> <span style="border: 1px solid #282E22;;">22</span> <span style="border: 1px solid #282E22;;">23</span> <span style="border: 1px solid #282E22;;">24</span> <br><span style="border: 1px solid #282E22;;">25</span> <span style="border: 1px solid #282E22;;">26</span> <span style="border: 1px solid #282E22;;">27</span> <span style="border: 1px solid #282E22;;">28</span> <span style="border: 1px solid #282E22;;">29</span> <span style="border: 1px solid #282E22;;">30</span> <span style="border: 1px solid #282E22;;">31</span> <br></span><br><br></td></tr></tbody></table>
+{{ tournament_calendar(2) }}
 
 </div>
 
 <br>
 
-If you run a cybercafe or other gaming venue, Valve makes it easy for you to bring our games to your customers. There are currently over 2500 gaming venues in our program, and more are signing up every day. Valve&aposs cybercafé program is the only legal way to use Valve games in your cybercafé or gaming center.<br>
+If you run a cybercafe or other gaming venue, Valve makes it easy for you to bring our games to your customers. There are currently over 2500 gaming venues in our program, and more are signing up every day. Valve's cybercafé program is the only legal way to use Valve games in your cybercafé or gaming center.<br>
 <br>
 
 <!--
@@ -3436,7 +2294,7 @@ Valve has launched a new <a href="index.php?area=tourney_limited">Tournament Web
 <!-- Fill out <a href="#">the sign-up form</a> and we'll get back to you right away. Once you're a member, your customers can begin playing right away.<br>-->
 <br>
 HTML;
-$pageStmt->execute(['cybercafes',null,'Cyber Cafés',$cybercafe_html,'2005_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+$pageStmt->execute(['cybercafes',null,'Cyber Cafés',$cybercafe_2005_html,'2005_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 $cafesetup_html = <<<'HTML'
 <h1>CAFÉ SETUP INSTRUCTIONS</h1>
@@ -3444,7 +2302,7 @@ $cafesetup_html = <<<'HTML'
 <br>
 <div class="narrower">
 
-Here are instructions for setting up Steam in your café. Before you begin this process, you must be a member of the <a href="index.php?area=cybercafes">official Valve Cyber Café Program</a>. For additional information not covered here, please check the <a href="index.php?area=FAQ&amp;section=cybercafe">café section of our FAQ</a>.<br>
+Here are instructions for setting up Steam in your café. Before you begin this process, you must be a member of the <a href="index.php?area=cybercafes">official Valve Cyber Café Program</a>. For additional information not covered here, please check the <a href="index.php?area=faq&amp;section=cybercafe">café section of our FAQ</a>.<br>
 <br>
 <h3 style="text-transform:uppercase;">1. Download the Steam Installer (or use the supplied DVD-ROM)</h3>
 When you join the Cyber Café Program, we will send you a DVD-ROM containing the Steam installer. If you would rather not wait for that to arrive, you can download the Steam client installer from the <a href="index.php?area=getsteamnow">Get Steam Now</a> page on this site. If you choose to download this installer rather than using the DVD-ROM, be sure to save the installer to disk -- you'll need to use it on each licensed computer in your café.<br>
@@ -3495,7 +2353,8 @@ Log in to Steam and sit your first customer down. Be sure to have them try the S
 
 </div>
 HTML;
-$pageStmt->execute(['cafe_setup', null, 'Cyber Café Setup Instructions',$cafesetup_html,'2003_v2,2004','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+// Kept as a draft: every theme shows the cafe site's setup page (sql/install_custom_pages.php).
+$pageStmt->execute(['cafe_setup', null, 'Cyber Café Setup Instructions',$cafesetup_html,'2003_v2,2004','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'draft']);
 
 $features_html = <<<'HTML'
 <!-- features -->
@@ -4289,782 +3148,19 @@ $defaultCafes = [
                 }
             }
 
-            // Install phpBB forum (uses same database with phpbb_ prefix)
-            $phpbbInstallConfig = [
-                'host' => $host,
-                'port' => $dbPort,
-                'dbname' => $dbname,
-                'user' => $user,
-                'pass' => $pass,
-                'root_path' => $root_path,
-                'phpbb_cookie_name' => $config['phpbb_cookie_name'] ?? 'stmserverbb__',
-                'phpbb_board_email' => $config['phpbb_board_email'] ?? 'forum@steampowered.com',
-            ];
-
-            try {
-                install_phpbb_forum($pdo, $phpbbInstallConfig, $admin_user, $admin_pass, $admin_email);
-                echo "✓ phpBB forum installed successfully\n";
-
-                // Install historical 2004 forum data if checkbox was checked
-                if ($install_historical_data) {
-                    echo "Installing historical 2004 forum data...\n";
-
-                    // Try complete file first (with real content), then attachments version, then basic fallback
-                    $historical_sql_files = [
-                        __DIR__ . '/scripts/historical_forum_data_complete.sql',  // Complete file with real extracted content
-                        __DIR__ . '/scripts/historical_forum_data_with_attachments.sql',  // Fallback with attachments
-                        __DIR__ . '/scripts/historical_forum_data.sql',  // Basic fallback
-                    ];
-
-                    $historical_data_installed = false;
-                    foreach ($historical_sql_files as $historical_sql_file) {
-                        if (file_exists($historical_sql_file) && !$historical_data_installed) {
-                            try {
-                                // Use detailed per-statement execution for better error reporting
-                                $hist_sql = file_get_contents($historical_sql_file);
-                                $hist_sql = ensureUtf8Encoding($hist_sql);
-                                $hist_stmts = split_sql_statements($hist_sql);
-                                $hist_ok = 0;
-                                $hist_err = 0;
-                                foreach ($hist_stmts as $hist_stmt) {
-                                    $hist_stmt = trim($hist_stmt);
-                                    if ($hist_stmt === '') continue;
-                                    try {
-                                        $pdo->exec($hist_stmt);
-                                        $hist_ok++;
-                                    } catch (PDOException $he) {
-                                        $hist_err++;
-                                        // Log first 200 chars of failing statement for debugging
-                                        $preview = substr($hist_stmt, 0, 200);
-                                        error_log("Historical SQL error: {$he->getMessage()} | Statement: {$preview}");
-                                    }
-                                }
-                                echo "✓ Installed historical forum data from: " . basename($historical_sql_file) . " ($hist_ok OK, $hist_err errors)\n";
-                                $historical_data_installed = true;
-                            } catch (Exception $e) {
-                                error_log('Historical forum data installation error (' . basename($historical_sql_file) . '): ' . $e->getMessage());
-                                echo "⚠ Failed to install from " . basename($historical_sql_file) . ": " . $e->getMessage() . "\n";
-                            }
-                        }
-                    }
-
-                    if (!$historical_data_installed) {
-                        echo "⚠ No historical forum data files found in scripts/ directory\n";
-                    }
-
-                    // Install attachment files from staging directory
-                    $attachments_staging = __DIR__ . '/attachments_staging';
-                    $phpbb_files_dir = __DIR__ . '/forum/files';
-                    if (is_dir($attachments_staging)) {
-                        try {
-                            if (!is_dir($phpbb_files_dir)) {
-                                mkdir($phpbb_files_dir, 0755, true);
-                            }
-
-                            $attachment_files = glob($attachments_staging . '/attachment_*.???*');
-                            $copied_count = 0;
-
-                            foreach ($attachment_files as $source_file) {
-                                $filename = basename($source_file);
-                                if (preg_match('/attachment_(\d+)\.(\w+)/', $filename, $matches)) {
-                                    $vb_id = intval($matches[1]);
-                                    $extension = $matches[2];
-                                    $phpbb_id = 100000 + $vb_id;
-                                    $timestamp = time();
-                                    $dest_filename = "{$phpbb_id}_{$timestamp}.{$extension}";
-                                    $dest_file = $phpbb_files_dir . '/' . $dest_filename;
-
-                                    if (copy($source_file, $dest_file)) {
-                                        chmod($dest_file, 0644);
-                                        $copied_count++;
-                                    }
-                                }
-                            }
-
-                            if ($copied_count > 0) {
-                                echo "✓ Installed {$copied_count} historical attachment files\n";
-                            }
-                        } catch (Exception $e) {
-                            error_log('Historical attachment installation error: ' . $e->getMessage());
-                            echo "⚠ Historical attachment installation failed: " . $e->getMessage() . "\n";
-                        }
-                    }
-
-                    // Install vBulletin SQL dump import (full database) AFTER the archived page data
-                    // This contains the complete forum database and uses INSERT IGNORE
-                    // so it won't overwrite any records already inserted above
-                    $vbulletin_import_file = __DIR__ . '/scripts/historical_forum_vbulletin_import.sql';
-                    if (file_exists($vbulletin_import_file)) {
-                        echo "Installing vBulletin database import (this may take a while)...\n";
-                        @ob_flush(); @flush();
-
-                        // Force-disable execution timeout & raise memory regardless of php.ini.
-                        // Apache may not have been restarted to pick up php.ini changes; these
-                        // ini_set/set_time_limit calls override for this request.
-                        @set_time_limit(0);
-                        @ini_set('max_execution_time', '0');
-                        @ini_set('max_input_time', '-1');
-                        @ini_set('memory_limit', '2048M');
-                        @ignore_user_abort(true);
-
-                        // Strategy: stream the dump, parse INSERT-IGNORE row tuples into
-                        // per-table TSV chunks, and bulk-load each chunk with
-                        // `LOAD DATA LOCAL INFILE`. This is the canonical fast path for
-                        // restoring large mysqldump-style files — the server skips the
-                        // SQL parser per-row and InnoDB does batch index builds, which is
-                        // typically 10-20× faster than executing the INSERTs directly.
-                        //
-                        // Why we can write SQL string contents straight into TSV without
-                        // re-encoding: mysqldump's INSERT escape sequences (\n, \r, \t,
-                        // \0, \\, \', \") decode identically to LOAD DATA's default
-                        // escape rules. So the bytes between an INSERT string's outer `'`
-                        // already form a valid TSV field. No O(N) re-escaping pass.
-                        $vb_started = microtime(true);
-                        $vb_mysqli  = null;
-                        $tsv_dir    = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-                                    . 'vbimport_' . bin2hex(random_bytes(4));
-
-                        try {
-                            if (!is_dir($tsv_dir) && !mkdir($tsv_dir, 0700, true)) {
-                                throw new RuntimeException("Could not create temp dir: $tsv_dir");
-                            }
-
-                            // Connect with LOCAL INFILE option enabled. `mysqli.allow_local_infile`
-                            // defaults to Off in PHP 8.1+, so we must request it per-connection.
-                            mysqli_report(MYSQLI_REPORT_OFF);
-                            $vb_mysqli = mysqli_init();
-                            $vb_mysqli->options(MYSQLI_OPT_LOCAL_INFILE, true);
-                            if (!@$vb_mysqli->real_connect($host, $user, $pass, $dbname, (int)$dbPort)) {
-                                throw new RuntimeException(
-                                    'mysqli connect failed: ' . mysqli_connect_error()
-                                );
-                            }
-                            $vb_mysqli->set_charset('utf8mb4');
-
-                            // Some MySQL/MariaDB builds ship with local_infile = OFF.
-                            // Best-effort flip it on; user is install-time admin.
-                            @$vb_mysqli->query('SET GLOBAL local_infile = 1');
-
-                            // Bulk-import session tweaks (per-INSERT InnoDB cost killers)
-                            $vb_mysqli->query('SET SESSION FOREIGN_KEY_CHECKS = 0');
-                            $vb_mysqli->query('SET SESSION UNIQUE_CHECKS = 0');
-                            $vb_mysqli->query('SET SESSION autocommit = 0');
-
-                            // Probe LOAD DATA LOCAL INFILE up-front. If the server (or PHP's
-                            // mysqli.allow_local_infile) refuses it, we silently load 0 rows
-                            // forever — so detect once and switch to direct-INSERT mode.
-                            $use_load_data = true;
-                            $probe_path = $tsv_dir . DIRECTORY_SEPARATOR . '_probe.tsv';
-                            @file_put_contents($probe_path, "1\n");
-                            @$vb_mysqli->query('DROP TEMPORARY TABLE IF EXISTS _vbimport_probe');
-                            @$vb_mysqli->query('CREATE TEMPORARY TABLE _vbimport_probe (n INT)');
-                            $probe_load = str_replace('\\', '/', $probe_path);
-                            $probe_esc  = $vb_mysqli->real_escape_string($probe_load);
-                            $probe_sql  = "LOAD DATA LOCAL INFILE '{$probe_esc}' "
-                                        . "INTO TABLE _vbimport_probe "
-                                        . "FIELDS TERMINATED BY '\\t' "
-                                        . "LINES TERMINATED BY '\\n' (n)";
-                            if (!@$vb_mysqli->query($probe_sql)) {
-                                echo "  ⚠ LOAD DATA LOCAL INFILE unavailable: "
-                                   . $vb_mysqli->error . "\n";
-                                echo "    Falling back to direct INSERT mode "
-                                   . "(slower, but works without local_infile).\n";
-                                @ob_flush(); @flush();
-                                $use_load_data = false;
-                            }
-                            @$vb_mysqli->query('DROP TEMPORARY TABLE IF EXISTS _vbimport_probe');
-                            @unlink($probe_path);
-                            $load_data_warned = false;
-
-                            // Pre-compiled regex for INSERT-header detection: captures
-                            // table name, column list, and any tail after VALUES (in case
-                            // tuples are inlined on the same line).
-                            $insert_re = '/^INSERT\s+(?:IGNORE\s+)?INTO\s+`?(\w+)`?\s*\(([^)]+)\)\s*VALUES\b\s*(.*)$/is';
-
-                            $vb_handle = fopen($vbulletin_import_file, 'rb');
-                            if (!$vb_handle) {
-                                throw new RuntimeException('Could not open vBulletin import file');
-                            }
-
-                            // Per-table accumulator state
-                            $cur_table   = null;        // current table being loaded
-                            $cur_cols    = null;        // column names from INSERT header
-                            $tsv_handle  = null;        // open file handle for current TSV chunk
-                            $tsv_path    = null;
-                            $tsv_bytes   = 0;
-                            $tsv_rows    = 0;
-                            $flush_size  = 32 * 1024 * 1024;  // bulk-load every 32MB of TSV
-
-                            // Misc-statement accumulator (for ALTER, SET, etc.)
-                            $misc_stmt   = '';
-
-                            $rows_loaded = 0;
-                            $errors      = 0;
-                            // Periodic-commit checkpoint. With autocommit=0 and a single
-                            // COMMIT at the end of a 2 GB import, a crash mid-stream rolls
-                            // back every row — so we batch a COMMIT every ~250 K rows. The
-                            // resume script keys on MAX(pk) of each table, so any work
-                            // already committed will be skipped on restart.
-                            $commit_every  = 250000;
-                            $rows_at_last_commit = 0;
-
-                            // ─── Helpers ────────────────────────────────────────────
-                            $exec_misc = function (string $sql) use ($vb_mysqli, &$errors) {
-                                $sql = trim($sql);
-                                if ($sql === '' || $sql === ';') return;
-                                if (!$vb_mysqli->query($sql)) {
-                                    $errors++;
-                                    if ($errors <= 10) {
-                                        error_log('vBulletin misc SQL error: '
-                                            . $vb_mysqli->error . ' | '
-                                            . substr($sql, 0, 200));
-                                    }
-                                }
-                            };
-
-                            // Direct-INSERT fallback. Reads the staged TSV chunk and replays
-                            // it as one or more `INSERT IGNORE ... VALUES (...)...` statements.
-                            //
-                            // The TSV preserves mysqldump's SQL-escape sequences verbatim within
-                            // each field (we copied bytes directly from between the source `'`
-                            // quotes), so we can safely re-wrap each field in single quotes —
-                            // MySQL parses the escapes back out. NULL is encoded as `\N` in TSV
-                            // and emitted as the SQL NULL literal.
-                            $do_load_via_insert = function () use (
-                                &$tsv_path, &$tsv_rows,
-                                &$cur_table, &$cur_cols, &$rows_loaded, &$errors,
-                                $vb_mysqli
-                            ) {
-                                $fh = @fopen($tsv_path, 'rb');
-                                if (!$fh) {
-                                    $errors++;
-                                    @unlink($tsv_path);
-                                    return;
-                                }
-                                $cols_sql = '`' . implode('`, `', $cur_cols) . '`';
-                                $tbl_esc  = str_replace('`', '``', $cur_table);
-                                $insert_prefix = "INSERT IGNORE INTO `{$tbl_esc}` ({$cols_sql}) VALUES ";
-
-                                $batch       = [];
-                                $batch_bytes = 0;
-                                $max_batch   = 4 * 1024 * 1024;  // ~4MB per packet — safe under default max_allowed_packet
-
-                                $flush = function () use (
-                                    &$batch, &$batch_bytes, $vb_mysqli, $insert_prefix,
-                                    &$rows_loaded, &$errors
-                                ) {
-                                    if (empty($batch)) return;
-                                    $sql = $insert_prefix . implode(',', $batch);
-                                    if ($vb_mysqli->query($sql)) {
-                                        $rows_loaded += $vb_mysqli->affected_rows;
-                                    } else {
-                                        $errors++;
-                                        if ($errors <= 10) {
-                                            error_log('vBulletin INSERT fallback error: '
-                                                . $vb_mysqli->error);
-                                        }
-                                    }
-                                    $batch       = [];
-                                    $batch_bytes = 0;
-                                };
-
-                                while (($line = fgets($fh, 1048576)) !== false) {
-                                    $line = rtrim($line, "\n\r");
-                                    if ($line === '') continue;
-                                    $fields = explode("\t", $line);
-                                    $parts  = [];
-                                    foreach ($fields as $f) {
-                                        if ($f === '\\N') {
-                                            $parts[] = 'NULL';
-                                        } else {
-                                            $parts[] = "'" . $f . "'";
-                                        }
-                                    }
-                                    $tuple = '(' . implode(',', $parts) . ')';
-                                    $tlen  = strlen($tuple) + 1;
-                                    if ($batch_bytes + $tlen >= $max_batch && !empty($batch)) {
-                                        $flush();
-                                    }
-                                    $batch[]      = $tuple;
-                                    $batch_bytes += $tlen;
-                                }
-                                fclose($fh);
-                                $flush();
-                                @unlink($tsv_path);
-                            };
-
-                            $do_load = function () use (
-                                &$tsv_handle, &$tsv_path, &$tsv_bytes, &$tsv_rows,
-                                &$cur_table, &$cur_cols, &$rows_loaded, &$errors,
-                                &$use_load_data, &$load_data_warned,
-                                $vb_mysqli, $do_load_via_insert
-                            ) {
-                                if (!$tsv_handle) return;
-                                fclose($tsv_handle);
-                                $tsv_handle = null;
-
-                                if ($tsv_rows === 0 || !$cur_table) {
-                                    @unlink($tsv_path);
-                                    $tsv_path = null;
-                                    $tsv_bytes = 0;
-                                    $tsv_rows  = 0;
-                                    return;
-                                }
-
-                                if ($use_load_data) {
-                                    $cols_sql = '`' . implode('`, `', $cur_cols) . '`';
-                                    // LOAD DATA wants forward-slash paths, even on Windows
-                                    $load_path     = str_replace('\\', '/', $tsv_path);
-                                    $load_path_esc = $vb_mysqli->real_escape_string($load_path);
-                                    $tbl_esc       = str_replace('`', '``', $cur_table);
-
-                                    $sql = "LOAD DATA LOCAL INFILE '{$load_path_esc}' "
-                                         . "IGNORE INTO TABLE `{$tbl_esc}` "
-                                         . "CHARACTER SET utf8mb4 "
-                                         . "FIELDS TERMINATED BY '\\t' "
-                                         . "ENCLOSED BY '' "
-                                         . "ESCAPED BY '\\\\' "
-                                         . "LINES TERMINATED BY '\\n' "
-                                         . "({$cols_sql})";
-
-                                    if ($vb_mysqli->query($sql)) {
-                                        $rows_loaded += $vb_mysqli->affected_rows;
-                                        @unlink($tsv_path);
-                                        $tsv_path  = null;
-                                        $tsv_bytes = 0;
-                                        $tsv_rows  = 0;
-                                        @set_time_limit(0);
-                                        return;
-                                    }
-                                    // First failure: surface to user output and switch modes.
-                                    if (!$load_data_warned) {
-                                        echo "  ⚠ LOAD DATA failed for `{$cur_table}`: "
-                                           . $vb_mysqli->error . "\n";
-                                        echo "    Switching to direct INSERT mode for the rest of the import.\n";
-                                        @ob_flush(); @flush();
-                                        $load_data_warned = true;
-                                    }
-                                    $use_load_data = false;
-                                    // Fall through to INSERT fallback for this chunk.
-                                }
-
-                                $do_load_via_insert();
-                                $tsv_path  = null;
-                                $tsv_bytes = 0;
-                                $tsv_rows  = 0;
-                                @set_time_limit(0);
-                            };
-
-                            $open_tsv = function () use (
-                                &$tsv_handle, &$tsv_path, &$tsv_bytes, &$tsv_rows,
-                                &$cur_table, $tsv_dir
-                            ) {
-                                $tsv_path = $tsv_dir . DIRECTORY_SEPARATOR
-                                          . $cur_table . '_' . bin2hex(random_bytes(3)) . '.tsv';
-                                $tsv_handle = fopen($tsv_path, 'wb');
-                                if (!$tsv_handle) {
-                                    throw new RuntimeException("Could not open TSV temp file: $tsv_path");
-                                }
-                                $tsv_bytes = 0;
-                                $tsv_rows  = 0;
-                            };
-
-                            // ─── Main streaming loop ────────────────────────────────
-                            while (($vb_line = fgets($vb_handle, 1048576)) !== false) {
-                                // Mid-tuple state: line begins with `(` and we have an
-                                // active table — parse fastest.
-                                if ($cur_table !== null && isset($vb_line[0]) && $vb_line[0] === '(') {
-                                    $tsv_row = vbimport_tuple_to_tsv($vb_line);
-                                    if ($tsv_row !== '') {
-                                        $written = fwrite($tsv_handle, $tsv_row);
-                                        $tsv_bytes += $written;
-                                        $tsv_rows++;
-
-                                        // Detect end of INSERT block (line ends with `;`)
-                                        $tail = rtrim($vb_line);
-                                        $is_end = $tail !== '' && substr($tail, -1) === ';';
-
-                                        if ($is_end || $tsv_bytes >= $flush_size) {
-                                            $do_load();
-                                            if ($is_end) {
-                                                $cur_table = null;
-                                                $cur_cols  = null;
-
-                                                // Periodic checkpoint: commit so a later
-                                                // crash doesn't wipe progress already loaded.
-                                                if ($rows_loaded - $rows_at_last_commit >= $commit_every) {
-                                                    $vb_mysqli->query('COMMIT');
-                                                    $rows_at_last_commit = $rows_loaded;
-                                                }
-
-                                                $elapsed = (int)(microtime(true) - $vb_started);
-                                                $rate    = $elapsed > 0
-                                                         ? (int)($rows_loaded / $elapsed) : 0;
-                                                echo "  ...{$rows_loaded} rows loaded ({$elapsed}s, {$rate}/s)\n";
-                                                @ob_flush(); @flush();
-                                            } else {
-                                                // mid-block flush: re-open TSV for same table
-                                                $open_tsv();
-                                            }
-                                        }
-                                    }
-                                    continue;
-                                }
-
-                                $first = ltrim($vb_line);
-                                if ($first === '' || $first[0] === "\n" || $first[0] === "\r"
-                                    || strncmp($first, '--', 2) === 0
-                                    || strncmp($first, '/*', 2) === 0) {
-                                    continue;
-                                }
-
-                                // INSERT header on its own line (most common in mysqldump)
-                                if (preg_match($insert_re, $first, $m)) {
-                                    // Close any active block from previous table
-                                    if ($tsv_handle) $do_load();
-                                    $cur_table = $m[1];
-                                    $cur_cols  = array_map(
-                                        fn($c) => trim($c, " \t`"),
-                                        explode(',', $m[2])
-                                    );
-                                    $open_tsv();
-
-                                    // Inline tuples after VALUES on the same line?
-                                    $tail = trim($m[3]);
-                                    if ($tail !== '') {
-                                        // Could be one or more tuples. Split on `),(` boundaries.
-                                        $tuples = vbimport_split_inline_tuples($tail);
-                                        foreach ($tuples as $tup) {
-                                            $row = vbimport_tuple_to_tsv($tup);
-                                            if ($row !== '') {
-                                                $tsv_bytes += fwrite($tsv_handle, $row);
-                                                $tsv_rows++;
-                                            }
-                                        }
-                                        // If the original line ended with `;`, close the block
-                                        if (substr(rtrim($vb_line), -1) === ';') {
-                                            $do_load();
-                                            $cur_table = null;
-                                            $cur_cols  = null;
-                                        }
-                                    }
-                                    continue;
-                                }
-
-                                // Misc statement (ALTER, SET, CREATE, etc.) — accumulate to `;`
-                                $misc_stmt .= $vb_line;
-                                if (substr(rtrim($vb_line), -1) === ';') {
-                                    $exec_misc($misc_stmt);
-                                    $misc_stmt = '';
-                                }
-                            }
-                            fclose($vb_handle);
-
-                            // Tail flush
-                            if ($tsv_handle) $do_load();
-                            if (trim($misc_stmt) !== '') $exec_misc($misc_stmt);
-
-                            $vb_mysqli->query('COMMIT');
-
-                            $total = (int)(microtime(true) - $vb_started);
-                            echo "✓ Installed vBulletin database import "
-                               . "({$rows_loaded} rows, {$errors} errors, {$total}s)\n";
-                        } catch (Exception $e) {
-                            if ($vb_mysqli) {
-                                @$vb_mysqli->query('ROLLBACK');
-                            }
-                            error_log('vBulletin import error: ' . $e->getMessage());
-                            echo "⚠ vBulletin database import failed: " . $e->getMessage() . "\n";
-                        } finally {
-                            if ($vb_mysqli) {
-                                @$vb_mysqli->query('SET SESSION FOREIGN_KEY_CHECKS = 1');
-                                @$vb_mysqli->query('SET SESSION UNIQUE_CHECKS = 1');
-                                @$vb_mysqli->query('SET SESSION autocommit = 1');
-                                @$vb_mysqli->close();
-                            }
-                            // Best-effort cleanup of the temp dir (any remaining TSVs)
-                            if (is_dir($tsv_dir)) {
-                                foreach (glob($tsv_dir . DIRECTORY_SEPARATOR . '*.tsv') ?: [] as $f) {
-                                    @unlink($f);
-                                }
-                                @rmdir($tsv_dir);
-                            }
-                        }
-                    }
-
-                    echo "✓ Historical forum data installation complete\n";
-                }
-
-                // Relax sql_mode so fix_forum_categories.sql's INSERTs into
-                // phpbb_forums (which omit `forum_parents` — a MEDIUMBLOB NOT NULL
-                // with no default) aren't rejected by STRICT_TRANS_TABLES. phpBB
-                // regenerates forum_parents lazily so an empty value is fine.
-                try { $pdo->exec("SET SESSION sql_mode = ''"); } catch (Exception $e) {}
-
-                // Run phpBB-dependent fix scripts now that phpbb_* tables exist
-                foreach (['fix_forum_categories.sql', 'fix_topic_views.sql'] as $fixFile) {
-                    $fixPath = __DIR__ . '/sql/' . $fixFile;
-                    if (file_exists($fixPath)) {
-                        try {
-                            run_sql_file($pdo, $fixPath);
-                            echo "  [phpBB] Applied $fixFile\n";
-                        } catch (PDOException $e) {
-                            // These fixes are best-effort — log but don't fail the install
-                            error_log("$fixFile failed: " . $e->getMessage());
-                            echo "  ⚠ $fixFile failed: " . $e->getMessage() . "\n";
-                        }
-                    }
-                }
-
-                // Fix forum_type and rebuild phpBB nested set tree for ALL forums
-                // Historical forums are inserted without forum_type (defaults to 0 = category)
-                // and without left_id/right_id which phpBB needs for its nested set model.
-                // Also fixes the default forums from schema_data.sql.
-                try {
-                    echo "Rebuilding phpBB forum tree...\n";
-
-                    // Set historical forums: categories (parent_id=0) = forum_type 0, others = forum_type 1
-                    // Dynamically detect categories rather than hardcoding IDs, since the
-                    // vBulletin import adds many more categories beyond the original 4
-                    $pdo->exec("UPDATE phpbb_forums SET forum_type = 0 WHERE is_historical = 1 AND parent_id = 0");
-                    $pdo->exec("UPDATE phpbb_forums SET forum_type = 1 WHERE is_historical = 1 AND parent_id != 0");
-
-                    // Rebuild the nested set (left_id / right_id) for the entire forum tree
-                    // phpBB uses a modified preorder tree traversal (nested set model)
-                    $forums = $pdo->query("SELECT forum_id, parent_id FROM phpbb_forums ORDER BY parent_id, forum_id")->fetchAll(PDO::FETCH_ASSOC);
-
-                    // Build parent->children map
-                    $children = [];
-                    foreach ($forums as $f) {
-                        $pid = (int)$f['parent_id'];
-                        $children[$pid][] = (int)$f['forum_id'];
-                    }
-
-                    // Recursive nested set numbering
-                    $counter = 0;
-                    $updates = [];
-                    $rebuild_tree = function($parent_id) use (&$rebuild_tree, &$children, &$counter, &$updates) {
-                        if (empty($children[$parent_id])) return;
-                        foreach ($children[$parent_id] as $forum_id) {
-                            $counter++;
-                            $left = $counter;
-                            $rebuild_tree($forum_id);
-                            $counter++;
-                            $right = $counter;
-                            $updates[] = ['id' => $forum_id, 'left' => $left, 'right' => $right];
-                        }
-                    };
-                    $rebuild_tree(0);
-
-                    $update_stmt = $pdo->prepare("UPDATE phpbb_forums SET left_id = ?, right_id = ? WHERE forum_id = ?");
-                    foreach ($updates as $u) {
-                        $update_stmt->execute([$u['left'], $u['right'], $u['id']]);
-                    }
-
-                    echo "✓ Rebuilt nested set for " . count($updates) . " forums\n";
-
-                    // Fix visibility: phpBB 3.3 defaults topic_visibility and post_visibility to 0
-                    // (unapproved). Historical data must be set to 1 (ITEM_APPROVED) to be visible.
-                    $pdo->exec("UPDATE phpbb_topics SET topic_visibility = 1 WHERE is_historical = 1");
-                    $pdo->exec("UPDATE phpbb_posts SET post_visibility = 1 WHERE is_historical = 1");
-                    echo "  [phpBB] Set visibility=approved on historical topics and posts\n";
-
-                    // Update forum counters (phpBB reads these cached counts, not live queries)
-                    $pdo->exec("UPDATE phpbb_forums f SET
-                        forum_topics_approved = (SELECT COUNT(*) FROM phpbb_topics t WHERE t.forum_id = f.forum_id AND t.topic_visibility = 1),
-                        forum_posts_approved = (SELECT COUNT(*) FROM phpbb_posts p WHERE p.forum_id = f.forum_id AND p.post_visibility = 1)
-                    WHERE f.is_historical = 1");
-
-                    // Update per-topic post counts
-                    $pdo->exec("UPDATE phpbb_topics t SET
-                        topic_posts_approved = (SELECT COUNT(*) FROM phpbb_posts p WHERE p.topic_id = t.topic_id AND p.post_visibility = 1)
-                    WHERE t.is_historical = 1");
-
-                    // Set topic_first_post_id and topic_last_post_id for proper thread display
-                    $pdo->exec("UPDATE phpbb_topics t SET
-                        topic_first_post_id = (SELECT MIN(post_id) FROM phpbb_posts p WHERE p.topic_id = t.topic_id),
-                        topic_last_post_id = (SELECT MAX(post_id) FROM phpbb_posts p WHERE p.topic_id = t.topic_id),
-                        topic_last_post_time = (SELECT MAX(post_time) FROM phpbb_posts p WHERE p.topic_id = t.topic_id)
-                    WHERE t.is_historical = 1");
-
-                    // Set forum last post info for forum index display
-                    $pdo->exec("UPDATE phpbb_forums f SET
-                        forum_last_post_id = (SELECT MAX(post_id) FROM phpbb_posts p WHERE p.forum_id = f.forum_id AND p.post_visibility = 1),
-                        forum_last_post_time = (SELECT MAX(post_time) FROM phpbb_posts p WHERE p.forum_id = f.forum_id AND p.post_visibility = 1)
-                    WHERE f.is_historical = 1");
-
-                    echo "  [phpBB] Updated forum and topic counters\n";
-
-                    // Fix historical users: set user_lang (phpBB requires it for display)
-                    $pdo->exec("UPDATE phpbb_users SET user_lang = 'en' WHERE is_historical = 1 AND (user_lang = '' OR user_lang IS NULL)");
-
-                    // Add historical users to the REGISTERED user group (group_id=2)
-                    // phpBB memberlist and many queries JOIN on phpbb_user_group, so without
-                    // this entry users won't appear in memberlist or profile pages.
-                    $pdo->exec("INSERT IGNORE INTO phpbb_user_group (group_id, user_id, user_pending, group_leader)
-                        SELECT 2, user_id, 0, 0 FROM phpbb_users WHERE is_historical = 1");
-
-                    // Update user_posts count from actual approved posts
-                    $pdo->exec("UPDATE phpbb_users u SET
-                        user_posts = (SELECT COUNT(*) FROM phpbb_posts p WHERE p.poster_id = u.user_id AND p.post_visibility = 1)
-                    WHERE u.is_historical = 1");
-
-                    // Set poster username on ALL historical posts (phpBB caches this in the posts table)
-                    $affected = $pdo->exec("UPDATE phpbb_posts p
-                        INNER JOIN phpbb_users u ON p.poster_id = u.user_id
-                        SET p.post_username = u.username
-                    WHERE p.is_historical = 1");
-                    echo "  [phpBB] Set post_username on $affected historical posts\n";
-
-                    // Verify: check how many historical posts still have no matching user
-                    $orphaned = $pdo->query("SELECT COUNT(*) FROM phpbb_posts p
-                        LEFT JOIN phpbb_users u ON p.poster_id = u.user_id
-                        WHERE p.is_historical = 1 AND u.user_id IS NULL")->fetchColumn();
-                    if ($orphaned > 0) {
-                        echo "  ⚠ Warning: $orphaned historical posts have poster_id with no matching user\n";
-                    }
-
-                    // Set topic last poster name for forum display
-                    $pdo->exec("UPDATE phpbb_topics t
-                        INNER JOIN phpbb_posts p ON p.post_id = t.topic_last_post_id
-                        INNER JOIN phpbb_users u ON u.user_id = p.poster_id
-                        SET t.topic_last_poster_id = p.poster_id,
-                            t.topic_last_poster_name = u.username,
-                            t.topic_last_poster_colour = ''
-                    WHERE t.is_historical = 1");
-
-                    // Set topic first poster name
-                    $pdo->exec("UPDATE phpbb_topics t
-                        INNER JOIN phpbb_posts p ON p.post_id = t.topic_first_post_id
-                        INNER JOIN phpbb_users u ON u.user_id = p.poster_id
-                        SET t.topic_first_poster_name = u.username,
-                            t.topic_first_poster_colour = ''
-                    WHERE t.is_historical = 1");
-
-                    // Set forum last poster name for forum index
-                    $pdo->exec("UPDATE phpbb_forums f
-                        INNER JOIN phpbb_posts p ON p.post_id = f.forum_last_post_id
-                        INNER JOIN phpbb_users u ON u.user_id = p.poster_id
-                        SET f.forum_last_poster_id = p.poster_id,
-                            f.forum_last_poster_name = u.username,
-                            f.forum_last_poster_colour = ''
-                    WHERE f.is_historical = 1");
-
-                    // Update REGISTERED group user count
-                    $pdo->exec("UPDATE phpbb_groups SET group_type = 3 WHERE group_id = 2");
-
-                    // Set user_type = 0 (USER_NORMAL) for historical users
-                    $pdo->exec("UPDATE phpbb_users SET user_type = 0 WHERE is_historical = 1 AND (user_type IS NULL OR user_type != 0)");
-
-                    echo "  [phpBB] Fixed historical users: lang, group membership, post counts, poster names\n";
-
-                    // Add ACL permissions for historical forums
-                    // Without these, no group can view/access the forums even if they exist
-                    // Role IDs: 14=FORUM_FULL, 15=FORUM_STANDARD, 17=FORUM_READONLY, 19=FORUM_BOT, 10=MOD_FULL
-                    // Group IDs: 1=GUESTS, 2=REGISTERED, 3=REGISTERED_COPPA, 4=GLOBAL_MODS, 5=ADMINS, 6=BOTS, 7=NEW_MEMBERS
-                    echo "Setting up ACL permissions for historical forums...\n";
-                    $hist_forums = $pdo->query("SELECT forum_id FROM phpbb_forums WHERE is_historical = 1")->fetchAll(PDO::FETCH_COLUMN);
-                    if (!empty($hist_forums)) {
-                        $acl_stmt = $pdo->prepare("INSERT IGNORE INTO phpbb_acl_groups (group_id, forum_id, auth_option_id, auth_role_id, auth_setting) VALUES (?, ?, 0, ?, 0)");
-                        foreach ($hist_forums as $hfid) {
-                            // GUESTS: readonly access
-                            $acl_stmt->execute([1, $hfid, 17]);
-                            // REGISTERED: standard access (can read and post)
-                            $acl_stmt->execute([2, $hfid, 15]);
-                            // REGISTERED_COPPA: standard access
-                            $acl_stmt->execute([3, $hfid, 15]);
-                            // GLOBAL_MODERATORS: standard access + polls
-                            $acl_stmt->execute([4, $hfid, 21]);
-                            // ADMINISTRATORS: full forum access + full moderator access
-                            $acl_stmt->execute([5, $hfid, 14]);
-                            $acl_stmt->execute([5, $hfid, 10]);
-                            // BOTS: bot access
-                            $acl_stmt->execute([6, $hfid, 19]);
-                            // NEW_MEMBERS: on queue
-                            $acl_stmt->execute([7, $hfid, 24]);
-                        }
-                        echo "  [phpBB] Added ACL permissions for " . count($hist_forums) . " historical forums\n";
-                    }
-
-                    // Create "Forum Staff" moderation group and assign all historical forums to it
-                    echo "Creating Forum Staff moderation group...\n";
-                    $pdo->exec("INSERT IGNORE INTO phpbb_groups (group_name, group_type, group_desc, group_colour)
-                        VALUES ('Forum Staff', 3, 'Forum moderation staff', '00AA00')");
-                    $forum_staff_gid = $pdo->query("SELECT group_id FROM phpbb_groups WHERE group_name = 'Forum Staff'")->fetchColumn();
-                    if ($forum_staff_gid) {
-                        // Add admin (user_id=2) as group leader
-                        $pdo->exec("INSERT IGNORE INTO phpbb_user_group (group_id, user_id, user_pending, group_leader)
-                            VALUES ($forum_staff_gid, 2, 0, 1)");
-
-                        // Assign Forum Staff as moderator of all historical forums
-                        if (!empty($hist_forums)) {
-                            $mod_stmt = $pdo->prepare("INSERT IGNORE INTO phpbb_acl_groups (group_id, forum_id, auth_option_id, auth_role_id, auth_setting) VALUES (?, ?, 0, 10, 0)");
-                            foreach ($hist_forums as $hfid) {
-                                $mod_stmt->execute([$forum_staff_gid, $hfid]);
-                            }
-                        }
-                        echo "  [phpBB] Created Forum Staff group (ID: $forum_staff_gid) with admin as leader\n";
-                    }
-                } catch (Exception $e) {
-                    error_log('Forum tree rebuild error: ' . $e->getMessage());
-                    echo "⚠ Forum tree rebuild failed: " . $e->getMessage() . "\n";
-                }
-
-                // phpBB caches each user's computed permissions in
-                // phpbb_users.user_permissions. Anonymous's copy is built during
-                // install_phpbb_forum(), before the forums and phpbb_acl_groups
-                // rows above exist, so guests saw "No forums to display" until
-                // the cache was reset by hand. Clear it for everyone; phpBB
-                // rebuilds it on the next request.
-                try {
-                    $pdo->exec("UPDATE phpbb_users SET user_permissions = '', user_perm_from = 0");
-                } catch (PDOException $e) {
-                    error_log('phpBB permission cache reset failed: ' . $e->getMessage());
-                }
-            } catch (Exception $e) {
-                // Log phpBB installation errors and store in session to display on step 3
-                error_log('phpBB installation error: ' . $e->getMessage());
-                $_SESSION['phpbb_install_error'] = $e->getMessage();
-
-                // FALLBACK: Try to create config.php anyway so phpBB doesn't show install page
-                $forum_config_path = __DIR__ . '/forum/config.php';
-                if (!file_exists($forum_config_path)) {
-                    $fallback_config = "<?php
-// phpBB 3.x configuration file (created after installation error)
-// Error during install: " . addslashes($e->getMessage()) . "
-
-\$dbms = 'phpbb\\\\db\\\\driver\\\\mysqli';
-\$dbhost = '{$host}';
-\$dbport = '{$dbPort}';
-\$dbname = '{$dbname}';
-\$dbuser = '{$user}';
-\$dbpasswd = '{$pass}';
-
-\$table_prefix = 'phpbb_';
-\$phpbb_adm_relative_path = 'adm/';
-\$acm_type = 'phpbb\\\\cache\\\\driver\\\\file';
-
-@define('PHPBB_INSTALLED', true);
-@define('PHPBB_ENVIRONMENT', 'production');
-";
-                    $write_result = @file_put_contents($forum_config_path, $fallback_config);
-                    if ($write_result === false) {
-                        $_SESSION['phpbb_install_error'] .= ' | Additionally, failed to write fallback config.php - check forum directory permissions';
-                        error_log('Failed to write fallback phpBB config.php');
-                    } else {
-                        $_SESSION['phpbb_install_error'] .= ' | Fallback config.php was created - you may need to reinstall';
-                        error_log('Created fallback phpBB config.php');
-                    }
-                }
+            // Valve's contact addresses in the seeded pages -> the ones entered in step 2
+            $contactSetting = $pdo->prepare('REPLACE INTO settings (`key`, value) VALUES (?, ?)');
+            foreach ($contacts as $group => $address) {
+                $contactSetting->execute(['contact_' . $group, $address]);
             }
-
-            // Double-check: Ensure forum config.php exists
-            $forum_config_final_check = __DIR__ . '/forum/config.php';
-            if (!file_exists($forum_config_final_check)) {
-                error_log('CRITICAL: forum/config.php still does not exist after installation!');
-                $_SESSION['phpbb_config_missing'] = true;
+            if ($contacts['support'] !== '') {
+                $contactSetting->execute(['supportemail', $contacts['support']]);
             }
+            cms_contact_apply_database($pdo, $contacts);
 
+            // The seeders included above share this scope and reuse names such as $config.
+            $config = $_SESSION['cms_install'];
+            ['host' => $host, 'user' => $user, 'pass' => $pass, 'dbname' => $dbname, 'root_path' => $root_path] = $config;
             $cfgArray = [
                 'host' => $host,
                 'port' => $dbPort,
@@ -5075,10 +3171,23 @@ $defaultCafes = [
             $cfg = "<?php\nreturn " . var_export($cfgArray, true) . ";\n?>";
             file_put_contents(__DIR__ . '/cms/config.php', $cfg);
             unset($_SESSION['cms_install']);
+            // The forum goes into a database of its own, in step 3
+            $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+            $_SESSION['forum_install'] = [
+                'host' => $host,
+                'port' => $dbPort,
+                'user' => $user,
+                'pass' => $pass,
+                'forum_dbname' => $config['forum_dbname'] ?? 'vb_steam',
+                'email' => $config['forum_email'] ?? '',
+                'password' => $config['forum_password'] ?? '',
+                'support_email' => $contacts['support'],
+                'url' => ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . rtrim($root_path, '/'),
+            ];
             while (ob_get_level() > 0) {
                 ob_end_clean();
             }
-            header('Location: install.php?step=3');
+            header('Location: install.php?step=' . ($install_forum ? 3 : 4));
             exit;
         } catch (PDOException $e) {
             $errors[] = $e->getMessage();
@@ -5091,7 +3200,7 @@ $defaultCafes = [
 <head>
     <meta charset="utf-8">
     <title>Install CMS</title>
-    <?php if ($step > 2 && empty($errors) && !isset($_SESSION['phpbb_install_error'])): ?>
+    <?php if ($step > 3 && empty($errors)): ?>
     <meta http-equiv="refresh" content="5;url=cms/">
     <?php endif; ?>
     <style>
@@ -5237,7 +3346,7 @@ $defaultCafes = [
         <p>Multi-era Steam website content management system</p>
     </div>
     <div class="progress-bar">
-        <div class="progress-fill" style="width: <?php echo ($step / 3) * 100; ?>%;"></div>
+        <div class="progress-fill" style="width: <?php echo min(100, $step * 25); ?>%;"></div>
     </div>
     <?php if ($errors): ?>
         <ul style="color:#ff8080;">
@@ -5279,17 +3388,22 @@ $defaultCafes = [
                 <small class="form-text text-muted">The directory path where the CMS is installed (without domain name). Leave empty if installed in domain root.</small>
             </div>
 
-            <h3 style="color:#ffffff; margin: 30px 0 15px 0; border-top: 1px solid #3c4043; padding-top: 20px;">phpBB Forum Settings</h3>
+            <h3 style="color:#ffffff; margin: 30px 0 15px 0; border-top: 1px solid #3c4043; padding-top: 20px;">Forum Settings</h3>
 
             <div class="form-group">
-                <label for="phpbb_cookie_name">phpBB Cookie Name</label>
-                <input id="phpbb_cookie_name" class="form-control" name="phpbb_cookie_name" value="stmserverbb__" placeholder="e.g. stmserverbb__">
-                <small class="form-text text-muted">Cookie prefix used by phpBB forum. Change if you have multiple phpBB installations.</small>
+                <label for="forum_dbname">Forum Database Name</label>
+                <input id="forum_dbname" class="form-control" name="forum_dbname" value="vb_steam" pattern="[A-Za-z0-9_]+">
+                <small class="form-text text-muted">The vBulletin forum has a database of its own on the same server. A forum that is already in it is kept, not overwritten.</small>
             </div>
             <div class="form-group">
-                <label for="phpbb_board_email">Forum Contact Email</label>
-                <input id="phpbb_board_email" type="email" class="form-control" name="phpbb_board_email" value="forum@steampowered.com" placeholder="e.g. forum@steampowered.com">
-                <small class="form-text text-muted">Email address displayed for forum contact and notifications.</small>
+                <label for="forum_email">Forum Contact Email</label>
+                <input id="forum_email" type="email" class="form-control" name="forum_email" value="forum@steampowered.com" placeholder="e.g. forum@steampowered.com">
+                <small class="form-text text-muted">Sender address of the forum's notifications.</small>
+            </div>
+            <div class="form-group">
+                <label for="forum_password">Password for All Forum Accounts</label>
+                <input id="forum_password" class="form-control" name="forum_password" value="" required minlength="5" maxlength="50" autocomplete="off">
+                <small class="form-text text-muted">Every archived member, including the administrators, gets this password. The forum administrator is &quot;Steampowered.com Administrator&quot;. Accounts of a forum that is already there are not changed.</small>
             </div>
             <button class="btn btn-primary" type="submit">Continue</button>
         </form>
@@ -5308,43 +3422,58 @@ $defaultCafes = [
                 <label for="admin_email">Admin Email</label>
                 <input id="admin_email" type="email" class="form-control" name="admin_email" value="admin@steampowered.com">
             </div>
+            <h3 style="color:#ffffff; margin: 30px 0 15px 0; border-top: 1px solid #3c4043; padding-top: 20px;">Contact Addresses</h3>
+            <p style="margin-bottom: 15px;">The archived pages name Valve's own email addresses. Enter yours to replace them everywhere in the CMS; leave a field empty to keep the original.</p>
+<?php require_once __DIR__ . '/cms/contact_emails.php'; foreach (cms_contact_groups() as $group => [$label, $hint, $addresses]): ?>
+            <div class="form-group">
+                <label for="contact_<?php echo $group; ?>"><?php echo htmlspecialchars($label); ?></label>
+                <input id="contact_<?php echo $group; ?>" type="email" class="form-control" name="contact_<?php echo $group; ?>">
+                <small class="form-text text-muted"><?php echo htmlspecialchars($hint . ($addresses ? ' Replaces ' . implode(', ', $addresses) . '.' : '')); ?></small>
+            </div>
+<?php endforeach; ?>
             <div class="form-group">
                 <label><input type="checkbox" name="use_official_survey" value="1"> Use official survey stats</label>
                 <small class="form-text text-muted">Shows Valve's published hardware survey results (2007 survey page; 2008-2009 Steam Hardware Survey). Unticked, the 2008+ Steam Hardware Survey is built from your server's own survey data.</small>
             </div>
             <div class="form-group">
-                <label><input type="checkbox" name="install_2004_forum_data" value="1" checked> Insert official 2004 forum data</label>
-                <small class="form-text text-muted">Includes historical Steam forum threads and posts from 2004. Only visible when using 2003_v2 or 2004 phpBB styles.</small>
+                <label><input type="checkbox" name="install_forum" value="1" checked> Install the Steam Users' Forums (vBulletin)</label>
+                <small class="form-text text-muted">5.3 million posts from 2002 to 2010. Needs about 8 GB of disk space; the import takes 10 minutes or more and shows its progress in the next step.</small>
             </div>
             <button class="btn btn-primary" type="submit">Install</button>
         </form>
+    <?php elseif ($step == 3): ?>
+        <h2 style="color:#ffffff; margin-bottom:20px;">Step 3: Forum</h2>
+        <p style="margin-bottom: 15px;">The CMS is installed. Now the forum archive is being imported. Please leave this page open; if it gets closed, open it again and the import carries on.</p>
+        <div class="progress-bar"><div class="progress-fill" id="forum_bar" style="width: 0%;"></div></div>
+        <p id="forum_text" style="margin: 15px 0;">Starting...</p>
+        <p id="forum_retry" style="display:none; margin-bottom: 15px;"><a href="install.php?step=3" class="btn btn-primary">Try again</a>
+            <a href="install.php?step=4" class="btn btn-primary" style="background: #3c4043;">Finish without the forum</a></p>
+        <script>
+            (function() {
+                var text = document.getElementById('forum_text'), lost = 0;
+                function step() {
+                    fetch('install.php?step=3&run=1', {cache: 'no-store'}).then(function(r) { return r.json(); }).then(function(r) {
+                        lost = 0;
+                        if (r.error) {
+                            text.textContent = 'The forum could not be installed: ' + r.error;
+                            document.getElementById('forum_retry').style.display = '';
+                            return;
+                        }
+                        document.getElementById('forum_bar').style.width = r.percent + '%';
+                        text.textContent = r.percent + '% - ' + r.label;
+                        if (r.done) { location.href = 'install.php?step=4'; } else { setTimeout(step, r.busy ? 3000 : 1000); }
+                    }).catch(function() {
+                        // a long task can outlast the connection; the server goes on with it
+                        if (++lost > 200) { text.textContent = 'The server does not answer.'; document.getElementById('forum_retry').style.display = ''; return; }
+                        setTimeout(step, 5000);
+                    });
+                }
+                step();
+            })();
+        </script>
     <?php else: ?>
         <h2 style="color:#ffffff; margin-bottom:20px;">Installation Complete</h2>
-        <?php if (isset($_SESSION['phpbb_install_error']) || isset($_SESSION['phpbb_config_missing'])): ?>
-            <div style="background:#ff6b6b;color:#fff;padding:15px;margin:15px 0;border-radius:5px;">
-                <strong>⚠ phpBB Forum Installation Error:</strong><br>
-                <?php if (isset($_SESSION['phpbb_install_error'])): ?>
-                    <?php echo nl2br(htmlspecialchars($_SESSION['phpbb_install_error'])); ?>
-                <?php endif; ?>
-                <?php if (isset($_SESSION['phpbb_config_missing'])): ?>
-                    <br><strong>CRITICAL:</strong> forum/config.php could not be created. Check directory permissions!
-                <?php endif; ?>
-                <br><br>
-                <strong>Debug info:</strong>
-                <ul style="margin-top:10px;margin-left:20px;">
-                    <li>Check your PHP error log for detailed messages</li>
-                    <li>Verify forum/ directory is writable</li>
-                    <li>Forum path: <?php echo htmlspecialchars(__DIR__ . '/forum/'); ?></li>
-                    <li>Config exists: <?php echo file_exists(__DIR__ . '/forum/config.php') ? 'YES' : 'NO'; ?></li>
-                </ul>
-                <br>
-                <a href="install.php" style="color:#fff;text-decoration:underline;">Re-run installer</a>
-            </div>
-            <?php
-            unset($_SESSION['phpbb_install_error']);
-            unset($_SESSION['phpbb_config_missing']);
-            ?>
-        <?php endif; ?>
+        <?php unset($_SESSION['forum_install']); ?>
         <p style="margin-bottom: 15px;">You will be automatically redirected to the CMS in <span id="countdown">5</span> seconds.</p>
         <p style="margin-bottom: 10px;"><a href="cms/" class="btn btn-primary">Go to CMS</a></p>
         <p><a href="cms/login.php" class="btn btn-primary" style="background: #3c4043;">Log in directly</a></p>

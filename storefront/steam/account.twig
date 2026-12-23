@@ -1,0 +1,66 @@
+{% import '_macros.twig' as m %}
+{% macro transactions(rows, id) %}
+<div class="transactionRow transactionLegend"><div class="transactionRowDate">Date</div><div class="transactionRowPrice">Total</div><div class="transactionRowEvent">Event</div><div class="transactionRowItems">Items</div></div>
+<div class="transactions">
+{% for t in rows %}
+<div class="transactionRow {{ loop.index is odd ? 'odd' : 'even' }}">
+	<div class="transactionRowDate">{{ t.time|date('j M Y') }}</div>
+	<div class="transactionRowPrice">{{ t.total ? money(t.total) : 'Free' }}</div>
+	<div class="transactionRowEvent">{{ t.event }}</div>
+	<div class="transactionRowItems"><div class="transactionRowTitle">{{ t.title }}</div><span class="itemSubtext">{{ t.note ?: ' ' }}</span></div>
+</div>
+{% else %}
+<div class="transactionRow odd"><div class="transactionRowItems"><div class="transactionRowTitle">There are no transactions yet.</div></div></div>
+{% endfor %}
+</div>
+{% endmacro %}
+{% import _self as a %}
+{% if v4 %}<div id="cart_area" class="account_v4"><h2>{{ user.name }}'s account</h2>{% else %}
+<div class="page_title_area">
+	<div class="breadcrumbs"><div class="blockbg"><a href="{{ BASE }}/index.php?area=store">Home</a> &gt; <a href="{{ BASE }}/account/">Account</a></div><div style="clear: left;"></div></div>
+	<div class="page_title"><div class="blockbg">{{ user.name }}'s account</div><div style="clear: left;"></div></div>
+</div>
+<div class="leftcol">{% endif %}
+	<div class="youraccount_tabs">
+		<div class="youraccount_tab active" id="licenses_tab" onclick="TabSelect( this, 'licenses' );">Licenses + Subscriptions</div>
+		<div class="youraccount_tab" id="store_transactions_tab" onclick="TabSelect( this, 'store_transactions' );">Store Transactions</div>
+		<div style="clear: left;"></div>
+	</div>
+	<div class="youraccount_pages">
+		<div class="youraccount_page" id="licenses"><div class="block">
+			<div class="block_header"><div>Licenses and subscriptions</div></div>
+			<div class="block_content">
+				<div class="licenseRow licenseLegend"><div class="licenseRowRight">Acquisition Method</div>Item</div>
+{% for l in licenses %}
+				<div class="licenseRow {{ loop.index is odd ? 'odd' : 'even' }}"><div class="licenseRowRight">{{ l.method }}</div><p>{{ l.title }}</p></div>
+{% else %}
+				<div class="licenseRow odd"><p>There are no games in this account yet.</p></div>
+{% endfor %}
+			</div>
+		</div></div>
+		<div class="youraccount_page" id="store_transactions" style="display: none;"><div class="block">
+			<div class="block_header"><div>Recent Steam Store Transactions for Your Account</div></div>
+			<div class="block_content">{{ a.transactions(transactions, 'store') }}</div>
+		</div></div>
+	</div>
+</div>
+<div {{ v4 ? 'id="col_right"' : 'class="rightcol"' }}>
+{% if v4 %}
+	<h2>YOUR STEAM ACCOUNT</h2><div id="recommendations"><p>{{ user.name }}<br>{{ user.email }}</p></div>
+{% else %}
+	<div class="block accountInfoBlock">
+		<div class="block_header"><div>Your Steam Account</div></div>
+		<div class="block_content block_content_inner">
+{% if wallet_on %}
+			<div class="accountRow accountBalance"><div class="accountData price">{{ money(balance) }}</div><div class="accountLabel">Wallet Balance</div></div>
+			<a class="linkbar" href="{{ BASE }}/steamaccount/addfunds" style="margin-top: 8px;">+ Add funds to your Steam Wallet</a>
+			<a class="linkbar" href="{{ BASE }}/account/redeemwalletcode/">Redeem a Steam Wallet Code</a>
+{% endif %}
+		</div>
+	</div>
+	<div class="block accountInfoBlock">
+		<div class="block_header"><div>Contact Info</div></div>
+		<div class="block_content block_content_inner"><div class="accountRow"><div class="accountLabel">{{ user.email }}</div></div></div>
+	</div>
+{% endif %}
+</div>

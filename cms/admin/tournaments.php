@@ -53,9 +53,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $targetView = isset($_POST['view']) ? (int) $_POST['view'] : null;
-    // Status/detail changes alter the public tournament calendars.
-    require_once __DIR__ . '/../full_page_cache.php';
-    cms_clear_fullpage_cache('~tourney_~i');
+    // Status/detail changes alter the public calendars; every action ends in
+    // $redirect(), so the cached pages are dropped once the change is saved.
+    require_once __DIR__ . '/../tournament_pages.php';
+    register_shutdown_function('cms_tourney_clear_page_cache');
 
     if (isset($_POST['bulk_action'])) {
         $action = $_POST['bulk_action'];
@@ -662,4 +663,3 @@ $(function(){
 });
 </script>
 <?php include 'admin_footer.php'; ?>
-sed -n '1,80p' cms/admin/tournaments.php

@@ -11,7 +11,7 @@ if ( $user->bAuthenticated && $user->dPasswordLastChanged == "1900-01-01T00:00:0
 
 elseif ( $user->bAuthenticated )
 {
-	$DISPLAY['content'] = file_get_contents('includes/cafe/missingCert.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/missingcert.html');
 	$DISPLAY['title'] = "Missing Certificates - Valve Cyber Caf&eacute; Program";
 
 	if ($_SESSION['certed'] == "YES" || $_COOKIE['certed'] == "YES"){

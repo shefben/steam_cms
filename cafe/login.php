@@ -5,7 +5,7 @@ if ( $user->bAuthenticated )
 {
 	$DISPLAY[ 'reload' ] = "index.php?area=cafe/myCafe";
 } else {
-	$DISPLAY[ 'content' ] = file_get_contents( 'includes/cafe/cafeLogin.html' );
+	$DISPLAY[ 'content' ] = file_get_contents( 'includes/cafe/cafelogin.html' );
 	if ($user->error) {
 		$DISPLAY[ 'content' ] = str_replace('<!-- Right Collumn Content -->', '<!-- Right Collumn Content --><div style="color:red; font-weight:bold;">Login Failed: ' . htmlspecialchars($user->error) . '</div>', $DISPLAY[ 'content' ]);
 	}

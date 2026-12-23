@@ -35,6 +35,12 @@ if (isset($_GET['gpdata'])) {
     exit;
 }
 
+// Valve's forms post to index.php with the page name in a hidden "area" field.
+// Without this the submission was dropped and the home page shown instead.
+if (!isset($_GET['area']) && isset($_POST['area']) && is_string($_POST['area'])) {
+    $_GET['area'] = $_POST['area'];
+}
+
 if (isset($_GET['area'])) {
     // The Valve Cyber Cafe site was its own host (cafe.steampowered.com) and
     // addressed its pages as index.php?area=cafe/<page>. It is kept here as a
@@ -55,8 +61,11 @@ if (isset($_GET['area'])) {
         header('Location: ' . $url, true, 302);
         exit;
     }
-    // Hyphens are kept: getHalf-Life2.php is a real page.
-    $area = preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['area']);
+    // Hyphens are kept: getHalf-Life2 is a real page. Lower-cased because the
+    // period site linked areas in any case (area=FAQ, area=getHalf-Life2) and
+    // the scripts and layouts below are found by file name, which is
+    // case-sensitive on Linux (custom page slugs match in any case).
+    $area = strtolower(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$_GET['area']));
     // 2007+ sites linked the network stats page as area=stats; it is the same
     // page as area=status (and status/status.html, rewritten in .htaccess).
     if ($area === 'stats') {
@@ -129,6 +138,25 @@ if (isset($_GET['area'])) {
         case 'archives':                   // area=archives&date=<month>
             require __DIR__ . '/news_archive.php';
             exit;
+        case 'cybercafes':
+            // 2003_v2-2005_v2 have a cyber cafe page of their own (custom
+            // page); every other theme goes to the cafe site.
+            if (!cms_get_custom_page('cybercafes', cms_get_current_theme())) {
+                header('Location: ' . cms_root_path() . '/cafe/index.php?area=cafe/cafeHome', true, 302);
+                exit;
+            }
+            break;
+        case 'cart':
+        case 'login':
+        case 'join':
+        case 'account':
+        case 'checkout':
+            // the 2009+ store sells through the website
+            if ((cms_theme_era_rank(cms_get_current_theme()) ?? 0) >= 20090) {
+                require __DIR__ . '/storefront/steam_store.php';
+                exit;
+            }
+            break;
         case 'forums':
             // 2003-2006 have a "Forums" page of their own (custom page);
             // later themes linked straight to the board.
@@ -239,6 +267,12 @@ if($area === 'faq' && isset($_GET['id'])){
         exit;
     }
     $area = 'notfound';
+}
+
+// The cafe change form is a custom page, so its submissions are handled first.
+if ($area === 'cybercafe_changeform' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    include __DIR__ . '/cafe_changeform_submit.php';
+    exit;
 }
 
 $theme = cms_get_current_theme(); // Use safer function that ensures non-empty theme

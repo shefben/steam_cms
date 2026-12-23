@@ -791,8 +791,8 @@ final class TournamentsService
         }
 
         if (!empty($filters['query'])) {
-            $where[] = '(title LIKE :query OR organizer_company LIKE :query)';
-            $params[':query'] = '%' . $filters['query'] . '%';
+            $where[] = '(title LIKE :query OR organizer_company LIKE :query2)';
+            $params[':query'] = $params[':query2'] = '%' . $filters['query'] . '%';
         }
 
         if (!empty($filters['calendar'])) {

@@ -16,7 +16,7 @@
 <div class="leftMenu_2">{{ store_sidebar()|raw }}</div>
 <div class="leftCol_3">
 <table cellpadding="0" cellspacing="0" width="710">
-<tr><td background="{{ BASE }}/themes/2006_v2/storefront/images/headers/header_710_hl03.jpg" height="110" width="710"><h1>&nbsp;&nbsp;{{ page_title }}</h1></td></tr>
+{% if not (own_banner ?? false) %}<tr><td background="{{ BASE }}/themes/2006_v2/storefront/images/headers/header_710_hl03.jpg" height="110" width="710"><h1>&nbsp;&nbsp;{{ page_title }}</h1></td></tr>{% endif %}
 <tr><td>{{ content|raw }}</td></tr>
 </table>
 </div>

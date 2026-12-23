@@ -157,7 +157,7 @@ class C3Local
 		$o->sCafeAccountId = $row[ 'cafe_account_id' ];
 		$o->sType          = 'Cafe';
 		$o->sStatus        = $row[ 'status' ];
-		$o->nEnabled       = strcasecmp( $row[ 'status' ], 'Closed' ) === 0 ? 0 : 1;
+		$o->nEnabled       = in_array( strtolower( $row[ 'status' ] ), array( 'closed', 'pending' ), true ) ? 0 : 1;
 		$o->sCafeName      = $row[ 'name' ];
 		$o->sCafeOwner     = $row[ 'owner' ];
 		$o->sAttention     = $row[ 'owner' ];
@@ -336,6 +336,10 @@ class C3Local
 		$id     = (string)$this->p( $p, array( 'sAccountIdIn' ) );
 		$secret = (string)$this->p( $p, array( 'sPasswordIn' ) );
 		$res    = cafe_account_authenticate( $this->db, $id, $secret );
+		if ( !$res && cafe_account_is_pending( $this->db, $id, $secret ) )
+		{
+			throw new C3LocalError( 'This account is waiting for approval.' );
+		}
 		if ( !$res )
 		{
 			throw new C3LocalError( "The Account ID '" . $id . "' does not exist or password provided is invalid" );
@@ -390,7 +394,8 @@ class C3Local
 	/**
 	 * The café site's own signup. The record arrives as the accountRecord
 	 * object signup.php builds; the request is filed and the account opened
-	 * in one step, like the CMS form does.
+	 * in one step, like the CMS form does (Pending unless signups are approved
+	 * automatically).
 	 */
 	function fn_AddCafe( array $p )
 	{
@@ -451,7 +456,7 @@ class C3Local
 		if ( function_exists( 'cms_create_notification' ) )
 		{
 			try {
-				cms_create_notification( 'Cafe Signup', 'New cyber cafe signup from ' . $get( 'sCafeName' ) );
+				cms_create_notification( 'Cafe Signup', 'New cyber cafe signup from ' . $get( 'sCafeName' ) . ( $res[ 'status' ] === 'Pending' ? ' (waiting for approval)' : '' ) );
 			} catch ( Throwable $e ) {
 			}
 		}

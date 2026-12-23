@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# The cafe pages and Valve's manual spell these folders and installers in more
+# than one letter case (cac/, CAS/steamcafe_cas.exe); on Linux only the real
+# spelling exists.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^cac/steamcafe_install\.exe$ CAC/SteamCafe_Install.exe [NC,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^cas/steamcafe_cas\.exe$ CAS/SteamCafe_CAS.exe [NC,L]

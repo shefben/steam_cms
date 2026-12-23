@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/cms/db.php';
 require_once __DIR__ . '/cms/template_engine.php';
+require_once __DIR__ . '/cms/form_thanks.php';
 
 $page_title = 'CD Key & Account Form';
 $theme      = cms_get_setting('theme', '2004');
@@ -20,11 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_POST['readfaq'] ?? null,
     ];
     cms_insert_support_request('cd_account_form', $fields, 'en');
-    cms_render_template($tpl, [
-        'page_title' => $page_title,
-        'content'    => '<p>Thank you for submitting your request.</p>',
-        'show_title' => false,
-    ]);
+    cms_form_thanks_page($page_title, 'CD KEY & ACCOUNT FORM', '<p>Thank you for submitting your request.</p>'
+        . '<p>Your request has been received. A member of the Steam support team will review it and contact you at the email address you provided.</p>');
     return;
 }
 

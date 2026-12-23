@@ -20,6 +20,9 @@ function validate_return_url($url) {
         return 'admin/index.php';
     }
     
+    // The admin pages send their full address (/cms/admin/page.php?...)
+    $url = preg_replace('#^/(?:[a-zA-Z0-9_.-]+/)*?(?=admin/)#', '', $url);
+
     // Only allow relative URLs starting with admin/
     if (preg_match('#^admin/[a-zA-Z0-9_/.-]+\.php(\?[a-zA-Z0-9_&=%-]*)?$#', $url)) {
         return $url;

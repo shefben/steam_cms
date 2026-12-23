@@ -9,11 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Get form data
-$language = $_POST['language'] ?? 'en';
+$language = in_array($_POST['language'] ?? '', ['en', 'fr', 'de', 'it', 'es'], true) ? $_POST['language'] : 'en';
 $email = $_POST['f_2'] ?? '';
 $account_name = $_POST['f_1'] ?? '';
 $problem_description = $_POST['f_4'] ?? '';
-$page = $_POST['f_page'] ?? '';
+$page = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($_POST['f_page'] ?? ''));
 
 // Basic validation
 $errors = [];
@@ -44,8 +44,7 @@ if (empty($errors)) {
         ]);
 
         // Redirect to success page
-        $success_message = urlencode('Your support request has been submitted successfully. We will respond to your email address as soon as possible.');
-        header("Location: troubleshooter.php?lang={$language}&page=s_main&message=" . $success_message);
+        header('Location: ' . cms_root_path() . "/troubleshooter.php?lang={$language}&page=submitted", true, 303);
         exit;
 
     } catch (PDOException $e) {
@@ -57,7 +56,7 @@ if (empty($errors)) {
 // If there are errors, redirect back with error message
 if (!empty($errors)) {
     $error_message = urlencode(implode('. ', $errors));
-    header("Location: troubleshooter.php?lang={$language}&page={$page}&error=" . $error_message);
+    header('Location: ' . cms_root_path() . "/troubleshooter.php?lang={$language}&page={$page}&error=" . $error_message);
     exit;
 }
 ?>

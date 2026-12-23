@@ -1,0 +1,10 @@
+{# Shell of the store's account pages; see storefront/steam_store.php. #}
+{% extends 'v4_layout.twig' %}
+{% block head_title %}{{ page_title }}{% endblock %}
+{% block extra_css %}<link href="styles_cart.css" rel="stylesheet" type="text/css"/>
+<link href="styles_account.css" rel="stylesheet" type="text/css"/>{% endblock %}
+{% block head_scripts %}
+<script type="text/javascript">var STORE_BASE = '{{ BASE|e('js') }}';</script>
+<script type="text/javascript" src="{{ BASE }}/storefront/steam/steam_store.js"></script>
+{% endblock %}
+{% block page_content %}{{ body|raw }}{% endblock %}

@@ -5,7 +5,7 @@ if ( $user->bAuthenticated && $user->dPasswordLastChanged == "1900-01-01T00:00:0
 {
 	$DISPLAY[ 'reload' ] = "index.php?area=cafe/passwordChange";
 }
-	$DISPLAY['content'] = file_get_contents('includes/cafe/cafePricing.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/cafepricing.html');
 	$DISPLAY['title'] = "Cyber Caf&eacute; Pricing & Licensing - Valve Cyber Caf&eacute; Program";
 	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( (string)$user->sCafeAccountId ), $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( (string)$user->sCafeName ) ), $DISPLAY[ 'content' ] );

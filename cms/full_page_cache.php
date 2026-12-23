@@ -73,6 +73,10 @@ class FullPageCache
         // rendered for an admin carries the admin header link and must not be
         // stored, and an admin must not be served the anonymous copy.
         require_once __DIR__ . '/admin_session_probe.php';
+        // steamLogin / shoppingCartGID: the store header shows the account and the cart
+        if (!empty($_COOKIE['steamLogin']) || !empty($_COOKIE['shoppingCartGID'])) {
+            return false;
+        }
         if (isset($_COOKIE['admin_session']) || isset($_COOKIE['cms_admin_token'])
             || cms_request_admin_id() !== null
             || isset($_SESSION['user_id']) || isset($_SESSION['username'])) {
@@ -217,6 +221,11 @@ class FullPageCache
             if ($untilChange !== null) {
                 $ttl = min($ttl, $untilChange);
             }
+        }
+
+        // A page showing today's date (tournament calendars) is stale at midnight.
+        if (!empty($GLOBALS['cms_cache_max_ttl'])) {
+            $ttl = min($ttl, (int) $GLOBALS['cms_cache_max_ttl']);
         }
 
         // Never cache redirects, errors or empty bodies - doing so pins a

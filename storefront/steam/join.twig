@@ -1,0 +1,137 @@
+{% import '_macros.twig' as m %}
+{% if v4 %}
+{% set break = '<div class="cartbox_break_green"><img border="0" height="1" src="' ~ THEME_URL ~ '/images/cartbox_break_green.gif" width="438"/></div>' %}
+<div id="join_wrap">
+{% else %}
+{% set break = '<div class="rule"></div>' %}
+<div class="page_title_area joinsteam_header">
+	<div class="breadcrumbs"><div class="blockbg"><a href="{{ BASE }}/index.php?area=store">Home</a></div><div style="clear: left;"></div></div>
+	<div class="page_title"><div class="blockbg">Create Your Account</div><div style="clear: left;"></div></div>
+</div>
+<div class="leftcol">
+{% endif %}
+<div class="checkout_content_box" id="cart_area">
+{% if v4 %}
+<h2>Create Your Account</h2>
+<div class="cart_area_top"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_top.gif" width="478"/></div>
+<div class="cart_area_body checkout_tab">
+{% endif %}
+<form id="create_account" name="create_account" action="{{ BASE }}/join/" onsubmit="CreateAccount(); return false;" method="POST">
+<div id="account_form_box">
+	<div id="error_display" class="checkout_error" style="display: none;"></div>
+	<div class="join_form">
+		<div class="form_row_sizable form_row_join">
+			<div class="form_area">
+				<label for="accountname">Create a Steam account name</label>
+				<input class="text" type="text" maxlength="64" name="accountname" id="accountname" onchange="CheckAccountNameAvailability();">
+			</div>
+			<div class="form_notes">
+				<br><span class="input_note"><a href="javascript:CheckAccountNameAvailability();">Check availability</a></span>
+				<span id="accountname_availability" style="display: none;"></span>
+			</div>
+			<div style="clear: left;"></div>
+		</div>
+		<div id="form_row_choose_suggested_name" class="form_row_sizable form_row_join" style="display: none;">
+			<div class="form_area">
+				<label for="choose_accountname">Available account names</label><br>
+				<select id="choose_accountname" name="choose_accountname" size="3" style="height: 54px;" onchange="UpdateAccountName( this.value );">
+					<option id="suggested_name_1"></option><option id="suggested_name_2"></option><option id="suggested_name_3"></option>
+				</select>
+			</div>
+			<div class="form_notes"><br><span class="choose_accountname_description">Select a name, or try again with another name of your choice</span></div>
+			<div style="clear: left;"></div>
+		</div>
+		{{ break|raw }}
+		<div class="form_row_sizable form_row_join">
+			<div class="form_area">
+				<label for="password">Choose a password</label>
+				<input class="text" type="password" maxlength="64" name="password" id="password" onkeyup="CheckPasswordStrength()">
+				<br>
+				<label for="reenter_password">Re-enter password</label>
+				<input class="text" type="password" maxlength="64" name="reenter_password" id="reenter_password">
+			</div>
+			<div class="form_notes">
+				<br><div class="password_strength_display"><span id="password_strength_text">&nbsp;</span></div>
+				<p>We suggest creating a unique password for Steam. You should never share the same password between Steam and your email account.</p>
+			</div>
+			<div style="clear: left;"></div>
+		</div>
+		{{ break|raw }}
+		<div class="form_row_sizable form_row_join">
+			<div class="form_area">
+				<label for="email">Your current email address</label>
+				<input class="text" type="text" maxlength="255" name="email" id="email">
+				<br>
+				<label for="reenter_email">Re-enter email address</label>
+				<input class="text" type="text" maxlength="255" name="reenter_email" id="reenter_email">
+			</div>
+			<div class="form_notes"><br><p>Your email address is used to confirm purchases and help you manage access to your Steam account.</p></div>
+			<div style="clear: left;"></div>
+		</div>
+		{{ break|raw }}
+		<div class="form_row_sizable form_row_join">
+			<div class="form_area">
+				<label for="challenge_question">Secret question</label>
+				{% set list = {'': 'Select one'} %}{% for q in questions %}{% set list = list|merge({(q): q}) %}{% endfor %}
+				{{ m.select(v4, 'challenge_question', list, '', 20) }}
+				<br>
+				<label for="secret_answer">Secret answer</label>
+				<input class="text" type="text" maxlength="255" name="secret_answer" id="secret_answer" tabindex="21">
+			</div>
+			<div style="clear: left;"></div>
+		</div>
+		{{ break|raw }}
+		<div class="form_row_sizable form_row_join">
+			<input type="hidden" id="captchagid" name="captchagid" value="{{ captcha }}">
+			<div class="form_area">
+				<img id="captchaImg" src="{{ BASE }}/public/captcha.php?gid={{ captcha }}" border="0" width="206" height="40">
+				<br><br>
+				<label for="captcha_text">Enter the characters above</label>
+				<input class="text" type="text" name="captcha_text" id="captcha_text" tabindex="22" autocomplete="off">
+			</div>
+			<div class="form_notes" style="padding-top: 10px;"><a id="captchaRefreshLink" href="javascript:RefreshCaptcha()">Refresh <img src="{{ BASE }}/images/login/ico_captcha_refresh.gif" border="0"></a></div>
+			<div style="clear: left;"></div>
+		</div>
+		{{ break|raw }}
+		<div class="form_row_sizable form_row_join">
+			<p id="instructions">Please review the agreement below and agree to it by selecting the check box at the bottom of the page. You must agree to these terms to continue.</p>
+			<br>
+			<div class="ssa_box" style="height: 200px; overflow: auto;{{ v4 ? ' border: 1px solid #6b6a44; padding: 6px; background: #b3b0aa; color: #4a4945;' }}" id="ssa_body">{{ agreement|raw }}</div>
+		</div>
+		<div id="ssa_agree"><input type="checkbox" name="i_agree_check" id="i_agree_check" tabindex="23"><label for="i_agree_check" id="label_agree" style="display: inline;"> I agree AND am 13 years of age or older</label></div>
+		<br>
+		<div id="priv_and_sub">
+			<div id="join_btn">{{ m.button(v4, 'Create my account', 'javascript:CreateAccount();', 'green', 'style="float: right;"') }}</div>
+			<div id="join_btn_wait" style="display: none; float: right;">Working</div>
+			<div id="privacy_link"><a href="{{ BASE }}/index.php?area=policy" target="_blank">Valve Privacy Policy</a></div>
+			<div style="clear: both;"></div>
+		</div>
+	</div>
+</div>
+</form>
+{% if v4 %}</div><div class="cart_area_bottom"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_bottom.gif" width="478"/></div>{% endif %}
+</div>
+<div class="checkout_content_box" id="email_used_area" style="display: none;{{ v4 ? ' float: left; width: 438px; margin-left: 17px; padding: 10px 20px; background: #cec7bd; color: #000;' }}">
+	<div class="join_form">
+		<h2>Email Address Already In Use</h2>
+		<div class="email_used_body_area">
+			<span class="email_used_body">There is already a Steam account with that contact email address. If you have created a Steam account before, you should use that existing account rather than create a new one.<br><br>
+			Once you create a Steam account and register a CD key or purchase a game on Steam, that game is permanently associated with that particular account.</span>
+			<div class="email_used_actions"><br><a href="{{ BASE }}/login/"{{ v4 ? ' style="color:#436614"' }}>Log in to my existing account</a><br><br></div>
+			{{ m.button(v4, 'Create a new account', 'javascript:ReallyCreateAccount();', 'green') }}
+			<div style="clear: both;"></div>
+		</div>
+	</div>
+</div>
+</div>
+{% if v4 %}
+<div id="col_right"><h2>WHY JOIN STEAM?</h2><div id="recommendations"><br>{{ m.why(BASE, v4) }}</div></div>
+{% else %}
+<div class="rightcol">
+	<div class="block">
+		<div class="block_header"><h4>WHY JOIN STEAM?</h4></div>
+		<div class="block_content block_content_inner">{{ m.why(BASE, v4) }}</div>
+	</div>
+</div>
+{% endif %}
+<script type="text/javascript">var g_strRedir = '{{ redir|e('js') }}';</script>

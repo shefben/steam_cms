@@ -63,7 +63,7 @@ $categories = $db->query('SELECT id,slug,title FROM survey_categories ORDER BY o
 <span class="navBar">
 <a href="news.php"><img alt="news" height="22" name="news" onmouseout="this.src='images/news.gif';" onmouseover="this.src='images/MOnews.gif';" src="images/news.gif" valign="bottom" width="54"/></a>
 <a href="getsteamnow.php"><img alt="getSteamNow" height="22" onmouseout="this.src='images/getSteamNow.gif'" onmouseover="this.src='images/MOgetSteamNow.gif'" src="images/getSteamNow.gif" valign="bottom" width="108"/></a>
-<a href="cybercafes.php"><img alt="Cyber Cafes" height="22" onmouseout="this.src='images/cafes.gif'" onmouseover="this.src='images/MOcafes.gif'" src="images/cafes.gif" valign="bottom" width="95"/></a>
+<a href="index.php?area=cybercafes"><img alt="Cyber Cafes" height="22" onmouseout="this.src='images/cafes.gif'" onmouseover="this.src='images/MOcafes.gif'" src="images/cafes.gif" valign="bottom" width="95"/></a>
 <a href="support.php"><img alt="Support" height="22" onmouseout="this.src='images/support.gif'" onmouseover="this.src='images/MOsupport.gif'" src="images/support.gif" valign="bottom" width="68"/></a>
 <a href="forums"><img alt="Forums" height="22" onmouseout="this.src='images/forums.gif'" onmouseover="this.src='images/MOforums.gif'" src="images/forums.gif" valign="bottom" width="68"/></a>
 <a href="status/status.html"><img alt="Status" height="22" onmouseout="this.src='images/status.gif'" onmouseover="this.src='images/MOstatus.gif'" src="images/status.gif" valign="bottom" width="65"/></a>

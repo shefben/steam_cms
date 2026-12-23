@@ -31,12 +31,12 @@
 				color: Silver;
 			}
 			</style>
-<table cellpadding="0" cellspacing="0" width="710">
+{% if not (own_banner ?? false) %}<table cellpadding="0" cellspacing="0" width="710">
 <tbody><tr>
 <td background="{{ content_header_image }}" height="110" width="710"><h1>&nbsp;&nbsp;{{ page_title }}</h1></td>
 </tr>
 <tr><td height="5"></td></tr>
-</tbody></table>
+</tbody></table>{% endif %}
 <p>{{content|raw}}</p>
 <br>
 </div>

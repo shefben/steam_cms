@@ -1,0 +1,51 @@
+{#
+  Pieces of the store's account pages. v4 = the 2009 store, otherwise v5 (2010+).
+  Markup from archived_steampowered/2009/cart.html, 2010/checkout.html,
+  2011/cart.html, Login.html, join.html, account.htm.
+#}
+{% macro button(v4, label, href, color, attr) %}
+{% if v4 %}<a class="btn_{{ color }}" href="{{ href }}" {{ attr|raw }}>{{ label }}</a>
+{% else %}<a href="{{ href }}" class="btn_checkout_{{ color }}" {{ attr|raw }}><div class="leftcap"></div><div class="rightcap"></div>{{ label }}</a>
+{% endif %}
+{% endmacro %}
+
+{# The drop-down of the v5 store (dselect.js); a plain one in 2009. options: value => text #}
+{% macro select(v4, id, options, value, tab, onchange) %}
+{% if v4 %}
+<select id="{{ id }}" name="{{ id }}" tabindex="{{ tab }}"{% if onchange %} onchange="{{ onchange }}"{% endif %}>
+{% for key, text in options %}<option value="{{ key }}"{{ key ~ '' == value ~ '' ? ' selected' }}>{{ text }}</option>
+{% endfor %}
+</select>
+{% else %}
+<div class="dselect_container" id="{{ id }}_dselect_container">
+	<input id="{{ id }}" type="hidden" name="{{ id }}" value="{{ value }}"{% if onchange %} onchange="{{ onchange }}"{% endif %}/>
+	<a class="trigger" tabindex="{{ tab }}" id="{{ id }}_trigger" href="javascript:DSelectNoop();" onfocus="DSelectOnFocus( '{{ id }}');" onblur="DSelectOnBlur( '{{ id }}');" onclick="DSelectOnTriggerClick('{{ id }}');">{{ options[value]|default(options|first) }}</a>
+	<div class="dropcontainer">
+		<ul class="dropdownhidden" id="{{ id }}_droplist">{% for key, text in options %}<li><a class="inactive_selection" tabindex="99999" href="javascript:DSelectNoop();" onmouseover="DHighlightItem( '{{ id }}', {{ loop.index0 }}, false );" id="{{ key }}" onclick="DHighlightItem( '{{ id }}', {{ loop.index0 }}, true );">{{ text }}</a></li>{% endfor %}</ul>
+	</div>
+</div><script type="text/javascript">Event.observe( $('{{ id }}_dselect_container'), 'keydown', HandleKeyDown );</script>
+{% endif %}
+{% endmacro %}
+
+{% macro why(BASE, v4) %}
+<ul id="why_list">
+	<li>Buy and download full retail games</li>
+	<li>Join the Steam Community</li>
+	<li>Chat with your friends while gaming</li>
+	<li>Play your games on any supported platform</li>
+	<li>Schedule a game, tournament, or LAN party</li>
+	<li>Receive automatic game updates, and more!</li>
+</ul>
+<br>
+<img src="{{ BASE }}/images/login/why_join_preview.jpg" width="{{ v4 ? 150 : 265 }}" border="0">
+<br><br>
+<span id="join_sys_req_title">System Requirements</span>
+<div id="join_sys_req">
+	Windows XP, Vista, or 7<br>
+	512 MB RAM<br>
+	1 Ghz or faster processor<br><br>
+	1GB HD space (recommended)<br>
+	Internet connection (broadband recommended)
+</div>
+<br>
+{% endmacro %}

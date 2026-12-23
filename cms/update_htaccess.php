@@ -73,7 +73,7 @@ function cms_update_htaccess(): void
         // /marketing/<GID>/assets|images/... and kept in message/<GID>/.
         'RewriteRule ^marketing/([0-9]+)/((?:assets|images)/.+)$ message/$1/$2 [L]',
         // Historic forum addresses (/forums/, /forums/showthread.php?...):
-        // forums_redirect.php sends them to the era's forum copy.
+        // forums_redirect.php sends them to forum/, which follows the theme.
         'RewriteRule ^forums(?:/(.*))?$ forums_redirect.php?__path=$1 [L,QSA]',
         // In-client Steam Troubleshooter (2004-2005), one page per language.
         'RewriteRule ^troubleshooter/live/([a-z]{2})/([A-Za-z0-9_-]+)\.php$ troubleshooter.php?lang=$1&page=$2 [L,QSA]',
@@ -83,11 +83,18 @@ function cms_update_htaccess(): void
         // query string overrides the default (PHP keeps the last value).
         'RewriteRule ^v[2-4]?(?:/(?:index\.php)?)?$ index.php?area=store [L,QSA]',
         'RewriteRule ^v[2-4]?/([a-z_]+)\.html?$ index.php?area=$1 [L,QSA]',
-        'RewriteRule ^v[2-4]?/forums\.php$ forums_redirect.php [L,QSA]',
+        'RewriteRule ^(?:v[2-4]?/)?forums\.php$ forums_redirect.php [L,QSA]',
         'RewriteRule ^v[2-4]?/([A-Za-z0-9_]+\.php)$ storefront/$1 [L,QSA]',
         // storefront.steampowered.com root scripts (games.php, packs.php, ...)
         'RewriteCond %{DOCUMENT_ROOT}%{ENV:CMS_BASE}storefront/$1 -f',
         'RewriteRule ^(3rdparty|games|packs|image|images)\.php$ storefront/$1.php [L,QSA]',
+        // Cart, sign-in, checkout and account pages of the 2009+ store.
+        'RewriteRule ^(cart|login(?:/getrsakey|/dologin)?|logout|join(?:/[a-z]+)?|checkout(?:/[a-z]+)?|account(?:/[a-z]+)?|steamaccount(?:/[a-z]+)?|public/captcha\.php)/?$ storefront/steam_store.php?path=$1 [L,QSA]',
+        'RewriteRule ^search\.php$ index.php?area=search [L,QSA]',
+
+        // Pages that had a script of their own and are custom pages now.
+        'RewriteRule ^getHalf-Life2\.php$ index.php?area=getHalf-Life2 [NC,L,QSA]',
+        'RewriteRule ^cybercafes\.php$ index.php?area=cybercafes [L,QSA]',
         // store.steampowered.com paths (2008+)
         'RewriteRule ^app/([0-9]+)(?:/.*)?$ index.php?area=game&AppId=$1 [L,QSA]',
         'RewriteRule ^sub/([0-9]+)(?:/.*)?$ index.php?area=package&SubId=$1 [L,QSA]',
@@ -114,7 +121,7 @@ function cms_update_htaccess(): void
         // (custom page 'backcatalog', themes/_shared/layouts/popup_backcatalog.twig).
         'RewriteRule ^backcatalog/?$ index.php?area=backcatalog [L,QSA]',
         // "New On Steam" RSS feed (steampowered.com/new.xml), generated from
-        // the news articles visible on the active theme.
+        // the games released by STMServer's blob date.
         'RewriteRule ^new\.xml$ new.xml.php [L,QSA]',
         // Addresses the Steam3 servers handed to clients and PayPal (their
         // config_public @...URL settings, 2008-2011 builds):

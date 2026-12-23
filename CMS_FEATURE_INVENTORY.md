@@ -23,6 +23,7 @@ It distinguishes between:
 - [Page and reusable-content features](#page-and-reusable-content-features)
 - [Administrator features](#administrator-features)
 - [Support and community features](#support-and-community-features)
+- [Steam accounts and purchases](#steam-accounts-and-purchases)
 - [Forum features](#forum-features)
 - [Plugin features](#plugin-features)
 - [Historical data and import tooling](#historical-data-and-import-tooling)
@@ -41,7 +42,7 @@ The repository contains:
 - A custom Twig function library with roughly 50 core functions.
 - A plugin API with 67 registration and runtime functions.
 - Five included plugin packages.
-- A bundled phpBB installation and historical forum import tooling.
+- A bundled vBulletin forum with the historical Steam Users' Forums.
 - Historical news, storefront, marketing, platform-update, FAQ, status, and forum data.
 - A 23,731-file, 2.33 GB archived website corpus with 2,176 captured documents and era-specific assets.
 - A live `steamcms` database containing 189 tables and approximately 4.95 GB of table and index data.
@@ -56,7 +57,7 @@ Primary implementation areas:
 - `sql/`: Schema and seed data loaded by `install.php`.
 - `archived_steampowered/`: Historical source material.
 - `scripts/` and `tools/`: Import, conversion, publishing, migration, and asset utilities.
-- `forum/`: Bundled phpBB application and CMS theme synchronization.
+- `forum/`: Bundled vBulletin application and CMS theme synchronization.
 
 ## Supported public site versions
 
@@ -558,31 +559,21 @@ The intended public reference is `TAGS.md`.
 - Drag-and-drop ordering.
 - Dedicated server and update-tool filtering.
 
+## Steam accounts and purchases
+
+- 2009 and later themes: cart, login, join, checkout (card, PayPal, Steam Wallet), receipts, account, gifts, add funds and wallet codes (`storefront/steam_store.php`; wallet from 2010).
+- Accounts and purchases are the emulator's own (`stmserver` tables); `steam3/Managers/web_purchases.py` tells online clients.
+- Contact addresses set in the installer replace Valve's in the database and in page output (`cms/contact_emails.php`).
+
 ## Forum features
 
-### Bundled phpBB
+### Bundled vBulletin
 
-- phpBB installation from the CMS installer.
-- Historical forum data conversion.
-- Historical forum ACL setup.
-- Multiple Steam-era styles.
-- CMS-to-phpBB theme synchronization.
-- CDRDATE-based forum theme selection.
-- vBulletin parsing and conversion scripts.
-- Attachment, avatar, signature, and member-list processing tools.
-
-### Incomplete custom forum
-
-The root `forum.php` contains a small custom router for:
-
-- Forum index.
-- Board view.
-- Topic posting.
-- Login/logout.
-- Registration.
-- User banning.
-
-It references missing configuration, database, and controller files and should not be treated as a complete implementation.
+- vBulletin 4.2.5 in `forum/` with the Steam Users' Forums archive (2002-2010) in a database of its own.
+- Installed by step 3 of the CMS installer from the dump in `sql/vbulletin_forum/` (`sql/install_vbulletin.php`, also usable from the command line).
+- Style forced to the active CMS theme (`forum/includes/steam2002/steam2002.php`).
+- Members have no e-mail or IP addresses; all share the password chosen in the installer.
+- Posts, forums and counters limited to CDRDATE, or the whole archive, by an option in the forum admin panel (`forum/includes/steam2002/steamera.php`).
 
 ## Plugin features
 

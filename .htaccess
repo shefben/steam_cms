@@ -29,10 +29,14 @@ RewriteRule ^troubleshooter/live/([a-z]{2})/([A-Za-z0-9_-]+)\.php$ troubleshoote
 RewriteRule ^troubleshooter/live(?:/([a-z]{2}))?/?(?:index\.php)?$ troubleshooter.php?lang=$1&page=s_main [L,QSA]
 RewriteRule ^v[2-4]?(?:/(?:index\.php)?)?$ index.php?area=store [L,QSA]
 RewriteRule ^v[2-4]?/([a-z_]+)\.html?$ index.php?area=$1 [L,QSA]
-RewriteRule ^v[2-4]?/forums\.php$ forums_redirect.php [L,QSA]
+RewriteRule ^(?:v[2-4]?/)?forums\.php$ forums_redirect.php [L,QSA]
 RewriteRule ^v[2-4]?/([A-Za-z0-9_]+\.php)$ storefront/$1 [L,QSA]
 RewriteCond %{DOCUMENT_ROOT}%{ENV:CMS_BASE}storefront/$1 -f
 RewriteRule ^(3rdparty|games|packs|image|images)\.php$ storefront/$1.php [L,QSA]
+RewriteRule ^(cart|login(?:/getrsakey|/dologin)?|logout|join(?:/[a-z]+)?|checkout(?:/[a-z]+)?|account(?:/[a-z]+)?|steamaccount(?:/[a-z]+)?|public/captcha\.php)/?$ storefront/steam_store.php?path=$1 [L,QSA]
+RewriteRule ^search\.php$ index.php?area=search [L,QSA]
+RewriteRule ^getHalf-Life2\.php$ index.php?area=getHalf-Life2 [NC,L,QSA]
+RewriteRule ^cybercafes\.php$ index.php?area=cybercafes [L,QSA]
 RewriteRule ^app/([0-9]+)(?:/.*)?$ index.php?area=game&AppId=$1 [L,QSA]
 RewriteRule ^sub/([0-9]+)(?:/.*)?$ index.php?area=package&SubId=$1 [L,QSA]
 RewriteRule ^news/([0-9]+)(?:/.*)?$ index.php?area=news&id=$1 [L,QSA]
@@ -60,7 +64,6 @@ RewriteRule ^Games_Available/Games\.htm$ %{ENV:CMS_BASE}index.php?area=games [L,
 RewriteRule ^BetaSupport/support\.htm$ %{ENV:CMS_BASE}index.php?area=support [L,R=302,QSA]
 RewriteRule ^Faq/FAQ\.htm$ %{ENV:CMS_BASE}index.php?area=beta1faq [L,R=302,QSA]
 RewriteRule ^marketing/?$ %{ENV:CMS_BASE}Steam/Marketing/ [L,R=302,QSA]
-RewriteRule ^autoupdate(?:/(?:index\.html?)?)?$ %{ENV:CMS_BASE}index.php?area=autoupdate [NC,L,R=302,QSA]
 RewriteRule ^steamid_instructions\.html$ %{ENV:CMS_BASE}index.php?area=steamid_instructions [L,R=302,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^img/(?:.+/)?([^/]+)$ images/$1 [L]

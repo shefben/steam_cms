@@ -10,7 +10,7 @@ if ( $user->bAuthenticated && $user->dPasswordLastChanged == "1900-01-01T00:00:0
 
 elseif ( $user->bAuthenticated )
 {
-	$DISPLAY['content'] = file_get_contents('includes/cafe/Certed.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/certed.html');
 	$DISPLAY['title'] = "CERTIFICATE FOUND - Valve Cyber Caf&eacute; Program";
 
 	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );

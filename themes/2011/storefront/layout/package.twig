@@ -267,7 +267,7 @@
 		<div id="game_area_purchase">
 			<div class="game_area_purchase_game">
 {% if with_form %}
-				<form name="add_to_cart_{{ s.subid }}" action="steam://purchase/{{ s.subid }}" method="POST">
+				<form name="add_to_cart_{{ s.subid }}" action="{{ BASE }}/cart/" method="POST">
 					<input type="hidden" name="action" value="add_to_cart">
 					<input type="hidden" name="subid" value="{{ s.subid }}">
 				</form>

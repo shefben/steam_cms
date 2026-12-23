@@ -1,7 +1,7 @@
 <?php
 /**
  * Opening half of a hand-built PHP page (cafe_representatives.php, error.php,
- * getHalf-Life2.php, ...): include this, print the page body, include
+ * ...): include this, print the page body, include
  * cms/footer.php.
  *
  * These pages used to print just the navigation bar here and the footer text

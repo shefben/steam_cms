@@ -30,7 +30,7 @@ if ( !$user->bAuthenticated && $_event == "passwordReset" )
 } elseif ( $user->bAuthenticated ) {
 	$DISPLAY[ 'reload' ] = "index.php?area=cafe/myCafe";
 } else {
-	$DISPLAY[ 'content' ] = file_get_contents( 'includes/cafe/loginInfo.html' );
+	$DISPLAY[ 'content' ] = file_get_contents( 'includes/cafe/logininfo.html' );
 	$DISPLAY[ 'title' ] = "Login Info - Valve Cyber Caf&eacute; Program";
 	if ( $result == PWD_RESET_EMPTY ){
 		$result_message = "Please enter a Cafe Id and email address.";

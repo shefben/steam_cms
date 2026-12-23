@@ -26,7 +26,7 @@ elseif ( $user->bAuthenticated )
 	}
 	$GetLocationDetail->error = $c3->error;
 	
-	$DISPLAY['content'] = file_get_contents('includes/cafe/addressEdit.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/addressedit.html');
 	$DISPLAY['title'] = "Edit Info - Valve Cyber Caf&eacute; Program";
 
 	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );

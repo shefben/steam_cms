@@ -25,6 +25,21 @@ function cms_tourney_h($v): string
 }
 
 /**
+ * Today on this computer's clock. PHP's own time zone (php.ini) may be another
+ * one, which would move the calendars' "today" by a day in the evening.
+ */
+function cms_tourney_today(): DateTimeImmutable
+{
+    static $today = null;
+    if ($today === null) {
+        [$date, $left] = cms_get_db()->query('SELECT CURDATE(), 86400 - TIME_TO_SEC(CURTIME())')->fetch(PDO::FETCH_NUM);
+        $today = new DateTimeImmutable($date);
+        $GLOBALS['cms_cache_max_ttl'] = max(1, (int)$left); // the page is out of date at midnight
+    }
+    return $today;
+}
+
+/**
  * The month calendars: the current month and the following ones. Days before
  * today are plain, days with a tournament are yellow and link to the full
  * calendar, today has a red square. $vertical stacks the months (2004 side bar),
@@ -32,12 +47,12 @@ function cms_tourney_h($v): string
  */
 function cms_tourney_calendar_html(TournamentsService $service, int $months, bool $vertical, int $perRow = 4): string
 {
-    $today = new DateTimeImmutable('today');
+    $today = cms_tourney_today();
     $first = $today->modify('first day of this month');
     $last = $first->modify('+' . ($months - 1) . ' months')->modify('last day of this month');
     $byDay = $service->fetchCalendarEvents($first, $last)['eventsByDay'];
 
-    $cell = 'display:inline-block; width:2.2em; text-align:center; line-height:16px; border:1px solid transparent;';
+    $cell = 'display:inline-block; width:1.7em; text-align:center; line-height:16px; border:1px solid transparent;';
     $out = [];
     for ($i = 0; $i < $months; $i++) {
         $month = $first->modify("+$i months");
@@ -53,7 +68,7 @@ function cms_tourney_calendar_html(TournamentsService $service, int $months, boo
             }
             $label = $d < 10 ? '&nbsp;' . $d : (string)$d;
             if ($count && $key >= $today->format('Y-m-d')) {
-                $title = $count === 1 ? '1 event is running today' : $count . ' events are running today';
+                $title = cms_tourney_day_title($byDay[$key]);
                 $html .= '<a href="index.php?area=tourney_calendar#' . $date->format('Y-m') . '" style="text-decoration: none;">'
                     . '<span style="' . $style . ' background-color: #BFBA50; color: #282E22; font-weight: bold;" title="' . $title . '">' . $label . '</span></a>';
             } else {
@@ -73,6 +88,62 @@ function cms_tourney_calendar_html(TournamentsService $service, int $months, boo
     return '<div align="center"><table align="center" bgcolor="#282E22" cellpadding="5" cellspacing="5">' . implode('', $rows) . '</table></div>';
 }
 
+/**
+ * The side bar calendar of the 2005 cyber cafe page: $months months as text,
+ * days with a tournament boxed in green, today in red (archived 2005/v2/cybercafes.html).
+ */
+function cms_tourney_side_calendar_html(TournamentsService $service, int $months): string
+{
+    $first = cms_tourney_today()->modify('first day of this month');
+    $today = cms_tourney_today()->format('Y-m-d');
+    $last = $first->modify('+' . ($months - 1) . ' months')->modify('last day of this month');
+    $byDay = $service->fetchCalendarEvents($first, $last)['eventsByDay'];
+    $html = '<table align="center" cellspacing="0" cellpadding="0"><tr><td>';
+    for ($m = 0; $m < $months; $m++) {
+        $month = $first->modify("+$m months");
+        $offset = (int)$month->format('w'); // weeks start on Sunday
+        $html .= '<b>' . $month->format('F Y') . '</b><br><span style="font-family: courier new;">'
+            . str_repeat('<span style="border: 1px solid #282E22;">&nbsp;&nbsp;</span>&nbsp;', $offset);
+        for ($d = 1, $n = (int)$month->format('t'); $d <= $n; $d++) {
+            $key = $month->format('Y-m-') . sprintf('%02d', $d);
+            $label = $d < 10 ? '&nbsp;' . $d : (string)$d;
+            $events = $byDay[$key] ?? [];
+            $border = $key === $today ? 'red' : ($events ? 'silver' : '#282E22');
+            if ($events) {
+                $html .= '<a href="index.php?area=tourney_calendar#' . $month->format('Y-m') . '"><span style="background-color: #4B5640; border: 1px solid ' . $border . ';" title="'
+                    . cms_tourney_day_title($events) . '">' . $label . '</span></a>';
+            } else {
+                $html .= '<span style="border: 1px solid ' . $border . ';">' . $label . '</span>';
+            }
+            $html .= ($offset + $d) % 7 === 0 ? ' <br>' : ' ';
+        }
+        $html .= '</span><br><br>';
+    }
+    return $html . '</td></tr></table>';
+}
+
+/** Tool tip of a calendar day: the archived count line, then the tournaments' names. */
+function cms_tourney_day_title(array $events): string
+{
+    $n = count($events);
+    return ($n === 1 ? '1 event is running today' : $n . ' events are running today')
+        . ': ' . cms_tourney_h(implode(', ', array_column($events, 'title')));
+}
+
+/** "10:00 AM", "10:00 AM to 6:00 PM PST", or '' when no time was set. */
+function cms_tourney_time_label(array $e): string
+{
+    $times = array_filter([$e['start_time'], $e['end_time']]);
+    if (!$times) {
+        return '';
+    }
+    $label = implode(' to ', array_map(static fn($t) => $t->format('g:i A'), $times));
+    if (!$e['start_time']) {
+        $label = 'until ' . $label;
+    }
+    return trim($label . ' ' . $e['timezone']);
+}
+
 /** One tournament's details box on the calendar page (2006 layout). */
 function cms_tourney_infobox(array $e): string
 {
@@ -90,6 +161,10 @@ function cms_tourney_infobox(array $e): string
             . "<br>\n<span class=\"maize\">" . implode('', array_map(static fn($l) => '&nbsp;&nbsp;&nbsp;' . $h($l) . '<br>', $lines)) . '</span>';
     }
     $text .= "<br>\n";
+    $time = cms_tourney_time_label($e);
+    if ($time !== '') {
+        $text .= 'Time: <span class="maize">' . $h($time) . "</span><br>\n<br>\n";
+    }
     if ($e['description']) {
         $text .= nl2br($h($e['description'])) . "<br>\n<br>\n";
     }
@@ -139,7 +214,7 @@ function cms_tourney_infobox(array $e): string
  */
 function cms_tourney_events_html(TournamentsService $service, int $months): string
 {
-    $today = new DateTimeImmutable('today');
+    $today = cms_tourney_today();
     $end = $today->modify('first day of this month')->modify('+' . ($months - 1) . ' months')->modify('last day of this month');
     $events = $service->fetchCalendarEvents($today, $end)['allEvents'];
     if (!$events) {
@@ -163,7 +238,10 @@ function cms_tourney_events_html(TournamentsService $service, int $months): stri
             . '<td valign="top" width="100%" nowrap><span class="place"><span' . $hl . '>' . $h($e['calendar_location']) . '</span></span></td></tr>'
             . '<tr><td></td><td valign="top" width="100%" colspan="2">' . cms_tourney_infobox($e) . '</td></tr>';
     }
-    return '<table cellpadding="0" cellspacing="0">' . $rows . '</table>';
+    // The 2006 and 2007 style sheets only colour links inside paragraphs.
+    $rank = cms_theme_era_rank(cms_get_current_theme()) ?? 0;
+    $style = $rank >= 20061 && $rank <= 20072 ? '<style type="text/css">.tourney_events a { color: silver; }</style>' : '';
+    return $style . '<table class="tourney_events" cellpadding="0" cellspacing="0">' . $rows . '</table>';
 }
 
 /**
@@ -217,6 +295,7 @@ function cms_tourney_fill_form(string $html, array $values): string
  */
 function cms_tourney_render(string $slug, array $vars, array $fill = []): void
 {
+    cms_tourney_today();
     $theme = cms_get_current_theme();
     $page = cms_get_custom_page($slug, $theme);
     if (!$page) {
@@ -226,8 +305,15 @@ function cms_tourney_render(string $slug, array $vars, array $fill = []): void
     }
     $content = cms_render_string($page['content'], $vars, dirname(__DIR__) . '/themes/_shared/layouts');
     $content = cms_tourney_fill_form($content, $fill);
+    $rank = cms_theme_era_rank($theme) ?? 0;
+    if ($rank >= 20032 && $rank <= 20052) {
+        // These layouts already supply the .content box; a second one indents the page twice.
+        $content = str_replace('<div class="content tourney" id="container">', '<div class="tourney">', $content);
+    }
     $tpl = cms_theme_layout($page['template'] ?: 'default.twig', $theme);
-    $layoutVars = ['page_title' => $page['title'], 'content' => $content, 'show_title' => false];
+    $layoutVars = ['page_title' => $page['title'], 'content' => $content, 'show_title' => false,
+        // the signup page carries its own banner; the 2006/2007 frames then leave theirs out
+        'own_banner' => strpos($page['content'], 'header_710_hl03.jpg') !== false];
     // Same asset scope rule as index.php for 2007_v1/2007_v2 layouts.
     if (strpos(str_replace('\\', '/', $tpl), '/themes/' . $theme . '/') !== false
         && !is_file(dirname(__DIR__) . "/themes/$theme/css/styles_content.css")
@@ -238,11 +324,11 @@ function cms_tourney_render(string $slug, array $vars, array $fill = []): void
     exit;
 }
 
-/** Drop the tournament pages from the full-page cache (a tournament was approved or changed). */
+/** Drop the pages with a tournament calendar from the full-page cache (a tournament was approved or changed). */
 function cms_tourney_clear_page_cache(): void
 {
     if (!function_exists('cms_clear_fullpage_cache')) {
         require_once __DIR__ . '/full_page_cache.php';
     }
-    cms_clear_fullpage_cache('~tourney_~i');
+    cms_clear_fullpage_cache('~tourney_|cybercafes~i');
 }

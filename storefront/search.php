@@ -166,6 +166,10 @@ $prices = [
 ];
 
 $browsePrice = $_GET['price'] ?? '';
+// The browse page's price links are upper limits in cents (1001 = "$10 or less").
+$browsePriceLabel = $prices[$browsePrice]
+    ?? (['1' => 'Third-party', '999991' => 'All'][$browsePrice]
+    ?? (ctype_digit((string)$browsePrice) ? '$' . intdiv((int)$browsePrice, 100) . ' or less' : ''));
 
 function sort_link($label,$col,$params,$current,$order){
     $params['sort_by'] = $col;
@@ -233,7 +237,7 @@ function sort_link_func($label,$col,$base_params,$current,$order){
     $params['sort_by'] = $col;
     $params['sort_last'] = $col;
     $params['sort_order'] = ($current==$col && $order==='ASC') ? 'DESC' : 'ASC';
-    return 'search.php?' . http_build_query($params, '', '&');
+    return 'index.php?area=search&' . http_build_query($params, '', '&');
 }
 
 // 2009+ (v4 and v5 stores): the theme's own storefront/layout/search.twig, the
@@ -359,7 +363,7 @@ cms_render_template($tpl, [
     'developers'    => $developers,
     'categories'    => $categories,
     'prices'        => $prices,
-    'browse_price'  => $prices[$browsePrice],
+    'browse_price'  => $browsePriceLabel,
     'apps'          => $apps,
     'owned_appids'  => cms_get_owned_appids(),
     'term'          => $term,

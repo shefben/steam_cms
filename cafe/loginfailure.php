@@ -47,21 +47,26 @@ if ( $user->bAuthenticated )
 		$DISPLAY[ 'reload' ] = "index.php?area=cafe/".$goto;
 	}
 } elseif ( $_event == "login" ) {
+	// the right password for an account no administrator has accepted yet
+	$pending = strpos( (string)$user->error, 'waiting for approval' ) !== false ? '&err=pending' : '';
 	if ( $goto == "" ){
-		$DISPLAY[ 'reload' ] = "index.php?area=cafe/loginFailure";
+		$DISPLAY[ 'reload' ] = "index.php?area=cafe/loginFailure".$pending;
 	} else {
-		$DISPLAY[ 'reload' ] = "index.php?area=cafe/loginFailure&goto=".$goto;
+		$DISPLAY[ 'reload' ] = "index.php?area=cafe/loginFailure&goto=".$goto.$pending;
 	}
 } else {
 	if ( $err == "login" || $err == "" )
 	{
 		$msg_title = "LOG-IN FAILED.";
 		$msg = "Your cafe id and password do not match any that we have on file.<br>Please try again.";
+	} elseif ( $err == "pending" ) {
+		$msg_title = "ACCOUNT NOT APPROVED YET.";
+		$msg = "Your cyber caf&eacute; sign-up has been received and is waiting for approval.<br>You will be able to log in as soon as it has been approved.";
 	}	else {
 		$msg_title = "SYSTEM ERROR.";
 		$msg = 'The system encountered an error.  Please try logging in<br>again.  If this problem persists, please <a href="http://support.steampowered.com/cgi-bin/cafesupport.cfg/php/enduser/std_alp.php">contact Valve</a>.';
 	}
-	$DISPLAY[ 'content' ] = file_get_contents('includes/cafe/loginFailure.html');
+	$DISPLAY[ 'content' ] = file_get_contents('includes/cafe/loginfailure.html');
 	$DISPLAY[ 'title' ] = "Logged Out - Valve Cyber Caf&eacute; Program";
 	$DISPLAY[ 'content' ] = preg_replace( "/%goto%/", (string)$goto, $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%msg%/", (string)$msg, $DISPLAY[ 'content' ] );

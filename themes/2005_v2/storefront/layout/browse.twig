@@ -67,21 +67,21 @@
 <td valign="top" width="33%">
 {% for category in categories %}
   {% if loop.index0 < (categories|length / 3)|round %}
-<a class="browse_link" href="search.php?browse=1&category={{ category.id }}">{{ category.name }}</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&category={{ category.id }}">{{ category.name }}</a><br/>
   {% endif %}
 {% endfor %}
 </td>
 <td valign="top" width="33%">
 {% for category in categories %}
   {% if loop.index0 >= (categories|length / 3)|round and loop.index0 < (categories|length * 2 / 3)|round %}
-<a class="browse_link" href="search.php?browse=1&category={{ category.id }}">{{ category.name }}</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&category={{ category.id }}">{{ category.name }}</a><br/>
   {% endif %}
 {% endfor %}
 </td>
 <td valign="top" width="33%">
 {% for category in categories %}
   {% if loop.index0 >= (categories|length * 2 / 3)|round %}
-<a class="browse_link" href="search.php?browse=1&category={{ category.id }}">{{ category.name }}</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&category={{ category.id }}">{{ category.name }}</a><br/>
   {% endif %}
 {% endfor %}
 </td>
@@ -105,21 +105,21 @@
 <td valign="top" width="33%">
 {% for developer in developers %}
   {% if loop.index0 < (developers|length / 3)|round %}
-<a class="browse_link" href="search.php?browse=1&developer={{ developer.name|url_encode }}">{{ developer.name }}</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&developer={{ developer.name|url_encode }}">{{ developer.name }}</a><br/>
   {% endif %}
 {% endfor %}
 </td>
 <td valign="top" width="33%">
 {% for developer in developers %}
   {% if loop.index0 >= (developers|length / 3)|round and loop.index0 < (developers|length * 2 / 3)|round %}
-<a class="browse_link" href="search.php?browse=1&developer={{ developer.name|url_encode }}">{{ developer.name }}</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&developer={{ developer.name|url_encode }}">{{ developer.name }}</a><br/>
   {% endif %}
 {% endfor %}
 </td>
 <td valign="top" width="33%">
 {% for developer in developers %}
   {% if loop.index0 >= (developers|length * 2 / 3)|round %}
-<a class="browse_link" href="search.php?browse=1&developer={{ developer.name|url_encode }}">{{ developer.name }}</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&developer={{ developer.name|url_encode }}">{{ developer.name }}</a><br/>
   {% endif %}
 {% endfor %}
 </td>
@@ -141,16 +141,16 @@
 <table cellpadding="0" cellspacing="0" width="100%">
 <tr>
 <td valign="top" width="33%">
-<a class="browse_link" href="search.php?browse=1&price=1&sort_by=Price&sort_last=Price&sort_order=ASC">Third-party</a><br/>
-<a class="browse_link" href="search.php?browse=1&price=1001&sort_by=Price&sort_last=Price&sort_order=ASC">$10 or less</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&price=1&sort_by=Price&sort_last=Price&sort_order=ASC">Third-party</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&price=1001&sort_by=Price&sort_last=Price&sort_order=ASC">$10 or less</a><br/>
 </td>
 <td valign="top" width="33%">
-<a class="browse_link" href="search.php?browse=1&price=2001&sort_by=Price&sort_last=Price&sort_order=ASC">$20 or less</a><br/>
-<a class="browse_link" href="search.php?browse=1&price=3001&sort_by=Price&sort_last=Price&sort_order=ASC">$30 or less</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&price=2001&sort_by=Price&sort_last=Price&sort_order=ASC">$20 or less</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&price=3001&sort_by=Price&sort_last=Price&sort_order=ASC">$30 or less</a><br/>
 </td>
 <td valign="top" width="33%">
-<a class="browse_link" href="search.php?browse=1&price=5001&sort_by=Price&sort_last=Price&sort_order=ASC">$50 or less</a><br/>
-<a class="browse_link" href="search.php?browse=1&price=999991&sort_by=Price&sort_last=Price&sort_order=ASC">All</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&price=5001&sort_by=Price&sort_last=Price&sort_order=ASC">$50 or less</a><br/>
+<a class="browse_link" href="index.php?area=search&browse=1&price=999991&sort_by=Price&sort_last=Price&sort_order=ASC">All</a><br/>
 </td>
 </tr>
 </table>

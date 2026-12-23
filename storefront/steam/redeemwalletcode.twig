@@ -1,0 +1,39 @@
+{% import '_macros.twig' as m %}
+<div class="page_title_area"><div class="page_title"><div>Redeem a Steam Wallet Code</div><div style="clear: left;"></div></div></div>
+<div class="leftcol">
+	<div class="block_content checkout_content_box">
+		<span id="error_display" class="checkout_error" style="display:none;"></span>
+		<div id="wallet_code_form" class="redeem_wallet_code_form">
+			<h2>Enter your Steam Wallet Code to add funds to your Steam Wallet</h2>
+			<div><br/>Steam Wallet Code</div>
+			<div style="float: left;"><input name="wallet_code" id="wallet_code" type="text" maxlength="17" class="redeem_input_box_text"/></div>
+			<div class="button_row"><span id="validate_btn">{{ m.button(v4, 'Continue', 'javascript:ValidateWalletCode();', 'green') }}</span></div>
+			<div style="clear: both;"></div>
+		</div>
+		<div id="redeem_amount_form" style="display:none;" class="redeem_wallet_code_form">
+			<h2>Add <span id="code_amount"></span> to your Steam Wallet?</h2>
+			<div class="button_row"><span id="redeem_btn">{{ m.button(v4, 'Continue', 'javascript:RedeemWalletCode();', 'green') }}</span></div>
+			<div style="clear: both;"></div>
+		</div>
+		<div id="receipt_form" style="display:none;" class="redeem_wallet_code_form redeem_wallet_receipt">
+			<h2>Congratulations!</h2>
+			<h3 id="receipt_confirmation_amount_message"></h3>
+			<div class="redeem_wallet_receipt_form_text">
+				{{ m.button(v4, 'Shop For Games', BASE ~ '/index.php?area=store', 'green') }}
+				<div>You can add more money to your wallet whenever you like. Just click on your Steam Wallet balance on your account page.<br><br>Now go have fun!</div>
+			</div>
+		</div>
+	</div>
+	<div class="redeem_wallet_code_upsell" id="redeem_wallet_code_upsell_text">
+		<h2>Steam Wallet Codes</h2>
+		<div>Steam Wallet Codes make it easy for you to put money in your account, even with cash.<br><br>
+		<b>How do they work?</b> Steam Wallet Codes look and act just like game keys except they put money directly into your wallet. Once you have your Steam Wallet Code, log into your Steam account (or make one if you don't have one) and go to "Redeem a Steam Wallet Code" (which takes you right to this page). Then -POOF!- you're ready to have fun and get what you've always wanted on Steam.</div>
+	</div>
+</div>
+<div class="rightcol"><div class="block accountInfoBlock">
+	<div class="block_header"><div>Your Steam Account</div></div>
+	<div class="block_content block_content_inner">
+		<div class="accountRow accountBalance"><div id="wallet_current_balance" class="accountData price">{{ money(balance) }}</div><div class="accountLabel">Wallet Balance:</div></div>
+		<a class="addfunds_linkbar linkbar" href="{{ BASE }}/account/">See my account details</a>
+	</div>
+</div></div>

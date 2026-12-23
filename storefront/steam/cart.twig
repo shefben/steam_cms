@@ -1,0 +1,146 @@
+{% import '_macros.twig' as m %}
+{% if v4 %}
+<!-- Center Column -->
+<div id="cart_area">
+<h2 id="cart_status_message">{{ message }}</h2>
+<div class="cart_area_top"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_top.gif" width="478"/></div>
+<div class="cart_area_body">
+{% else %}
+<h2 class="pageheader">Your Shopping Cart</h2>
+<div class="leftcol">
+{% if message %}<div class="cart_status_message" id="cart_status_message">{{ message }}</div>{% endif %}
+<div class="cart_area_body checkout_content_box">
+{% endif %}
+<form name="remove_line_item" action="{{ BASE }}/cart/" method="POST">
+<input type="hidden" name="action" value="remove_line_item">
+<input type="hidden" id="line_item_to_remove_gid" name="lineitem_gid" value="-1">
+</form>
+{% if v4 %}
+<div id="cart_area_price">Price</div>
+<h1>Your shopping cart</h1>
+<div class="cartbox_break_green"><img border="0" height="1" src="{{ THEME_URL }}/images/cartbox_break_green.gif" width="438"/></div>
+<!-- cart item blocks -->
+{% for item in cart.items %}
+<div class="cart_item">
+	<div class="cart_item_price">{% if item.discount %}<span style="color: #888888;"><strike>{{ money(item.base) }}</strike></span> {% endif %}{{ item.price ? money(item.price) : 'Free' }}<br><a href="javascript:removeFromCart( {{ item.gid }} );">Remove</a></div>
+	<div class="cart_item_img">{% if item.capsule_url %}<img src="{{ item.capsule_url }}" width="120" height="45" border="0" alt="">{% endif %}</div>
+	<div class="cart_item_desc">{% if item.link %}<a href="{{ BASE }}/{{ item.link }}">{{ item.title }}</a>{% else %}<b>{{ item.title }}</b>{% endif %}</div>
+	<br clear="all">
+</div>
+<div class="cartbox_break_grey"><img border="0" height="1" src="{{ THEME_URL }}/images/cartbox_break_grey_half.gif" width="438"/></div>
+{% endfor %}
+<!-- /cart item blocks -->
+<div id="cart_price_summary">{{ money(cart.total) }}<br></div>
+<div id="cart_price_summary_text">Subtotal<br></div>
+<div class="cartbox_break_grey"><img border="0" height="1" src="{{ THEME_URL }}/images/cartbox_break_grey_half.gif" width="438"/></div>
+<div id="cart_price_total">{{ money(cart.total) }}</div>
+<div id="cart_price_total_text">Estimated total</div>
+<br clear="right"/>
+<div id="cart_taxnote">Sales tax will be calculated during checkout</div>
+<br/><br/>
+<p>{{ m.button(v4, 'Continue Shopping', BASE ~ '/index.php?area=store', 'blue') }}</p>
+<br/><br/><br/>
+<div id="cart_checkout_header_row"><h1>Checkout</h1><div id="digital_delivery_note">All goods on Steam are delivered digitally</div></div>
+<div class="cartbox_break_green"><img border="0" height="1" src="{{ THEME_URL }}/images/cartbox_break_green.gif" width="438"/></div>
+<div class="cart_bodycopy">Is this a purchase for yourself or is it a gift? Select one to continue to checkout.</div>
+<br/><br/>
+<p>
+{% if cart.items %}
+{{ m.button(v4, 'Purchase as a gift', BASE ~ '/checkout/?purchasetype=gift', 'green') }}
+{{ m.button(v4, 'Purchase for myself', BASE ~ '/checkout/?purchasetype=self', 'green') }}
+{% else %}
+<span class="btn_disabled">Purchase as a gift       </span>
+<span class="btn_disabled">Purchase for myself     </span>
+{% endif %}
+<br/><br/><br/>
+</p>
+</div>
+<div class="cart_area_bottom"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_bottom.gif" width="478"/></div>
+</div>
+<!-- End Center Column -->
+<!-- Right Column -->
+<div id="col_right">
+{% if recommended %}
+<h2 id="recommendations_header">RECOMMENDATIONS FOR YOU</h2>
+<div id="recommendations">
+<p>We recommend...</p>
+{% for r in recommended %}
+<a href="{{ BASE }}/index.php?area=game&amp;AppId={{ r.appid }}"><img src="{{ r.img }}" alt="Buy {{ r.title }}" width="120" height="45" border="0"></a><br/>
+<a href="{{ BASE }}/index.php?area=game&amp;AppId={{ r.appid }}">{{ r.title }}</a><br/><span class="recommendation_price">{{ r.price }}</span>
+<br/><br/>
+{% endfor %}
+</div>
+{% endif %}
+</div>
+<!-- End Right Column -->
+{% else %}
+	<div class="cart_item_list">
+	<!-- cart item blocks -->
+{% for item in cart.items %}
+		<div class="cart_row {{ loop.index is odd ? 'even' : 'odd' }}">
+			<div class="cart_item">
+				<div class="cart_item_price{{ item.discount ? ' with_discount' }}">
+{% if item.discount %}					<div class="price original_price">{{ money(item.base) }}</div>
+{% endif %}
+					<div class="price">{{ item.price ? money(item.price) : 'Free' }}</div>
+					<a class="remove_link" href="javascript:removeFromCart( {{ item.gid }} );">Remove</a>
+				</div>
+				<div class="cart_item_img">{% if item.capsule_url %}{% if item.link %}<a href="{{ BASE }}/{{ item.link }}">{% endif %}<img src="{{ item.capsule_url }}" alt="" width="120" height="45" border="0">{% if item.link %}</a>{% endif %}{% endif %}</div>
+				<div class="cart_item_desc">
+{% if item.platforms %}					<div class="cart_item_platform"><img src="{{ BASE }}/images/v5/platforms/{{ 'mac' in item.platforms ? 'platform_steamplay.png' : 'platform_win.png' }}" alt=""></div>
+{% endif %}
+					{% if item.link %}<a href="{{ BASE }}/{{ item.link }}">{{ item.title }}</a>{% else %}<span style="color: #ffffff;">{{ item.title }}</span>{% endif %}<br>&nbsp;
+				</div>
+			</div>
+		</div>
+{% endfor %}
+	<!-- /cart item blocks -->
+	</div>
+	<div class="checkout_content">
+		{{ m.button(v4, 'Continue Shopping', BASE ~ '/index.php?area=store', 'blue', 'style="float: left; margin-top: 14px;"') }}
+		<div class="cart_totals_area">
+			<div id="cart_price_summary_text" class="cart_total_row"><div id="cart_price_summary" class="price">{{ money(cart.total) }}<br></div>Subtotal</div>
+			<div id="cart_price_total_text" class="cart_total_row"><div id="cart_price_total" class="price">{{ money(cart.total) }}</div>Estimated total</div>
+		</div>
+		<div style="clear: left;"></div>
+		<div class="rule"></div>
+		<div class="cart_digital_notice">
+			<div class="cart_digital_notice_steam_logo"><img src="{{ BASE }}/images/v5/ico_steam_cart.png"></div>
+			<div class="cart_digital_notice_content">
+				<h4>All items are delivered digitally via the Steam desktop application.</h4>
+				<p>Steam and your games will be available to download at the end of your purchase.</p>
+			</div>
+		</div>
+		<div class="cart_bodycopy">Is this a purchase for yourself or is it a gift? Select one to continue to checkout.</div>
+		<div class="cart_checkout_buttons">
+{% if cart.items %}
+{% if not cart.wallet %}			{{ m.button(v4, 'Purchase as a gift', BASE ~ '/checkout/?purchasetype=gift', 'green') }}{% endif %}
+			{{ m.button(v4, 'Purchase for myself', BASE ~ '/checkout/?purchasetype=self', 'green') }}
+{% else %}
+			<span class="btn_checkout_green disabled"><div class="leftcap"></div><div class="rightcap"></div>Purchase as a gift</span>
+			<span class="btn_checkout_green disabled"><div class="leftcap"></div><div class="rightcap"></div>Purchase for myself</span>
+{% endif %}
+			<div style="clear: right;"></div>
+		</div>
+	</div>
+</div>
+<div class="checkout_notes"><div id="cart_taxnote"><b>Tax:</b> Sales tax will be calculated during checkout</div></div>
+</div>
+<!-- Right Column -->
+<div class="rightcol">
+{% if recommended %}
+	<div class="block">
+		<div class="block_header"><h4 id="recommendations_header">Recommended</h4></div>
+		<div class="block_content block_content_inner" id="recommendations">
+			<p>We recommend...</p>
+{% for r in recommended %}
+			<a href="{{ BASE }}/index.php?area=game&amp;AppId={{ r.appid }}"><img src="{{ r.img }}" alt="Buy {{ r.title }}" width="120" height="45" border="0"></a><br>
+			<a href="{{ BASE }}/index.php?area=game&amp;AppId={{ r.appid }}">{{ r.title }}</a><br><span class="recommendation_price">{{ r.price }}</span>
+			<br><br>
+{% endfor %}
+		</div>
+	</div>
+{% endif %}
+</div>
+<!-- End Right Column -->
+{% endif %}

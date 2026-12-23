@@ -95,7 +95,7 @@ include_once( '../includes/inc/c3_wrapper.php' );
 							<hr>
 						<table cellpadding="0" cellspacing="0" border="0" width="550" height="46">
 							<tr>
-								<td onclick="document.location.href = '../cac/SteamCafe_Install.exe';" onmouseover="this.style.background='#000000 url(../img/big_btn_over.gif)';" onmouseout="this.style.background='#000000 url(../img/big_btn.gif)';" height="46" width="235" background="../img/big_btn.gif" style="background-repeat: no-repeat;"><font class="detail_install_Title"><b><a href="../cac/SteamCafe_Install.exe">INSTALL CAFE CLIENT</a></b></font><Br> If you haven't already done so.
+								<td onclick="document.location.href = '../CAC/SteamCafe_Install.exe';" onmouseover="this.style.background='#000000 url(../img/big_btn_over.gif)';" onmouseout="this.style.background='#000000 url(../img/big_btn.gif)';" height="46" width="235" background="../img/big_btn.gif" style="background-repeat: no-repeat;"><font class="detail_install_Title"><b><a href="../CAC/SteamCafe_Install.exe">INSTALL CAFE CLIENT</a></b></font><Br> If you haven't already done so.
 								</td>
 								<td><img src="../img/_spacer.gif" height="1" width="10">
 								</td>

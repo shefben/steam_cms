@@ -1,0 +1,4 @@
+# templates of ../steam_store.php; only the script is for browsers
+<FilesMatch "\.twig$">
+Require all denied
+</FilesMatch>

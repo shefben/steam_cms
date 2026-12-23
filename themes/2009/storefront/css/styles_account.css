@@ -1,0 +1,28 @@
+/* Account pages of the 2009 store. Only its cart was archived; these follow the
+   colours of styles_cart.css for the pages that were not (sign in, join, account). */
+.checkout_error { display: block; border: 1px solid #a0460f; background: #e5d9c5; color: #8c2b00; padding: 8px; margin-bottom: 12px; font-size: 11px; line-height: 15px; }
+.login_row { margin-bottom: 10px; font-size: 11px; }
+.login_row .input_title { margin-bottom: 2px; }
+.join_form .form_area { float: left; width: 225px; }
+.join_form .form_notes { float: left; width: 205px; font-size: 10px; line-height: 14px; }
+.join_form .form_notes a, #privacy_link a, #captchaRefresh a { color: #436614; }
+#why_list { padding: 0 0 0 14px; margin: 0; line-height: 17px; }
+#join_sys_req { color: #82807c; line-height: 15px; }
+.btn_checkout_working { font-size: 11px; font-weight: bold; color: #436614; }
+.youraccount_tab { float: left; cursor: pointer; padding: 6px 10px; margin-right: 2px; background: #a5a097; color: #494846; font-size: 11px; font-weight: bold; }
+.youraccount_tab.active { background: #cec7bd; color: #2e2e2e; }
+.youraccount_pages { width: 478px; background: #cec7bd; color: #2e2e2e; font-size: 11px; padding-bottom: 10px; }
+.youraccount_page .block_header { padding: 10px 14px; color: #436614; font-weight: bold; }
+.licenseRow, .transactionRow { padding: 5px 14px; clear: both; overflow: hidden; }
+.licenseRow.even, .transactionRow.even { background: #c4bdb2; }
+.licenseLegend, .transactionLegend { color: #61605b; border-bottom: 1px solid #a5a097; }
+.licenseRowRight { float: right; width: 140px; text-align: right; }
+.licenseRow p { margin: 0; }
+.transactionRowDate { float: left; width: 80px; }
+.transactionRowPrice { float: right; width: 60px; text-align: right; }
+.transactionRowEvent { float: right; width: 80px; }
+.transactionRowItems { margin-left: 80px; margin-right: 145px; }
+.itemSubtext { color: #61605b; }
+.checkout_review_item_desc { margin-left: 130px; padding-top: 12px; }
+#receipt_area p, .checkout_tab p { font-size: 11px; line-height: 15px; }
+#expiration_year { margin-right: 0; }

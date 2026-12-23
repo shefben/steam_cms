@@ -2,8 +2,9 @@
 /**
  * One café signup request, and the café account it opened.
  *
- * Both signup forms open a working café-site account at once (see
- * cms/cafe_accounts.php); this page is where an operator reviews it.
+ * Both signup forms open a café-site account (see cms/cafe_accounts.php). It
+ * is Pending until accepted here or in the list, unless signups are approved
+ * automatically.
  * Accept / Deny / Reset password act on that account over AJAX:
  *   accept  -> status Active, the café can log in
  *   deny    -> status Closed, logins refused and open sessions ended
@@ -58,13 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!$account) {
             throw new RuntimeException('This signup has no café account yet.');
         } elseif ($action === 'accept' || $action === 'deny') {
-            $closed = $action === 'deny';
-            $db->prepare('UPDATE cafe_accounts SET status=?, closed=? WHERE id=? OR parent_id=?')
-               ->execute([$closed ? 'Closed' : 'Active', $closed ? date('Y-m-d H:i:s') : null, $account['id'], $account['id']]);
-            if ($closed) {
-                $db->prepare('DELETE FROM cafe_sessions WHERE account_id=?')->execute([$account['id']]);
-            }
-            $account['status'] = $closed ? 'Closed' : 'Active';
+            $account['status'] = $action === 'deny' ? 'Closed' : 'Active';
+            cafe_account_set_status($db, (int)$account['id'], $account['status']);
         } elseif ($action === 'reset') {
             $password = cafe_generate_password();
             cafe_account_set_password($db, (int)$account['id'], $password, true);

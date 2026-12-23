@@ -1,0 +1,80 @@
+{% import '_macros.twig' as m %}
+{% if v4 %}
+<div id="cart_area">
+<h2>Sign in</h2>
+<div class="cart_area_top"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_top.gif" width="478"/></div>
+<div class="cart_area_body"><div class="checkout_tab">
+{% else %}
+<div class="leftcol">
+<div class="checkout_content_box">
+{% endif %}
+<div id="error_display" class="checkout_error"{% if not error %} style="display: none;"{% endif %}>{{ error }}</div>
+<div class="loginbox"{% if not v4 %} style="position: relative;"{% endif %}>
+	<div class="loginbox_left">
+		<{{ v4 ? 'h1' : 'h2' }}>Sign in</{{ v4 ? 'h1' : 'h2' }}>
+		<p>To an existing Steam account</p>
+		<br>
+		<form name="logon" action="{{ BASE }}/login/" method="POST" onsubmit="DoLogin(); return false;">
+			<input type="hidden" name="redir" value="{{ redir }}">
+			<div class="login_row">
+				<div class="input_title">Steam username</div>
+				<input class="text" type="text" name="username" id="input_username" maxlength="255" value="{{ username }}">
+			</div>
+			<div class="login_row">
+				<div class="input_title">Password</div>
+				<input class="text" type="password" name="password" id="input_password" maxlength="64">
+			</div>
+			<div class="login_row" id="captcha_entry"{% if not captcha %} style="display: none;"{% endif %}>
+				<input type="hidden" id="captchagid" name="captchagid" value="{{ captcha }}">
+				<div id="captcha_image_row">
+					<img id="captchaImg" src="{{ captcha ? BASE ~ '/public/captcha.php?gid=' ~ captcha : BASE ~ '/images/blank.gif' }}" border="0" width="206" height="40">
+					<div id="captchaRefresh"><a id="captchaRefreshLink" href="javascript:RefreshCaptcha()">Refresh</a></div>
+				</div>
+				<div class="input_title">Enter the characters above</div>
+				<input class="text" id="captcha_text" type="text" name="captcha_text" autocomplete="off">
+			</div>
+			<div class="login_row"><input type="checkbox" name="remember_login" id="remember_login" style="width: auto; float: none; display: inline;"><label for="remember_login" style="display: inline;"> Remember me on this computer</label></div>
+			<input type="submit" value="" style="position: absolute; left: -2000px;" tabindex="-1">
+		</form>
+	</div>
+{% if not v4 %}
+	<div class="loginbox_sep"></div>
+{% else %}<br>{% endif %}
+	<div class="loginbox_right">
+{% if v4 %}
+		<div id="login_btn_signin">{{ m.button(v4, 'Sign in', 'javascript:DoLogin()', 'green') }}</div>
+		<div id="login_btn_wait" style="display: none;">Working</div>
+		<br><br><br>
+		<div class="cartbox_break_green"><img border="0" height="1" src="{{ THEME_URL }}/images/cartbox_break_green.gif" width="438"/></div>
+		<h1>Create</h1>
+{% else %}
+		<h2>Create</h2>
+{% endif %}
+		<p>A new free account</p>
+		<br>
+		<p>It's free to join and easy to use. Continue on to create your Steam account and get Steam, the leading digital solution for {{ v4 ? 'PC' : 'PC and Mac' }} gamers.</p>
+	</div>
+	<div style="clear: left;"></div>
+{% if v4 %}
+	<br>{{ m.button(v4, 'Join Steam', BASE ~ '/join/' ~ (redir ? '?redir=' ~ redir|url_encode), 'green') }}<br><br><br>
+{% else %}
+	<div class="loginbox_left btn_ctn">
+		<div id="login_btn_signin">{{ m.button(v4, 'Sign in', 'javascript:DoLogin()', 'green') }}</div>
+		<div id="login_btn_wait" style="display: none;"><img src="{{ BASE }}/images/login/throbber.gif"></div>
+	</div>
+	<div class="loginbox_right btn_ctn">{{ m.button(v4, 'Join Steam', BASE ~ '/join/' ~ (redir ? '?redir=' ~ redir|url_encode), 'green') }}</div>
+	<div style="clear: left;"></div>
+{% endif %}
+</div>
+</div>
+{% if v4 %}</div><div class="cart_area_bottom"><img border="0" height="2" src="{{ THEME_URL }}/images/cartbox_bottom.gif" width="478"/></div></div>
+<div id="col_right"><h2>WHY JOIN STEAM?</h2><div id="recommendations"><br>{{ m.why(BASE, v4) }}</div></div>
+{% else %}
+</div>
+<div class="rightcol">
+	<div class="block">
+		<div class="block_header"><h4>WHY JOIN STEAM?</h4></div>
+		<div class="block_content block_content_inner">{{ m.why(BASE, v4) }}</div>
+	</div>
+</div>
+{% endif %}

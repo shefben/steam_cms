@@ -10,7 +10,7 @@ if ( $user->bAuthenticated && $user->dPasswordLastChanged == "1900-01-01T00:00:0
 
 elseif ( $user->bAuthenticated )
 {
-	$DISPLAY['content'] = file_get_contents('includes/cafe/setupAuthed.html');
+	$DISPLAY['content'] = file_get_contents('includes/cafe/setupauthed.html');
 	$DISPLAY['title'] = "Setup - Valve Cyber Caf&eacute; Program";
 
 	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
@@ -20,7 +20,7 @@ elseif ( $user->bAuthenticated )
 
 else // display the non-authed version of the page
 {
-	$DISPLAY[ 'content' ] = file_get_contents('includes/cafe/setupNotAuthed.html');
+	$DISPLAY[ 'content' ] = file_get_contents('includes/cafe/setupnotauthed.html');
 	$DISPLAY[ 'content' ] = preg_replace( "/%content%/", file_get_contents('includes/cafe/setup.html'), $DISPLAY[ 'content' ] );
 }
 $c3 = new C3_Wrapper();
