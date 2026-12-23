@@ -1,0 +1,5 @@
+he.net php class: https://github.com/pankpan/henet
+
+he.net python class https://github.com/tresni/pyHurricaneDNS
+
+porkbun sdk https://github.com/carmelosantana/porkbun-sdk

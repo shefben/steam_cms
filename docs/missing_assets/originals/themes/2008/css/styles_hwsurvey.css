@@ -1,0 +1,244 @@
+/* Steam Hardware Survey (2008-2009), from archived_steampowered/2008/hwsurvey/index_files/styles_hwsurvey.css.
+   The three CDN backgrounds were never archived; images/hwsurvey/ has rebuilt copies. */
+
+
+#hws_main {
+	text-align:center;
+	margin-top:22px;
+}
+
+#hws_header,#hws_footer {
+	width:698px;
+	height:7px;
+	margin:0;
+	padding:0;
+}
+
+#hws_body_base {
+	width:698px;
+	margin:0;
+	padding:0;
+	background-image:url('../images/hwsurvey/hws_body_base.gif');
+	background-repeat:repeat-y;
+	text-align:left;
+}
+
+#hws_body {
+	width:658px;
+	margin:0;
+	padding:25px 17px 0px 17px;
+	background-color:#68788b;
+	background-image:url('../images/hwsurvey/hws_body_main.gif');
+	background-repeat:repeat-x;
+	padding-top:25px;
+	color:#000000;
+}
+
+#hws_body h1 {
+	margin:0;
+	padding:0 0 6px 0;
+	font-size:22px;
+	font-weight:normal;
+}
+
+.main_graph {
+	float:left;
+	padding:0;
+	margin-bottom:9px;
+	width:325px;
+	height:256px;
+}
+
+.padRight8 {
+	margin-right:7px;
+}
+
+#main_stats_header {
+	width:640px;
+	height:27px;
+	padding:20px 0px 0px 15px;
+	margin:0;
+	background-image:url('../images/hwsurvey/hws_main_stats_header.gif');
+	background-repeat:no-repeat;
+	background-color:#68788b;
+}
+
+#main_stats_header h1 {
+	font-weight:normal;
+	color:#ffffff;
+	font-size:16px;
+	margin:0;
+	padding:0;
+}
+
+#main_stats, #sub_stats {
+	width:605px;
+	background-color:#ffffff;
+	padding:10px 30px 0px 20px;
+}
+
+#main_stats_footer {
+	width:655px;
+	height:4px;
+	margin:0;
+	padding:0;
+}
+
+.h1subtext {
+	color:#c4cbd2;
+}
+
+.stats_col_left {
+	float:left;
+	width:285px;
+}
+
+.substats_col_left {
+	float:left;
+	width:230px;
+}
+
+.stats_col_left_holder {
+	float:left;
+	width:20;
+}
+
+.stats_col_mid,.stats_col_mid_details {
+	float:left;
+	width:165px;
+	text-align:right;
+	overflow:hidden;
+}
+
+.substats_col_month,.substats_col_month_last,.substats_col_month_last_pct,.substats_col_month_last_chg {
+	float:left;
+	width:65px;
+	text-align:right;
+	overflow:hidden;
+}
+
+.substats_col_month_last {
+	width:115px;
+}
+
+.substats_col_month_last_pct {
+	width:60px;
+}
+
+.substats_col_month_last_chg {
+	width:55px;
+}
+
+.stats_col_mid_details {
+	width:430px;
+}
+
+.stats_col_right {
+	float:left;
+	width:146px;
+	padding-right:8px;
+	text-align:right;
+}
+
+.col_header {
+	font-weight:bold;
+	font-size:11px;
+	color:#68788b;
+}
+
+.stats_row,.stats_row_on {
+	clear:left;
+}
+
+.stats_row_on {
+	background-color:#eaeaea;
+}
+
+.stats_row a,.stats_row a:hover,.stats_row a:active,.stats_row a:visited,.stats_row_on a,.stats_row_on a:hover,.stats_row_on a:active,.stats_row_on a:visited {
+	text-decoration:none;
+	color:#000000;
+	font-weight:normal;
+}
+
+.stats_row:hover,.stats_row_on:hover {
+	background-color:#dddddd;
+	cursor:pointer;
+}
+
+.stats_arrow {
+	float:left;
+	padding:6px 5px 0px 5px;
+}
+
+.arrow_space {
+	padding-left:15px;
+}
+
+.stats_row_details {
+	background-color:#eaeaea;
+	display:none;
+}
+
+.greyRow {
+	background-color:#eaeaea;
+}
+
+.row_details {
+	color:#68788b;
+}
+
+.stat_increase {
+	color:#00cc00;
+}
+
+.stat_decrease {
+	color:#cc0000;
+}
+
+form {
+	margin:0;
+	padding:0;
+}
+
+#substats_sort {
+	float:right;
+	text-align:right;
+	margin-top:-3px;
+	padding-right:10px;
+	color:#ffffff;
+}
+
+input {
+	font-size:10px;
+}
+
+select {
+	font-size:10px;
+}
+
+a.backLink,a.backLink:hover,a.backLink:active,a.backLink:visited {
+	text-decoration:none;
+}
+
+a.backLink:hover {
+	text-decoration:none;
+	color:#000000;
+}
+
+.hideme {
+	display:none;
+}
+
+.clearfix:after {
+    content: "."; 
+    display: block; 
+    height: 0; 
+    clear: both; 
+    visibility: hidden;
+}
+
+/* Hide from IE-mac \*/
+* html .clearfix {height: 1%;}
+/* End hide from IE-mac */
+
+

@@ -1,0 +1,15 @@
+[08/27/2025 18:41:50] URL=http://cdn.steampowered.com/v/gfx/subs/420/header.jpg?t=1243369917	SUBID=420	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:43:21] URL=http://cdn.steampowered.com/v/gfx/subs/496/header.jpg?t=0	SUBID=496	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:43:51] URL=http://cdn.steampowered.com/v/gfx/subs/506/header.jpg?t=0	SUBID=506	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:46:19] URL=http://cdn.steampowered.com/v/gfx/subs/944/header.jpg	SUBID=944	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:47:32] URL=http://cdn.steampowered.com/v/gfx/subs/1053/header.jpg?t=1234893088	SUBID=1053	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:48:23] URL=http://cdn.steampowered.com/v/gfx/subs/1161/header.jpg?t=1234885620	SUBID=1161	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:49:38] URL=http://cdn.steampowered.com/v/gfx/subs/1255/header.jpg?t=1232550065	SUBID=1255	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:50:22] URL=http://cdn.steampowered.com/v/gfx/subs/1264/header.jpg?t=1230310692	SUBID=1264	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:50:57] URL=http://cdn.steampowered.com/v/gfx/subs/1266/header.jpg?t=1230310969	SUBID=1266	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:51:27] URL=http://cdn.steampowered.com/v/gfx/subs/1267/header.jpg?t=1233793836	SUBID=1267	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:52:53] URL=http://cdn.steampowered.com/v/gfx/subs/1473/header.jpg?t=1237313940	SUBID=1473	REASON=HTTP Error 404: Not Found
+[08/27/2025 18:53:43] URL=http://cdn.steampowered.com/v/gfx/subs/1526/header.jpg?t=1239139445	SUBID=1526	REASON=HTTP Error 404: Not Found
+[08/27/2025 19:02:23] URL=http://cdn.steampowered.com/v/gfx/subs/2600/header.jpg?t=1260385527	SUBID=2600	REASON=HTTP Error 404: Not Found
+[08/27/2025 19:03:34] URL=http://cdn.steampowered.com/v/gfx/subs/2649/header.jpg?t=1261084877	SUBID=2649	REASON=HTTP Error 404: Not Found
+[10/19/2026 16:57:36] URL=http://cdn.steampowered.com/v/gfx/subs/1264/header.jpg?t=1230310692	SUBID=1264	REASON=HTTP Error 404: Not Found

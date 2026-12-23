@@ -203,3 +203,32 @@ cms/private/
 # vBulletin forum import dump (2.3 GB) - over GitHub's 100 MB file limit, kept local only
 /scripts/historical_forum_vbulletin_import.sql
 cms/paypal_config.php
+
+# Keys and passwords
+porkbun_api_keys.txt
+/subdomain_website/config.php
+
+# Kept local: private data, paid software, or too big for GitHub
+/db-*.sql
+/vb3612.7z
+/archived_steampowered/Kayako SupportSuite.7z
+/images/gfx/
+/other_stuff/
+/community_php/
+/tools/storefront_grabber/wayback_*/
+/tools/storefront_grabber/db_backups/
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Local tool folders
+.agents/
+.claude/
+.context/
+.headroom/
+.playwright-cli/
+.qwen/
+.serena/
+.tokensave/
+__pycache__/
+*.lnk

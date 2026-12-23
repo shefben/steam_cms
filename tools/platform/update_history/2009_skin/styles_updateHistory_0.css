@@ -1,0 +1,85 @@
+body {
+	font-family: Verdana, Helvetica, Arial, sans-serif;
+	font-size: 11px;
+	color: #FFFFFF;
+	background-color: #242322;
+	margin: 0px;
+	padding: 0px;
+}
+h1 {
+	font-size: 14px;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #FFFFFF;
+	margin: 0px;
+	padding: 10px 0px 0px 8px;
+}
+h2 {
+	font-size: 10px;
+	color: #999999;
+	font-weight: normal;
+	margin: 0px 0px 0px 8px;
+	padding: 0px;
+}
+.header {
+	height: 46px;
+	background:#404040;
+	margin: 0px;
+	padding: 0px;
+}
+.content {
+	margin: 0px;
+	padding: 8px;
+}
+.extImg {
+	float: right;
+	margin:10px;
+	background-image: url(/web/20110524085636im_/http://www.steampowered.com/platform/update_history/img/extImg_0.jpg);
+}
+.linky {
+	font-size: 11px;
+	color: #FFFFFF;
+	cursor: hand;
+}
+ul {
+	margin: 0px 0px 10px 16px;
+	padding: 0px;
+	list-style-type: square;
+	color: #999999;
+}
+.details {
+	padding: 0px;
+	margin-top: 5px;
+	margin-right: 8px;
+	margin-bottom: 10px;
+	margin-left: 20px;
+}
+a, a:visited, a:link {
+	color: #CCCCCC; text-decoration:underline;
+}
+a:hover, a:active {
+	color: #ffffff; text-decoration:underline;
+}
+
+.post_title { color: #888888; }
+
+/*
+     FILE ARCHIVED ON 08:56:36 May 24, 2011 AND RETRIEVED FROM THE
+     INTERNET ARCHIVE ON 23:32:25 Jun 22, 2025.
+     JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
+
+     ALL OTHER CONTENT MAY ALSO BE PROTECTED BY COPYRIGHT (17 U.S.C.
+     SECTION 108(a)(3)).
+*/
+/*
+playback timings (ms):
+  captures_list: 0.519
+  exclusion.robots: 0.022
+  exclusion.robots.policy: 0.011
+  esindex: 0.009
+  cdx.remote: 6.336
+  LoadShardBlock: 557.451 (3)
+  PetaboxLoader3.datanode: 556.517 (4)
+  load_resource: 136.609
+  PetaboxLoader3.resolve: 95.066
+*/

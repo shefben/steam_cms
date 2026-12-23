@@ -1,0 +1,149 @@
+{
+  "runtime": "Genuine Adobe Flash Player 32.0.0.465 Linux standalone projector",
+  "originalSwfSha256": "e288fdc5e96b8bbe09b5cdccd0c0d5d07efea2830018907db1145e20677471ed",
+  "projectorSha256": "0bdd5116aa4e8dc88fb9e705c85c1f7ef4a29415ffb9b2132a3eb1aeafaae7b0",
+  "method": "Original unchanged SWF loaded into separate host. ctn_bg scale9Grid cleared and x/y scales set100. BitmapData(739,133,false).draw(ctn_bg,identityMatrix), attached without smoothing and displayed at1:1. Captured exact739x133stagewindow. No color changes.",
+  "pngSha256": "91c28ab67a2a7960d22d87d97ef3cf70b54d8a3eeed230f609ef15ca7a74c553",
+  "size": [
+    739,
+    133
+  ],
+  "backgroundFile": "images/adobe-decoded/background-native.png",
+  "tiles": {
+    "92": {
+      "file": "images/adobe-decoded/92.png",
+      "sha256": "f17dd0ae25d797ff7ead81c198e08f2a3f1b6c21d6eeb1561aba71b5bb4bcea4",
+      "nativeRectangle": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "sourceJpegSha256": "5a9e080d73e82a9c1fb55bc3958bf76d4edc21dae071c03bd7bf8ac46540f0d9"
+    },
+    "91": {
+      "file": "images/adobe-decoded/91.png",
+      "sha256": "18dfc2c553242bd3826fb58b3e74969498bb3b8aa66cc1423db84184b1bb82bf",
+      "nativeRectangle": [
+        10,
+        0,
+        729,
+        10
+      ],
+      "size": [
+        719,
+        10
+      ],
+      "sourceJpegSha256": "8512f7e902908fe15b4c561e389724e5a8d0bafd7a7e4dc62948f9292fd2b2b6"
+    },
+    "90": {
+      "file": "images/adobe-decoded/90.png",
+      "sha256": "01d7ee87efdfd301dd7a97526a5df92fc71ef26e984a2da90d9e98fba7ab5cf3",
+      "nativeRectangle": [
+        729,
+        0,
+        739,
+        10
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "sourceJpegSha256": "85b06e10449f0380cb9559fa0b0e29a3b7d5ddd9e693f88933c30d7fa6b9913b"
+    },
+    "95": {
+      "file": "images/adobe-decoded/95.png",
+      "sha256": "0d6169b77f7745adf771b1e8b106209aa7ecf1daea7b40668714a049d993ba22",
+      "nativeRectangle": [
+        0,
+        10,
+        10,
+        123
+      ],
+      "size": [
+        10,
+        113
+      ],
+      "sourceJpegSha256": "09b3ea5dcb5c7a4a911c4441648ae8d823817d22a5a209da0b52dd821ce20047"
+    },
+    "94": {
+      "file": "images/adobe-decoded/94.png",
+      "sha256": "394b4eb7411282a10c916d91648d686934d8e6fda6f05a992b3b25427180a5be",
+      "nativeRectangle": [
+        10,
+        10,
+        729,
+        123
+      ],
+      "size": [
+        719,
+        113
+      ],
+      "sourceJpegSha256": "d9e6ec54d0799c67bbc899a3a1b1263f7c71f9da57eb355537af281357fb653b"
+    },
+    "93": {
+      "file": "images/adobe-decoded/93.png",
+      "sha256": "fcd28d16cb162b377ce124278a8e331ac1eca75b3e521e82a3c033020c76df63",
+      "nativeRectangle": [
+        729,
+        10,
+        739,
+        123
+      ],
+      "size": [
+        10,
+        113
+      ],
+      "sourceJpegSha256": "7b81fa64491b87b609f66d0bb18bbba90af877ac775c12bf24780f6aa07d4598"
+    },
+    "98": {
+      "file": "images/adobe-decoded/98.png",
+      "sha256": "238ab6f464c06841a6078321803b5b704f8f32415e41d3a4c4e45024a03ade40",
+      "nativeRectangle": [
+        0,
+        123,
+        10,
+        133
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "sourceJpegSha256": "6c5ffe7cb95271fdfe386f97560c2a1170dcf1345c0a899f75a6b974295e7f34"
+    },
+    "97": {
+      "file": "images/adobe-decoded/97.png",
+      "sha256": "d3bc4e8745f68946a677e65c7a0fed6db1bdf9fbda0d2be59d04280c13a59715",
+      "nativeRectangle": [
+        10,
+        123,
+        729,
+        133
+      ],
+      "size": [
+        719,
+        10
+      ],
+      "sourceJpegSha256": "92ef21184139800099b082c826419293d38eeff0cdeaebd60e3a3ea560974c3e"
+    },
+    "96": {
+      "file": "images/adobe-decoded/96.png",
+      "sha256": "4b32c0c6c4701f7facea4f460ad6120082f12692367d197ffe2b193e0f940142",
+      "nativeRectangle": [
+        729,
+        123,
+        739,
+        133
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "sourceJpegSha256": "17c66e458c11af92925f094e785b50c5de34683c19e30f570fbcfd4f8e39e248"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Old Steam clients (2003-2005) open update news by file name:
+#   platform/update_history/<Game Name>.html  (one folder: "Linux Dedicated Server/")
+# Those pages now come from the database (platform_update_pages ->
+# platform_update_history); index.php?id=<appid> is the 2006+ client URL.
+RewriteEngine On
+RewriteRule ^(?:index\.html?)?$ index.php [L,QSA]
+# A folder page without its slash: redirect like Apache did for the real folder.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^[^/.]+$ %{REQUEST_URI}/ [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.+?)(?:/index\.html?|\.html?|/)$ index.php?page=$1 [B,L,QSA]

@@ -1,0 +1,17 @@
+/*
+ * Holiday style for the 2007_v1 theme.
+ *
+ * Dec 2006 www.steampowered.com/v/ swapped styles_global.css for an "ice"
+ * variant (archived_steampowered/2007/v1/styles_global_ice.css): the right
+ * column "Latest News" list got icicles hanging under its header. That is
+ * the only change the period site made; this file reproduces it as an
+ * overlay loaded after the theme's own stylesheets.
+ */
+.rightLink_news_area {
+	margin-top: 0;
+	padding-top: 8px;
+	/* !important: the sidebar section "icicles" option writes the same image inline */
+	background-image: url(ice_right.jpg) !important;
+	background-repeat: no-repeat !important;
+	background-position: 0 0;
+}

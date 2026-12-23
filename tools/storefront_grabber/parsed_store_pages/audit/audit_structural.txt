@@ -1,0 +1,12 @@
+occurrences	pages	type	check	examples
+46	46	app	languages_label_but_none_extracted	app 12690 (v5, english):  || app 22630 (v5, english):  || app 23550 (v5, english):  || app 25892 (v5, english):  || app 34178 (v5, english):  || app 34348 (v5, english):  || app 35080 (v5, english):  || app 35083 (v5, german): 
+24	24	app	sysreq_win_recommended_missing	app 24036 (v5, english):  || app 65259 (v5, english):  || app 209801 (v5, english):  || app 214530 (v5, english):  || app 220285 (v5, thai):  || app 223592 (v5, english):  || app 223593 (v5, english):  || app 223594 (v5, english): 
+5	5	app	sysreq_block_but_none_extracted	app 1510 (v5, english):  || app 24036 (v5, english):  || app 209801 (v5, english):  || app 214630 (v5, english):  || app 231390 (v6, english): 
+5	5	app	sysreq_mac_recommended_missing	app 107821 (v5, english):  || app 209801 (v5, english):  || app 220285 (v5, thai):  || app 231801 (v5, english):  || app 245220 (v5, thai): 
+3	3	app	sysreq_win_minimum_missing	app 24036 (v5, english):  || app 209801 (v5, english):  || app 231390 (v6, english): 
+2	2	app	language_name_unknown	app 3220 (v5, english): English. German || app 12200 (v5, english): English. French
+2	2	app	developer_link_not_extracted	app 233450 (v5, english): www.prison-architect.com/register || app 264920 (v5, english): Substance technology
+1	1	app	sysreq_line_not_extracted	app 25840 (v5, english): Memory: 256 MB RAM < /li>
+1	1	app	release_date_unparsed	app 200110 (v5, english): TBA
+1	1	app	sysreq_mac_minimum_missing	app 209801 (v5, english): 
+1	1	app	sysreq_mac_block_missing	app 209801 (v5, english): 

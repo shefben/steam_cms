@@ -1,0 +1,61 @@
+/* Half-Life 2: Deathmatch Map Making Contest entry form (map_contest.php);
+   pages 2 and 3 as archived_steampowered/2004/hl2dm_map_contest_page2/3.html.
+   Every field, text box and panel shares one 480px column so the boxes line
+   up down the page.
+
+   Shown by the 2004/2005 themes, so only CSS that IE5.5/6 and Firefox 1.x
+   understand: class selectors (IE6 drops a whole rule over input[type=...]),
+   content-box widths worked out by hand (no box-sizing), tables in the
+   markup instead of flexbox. */
+.mc-msg { background:#5a2a22; border:1px solid #a0524a; color:#fff; padding:6px 10px; margin:0 0 12px 0; width:458px; }
+
+#contest-container .form-section, #contest-container .mc-text, #contest-container .mc-final,
+#contest-container .requirements, #contest-container .checkbox-group {
+	font-family:Verdana,Tahoma,Helvetica; font-size:11px; line-height:16px;
+}
+.mc-text { color:#e7e7dc; margin:6px 0 10px 0; }
+.mc-final { color:#d0df80; font-weight:bold; margin:0; }
+
+/* Sections: one 480px column with a section heading and a thin rule. */
+.form-section { width:480px; margin:18px 0 0 0; }
+.form-section h3 {
+	color:#bfba50; font-family:trebuchet ms,arial narrow,helvetica narrow,verdana,tahoma,helvetica;
+	font-size:12px; font-weight:bold; letter-spacing:0.1em; text-transform:uppercase;
+	margin:0 0 10px 0; padding:0 0 3px 0; border-bottom:1px solid #56634d;
+}
+.form-field { margin:0 0 12px 0; }
+.form-field label { display:block; color:#e7e7dc; margin:0 0 3px 0; font-size:11px; }
+.form-field small { display:block; color:#c5cab6; font-size:10px; margin:0 0 3px 0; }
+
+/* 480px outside: width + padding + 2px border each side */
+.mc-input { width:468px; height:16px; padding:1px 4px; margin:0; border:2px inset #ccc;
+            font-family:Verdana,Tahoma,Helvetica; font-size:11px; }
+.mc-textarea { width:468px; height:80px; padding:4px; margin:0; border:2px inset #ccc;
+               font-family:Verdana,Tahoma,Helvetica; font-size:11px; line-height:15px; resize:vertical; }
+.mc-select { width:480px; margin:0; font-family:Verdana,Tahoma,Helvetica; font-size:11px; }
+.mc-file { color:#fff; font-family:Verdana,Tahoma,Helvetica; font-size:11px; margin:0 0 3px 0; }
+
+/* Technical requirements panel: same 480px outside as the fields. */
+.requirements {
+	width:450px; margin:18px 0 0 0; padding:8px 14px 4px 14px;
+	background:#4c5844; border:1px solid #56634d; color:#e7e7dc;
+}
+.requirements h4 { color:#bfba50; font-size:12px; margin:0 0 4px 0; }
+.requirements ul { margin:0 0 6px 0; padding-left:18px; }
+.requirements li { margin:2px 0; font-family:Verdana,Tahoma,Helvetica; font-size:11px; line-height:16px; }
+
+/* Legal confirmations: a one-row table per box, text wrapping under itself. */
+.checkbox-group { width:480px; margin:0 0 8px 0; color:#e7e7dc; }
+.checkbox-group td { padding:0; }
+.checkbox-group input { margin:2px 8px 0 0; }
+.checkbox-group label { font-size:11px; }
+
+/* Previous / Continue row (a two-cell table) */
+.nav-buttons { width:480px; margin:20px 0 0 0; }
+.nav-btn, .submit-btn { font-family:Verdana,Tahoma,Helvetica; font-size:11px; padding:2px 10px; }
+
+/* Screenshot thumbnails */
+.shot-list { margin:0 0 6px 0; }
+.shot { float:left; margin:0 8px 8px 0; color:#e7e7dc; font-size:10px; }
+.shot img { display:block; border:1px solid #56634d; margin:0 0 3px 0; }
+.form-field .shot-remove { display:inline; font-size:10px; }

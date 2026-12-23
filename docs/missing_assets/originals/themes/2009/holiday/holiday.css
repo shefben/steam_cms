@@ -1,0 +1,19 @@
+/*
+ * Holiday style for the 2009 theme.
+ *
+ * During the Dec 2009 Steam Holiday Sale the store dropped its green page
+ * frame for the night-blue of styles_holiday09.css (#pageContainer
+ * background-color: #061126; archived_steampowered/2009/public/css/promo/).
+ * The tiled sale artwork (background_repeat.jpg) was never archived, so the
+ * frame is the stock background.gif re-tinted from #4C5844 to that blue,
+ * keeping its shading toward the centre column.
+ */
+body {
+	background-color: #061126;
+}
+
+#all {
+	background-image: url(background.gif);
+	background-repeat: repeat-y;
+	background-position: center top;
+}

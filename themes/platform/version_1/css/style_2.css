@@ -1,0 +1,28 @@
+/* Skin 2 (Flat - Grey) for the 2003-2005 update history: grey background,
+   white text and yellow headings, matching the client's grey marketing
+   messages (marketing/message1.css). Loaded after style.css. */
+body {
+	background:#3c3c3c;
+	color:#ffffff;
+}
+th {
+	background:#585858;
+}
+hr {
+	color:#282828;
+}
+.linky, .header {
+	color:#BFBA50;
+}
+a:visited, a:link {
+	color:#ffffff;
+}
+a:hover {
+	color:#BFBA50;
+}
+a:active {
+	color:#ffffff; background:#585858;
+}
+.note {
+	color:#ffffff;
+}

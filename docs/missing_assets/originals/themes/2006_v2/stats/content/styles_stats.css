@@ -1,0 +1,90 @@
+div.statsTop {
+	width:auto;
+	text-align:center;
+}
+.statsTop table {
+	margin-left:15px;
+	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-size:16px;
+	font-weight:normal;
+	color:#787878;
+}
+.statsTop td {
+	padding-top:2px;
+	padding-bottom:3px;
+	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-size:11px;
+}
+.statsTopHi {
+	color:#c98d33;
+	font-weight:bold;
+}
+.statsTopHi2 {
+	color:#787878;
+	font-weight:bold;
+}
+.statsTopSmall {
+	font-size:11px;
+}
+.centeredDiv {
+	text-align:center;
+}
+#detailStats td a {
+	color:#c98d33;
+	font-weight:bold;
+	font-size: 10px;
+}
+a#detailLink, #detailLink{
+	font-size:11px;
+	text-decoration:underline;
+	color:#ffffff;
+	font-weight:bold;
+}
+.hrnormal {
+	width: 680px;
+	border-top-width: 2px;
+	border-top-style: solid;
+	border-right-style: none;
+	border-bottom-style: none;
+	border-left-style: none;
+	border-top-color: #282828;
+	height: 2px;
+	margin-left: 25px;
+	margin-top: 10px;
+}
+.gameLink, a.gameLink, a:visited.gameLink {
+	color:#787878;
+	font-weight:bold;
+}
+.currentPlayers {
+	color:#c98d33;
+}
+.currentServers {
+	color:#787878;
+}
+.averageMinutes {
+	color:#a5a5a5;
+}
+
+/* override a couple of styles for v5 (v5 pages are always under div#main_content) */
+#main_content .statsTopHi, #main_content #detailStats td a, #main_content .currentPlayers {
+	color: #8BB9E0;
+}
+
+.leftCol_4 > P { 
+	color:#C5CAB6;
+	font-family:Verdana,Arial,Helvetica,sans-serif;
+	font-size:1.1em;
+	font-weight:normal;
+	line-height:1.4em;
+	margin:10px 20px 15px 25px;
+	padding:0;
+	text-align:left;
+	text-decoration:none;
+}
+
+.statsOverview table td a {
+	font-size: 12px;
+}
+
+

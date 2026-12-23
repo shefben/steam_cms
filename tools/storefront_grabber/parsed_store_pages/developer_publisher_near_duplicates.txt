@@ -1,0 +1,55 @@
+developer	Klei Entertainment | Klei Entertainment Inc.
+developer	Cobra Mobile | Cobra Mobile Limited
+developer	Stainless Games | Stainless Games Ltd
+developer	Remedy Entertainment | Remedy Entertainment Ltd.
+developer	Sports Mogul | Sports Mogul Inc.
+developer	MumboJumbo | MumboJumbo, LLC
+developer	Redlynx | Redlynx Ltd
+developer	Bright Future | Bright Future GmbH
+developer	BioWare | BioWare Corporation
+developer	Hidden Path Entertainment | Hidden Path Entertainment, Inc.
+developer	Her Interactive | Her Interactive, Inc.
+developer	Unigine Corp. | Unigine LLC.
+developer	Sony Online Entertainment | Sony Online Entertainment, LLC.
+developer	inXile Entertainment | inXile Entertainment, inc.
+developer	Crystal Dynamics | Crystal Dynamics Inc.
+developer	Coreplay | Coreplay GmbH
+developer	Volition | Volition, Inc.
+developer	Monolith Productions | Monolith Productions, Inc.
+developer	ACQUIRE Corp. | Acquire
+developer	ExDream GmbH | exDream
+developer	Tribute Games | Tribute Games Inc.
+developer	Gaijin Entertainment | Gaijin Entertainment Corporation
+developer	Zombie Inc. | Zombie, Inc.
+developer	New Star Games | New Star Games Ltd
+developer	Doctor Entertainment | Doctor Entertainment AB
+developer	Milestone | Milestone S.r.l.
+developer	City Interactive | City Interactive S.A.
+developer	Terminal Reality | Terminal Reality, Inc.
+developer	Kerberos Productions | Kerberos Productions Inc.
+developer	PopCap Games | PopCap Games, Inc.
+developer	Mousechief | Mousechief Co.
+publisher	CAPCOM® ENTERTAINMENT, INC. | Capcom Entertainment Inc.
+publisher	Remedy Entertainment | Remedy Entertainment Ltd.
+publisher	Strategy First | Strategy First Inc.
+publisher	Kalypso Media Digital | Kalypso Media Digital Ltd
+publisher	Hidden Path Entertainment | Hidden Path Entertainment, Inc.
+publisher	Konami Digital Entertainment | Konami Digital Entertainment GmbH | Konami Digital Entertainment Inc. | Konami Digital Entertainment, Inc.
+publisher	Unigine Corp. | Unigine LLC.
+publisher	Sony Online Entertainment | Sony Online Entertainment, LLC.
+publisher	Ripstone | Ripstone LTD.
+publisher	inXile Entertainment | inXile Entertainment, inc.
+publisher	Suspicious Developments | Suspicious Developments Ltd
+publisher	Just A Game GmbH | Just a Game
+publisher	Gaijin Entertainment | Gaijin Entertainment Corporation
+publisher	Wizards of the Coast | Wizards of the Coast LLC
+publisher	Atari | Atari Inc.
+publisher	Arcen Games | Arcen Games, LLC
+publisher	Born Ready Games | Born Ready Games Ltd.
+publisher	Spooky Squid Games | Spooky Squid Games Inc.
+publisher	New Star Games | New Star Games Ltd
+publisher	Interplay | Interplay Inc.
+publisher	Soldak Entertainment | Soldak Entertainment, Inc.
+publisher	City Interactive | City Interactive S.A.
+publisher	iPi Soft | iPi Soft LLC
+publisher	United Independent Entertainment | United Independent Entertainment GmbH

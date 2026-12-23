@@ -1,0 +1,2133 @@
+{
+  "source": "graph.swf",
+  "images": {
+    "90": {
+      "file": "images/90.jpg",
+      "bytes": 647,
+      "sha256": "85b06e10449f0380cb9559fa0b0e29a3b7d5ddd9e693f88933c30d7fa6b9913b",
+      "source": "verbatim SWF JPEG tag payload"
+    },
+    "91": {
+      "file": "images/91.jpg",
+      "bytes": 1103,
+      "sha256": "8512f7e902908fe15b4c561e389724e5a8d0bafd7a7e4dc62948f9292fd2b2b6",
+      "source": "verbatim SWF JPEG tag payload"
+    },
+    "92": {
+      "file": "images/92.jpg",
+      "bytes": 646,
+      "sha256": "5a9e080d73e82a9c1fb55bc3958bf76d4edc21dae071c03bd7bf8ac46540f0d9",
+      "source": "verbatim SWF JPEG tag payload"
+    },
+    "93": {
+      "file": "images/93.jpg",
+      "bytes": 747,
+      "sha256": "7b81fa64491b87b609f66d0bb18bbba90af877ac775c12bf24780f6aa07d4598",
+      "source": "verbatim SWF JPEG tag payload"
+    },
+    "94": {
+      "file": "images/94.jpg",
+      "bytes": 2071,
+      "sha256": "d9e6ec54d0799c67bbc899a3a1b1263f7c71f9da57eb355537af281357fb653b",
+      "source": "verbatim SWF JPEG tag payload"
+    },
+    "95": {
+      "file": "images/95.jpg",
+      "bytes": 728,
+      "sha256": "09b3ea5dcb5c7a4a911c4441648ae8d823817d22a5a209da0b52dd821ce20047",
+      "source": "verbatim SWF JPEG tag payload"
+    },
+    "96": {
+      "file": "images/96.jpg",
+      "bytes": 643,
+      "sha256": "17c66e458c11af92925f094e785b50c5de34683c19e30f570fbcfd4f8e39e248",
+      "source": "verbatim SWF JPEG tag payload"
+    },
+    "97": {
+      "file": "images/97.jpg",
+      "bytes": 1283,
+      "sha256": "92ef21184139800099b082c826419293d38eeff0cdeaebd60e3a3ea560974c3e",
+      "source": "verbatim SWF JPEG tag payload"
+    },
+    "98": {
+      "file": "images/98.jpg",
+      "bytes": 647,
+      "sha256": "6c5ffe7cb95271fdfe386f97560c2a1170dcf1345c0a899f75a6b974295e7f34",
+      "source": "verbatim SWF JPEG tag payload"
+    }
+  },
+  "fonts": [
+    {
+      "id": 105,
+      "ttf": "fonts/105_Arial_10pt_st.ttf",
+      "woff": "fonts/105_Arial_10pt_st.woff",
+      "ttfSha256": "f1515fadbb6bea5ba03d747f9ae322498c1e6d3303942baea19fe518b0fd1ff8",
+      "woffSha256": "28fed22bb75d499ef05f45dd4fe1baa4b9cb240cc6e789b09d9cbaba7125b8fc"
+    },
+    {
+      "id": 18,
+      "ttf": "fonts/18_Silkscreen_8pt_st.ttf",
+      "woff": "fonts/18_Silkscreen_8pt_st.woff",
+      "ttfSha256": "4cdbb3ea5e2fb0e25c3f752ea0248529106ec02e381f80a0f19ef743a7ada298",
+      "woffSha256": "15a07b9e74902bebc203f860d5b4b7a3fc4ba53c399f1b7f4d8a024a0f088ca7"
+    },
+    {
+      "id": 39,
+      "ttf": "fonts/39_Verdana_10pt_st.ttf",
+      "woff": "fonts/39_Verdana_10pt_st.woff",
+      "ttfSha256": "f718ef138ce06d36c68c334f72fcc40f33c16e4dafa790ef465cec1a42929af8",
+      "woffSha256": "007b57cab94cc66c64232f5669063b7e321f4eb6a9a6e2c58790ca9ba1a9017e"
+    },
+    {
+      "id": 59,
+      "ttf": "fonts/59_Arial_10pt_st.ttf",
+      "woff": "fonts/59_Arial_10pt_st.woff",
+      "ttfSha256": "daff9b4908c2416b1fd6f3e88fec6eaab57793852218bbef01ae2ab0e3e373da",
+      "woffSha256": "e2e5d038110d1cdb70c73d108cf8e281325309b9733f9a638c8ff5545be0f7a9"
+    }
+  ],
+  "vectors": {
+    "swf-shape-1": {
+      "kind": "shape",
+      "characterId": 1,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        1.0,
+        4.0
+      ],
+      "source": "original/shapes/1.svg",
+      "symbol": "swf-shape-1"
+    },
+    "swf-shape-104": {
+      "kind": "shape",
+      "characterId": 104,
+      "frame": 1,
+      "bounds": [
+        11.05,
+        -0.0,
+        796.0,
+        489.0
+      ],
+      "source": "original/shapes/104.svg",
+      "symbol": "swf-shape-104"
+    },
+    "swf-shape-107": {
+      "kind": "shape",
+      "characterId": 107,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.5,
+        14.5
+      ],
+      "source": "original/shapes/107.svg",
+      "symbol": "swf-shape-107"
+    },
+    "swf-shape-11": {
+      "kind": "shape",
+      "characterId": 11,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/shapes/11.svg",
+      "symbol": "swf-shape-11"
+    },
+    "swf-shape-110": {
+      "kind": "shape",
+      "characterId": 110,
+      "frame": 1,
+      "bounds": [
+        11.0,
+        -0.0,
+        863.0,
+        544.0
+      ],
+      "source": "original/shapes/110.svg",
+      "symbol": "swf-shape-110"
+    },
+    "swf-shape-13": {
+      "kind": "shape",
+      "characterId": 13,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        12.0,
+        13.0
+      ],
+      "source": "original/shapes/13.svg",
+      "symbol": "swf-shape-13"
+    },
+    "swf-shape-15": {
+      "kind": "shape",
+      "characterId": 15,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.0,
+        5.0,
+        6.0
+      ],
+      "source": "original/shapes/15.svg",
+      "symbol": "swf-shape-15"
+    },
+    "swf-shape-17": {
+      "kind": "shape",
+      "characterId": 17,
+      "frame": 1,
+      "bounds": [
+        1.0,
+        -16.0,
+        4.0,
+        8.0
+      ],
+      "source": "original/shapes/17.svg",
+      "symbol": "swf-shape-17"
+    },
+    "swf-shape-22": {
+      "kind": "shape",
+      "characterId": 22,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        23.0,
+        10.0
+      ],
+      "source": "original/shapes/22.svg",
+      "symbol": "swf-shape-22"
+    },
+    "swf-shape-23": {
+      "kind": "shape",
+      "characterId": 23,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        23.0,
+        10.0
+      ],
+      "source": "original/shapes/23.svg",
+      "symbol": "swf-shape-23"
+    },
+    "swf-shape-28": {
+      "kind": "shape",
+      "characterId": 28,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        10.0,
+        15.0
+      ],
+      "source": "original/shapes/28.svg",
+      "symbol": "swf-shape-28"
+    },
+    "swf-shape-3": {
+      "kind": "shape",
+      "characterId": 3,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/shapes/3.svg",
+      "symbol": "swf-shape-3"
+    },
+    "swf-shape-30": {
+      "kind": "shape",
+      "characterId": 30,
+      "frame": 1,
+      "bounds": [
+        -3.5,
+        -4.0,
+        7.0,
+        4.0
+      ],
+      "source": "original/shapes/30.svg",
+      "symbol": "swf-shape-30"
+    },
+    "swf-shape-31": {
+      "kind": "shape",
+      "characterId": 31,
+      "frame": 1,
+      "bounds": [
+        -3.5,
+        -4.0,
+        7.0,
+        4.0
+      ],
+      "source": "original/shapes/31.svg",
+      "symbol": "swf-shape-31"
+    },
+    "swf-shape-35": {
+      "kind": "shape",
+      "characterId": 35,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        1.0,
+        95.0
+      ],
+      "source": "original/shapes/35.svg",
+      "symbol": "swf-shape-35"
+    },
+    "swf-shape-4": {
+      "kind": "shape",
+      "characterId": 4,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/shapes/4.svg",
+      "symbol": "swf-shape-4"
+    },
+    "swf-shape-43": {
+      "kind": "shape",
+      "characterId": 43,
+      "frame": 1,
+      "bounds": [
+        96.7,
+        -6.55,
+        1.2,
+        6.5
+      ],
+      "source": "original/shapes/43.svg",
+      "symbol": "swf-shape-43"
+    },
+    "swf-shape-44": {
+      "kind": "shape",
+      "characterId": 44,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.5,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/44.svg",
+      "symbol": "swf-shape-44"
+    },
+    "swf-shape-46": {
+      "kind": "shape",
+      "characterId": 46,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/46.svg",
+      "symbol": "swf-shape-46"
+    },
+    "swf-shape-47": {
+      "kind": "shape",
+      "characterId": 47,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/47.svg",
+      "symbol": "swf-shape-47"
+    },
+    "swf-shape-48": {
+      "kind": "shape",
+      "characterId": 48,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/48.svg",
+      "symbol": "swf-shape-48"
+    },
+    "swf-shape-5": {
+      "kind": "shape",
+      "characterId": 5,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/shapes/5.svg",
+      "symbol": "swf-shape-5"
+    },
+    "swf-shape-50": {
+      "kind": "shape",
+      "characterId": 50,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.5,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/50.svg",
+      "symbol": "swf-shape-50"
+    },
+    "swf-shape-51": {
+      "kind": "shape",
+      "characterId": 51,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.5,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/51.svg",
+      "symbol": "swf-shape-51"
+    },
+    "swf-shape-52": {
+      "kind": "shape",
+      "characterId": 52,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.5,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/52.svg",
+      "symbol": "swf-shape-52"
+    },
+    "swf-shape-53": {
+      "kind": "shape",
+      "characterId": 53,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.5,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/53.svg",
+      "symbol": "swf-shape-53"
+    },
+    "swf-shape-54": {
+      "kind": "shape",
+      "characterId": 54,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.5,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/54.svg",
+      "symbol": "swf-shape-54"
+    },
+    "swf-shape-55": {
+      "kind": "shape",
+      "characterId": 55,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.5,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/55.svg",
+      "symbol": "swf-shape-55"
+    },
+    "swf-shape-56": {
+      "kind": "shape",
+      "characterId": 56,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.5,
+        96.95,
+        6.4
+      ],
+      "source": "original/shapes/56.svg",
+      "symbol": "swf-shape-56"
+    },
+    "swf-shape-6": {
+      "kind": "shape",
+      "characterId": 6,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/shapes/6.svg",
+      "symbol": "swf-shape-6"
+    },
+    "swf-shape-62": {
+      "kind": "shape",
+      "characterId": 62,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.0,
+        14.0
+      ],
+      "source": "original/shapes/62.svg",
+      "symbol": "swf-shape-62"
+    },
+    "swf-shape-63": {
+      "kind": "shape",
+      "characterId": 63,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.0,
+        14.0
+      ],
+      "source": "original/shapes/63.svg",
+      "symbol": "swf-shape-63"
+    },
+    "swf-shape-64": {
+      "kind": "shape",
+      "characterId": 64,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.0,
+        14.0
+      ],
+      "source": "original/shapes/64.svg",
+      "symbol": "swf-shape-64"
+    },
+    "swf-shape-65": {
+      "kind": "shape",
+      "characterId": 65,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.0,
+        14.0
+      ],
+      "source": "original/shapes/65.svg",
+      "symbol": "swf-shape-65"
+    },
+    "swf-shape-66": {
+      "kind": "shape",
+      "characterId": 66,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.0,
+        14.0
+      ],
+      "source": "original/shapes/66.svg",
+      "symbol": "swf-shape-66"
+    },
+    "swf-shape-67": {
+      "kind": "shape",
+      "characterId": 67,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.0,
+        14.0
+      ],
+      "source": "original/shapes/67.svg",
+      "symbol": "swf-shape-67"
+    },
+    "swf-shape-68": {
+      "kind": "shape",
+      "characterId": 68,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.0,
+        14.0
+      ],
+      "source": "original/shapes/68.svg",
+      "symbol": "swf-shape-68"
+    },
+    "swf-shape-7": {
+      "kind": "shape",
+      "characterId": 7,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/shapes/7.svg",
+      "symbol": "swf-shape-7"
+    },
+    "swf-shape-71": {
+      "kind": "shape",
+      "characterId": 71,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -12.0,
+        25.0,
+        9.0
+      ],
+      "source": "original/shapes/71.svg",
+      "symbol": "swf-shape-71"
+    },
+    "swf-shape-72": {
+      "kind": "shape",
+      "characterId": 72,
+      "frame": 1,
+      "bounds": [
+        -0.5,
+        -0.5,
+        26.0,
+        1.0
+      ],
+      "source": "original/shapes/72.svg",
+      "symbol": "swf-shape-72"
+    },
+    "swf-shape-76": {
+      "kind": "shape",
+      "characterId": 76,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/shapes/76.svg",
+      "symbol": "swf-shape-76"
+    },
+    "swf-shape-78": {
+      "kind": "shape",
+      "characterId": 78,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        96.0,
+        33.0
+      ],
+      "source": "original/shapes/78.svg",
+      "symbol": "swf-shape-78"
+    },
+    "swf-shape-79": {
+      "kind": "shape",
+      "characterId": 79,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        85.0,
+        10.0
+      ],
+      "source": "original/shapes/79.svg",
+      "symbol": "swf-shape-79"
+    },
+    "swf-shape-80": {
+      "kind": "shape",
+      "characterId": 80,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        85.0,
+        10.0
+      ],
+      "source": "original/shapes/80.svg",
+      "symbol": "swf-shape-80"
+    },
+    "swf-shape-82": {
+      "kind": "shape",
+      "characterId": 82,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        39.0,
+        10.0
+      ],
+      "source": "original/shapes/82.svg",
+      "symbol": "swf-shape-82"
+    },
+    "swf-shape-83": {
+      "kind": "shape",
+      "characterId": 83,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        39.0,
+        10.0
+      ],
+      "source": "original/shapes/83.svg",
+      "symbol": "swf-shape-83"
+    },
+    "swf-shape-88": {
+      "kind": "shape",
+      "characterId": 88,
+      "frame": 1,
+      "bounds": [
+        2.45,
+        -0.5,
+        893.0,
+        1.0
+      ],
+      "source": "original/shapes/88.svg",
+      "symbol": "swf-shape-88"
+    },
+    "swf-shape-9": {
+      "kind": "shape",
+      "characterId": 9,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/shapes/9.svg",
+      "symbol": "swf-shape-9"
+    },
+    "swf-shape-99": {
+      "kind": "shape",
+      "characterId": 99,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        739.0,
+        133.0
+      ],
+      "source": "original/shapes/99.svg",
+      "symbol": "swf-shape-99"
+    },
+    "swf-sprite-100-f1": {
+      "kind": "sprite",
+      "characterId": 100,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        739.0,
+        133.0
+      ],
+      "source": "original/sprites/DefineSprite_100/1.svg",
+      "symbol": "swf-sprite-100-f1"
+    },
+    "swf-sprite-101-f1": {
+      "kind": "sprite",
+      "characterId": 101,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "source": "original/sprites/DefineSprite_101/1.svg",
+      "symbol": "swf-sprite-101-f1"
+    },
+    "swf-sprite-102-f1": {
+      "kind": "sprite",
+      "characterId": 102,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        18.0,
+        32.0
+      ],
+      "source": "original/sprites/DefineSprite_102/1.svg",
+      "symbol": "swf-sprite-102-f1"
+    },
+    "swf-sprite-103-f1": {
+      "kind": "sprite",
+      "characterId": 103,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "source": "original/sprites/DefineSprite_103/1.svg",
+      "symbol": "swf-sprite-103-f1"
+    },
+    "swf-sprite-108-f1": {
+      "kind": "sprite",
+      "characterId": 108,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        0.05,
+        14.5,
+        14.5
+      ],
+      "source": "original/sprites/DefineSprite_108/1.svg",
+      "symbol": "swf-sprite-108-f1"
+    },
+    "swf-sprite-109-f1": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 1,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/1.svg",
+      "symbol": "swf-sprite-109-f1"
+    },
+    "swf-sprite-109-f10": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 10,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/10.svg",
+      "symbol": "swf-sprite-109-f10"
+    },
+    "swf-sprite-109-f2": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 2,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/2.svg",
+      "symbol": "swf-sprite-109-f2"
+    },
+    "swf-sprite-109-f3": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 3,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/3.svg",
+      "symbol": "swf-sprite-109-f3"
+    },
+    "swf-sprite-109-f4": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 4,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/4.svg",
+      "symbol": "swf-sprite-109-f4"
+    },
+    "swf-sprite-109-f5": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 5,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/5.svg",
+      "symbol": "swf-sprite-109-f5"
+    },
+    "swf-sprite-109-f6": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 6,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/6.svg",
+      "symbol": "swf-sprite-109-f6"
+    },
+    "swf-sprite-109-f7": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 7,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/7.svg",
+      "symbol": "swf-sprite-109-f7"
+    },
+    "swf-sprite-109-f8": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 8,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/8.svg",
+      "symbol": "swf-sprite-109-f8"
+    },
+    "swf-sprite-109-f9": {
+      "kind": "sprite",
+      "characterId": 109,
+      "frame": 9,
+      "bounds": [
+        -3.0,
+        -2.95,
+        20.45,
+        20.45
+      ],
+      "source": "original/sprites/DefineSprite_109/9.svg",
+      "symbol": "swf-sprite-109-f9"
+    },
+    "swf-sprite-112-f1": {
+      "kind": "sprite",
+      "characterId": 112,
+      "frame": 1,
+      "bounds": [
+        11.0,
+        -0.0,
+        863.0,
+        544.0
+      ],
+      "source": "original/sprites/DefineSprite_112/1.svg",
+      "symbol": "swf-sprite-112-f1"
+    },
+    "swf-sprite-112-f2": {
+      "kind": "sprite",
+      "characterId": 112,
+      "frame": 2,
+      "bounds": [
+        11.0,
+        -0.0,
+        863.0,
+        544.0
+      ],
+      "source": "original/sprites/DefineSprite_112/2.svg",
+      "symbol": "swf-sprite-112-f2"
+    },
+    "swf-sprite-112-f3": {
+      "kind": "sprite",
+      "characterId": 112,
+      "frame": 3,
+      "bounds": [
+        11.0,
+        -0.0,
+        863.0,
+        544.0
+      ],
+      "source": "original/sprites/DefineSprite_112/3.svg",
+      "symbol": "swf-sprite-112-f3"
+    },
+    "swf-sprite-14-f1": {
+      "kind": "sprite",
+      "characterId": 14,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        12.0,
+        13.0
+      ],
+      "source": "original/sprites/DefineSprite_14/1.svg",
+      "symbol": "swf-sprite-14-f1"
+    },
+    "swf-sprite-16-f1": {
+      "kind": "sprite",
+      "characterId": 16,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.0,
+        5.0,
+        6.0
+      ],
+      "source": "original/sprites/DefineSprite_16/1.svg",
+      "symbol": "swf-sprite-16-f1"
+    },
+    "swf-sprite-2-f1": {
+      "kind": "sprite",
+      "characterId": 2,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        1.0,
+        4.0
+      ],
+      "source": "original/sprites/DefineSprite_2/1.svg",
+      "symbol": "swf-sprite-2-f1"
+    },
+    "swf-sprite-21-f1": {
+      "kind": "sprite",
+      "characterId": 21,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        10.0,
+        21.05
+      ],
+      "source": "original/sprites/DefineSprite_21/1.svg",
+      "symbol": "swf-sprite-21-f1"
+    },
+    "swf-sprite-26-f1": {
+      "kind": "sprite",
+      "characterId": 26,
+      "frame": 1,
+      "bounds": [
+        -4.0,
+        -38.95,
+        27.0,
+        40.95
+      ],
+      "source": "original/sprites/DefineSprite_26/1.svg",
+      "symbol": "swf-sprite-26-f1"
+    },
+    "swf-sprite-26-f2": {
+      "kind": "sprite",
+      "characterId": 26,
+      "frame": 2,
+      "bounds": [
+        -4.0,
+        -38.95,
+        27.0,
+        40.95
+      ],
+      "source": "original/sprites/DefineSprite_26/2.svg",
+      "symbol": "swf-sprite-26-f2"
+    },
+    "swf-sprite-26-f3": {
+      "kind": "sprite",
+      "characterId": 26,
+      "frame": 3,
+      "bounds": [
+        -4.0,
+        -38.95,
+        27.0,
+        40.95
+      ],
+      "source": "original/sprites/DefineSprite_26/3.svg",
+      "symbol": "swf-sprite-26-f3"
+    },
+    "swf-sprite-27-f1": {
+      "kind": "sprite",
+      "characterId": 27,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -43.95,
+        27.0,
+        43.95
+      ],
+      "source": "original/sprites/DefineSprite_27_ctn_detail/1.svg",
+      "symbol": "swf-sprite-27-f1"
+    },
+    "swf-sprite-29-f1": {
+      "kind": "sprite",
+      "characterId": 29,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        10.0,
+        15.0
+      ],
+      "source": "original/sprites/DefineSprite_29/1.svg",
+      "symbol": "swf-sprite-29-f1"
+    },
+    "swf-sprite-32-f1": {
+      "kind": "sprite",
+      "characterId": 32,
+      "frame": 1,
+      "bounds": [
+        -3.5,
+        -4.0,
+        7.0,
+        4.0
+      ],
+      "source": "original/sprites/DefineSprite_32/1.svg",
+      "symbol": "swf-sprite-32-f1"
+    },
+    "swf-sprite-32-f2": {
+      "kind": "sprite",
+      "characterId": 32,
+      "frame": 2,
+      "bounds": [
+        -3.5,
+        -4.0,
+        7.0,
+        4.0
+      ],
+      "source": "original/sprites/DefineSprite_32/2.svg",
+      "symbol": "swf-sprite-32-f2"
+    },
+    "swf-sprite-34-f1": {
+      "kind": "sprite",
+      "characterId": 34,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        11.0,
+        18.0
+      ],
+      "source": "original/sprites/DefineSprite_34_ctn_callOut/1.svg",
+      "symbol": "swf-sprite-34-f1"
+    },
+    "swf-sprite-38-f1": {
+      "kind": "sprite",
+      "characterId": 38,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        105.0,
+        99.0
+      ],
+      "source": "original/sprites/DefineSprite_38_ctn_dateLine/1.svg",
+      "symbol": "swf-sprite-38-f1"
+    },
+    "swf-sprite-42-f1": {
+      "kind": "sprite",
+      "characterId": 42,
+      "frame": 1,
+      "bounds": [
+        -19.95,
+        138.8,
+        28.0,
+        40.9
+      ],
+      "source": "original/sprites/DefineSprite_42_ctn_Xline/1.svg",
+      "symbol": "swf-sprite-42-f1"
+    },
+    "swf-sprite-49-f1": {
+      "kind": "sprite",
+      "characterId": 49,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/sprites/DefineSprite_49/1.svg",
+      "symbol": "swf-sprite-49-f1"
+    },
+    "swf-sprite-49-f2": {
+      "kind": "sprite",
+      "characterId": 49,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/sprites/DefineSprite_49/2.svg",
+      "symbol": "swf-sprite-49-f2"
+    },
+    "swf-sprite-49-f3": {
+      "kind": "sprite",
+      "characterId": 49,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/sprites/DefineSprite_49/3.svg",
+      "symbol": "swf-sprite-49-f3"
+    },
+    "swf-sprite-57-f1": {
+      "kind": "sprite",
+      "characterId": 57,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.55,
+        97.9,
+        6.5
+      ],
+      "source": "original/sprites/DefineSprite_57_mc_pie_slice/1.svg",
+      "symbol": "swf-sprite-57-f1"
+    },
+    "swf-sprite-57-f2": {
+      "kind": "sprite",
+      "characterId": 57,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -6.55,
+        97.9,
+        6.5
+      ],
+      "source": "original/sprites/DefineSprite_57_mc_pie_slice/2.svg",
+      "symbol": "swf-sprite-57-f2"
+    },
+    "swf-sprite-57-f3": {
+      "kind": "sprite",
+      "characterId": 57,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -6.55,
+        97.9,
+        6.5
+      ],
+      "source": "original/sprites/DefineSprite_57_mc_pie_slice/3.svg",
+      "symbol": "swf-sprite-57-f3"
+    },
+    "swf-sprite-57-f4": {
+      "kind": "sprite",
+      "characterId": 57,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -6.55,
+        97.9,
+        6.5
+      ],
+      "source": "original/sprites/DefineSprite_57_mc_pie_slice/4.svg",
+      "symbol": "swf-sprite-57-f4"
+    },
+    "swf-sprite-57-f5": {
+      "kind": "sprite",
+      "characterId": 57,
+      "frame": 5,
+      "bounds": [
+        -0.0,
+        -6.55,
+        97.9,
+        6.5
+      ],
+      "source": "original/sprites/DefineSprite_57_mc_pie_slice/5.svg",
+      "symbol": "swf-sprite-57-f5"
+    },
+    "swf-sprite-57-f6": {
+      "kind": "sprite",
+      "characterId": 57,
+      "frame": 6,
+      "bounds": [
+        -0.0,
+        -6.55,
+        97.9,
+        6.5
+      ],
+      "source": "original/sprites/DefineSprite_57_mc_pie_slice/6.svg",
+      "symbol": "swf-sprite-57-f6"
+    },
+    "swf-sprite-57-f7": {
+      "kind": "sprite",
+      "characterId": 57,
+      "frame": 7,
+      "bounds": [
+        -0.0,
+        -6.55,
+        97.9,
+        6.5
+      ],
+      "source": "original/sprites/DefineSprite_57_mc_pie_slice/7.svg",
+      "symbol": "swf-sprite-57-f7"
+    },
+    "swf-sprite-57-f8": {
+      "kind": "sprite",
+      "characterId": 57,
+      "frame": 8,
+      "bounds": [
+        -0.0,
+        -6.55,
+        97.9,
+        6.5
+      ],
+      "source": "original/sprites/DefineSprite_57_mc_pie_slice/8.svg",
+      "symbol": "swf-sprite-57-f8"
+    },
+    "swf-sprite-58-f1": {
+      "kind": "sprite",
+      "characterId": 58,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -14.0,
+        14.0,
+        14.0
+      ],
+      "source": "original/sprites/DefineSprite_58/1.svg",
+      "symbol": "swf-sprite-58-f1"
+    },
+    "swf-sprite-58-f2": {
+      "kind": "sprite",
+      "characterId": 58,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -14.0,
+        14.0,
+        14.0
+      ],
+      "source": "original/sprites/DefineSprite_58/2.svg",
+      "symbol": "swf-sprite-58-f2"
+    },
+    "swf-sprite-58-f3": {
+      "kind": "sprite",
+      "characterId": 58,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -14.0,
+        14.0,
+        14.0
+      ],
+      "source": "original/sprites/DefineSprite_58/3.svg",
+      "symbol": "swf-sprite-58-f3"
+    },
+    "swf-sprite-69-f1": {
+      "kind": "sprite",
+      "characterId": 69,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -1.05,
+        202.0,
+        15.15
+      ],
+      "source": "original/sprites/DefineSprite_69_mc_pie_key/1.svg",
+      "symbol": "swf-sprite-69-f1"
+    },
+    "swf-sprite-69-f2": {
+      "kind": "sprite",
+      "characterId": 69,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -1.05,
+        202.0,
+        15.15
+      ],
+      "source": "original/sprites/DefineSprite_69_mc_pie_key/2.svg",
+      "symbol": "swf-sprite-69-f2"
+    },
+    "swf-sprite-69-f3": {
+      "kind": "sprite",
+      "characterId": 69,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -1.05,
+        202.0,
+        15.15
+      ],
+      "source": "original/sprites/DefineSprite_69_mc_pie_key/3.svg",
+      "symbol": "swf-sprite-69-f3"
+    },
+    "swf-sprite-69-f4": {
+      "kind": "sprite",
+      "characterId": 69,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -1.05,
+        202.0,
+        15.15
+      ],
+      "source": "original/sprites/DefineSprite_69_mc_pie_key/4.svg",
+      "symbol": "swf-sprite-69-f4"
+    },
+    "swf-sprite-69-f5": {
+      "kind": "sprite",
+      "characterId": 69,
+      "frame": 5,
+      "bounds": [
+        -0.0,
+        -1.05,
+        202.0,
+        15.15
+      ],
+      "source": "original/sprites/DefineSprite_69_mc_pie_key/5.svg",
+      "symbol": "swf-sprite-69-f5"
+    },
+    "swf-sprite-69-f6": {
+      "kind": "sprite",
+      "characterId": 69,
+      "frame": 6,
+      "bounds": [
+        -0.0,
+        -1.05,
+        202.0,
+        15.15
+      ],
+      "source": "original/sprites/DefineSprite_69_mc_pie_key/6.svg",
+      "symbol": "swf-sprite-69-f6"
+    },
+    "swf-sprite-69-f7": {
+      "kind": "sprite",
+      "characterId": 69,
+      "frame": 7,
+      "bounds": [
+        -0.0,
+        -1.05,
+        202.0,
+        15.15
+      ],
+      "source": "original/sprites/DefineSprite_69_mc_pie_key/7.svg",
+      "symbol": "swf-sprite-69-f7"
+    },
+    "swf-sprite-69-f8": {
+      "kind": "sprite",
+      "characterId": 69,
+      "frame": 8,
+      "bounds": [
+        -0.0,
+        -1.05,
+        202.0,
+        15.15
+      ],
+      "source": "original/sprites/DefineSprite_69_mc_pie_key/8.svg",
+      "symbol": "swf-sprite-69-f8"
+    },
+    "swf-sprite-70-f1": {
+      "kind": "sprite",
+      "characterId": 70,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        96.9,
+        1.0
+      ],
+      "source": "original/sprites/DefineSprite_70_mc_pie_div/1.svg",
+      "symbol": "swf-sprite-70-f1"
+    },
+    "swf-sprite-73-f1": {
+      "kind": "sprite",
+      "characterId": 73,
+      "frame": 1,
+      "bounds": [
+        -0.5,
+        -0.5,
+        26.0,
+        1.0
+      ],
+      "source": "original/sprites/DefineSprite_73/1.svg",
+      "symbol": "swf-sprite-73-f1"
+    },
+    "swf-sprite-75-f1": {
+      "kind": "sprite",
+      "characterId": 75,
+      "frame": 1,
+      "bounds": [
+        -0.5,
+        -17.0,
+        134.5,
+        18.5
+      ],
+      "source": "original/sprites/DefineSprite_75_mc_line_legend/1.svg",
+      "symbol": "swf-sprite-75-f1"
+    },
+    "swf-sprite-8-f1": {
+      "kind": "sprite",
+      "characterId": 8,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/sprites/DefineSprite_8/1.svg",
+      "symbol": "swf-sprite-8-f1"
+    },
+    "swf-sprite-8-f2": {
+      "kind": "sprite",
+      "characterId": 8,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/sprites/DefineSprite_8/2.svg",
+      "symbol": "swf-sprite-8-f2"
+    },
+    "swf-sprite-8-f3": {
+      "kind": "sprite",
+      "characterId": 8,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/sprites/DefineSprite_8/3.svg",
+      "symbol": "swf-sprite-8-f3"
+    },
+    "swf-sprite-8-f4": {
+      "kind": "sprite",
+      "characterId": 8,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/sprites/DefineSprite_8/4.svg",
+      "symbol": "swf-sprite-8-f4"
+    },
+    "swf-sprite-8-f5": {
+      "kind": "sprite",
+      "characterId": 8,
+      "frame": 5,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/sprites/DefineSprite_8/5.svg",
+      "symbol": "swf-sprite-8-f5"
+    },
+    "swf-sprite-87-f1": {
+      "kind": "sprite",
+      "characterId": 87,
+      "frame": 1,
+      "bounds": [
+        -932.7,
+        -337.05,
+        2123.4,
+        772.0
+      ],
+      "source": "original/sprites/DefineSprite_87_ctn_addAnnotation/1.svg",
+      "symbol": "swf-sprite-87-f1"
+    },
+    "swf-sprite-89-f1": {
+      "kind": "sprite",
+      "characterId": 89,
+      "frame": 1,
+      "bounds": [
+        2.45,
+        -0.5,
+        893.0,
+        1.0
+      ],
+      "source": "original/sprites/DefineSprite_89_ctn_horiz_div/1.svg",
+      "symbol": "swf-sprite-89-f1"
+    },
+    "swf-button-10-f1": {
+      "kind": "button",
+      "characterId": 10,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/buttons/DefineButton2_10/1_up.svg",
+      "symbol": "swf-button-10-f1"
+    },
+    "swf-button-10-f2": {
+      "kind": "button",
+      "characterId": 10,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/buttons/DefineButton2_10/2_over.svg",
+      "symbol": "swf-button-10-f2"
+    },
+    "swf-button-10-f3": {
+      "kind": "button",
+      "characterId": 10,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/buttons/DefineButton2_10/3_down.svg",
+      "symbol": "swf-button-10-f3"
+    },
+    "swf-button-10-f4": {
+      "kind": "button",
+      "characterId": 10,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/buttons/DefineButton2_10/4_hittest.svg",
+      "symbol": "swf-button-10-f4"
+    },
+    "swf-button-12-f1": {
+      "kind": "button",
+      "characterId": 12,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/buttons/DefineButton2_12/1_up.svg",
+      "symbol": "swf-button-12-f1"
+    },
+    "swf-button-12-f2": {
+      "kind": "button",
+      "characterId": 12,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/buttons/DefineButton2_12/2_over.svg",
+      "symbol": "swf-button-12-f2"
+    },
+    "swf-button-12-f3": {
+      "kind": "button",
+      "characterId": 12,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/buttons/DefineButton2_12/3_down.svg",
+      "symbol": "swf-button-12-f3"
+    },
+    "swf-button-12-f4": {
+      "kind": "button",
+      "characterId": 12,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/buttons/DefineButton2_12/4_hittest.svg",
+      "symbol": "swf-button-12-f4"
+    },
+    "swf-button-24-f1": {
+      "kind": "button",
+      "characterId": 24,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        23.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_24/1_up.svg",
+      "symbol": "swf-button-24-f1"
+    },
+    "swf-button-24-f2": {
+      "kind": "button",
+      "characterId": 24,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -0.0,
+        23.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_24/2_over.svg",
+      "symbol": "swf-button-24-f2"
+    },
+    "swf-button-24-f3": {
+      "kind": "button",
+      "characterId": 24,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -0.0,
+        23.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_24/3_down.svg",
+      "symbol": "swf-button-24-f3"
+    },
+    "swf-button-24-f4": {
+      "kind": "button",
+      "characterId": 24,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -0.0,
+        23.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_24/4_hittest.svg",
+      "symbol": "swf-button-24-f4"
+    },
+    "swf-button-45-f1": {
+      "kind": "button",
+      "characterId": 45,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/buttons/DefineButton2_45/1_up.svg",
+      "symbol": "swf-button-45-f1"
+    },
+    "swf-button-45-f2": {
+      "kind": "button",
+      "characterId": 45,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/buttons/DefineButton2_45/2_over.svg",
+      "symbol": "swf-button-45-f2"
+    },
+    "swf-button-45-f3": {
+      "kind": "button",
+      "characterId": 45,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/buttons/DefineButton2_45/3_down.svg",
+      "symbol": "swf-button-45-f3"
+    },
+    "swf-button-45-f4": {
+      "kind": "button",
+      "characterId": 45,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -6.4,
+        96.95,
+        6.4
+      ],
+      "source": "original/buttons/DefineButton2_45/4_hittest.svg",
+      "symbol": "swf-button-45-f4"
+    },
+    "swf-button-61-f1": {
+      "kind": "button",
+      "characterId": 61,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/buttons/DefineButton2_61/1_up.svg",
+      "symbol": "swf-button-61-f1"
+    },
+    "swf-button-61-f2": {
+      "kind": "button",
+      "characterId": 61,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/buttons/DefineButton2_61/2_over.svg",
+      "symbol": "swf-button-61-f2"
+    },
+    "swf-button-61-f3": {
+      "kind": "button",
+      "characterId": 61,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/buttons/DefineButton2_61/3_down.svg",
+      "symbol": "swf-button-61-f3"
+    },
+    "swf-button-61-f4": {
+      "kind": "button",
+      "characterId": 61,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -4.0,
+        4.0,
+        4.0
+      ],
+      "source": "original/buttons/DefineButton2_61/4_hittest.svg",
+      "symbol": "swf-button-61-f4"
+    },
+    "swf-button-77-f1": {
+      "kind": "button",
+      "characterId": 77,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/buttons/DefineButton2_77/1_up.svg",
+      "symbol": "swf-button-77-f1"
+    },
+    "swf-button-77-f2": {
+      "kind": "button",
+      "characterId": 77,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/buttons/DefineButton2_77/2_over.svg",
+      "symbol": "swf-button-77-f2"
+    },
+    "swf-button-77-f3": {
+      "kind": "button",
+      "characterId": 77,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/buttons/DefineButton2_77/3_down.svg",
+      "symbol": "swf-button-77-f3"
+    },
+    "swf-button-77-f4": {
+      "kind": "button",
+      "characterId": 77,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -0.0,
+        14.0,
+        21.0
+      ],
+      "source": "original/buttons/DefineButton2_77/4_hittest.svg",
+      "symbol": "swf-button-77-f4"
+    },
+    "swf-button-81-f1": {
+      "kind": "button",
+      "characterId": 81,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        85.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_81/1_up.svg",
+      "symbol": "swf-button-81-f1"
+    },
+    "swf-button-81-f2": {
+      "kind": "button",
+      "characterId": 81,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -0.0,
+        85.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_81/2_over.svg",
+      "symbol": "swf-button-81-f2"
+    },
+    "swf-button-81-f3": {
+      "kind": "button",
+      "characterId": 81,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -0.0,
+        85.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_81/3_down.svg",
+      "symbol": "swf-button-81-f3"
+    },
+    "swf-button-81-f4": {
+      "kind": "button",
+      "characterId": 81,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -0.0,
+        85.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_81/4_hittest.svg",
+      "symbol": "swf-button-81-f4"
+    },
+    "swf-button-84-f1": {
+      "kind": "button",
+      "characterId": 84,
+      "frame": 1,
+      "bounds": [
+        -0.0,
+        -0.0,
+        39.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_84/1_up.svg",
+      "symbol": "swf-button-84-f1"
+    },
+    "swf-button-84-f2": {
+      "kind": "button",
+      "characterId": 84,
+      "frame": 2,
+      "bounds": [
+        -0.0,
+        -0.0,
+        39.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_84/2_over.svg",
+      "symbol": "swf-button-84-f2"
+    },
+    "swf-button-84-f3": {
+      "kind": "button",
+      "characterId": 84,
+      "frame": 3,
+      "bounds": [
+        -0.0,
+        -0.0,
+        39.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_84/3_down.svg",
+      "symbol": "swf-button-84-f3"
+    },
+    "swf-button-84-f4": {
+      "kind": "button",
+      "characterId": 84,
+      "frame": 4,
+      "bounds": [
+        -0.0,
+        -0.0,
+        39.0,
+        10.0
+      ],
+      "source": "original/buttons/DefineButton2_84/4_hittest.svg",
+      "symbol": "swf-button-84-f4"
+    }
+  },
+  "coordinateNotice": "symbols.svg removes FFDec's bounding-box normalization; use IDs at SWF registration origin. Original SVGs retain normalized origins. Glyph paths use original units and y down.",
+  "deviceFonts": [
+    {
+      "id": 36,
+      "name": "Arial",
+      "embedded": false
+    }
+  ],
+  "glyphs": "fonts/glyphs.json",
+  "layout": "layout.json",
+  "sourceSha256": "e288fdc5e96b8bbe09b5cdccd0c0d5d07efea2830018907db1145e20677471ed",
+  "adobeRenderedBitmaps": {
+    "provenance": "images/adobe-decoded/provenance.json",
+    "method": "Original unchanged SWF loaded into separate host. ctn_bg scale9Grid cleared and x/y scales set100. BitmapData(739,133,false).draw(ctn_bg,identityMatrix), attached without smoothing and displayed at1:1. Captured exact739x133stagewindow. No color changes.",
+    "runtime": "Genuine Adobe Flash Player 32.0.0.465 Linux standalone projector",
+    "tiles": {
+      "92": {
+        "file": "images/adobe-decoded/92.png",
+        "sha256": "f17dd0ae25d797ff7ead81c198e08f2a3f1b6c21d6eeb1561aba71b5bb4bcea4",
+        "nativeRectangle": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "size": [
+          10,
+          10
+        ],
+        "sourceJpegSha256": "5a9e080d73e82a9c1fb55bc3958bf76d4edc21dae071c03bd7bf8ac46540f0d9"
+      },
+      "91": {
+        "file": "images/adobe-decoded/91.png",
+        "sha256": "18dfc2c553242bd3826fb58b3e74969498bb3b8aa66cc1423db84184b1bb82bf",
+        "nativeRectangle": [
+          10,
+          0,
+          729,
+          10
+        ],
+        "size": [
+          719,
+          10
+        ],
+        "sourceJpegSha256": "8512f7e902908fe15b4c561e389724e5a8d0bafd7a7e4dc62948f9292fd2b2b6"
+      },
+      "90": {
+        "file": "images/adobe-decoded/90.png",
+        "sha256": "01d7ee87efdfd301dd7a97526a5df92fc71ef26e984a2da90d9e98fba7ab5cf3",
+        "nativeRectangle": [
+          729,
+          0,
+          739,
+          10
+        ],
+        "size": [
+          10,
+          10
+        ],
+        "sourceJpegSha256": "85b06e10449f0380cb9559fa0b0e29a3b7d5ddd9e693f88933c30d7fa6b9913b"
+      },
+      "95": {
+        "file": "images/adobe-decoded/95.png",
+        "sha256": "0d6169b77f7745adf771b1e8b106209aa7ecf1daea7b40668714a049d993ba22",
+        "nativeRectangle": [
+          0,
+          10,
+          10,
+          123
+        ],
+        "size": [
+          10,
+          113
+        ],
+        "sourceJpegSha256": "09b3ea5dcb5c7a4a911c4441648ae8d823817d22a5a209da0b52dd821ce20047"
+      },
+      "94": {
+        "file": "images/adobe-decoded/94.png",
+        "sha256": "394b4eb7411282a10c916d91648d686934d8e6fda6f05a992b3b25427180a5be",
+        "nativeRectangle": [
+          10,
+          10,
+          729,
+          123
+        ],
+        "size": [
+          719,
+          113
+        ],
+        "sourceJpegSha256": "d9e6ec54d0799c67bbc899a3a1b1263f7c71f9da57eb355537af281357fb653b"
+      },
+      "93": {
+        "file": "images/adobe-decoded/93.png",
+        "sha256": "fcd28d16cb162b377ce124278a8e331ac1eca75b3e521e82a3c033020c76df63",
+        "nativeRectangle": [
+          729,
+          10,
+          739,
+          123
+        ],
+        "size": [
+          10,
+          113
+        ],
+        "sourceJpegSha256": "7b81fa64491b87b609f66d0bb18bbba90af877ac775c12bf24780f6aa07d4598"
+      },
+      "98": {
+        "file": "images/adobe-decoded/98.png",
+        "sha256": "238ab6f464c06841a6078321803b5b704f8f32415e41d3a4c4e45024a03ade40",
+        "nativeRectangle": [
+          0,
+          123,
+          10,
+          133
+        ],
+        "size": [
+          10,
+          10
+        ],
+        "sourceJpegSha256": "6c5ffe7cb95271fdfe386f97560c2a1170dcf1345c0a899f75a6b974295e7f34"
+      },
+      "97": {
+        "file": "images/adobe-decoded/97.png",
+        "sha256": "d3bc4e8745f68946a677e65c7a0fed6db1bdf9fbda0d2be59d04280c13a59715",
+        "nativeRectangle": [
+          10,
+          123,
+          729,
+          133
+        ],
+        "size": [
+          719,
+          10
+        ],
+        "sourceJpegSha256": "92ef21184139800099b082c826419293d38eeff0cdeaebd60e3a3ea560974c3e"
+      },
+      "96": {
+        "file": "images/adobe-decoded/96.png",
+        "sha256": "4b32c0c6c4701f7facea4f460ad6120082f12692367d197ffe2b193e0f940142",
+        "nativeRectangle": [
+          729,
+          123,
+          739,
+          133
+        ],
+        "size": [
+          10,
+          10
+        ],
+        "sourceJpegSha256": "17c66e458c11af92925f094e785b50c5de34683c19e30f570fbcfd4f8e39e248"
+      }
+    }
+  },
+  "nativeRasterAssets": {
+    "metadata": "native-raster/metadata.json",
+    "source": "native coverage of finite original static art, composited from source bitmap pixels and dimensions"
+  }
+}

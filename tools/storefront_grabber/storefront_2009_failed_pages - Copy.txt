@@ -1,0 +1,17 @@
+[08/26/2025 16:34:22] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090107002124id_/http://store.steampowered.com/app/100
+[08/26/2025 16:34:58] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090107003237id_/http://store.steampowered.com/app/1240
+[08/26/2025 16:56:08] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090107000418id_/http://store.steampowered.com/app/10540
+[08/26/2025 18:07:45] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090106144224id_/http://store.steampowered.com/app/13620
+[08/26/2025 18:24:39] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090106202846id_/http://store.steampowered.com/app/15300
+[08/26/2025 18:39:48] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090107021414id_/http://store.steampowered.com/app/16033/;-blames-piracy
+[08/26/2025 18:51:38] PAGE FAIL	fetch_failed	https://web.archive.org/web/20091230182936isteampowered.com:80/app/17020
+[08/26/2025 19:04:44] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090107025739id_/http://store.steampowered.com/app/17340
+[08/26/2025 19:20:53] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090107034333id_/http://store.steampowered.com/app/2130
+[08/26/2025 23:14:19] PAGE FAIL	fetch_failed	https://web.archive.org/web/20091226191609id_/http://store.steampowered.com:80/app/33520?cc=us
+[08/27/2025 00:20:55] PAGE FAIL	empty_sql_block	https://web.archive.org/web/20091124174116id_/http://store.steampowered.com:80/app/5034
+[08/27/2025 00:22:40] PAGE FAIL	empty_sql_block	https://web.archive.org/web/20091212175848id_/http://store.steampowered.com:80/app/5056
+[08/27/2025 00:26:44] PAGE FAIL	empty_sql_block	https://web.archive.org/web/20091124180829id_/http://store.steampowered.com:80/app/5149
+[08/27/2025 01:26:54] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090109054633id_/http://store.steampowered.com/app/7670
+[08/27/2025 01:32:33] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090109053205id_/http://store.steampowered.com/app/7920
+[08/27/2025 02:09:22] PAGE FAIL	fetch_failed	https://web.archive.org/web/20090109064517id_/http://store.steampowered.com/app/9340
+[08/27/2025 04:47:31] PAGE FAIL	fetch_failed	https://web.archive.org/web/20091226191609id_/http://store.steampowered.com:80/app/33520?cc=us

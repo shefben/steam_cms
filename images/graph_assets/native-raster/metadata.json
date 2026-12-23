@@ -1,0 +1,177 @@
+{
+  "sourceSwfSha256": "e288fdc5e96b8bbe09b5cdccd0c0d5d07efea2830018907db1145e20677471ed",
+  "referenceRuntime": "Genuine Adobe Flash Player32.0.0.465 Linux projector",
+  "projectorSha256": "0bdd5116aa4e8dc88fb9e705c85c1f7ef4a29415ffb9b2132a3eb1aeafaae7b0",
+  "background": {
+    "file": "background-rgb.zlib",
+    "size": [
+      739,
+      133
+    ],
+    "channels": 3,
+    "rowOrder": "top-to-bottom, RGB bytes",
+    "decodedSha256": "104ec5cf471834f165dd4d25be6d22cbd7832bbc14cf4691840b3cfbfe6ff44a",
+    "fileSha256": "292a7245d247969676dddfbf9d776524260d4c3b477bc2b768988ea73662cdbe",
+    "source": "../images/adobe-decoded/background-native.png",
+    "nativeSampler": {
+      "minimumDimension": 20,
+      "maximumDimension": 2048,
+      "dimensionKind": "integer pixels",
+      "format": "Rows for dimensions1..2048, concatenated. DimensionN hasN little-endian uint16 source pixel indexes; its byte offset isN*(N-1).",
+      "stageOrigin": [
+        56,
+        10
+      ],
+      "sourceSize": [
+        739,
+        133
+      ],
+      "grid": [
+        10,
+        10,
+        719,
+        113
+      ],
+      "method": "A diagnostic copy replaces only original bitmap tags90..98 with lossless coordinate barcodes. Original shape99 and sprite100 are byte-identical. Genuine Adobe renders each integer width/height at the original stage origin. The coordinate maps resample the unchanged, natively decoded original art; they do not contain graph output, XML data, colors, labels, or fixture-specific cases.",
+      "width": {
+        "file": "background-width-sampler.zlib",
+        "fileSha256": "40f02c4f269f6326c8e703f30d01c5dbb5a2e42a363f973dcaee41ae260c2683",
+        "decodedSha256": "be1ed8c87ce9135c7faf1ba8b54abfc901507db28b9c5bab12ebddcbbda1b32d",
+        "entries": 2098176,
+        "probeSourceSha256": "b82b15c2a81cdd6f7419e7f4cb8eb1898b09b1701e6be8c3299fffa03d0fe176",
+        "captureSha256": "97d8c4a716f4d9381c72aa44294becaed4478f476c6f1db8e1b9ca35658bdc47",
+        "diagnosticSwfSha256": "6daf9aece3fbc46cd8851bd815c8d858bc17fb4720f173f2c637be4a255f207e"
+      },
+      "height": {
+        "file": "background-height-sampler.zlib",
+        "fileSha256": "653377fce6a1ea2bc9d17351afcbcb29c6d9a5adb3d3c02fd9cf7b37c00ca42a",
+        "decodedSha256": "f3928bee4fc26863dd7ea3fe22a6817373286969c8685b2add5b1a02360e6062",
+        "entries": 2098176,
+        "probeSourceSha256": "b2cb65177f14b3101cd1594120060511f4fded4fa791be90ce72f383ca17eb40",
+        "captureSha256": "497156dfd17d06c3e42e6a4fa805a2a9d4862aaf93d085862dda6b70aaa5d809",
+        "diagnosticSwfSha256": "6daf9aece3fbc46cd8851bd815c8d858bc17fb4720f173f2c637be4a255f207e"
+      },
+      "validation": {
+        "reference": "Independent resizes of the unchanged original SWF background, without diagnostic barcode replacements.",
+        "exactDimensions": [
+          [
+            20,
+            20
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            30,
+            61
+          ],
+          [
+            97,
+            113
+          ],
+          [
+            143,
+            271
+          ],
+          [
+            560,
+            240
+          ],
+          [
+            605,
+            210
+          ],
+          [
+            1000,
+            444
+          ],
+          [
+            1371,
+            535
+          ]
+        ],
+        "minimumReason": "Below20pixels, opposite10pixel border bands overlap and can blend multiple source pixels; a single source-coordinate index does not represent those mixed samples. Such dimensions use the continuous fallback."
+      }
+    }
+  },
+  "horizontalDivider": {
+    "sourceSprite": 89,
+    "sourceShape": 88,
+    "sourceFillRGB": [
+      127,
+      127,
+      127
+    ],
+    "nativeYScale": 1.0001983642578125,
+    "sourceCaptureSha256": "7416ff98ba581d6cb6794174b0786a8e98e7dd733a0c94aa5e666a7a316a7aa7",
+    "probeSourceSha256": "ed04f22b3dc95562b8fc0833e79571e57066bd60b2d74dc8ca0e69aba896c31d",
+    "width": 900,
+    "height": 4,
+    "pixelOriginOffset": [
+      0,
+      -1
+    ],
+    "coverageDenominator": 16,
+    "phaseSelection": "fractional part of composed stageY; measured at20twip phases and3actual row translations",
+    "phases": [
+      {
+        "minimumFraction": 0,
+        "maximumFraction": 0.25,
+        "coverageZlibBase64": "eNrtw8ENACAIBLBD2H9m4xQ8bJMmp6IufabVrQDwtwtDGgjB",
+        "decodedCoverageSha256": "5c63c7b25b63ea703b522f97313fc99f545f857afbfe08aa92f852d12e078d9c"
+      },
+      {
+        "minimumFraction": 0.25,
+        "maximumFraction": 0.75,
+        "coverageZlibBase64": "eNrtwzENAAAIA7AdBP+SkbGDNmkCdO2orQDw2wEIEwjB",
+        "decodedCoverageSha256": "3320d8084c627cbe2faae5826ac4c0db0bb233ef727fd30d49b4054cee858b8f"
+      },
+      {
+        "minimumFraction": 0.75,
+        "maximumFraction": 1,
+        "coverageZlibBase64": "eNrtw8EJADAIBDC13X9mcYr7JJAqIOs/NfVMq6lA2gLM/QjB",
+        "decodedCoverageSha256": "8775a4d0b46a3affbe315270607a15a4999602988c58da9fd1112313558d07ad"
+      }
+    ],
+    "composition": "floor((sourceChannel*coverage + destinationChannel*(16-coverage))/16), before later dynamic paths/details; opaque source fill.",
+    "method": "Attach original ctn_horiz_div, draw onto transparent BitmapData at original yscale and controlled subpixel translation. Encode native getPixel32 RGB and alpha into opaque color rows for lossless screenshot transport. Decode coverage=(alpha+1)/16 when alpha>0. This reconstructs native4x4coverage, not the lossy unpremultiplied RGBA representation.",
+    "sampleMaskPhases": [
+      {
+        "minimumFraction": 0,
+        "maximumFraction": 0.25,
+        "sampleMasksZlibBase64": "eNrtxTENACAQBLCTQIJ/LwhAFAzv4tqlyXeyYtt22+Nm27ZdNwAAAL0es6V5MA==",
+        "decodedSampleMasksSha256": "c872775fcfbe72844d61ced8f6502ebc47429e2b67d1aca55fc80975dae34d22"
+      },
+      {
+        "minimumFraction": 0.25,
+        "maximumFraction": 0.5,
+        "sampleMasksZlibBase64": "eNrtxTEBAAAIAyD9LWP/CoYyyOChCgCy3Wzbtp02AAAAuR6bMejB",
+        "decodedSampleMasksSha256": "2ce081d4a065fa0e5fe29b82763708c992e64437b397abbddb4efe5c31d9b76e"
+      },
+      {
+        "minimumFraction": 0.5,
+        "maximumFraction": 0.75,
+        "sampleMasksZlibBase64": "eNrtxUENAAAIBCAjuNm/iwEMZZCDD1UAkG2vx7bttAEAAMj1q4V5MA==",
+        "decodedSampleMasksSha256": "044bbce490a0ebcb1bdfa8306fdbbfb2936f32b0ef0afbda628eda4976aedaea"
+      },
+      {
+        "minimumFraction": 0.75,
+        "maximumFraction": 1.0,
+        "sampleMasksZlibBase64": "eNrtxTEBACAMA7Duxwz+LSBqDy6aPEkAoNzLtW277u9kbNuuGwDaLcly6ME=",
+        "decodedSampleMasksSha256": "02bd645478875fd241cf77bf12bf294f913842a73716266286b404265e6d40de"
+      }
+    ],
+    "sampleMaskFormat": "little-endian uint16 per pixel; bit(sy*4+sx) for source4x4samples x+0.125+sx/4,y+sy/4",
+    "sampleMaskDerivation": "Original shape88 subpaths. Tiny quadratics are below native flattening tolerance. Transform, quantize vertices to nearest quarter pixel; right-inclusive intersections and half-open Y. Translation is floored to quarterpixels separately before vertex rounding. All14400 quarterphase/pixel populations match native BitmapData samples exactly; all20measured twip translation phases select the corresponding quarterphase.",
+    "deviceTextBatchBoundary": {
+      "sourceContainer": "ctn_tf_right",
+      "authoredDepth": 11,
+      "gridAuthoredDepth": 15,
+      "normalMode": "opaque fused",
+      "modeAfterEarlyDeviceText": "premultiplied",
+      "controls": "../../reverse-engineering/native-art/device-text-compositor-controls.json",
+      "inference": "The device TextField path appears to flush prior vector artwork; the depth and embedFonts dependent color result is directly measured."
+    }
+  }
+}
