@@ -12,39 +12,62 @@ if (!isset($_GET['id']) || !ctype_digit((string) $_GET['id'])) {
 
 $appID = (int) $_GET['id'];
 
-// Default historical date and time.
-$steam_date = '2008-05-01';
-$steam_time = '01_00_01';
-
-$file = '/TESTING/emulator.ini';
-
-if (file_exists($file)) {
-    if ($handle = fopen($file, 'r')) {
-        while (($line = fgets($handle)) !== false) {
-            $line = trim($line);
-
-            if (strpos($line, 'steam_date=') === 0) {
-                $steam_date = substr($line, strlen('steam_date='), 10);
-            }
-
-            if (strpos($line, 'steam_time=') === 0) {
-                $steam_time = substr($line, strlen('steam_time='), 8);
-            }
-        }
-
-        fclose($handle);
+/**
+ * Date and time (UTC, "Y-m-d H:i:s") of the blob the emulator is serving: its
+ * top-level key 3, the last change to the content description record.
+ */
+function apps_blob_time(string $file): ?string
+{
+    $blob = is_file($file) ? (string) file_get_contents($file) : '';
+    if (strncmp($blob, "\x01\x43", 2) === 0) {
+        $blob = (string) @gzuncompress(substr($blob, 20)); // compressed blob
     }
+    if (strlen($blob) < 10 || strncmp($blob, "\x01\x50", 2) !== 0) {
+        return null;
+    }
+    $end = min(strlen($blob), unpack('V', $blob, 2)[1]);
+    for ($pos = 10; $pos + 6 <= $end; $pos += 6 + $len['key'] + $len['data']) {
+        $len = unpack('vkey/Vdata', $blob, $pos);
+        if ($len['data'] === 8 && $pos + 14 + $len['key'] <= $end
+            && substr($blob, $pos + 6, $len['key']) === "\x03\0\0\0") {
+            // Steam time: microseconds since the year 1.
+            $time = unpack('P', $blob, $pos + 6 + $len['key'])[1];
+            return gmdate('Y-m-d H:i:s', intdiv($time, 1000000) - 62135596800);
+        }
+    }
+    return null;
 }
 
-// Convert emulator date/time formatting to SQL formatting.
-$steam_date = str_replace('^', '-', $steam_date);
-$steam_time = str_replace('_', ':', $steam_time);
+/** steam_date / steam_time of emulator.ini (UTC); null when they are not set. */
+function apps_ini_time(string $file): ?string
+{
+    $ini = is_file($file) ? (string) file_get_contents($file) : '';
+    if (!preg_match('/^steam_date=(\d{4})[-\/_.^](\d{2})[-\/_.^](\d{2})/m', $ini, $d)
+        || !preg_match('/^steam_time=(\d{2})[:_](\d{2})[:_](\d{2})/m', $ini, $t)) {
+        return null;
+    }
+    return "$d[1]-$d[2]-$d[3] $t[1]:$t[2]:$t[3]";
+}
 
-$time_stamp = $steam_date . ' ' . $steam_time;
+/** The blob date STMServer last gave the CMS (no time, so the end of that day). */
+function apps_cms_time(): ?string
+{
+    $date = DateTime::createFromFormat('!m/d/Y', trim((string) cms_get_setting('CDRDATE', '')));
+    return $date ? $date->format('Y-m-d') . ' 23:59:59' : null;
+}
+
+require_once __DIR__ . '/cms/db.php';
+
+// The webroot is <emulator>/files/webroot.
+$emulator = dirname(__DIR__, 2);
+$time_stamp = apps_blob_time($emulator . '/files/cache/secondblob_lan.bin')
+    ?? apps_blob_time($emulator . '/files/cache/secondblob_wan.bin')
+    ?? apps_ini_time($emulator . '/emulator.ini')
+    ?? apps_cms_time()
+    ?? '2008-05-01 01:00:01';
 
 // Connect to the Product Information database, which is on the same MySQL
 // server as the CMS: host, port and login come from cms/config.php.
-require_once __DIR__ . '/cms/db.php';
 $config = include __DIR__ . '/cms/config.php';
 
 $db = mysqli_connect(
@@ -56,6 +79,7 @@ $db = mysqli_connect(
 ) or die('Error connecting to MySQL server.');
 
 mysqli_set_charset($db, 'utf8mb4');
+mysqli_query($db, "SET time_zone = '+00:00'"); // blob times are UTC
 
 // Retrieve the application as it existed at the configured date.
 $query = "
