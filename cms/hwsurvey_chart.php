@@ -10,6 +10,9 @@
  *   ?chart=cpus          stacked trend: 1 / 2 / 4 CPUs
  *   &theme=<theme>       era of the data (defaults to the site theme)
  *
+ *   ?design=v5&chart=...    graphs of the 2010+ pages (gpu, dx, cpu, cpus, mac,
+ *                           macram): cms/hwsurvey_v5.php, cms/utilities/steam_graph.php
+ *
  * Data: cms_hws_chart_data() (cms/hwsurvey.php). Images are cached in
  * cms/cache/hwsurvey/ by a hash of their data, so an admin edit or a server
  * regeneration draws a new one.
@@ -20,6 +23,27 @@ require_once __DIR__ . '/hwsurvey.php';
 $chart = preg_replace('/[^a-z]/', '', (string)($_GET['chart'] ?? ''));
 if (!empty($_GET['theme']) && preg_match('/^[A-Za-z0-9_]+$/', (string)$_GET['theme'])) {
     $GLOBALS['cms_current_theme'] = $_GET['theme'];
+}
+if (($_GET['design'] ?? '') === 'v5') {
+    require_once __DIR__ . '/hwsurvey_v5.php';
+    $dir = __DIR__ . '/cache/hwsurvey';
+    $graph = array_values(array_filter(cms_hws5_graphs(), static fn($g) => $g['key'] === $chart))[0] ?? null;
+    if ($graph === null) {
+        http_response_code(404);
+        exit;
+    }
+    $file = $dir . '/v5_' . $chart . '_' . ($graph['area'] ? 'a' : 'p') . $graph['version'] . '.png';
+    $png = is_file($file) ? file_get_contents($file) : null;
+    if (!$png) {
+        $png = cms_hws5_draw($chart);
+        if (is_dir($dir) || @mkdir($dir, 0775, true)) {
+            @file_put_contents($file, $png);
+        }
+    }
+    header('Content-Type: image/png');
+    header('Cache-Control: public, max-age=3600');
+    echo $png;
+    return;
 }
 $data = in_array($chart, ['videocard', 'processormfg', 'directx', 'cpus'], true) ? cms_hws_chart_data($chart) : null;
 

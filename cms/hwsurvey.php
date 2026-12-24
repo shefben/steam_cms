@@ -11,6 +11,7 @@
  *   server    built by cms_hws_generate() from the emulator's own survey
  *             tables in the stmserver database:
  *               steam3_survey_data  Steam3 clients (WizardData fields)
+ *               steam3_survey_software  installed programs of a Steam3 survey
  *               survey_raw          Steam2 CSER survey submissions (JSON; field
  *                                   names: emulator/utilities/cser_survey.py)
  *             one record per machine (its latest), bucketed into the same
@@ -19,6 +20,8 @@
  *
  * The older status/survey.html page follows the same setting and records
  * (cms/survey_classic.php).
+ *
+ * The 2010+ themes show the same data in their own design (cms/hwsurvey_v5.php).
  *
  * Public pages: hwsurvey.php (index.php?area=hwsurvey[&page=...]); charts:
  * cms/hwsurvey_chart.php; admin: cms/admin/hwsurvey.php.
@@ -109,7 +112,9 @@ function cms_hws_visible_months(?string $theme = null): array
         return cms_hws_months('server');
     }
     require_once __DIR__ . '/storefront_home.php';
-    $months = cms_hws_months('official', cms_sh_era_end($theme ?: cms_get_current_theme())) ?: cms_hws_months('official');
+    // Later official months belong to the 2010+ design (cms/hwsurvey_v5.php).
+    $last = '2009-03-01';
+    $months = cms_hws_months('official', min($last, cms_sh_era_end($theme ?: cms_get_current_theme()))) ?: cms_hws_months('official', $last);
     // The current survey is the latest published month; later history-only
     // months are left out.
     while ($months && !(int)end($months)['published']) {
@@ -151,12 +156,19 @@ function cms_hws_server_machine_count(): int
  * vendor_id, vram_mb, msaa, multi_gpu, sli_gpus, width, height, desk_width,
  * desk_height, monitors, diag_in, audio, mic, language, drive, hd_free_gb,
  * hd_total_gb, net_kbps, language_name, rdtsc, cmov, fcmov, sse, sse2, 3dnow,
- * ntfs, ht, bus_type, bus_rate, agpgart, refresh, bpp
+ * ntfs, ht, bus_type, bus_rate, agpgart, refresh, bpp, game_width, game_depth,
+ * renderer (1 software, 2 OpenGL, 3 Direct3D; Half-Life's settings)
  */
 function cms_hws_server_records(): array
 {
     $records = [];
     $num = static fn($v) => is_numeric($v) ? (float)$v : null;
+
+    // Installed programs (clients from August 2010 on), per submission.
+    $software = [];
+    foreach (cms_hws_server_rows('SELECT survey_id, name FROM stmserver.steam3_survey_software') as $r) {
+        $software[$r['survey_id']][] = (string)$r['name'];
+    }
 
     // Steam3: one row per submission, uniqueID ascending; keep the latest per machine.
     foreach (cms_hws_server_rows('SELECT * FROM stmserver.steam3_survey_data WHERE ' . CMS_HWS_S3_FILLED . ' ORDER BY uniqueID') as $r) {
@@ -186,7 +198,9 @@ function cms_hws_server_records(): array
             'rdtsc' => 1, 'cmov' => 1, 'sse' => 1, '3dnow' => null,
             'fcmov' => $r['FCMOV'], 'sse2' => $r['SSE2'], 'ntfs' => $r['NTFS'], 'ht' => $r['HyperThreading'],
             'bus_type' => $r['BusType'], 'bus_rate' => $r['BusRate'], 'agpgart' => null,
-            'refresh' => $r['RefreshRate'], 'bpp' => $r['BitDepth'],
+            'refresh' => $r['RefreshRate'], 'bpp' => $r['BitDepth'], 'game_width' => null, 'game_depth' => null, 'renderer' => null,
+            'sse3' => $r['SSE3'], 'sse41' => $r['SSE41'], 'sse42' => $r['SSE42'], 'sse4a' => $r['SSE4a'],
+            'software' => $software[$r['uniqueID']] ?? [],
         ];
     }
 
@@ -234,7 +248,11 @@ function cms_hws_server_records(): array
             'hd_total_gb' => cms_hws_gb($num($g('total_hd_space', 'totalhdspace'))),
             'net_kbps' => cms_hws_kbps($num($g('netspeed'))),
             'bus_type' => $g('bus_type'), 'bus_rate' => $g('bus_rate'), 'agpgart' => $g('agpgart'),
-            'refresh' => $g('monitor_refresh_rate'), 'bpp' => $g('bit_depth', 'bitdepth'),
+            // Up to survey version 2 (2005) the color depth is the game's, later the desktop's.
+            'refresh' => $g('monitor_refresh_rate'), 'bpp' => $g('monitor_refresh_rate') !== null ? $g('bit_depth') : null,
+            'game_width' => $g('goldsrc_screen_width', 'screensize'),
+            'game_depth' => $g('goldsrc_screen_depth') ?? ($g('monitor_refresh_rate') === null ? $g('bit_depth', 'bitdepth') : null),
+            'renderer' => $g('renderer', 'rendermode'),
             'fcmov' => $g('fcmov'), 'sse2' => $g('sse2'), 'ntfs' => $g('ntfs'), 'ht' => $g('hyperthreading'),
         ];
     }
@@ -355,6 +373,13 @@ function cms_hws_card(string $card): array
     return [$family, $class];
 }
 
+/** DirectX 11 cards; the lists of 2010 and later separate them from the DirectX 10 ones. */
+function cms_hws_is_dx11(string $card): bool
+{
+    return preg_match('/geforce\s*(?:gtx?|gts)?\s*[4-9]\d\d(?!\d)|radeon\s*(?:hd\s*[5-8]\d{3}|r[579]\b)|intel.*hd\s*(?:graphics\s*)?(?:2500|4\d00|5\d{3})/i', $card) === 1
+        && preg_match('/geforce\s*(?:gt\s*)?(?:405|415)\b/i', $card) !== 1;
+}
+
 function cms_hws_vendor($vendorId, string $card): ?string
 {
     $id = is_numeric($vendorId) ? (int)$vendorId : 0;
@@ -372,6 +397,34 @@ function cms_hws_vendor($vendorId, string $card): ?string
         return 's3';
     }
     return null;
+}
+
+/**
+ * The application a program's Add/Remove entry counts for, as the 2010+ pages
+ * list them: "Mozilla Firefox (3.6.8)" -> "Mozilla Firefox".
+ */
+function cms_hws_software_label(string $name): ?string
+{
+    // Families of the archived pages whose entries do not simply start with the listed name.
+    static $families = [
+        '/^adobe (reader|acrobat)/i' => 'Adobe Acrobat', '/^adobe flash player/i' => 'Adobe Flash Player',
+        '/^steam(\(tm\)|\xE2\x84\xA2)?$/i' => 'Steam', '/^(mozilla )?firefox/i' => 'Mozilla Firefox',
+        '/^microsoft office (powerpoint|word|excel|onenote|access|infopath|groove|outlook|publisher)/i' => 'Microsoft Office $1',
+        '/^microsoft office/i' => 'Microsoft Office', '/^microsoft games for windows/i' => 'Microsoft Games for Windows',
+        '/^windows live (messenger|mail|sync|essentials|writer)/i' => 'Windows Live $1',
+        '/^skype/i' => 'Skype', '/^openoffice/i' => 'OpenOffice', '/^avast/i' => 'avast!', '/^ccleaner/i' => 'Piriform CCleaner',
+        '/^punkbuster/i' => 'PunkBuster', '/^(\xC2\xB5|\xCE\xBC|u)torrent/i' => "\u{B5}Torrent", '/^catalyst control center|^ati catalyst/i' => 'ATI Catalyst Control Center',
+        '/^(windows )?internet explorer/i' => 'Microsoft Internet Explorer', '/^teamspeak/i' => 'TeamSpeak', '/^winrar/i' => 'WinRAR',
+    ];
+    $name = trim(preg_replace('/\s+/u', ' ', $name) ?? $name);
+    foreach ($families as $re => $label) {
+        if (preg_match($re, $name, $m)) {
+            return str_replace('$1', $m[1] ?? '', $label);
+        }
+    }
+    // Otherwise the name without its version, architecture and language.
+    $short = preg_replace(['/\s*[(\[][^)\]]*[)\]]/u', '/\s+(?:v(?:ersion)?\.?\s*)?\d+(?:\.\d+)+.*$/iu', '/[\s\-]+$/u'], '', $name) ?? $name;
+    return $short !== '' ? mb_substr($short, 0, 190) : null;
 }
 
 /** Steam's language ids (ELanguage). */
@@ -419,13 +472,17 @@ function cms_hws_tally(array $records): array
               [2300, '2.0 Ghz to 2.29 Ghz'], [2700, '2.3 Ghz to 2.69 Ghz'], [3000, '2.7 Ghz to 2.99 Ghz'],
               [3300, '3.0 Ghz to 3.29 Ghz'], [3700, '3.3 Ghz to 3.69 Ghz'], [INF, '3.7 Ghz and above']];
     $ram = [[512, 'Less than 512 MB'], [1000, '512 Mb to 999 MB'], [1536, '1 Gb to 1.49 GB'], [2000, '1.5 Gb to 1.99 GB'], [INF, '2.0 Gb and above']];
+    $ramGb = [[512, 'Less than 512 MB'], [1000, '512 Mb to 999 MB'], [2000, '1 GB'], [3000, '2 GB'], [4000, '3 GB'], [5000, '4 GB'], [INF, '5 GB and higher']];
     $hd = [[10, 'Less than 10 GB'], [100, '10 GB to 99 GB'], [250, '100 GB to 249 GB'], [500, '250 GB to 499 GB'],
            [750, '500 GB to 749 GB'], [1000, '750 GB to 999 GB'], [INF, 'Above 1 TB']];
-    $fixed += ['ram' => array_column($ram, 1), 'cpu_speed_intel' => array_column($speed, 1), 'cpu_speed_amd' => array_column($speed, 1),
+    $fixed += ['ram_gb' => array_column($ramGb, 1),
+               'gpu_class_v5' => ['DirectX 11 GPUs', 'DirectX 10 GPUs', 'DirectX 9 Shader Model 2b and 3.0 GPUs', 'DirectX 9 Shader Model 2.0 GPUs', 'DirectX 8 GPUs and below'],
+               'dx_win' => ['DX11 GPU & Win7', 'DX10 GPU & Win7', 'DX10/11 GPU & XP', 'DX9 SM 2b & 3.0', 'DX9 SM 2 GPU', 'DX8 GPU & below'],
+               'ram' => array_column($ram, 1), 'cpu_speed_intel' => array_column($speed, 1), 'cpu_speed_amd' => array_column($speed, 1),
                'hd_free' => array_column($hd, 1), 'hd_total' => array_column($hd, 1),
                'gpu_class' => ['DirectX 10 GPUs', 'DirectX 9 Shader Model 2b and 3.0 GPUs', 'DirectX 9 Shader Model 2.0 GPUs', 'DirectX 8 GPUs and below'],
                'microphone' => ['Yes', 'No', 'Unknown'], 'drive_type' => ['DVD', 'CD-Rom', 'Undetermined'],
-               'other_settings' => ['FCMOV', 'NTFS', 'SSE2', 'HyperThreading'],
+               'other_settings' => ['FCMOV', 'NTFS', 'SSE2', 'SSE3', 'SSE4.1', 'HyperThreading', 'SSE4.2', 'SSE4a'],
                'gpu_vendor' => ['NVIDIA', 'ATI', 'Intel', 'Other'], 'cpu_maker' => ['Intel', 'AMD'],
                'msaa' => ['2x', '4x', '6x', '8x']];
     $classLabel = ['dx10' => 'DirectX 10 GPUs', 'dx9_sm3' => 'DirectX 9 Shader Model 2b and 3.0 GPUs',
@@ -437,6 +494,7 @@ function cms_hws_tally(array $records): array
         $os = cms_hws_os_label($r['os'], $r['os64']);
         $add('os', $os);
         $add('ram', cms_hws_bucket($r['ram_mb'], $ram));
+        $add('ram_gb', cms_hws_bucket($r['ram_mb'], $ramGb));
         $cv = trim((string)$r['cpu_vendor']);
         $add('cpu_vendor', $cv ?: null);
         $maker = stripos($cv, 'intel') !== false ? 'Intel' : (stripos($cv, 'amd') !== false ? 'AMD' : null);
@@ -457,11 +515,26 @@ function cms_hws_tally(array $records): array
             [$family, $class] = cms_hws_card($card);
             $add('video_card', $family, $vendor);
             $add('gpu_class', $classLabel[$class]);
+            $dx11 = $class === 'dx10' && cms_hws_is_dx11($card);
+            $modern = preg_match('/^Windows (Vista|7|8)/', $os) === 1;
+            $add('gpu_class_v5', $dx11 ? 'DirectX 11 GPUs' : $classLabel[$class]);
+            $add('dx_win', match ($class) {
+                'dx10' => !$modern ? 'DX10/11 GPU & XP' : ($dx11 ? 'DX11 GPU & Win7' : 'DX10 GPU & Win7'),
+                'dx9_sm3' => 'DX9 SM 2b & 3.0', 'dx9_sm2' => 'DX9 SM 2 GPU', default => 'DX8 GPU & below',
+            });
+            if ($class === 'dx10') {
+                $slug = $dx11 ? 'dx11_gpus' : 'dx10_only_gpus';
+                $add($slug, $family, $vendor);
+                $den[$slug] = ($den[$slug] ?? 0) + 1;
+            }
             if (isset($classSlug[$class])) {
                 $add($classSlug[$class], $family, $vendor);
                 $den[$classSlug[$class]] = ($den[$classSlug[$class]] ?? 0) + 1;
             }
-            if ($class === 'dx10' && (str_starts_with($os, 'Windows Vista') || str_starts_with($os, 'Windows 7'))) {
+            if ($dx11 && $modern) {
+                $add('dx11_systems', $family, $vendor);
+            }
+            if ($class === 'dx10' && $modern) {
                 $add('dx10_systems', $family, $vendor);
             }
         }
@@ -521,9 +594,16 @@ function cms_hws_tally(array $records): array
         $add('hd_free', cms_hws_bucket($r['hd_free_gb'], $hd));
         $add('hd_total', cms_hws_bucket($r['hd_total_gb'], $hd));
         $add('net_speed', cms_hws_net_label($r['net_kbps']));
-        foreach (['fcmov' => 'FCMOV', 'ntfs' => 'NTFS', 'sse2' => 'SSE2', 'ht' => 'HyperThreading'] as $k => $label) {
-            if ($yes($r[$k])) {
+        foreach (['fcmov' => 'FCMOV', 'ntfs' => 'NTFS', 'sse2' => 'SSE2', 'sse3' => 'SSE3', 'sse41' => 'SSE4.1', 'sse42' => 'SSE4.2',
+                  'sse4a' => 'SSE4a', 'ht' => 'HyperThreading'] as $k => $label) {
+            if ($yes($r[$k] ?? null)) {
                 $add('other_settings', $label);
+            }
+        }
+        if (!empty($r['software'])) {
+            $den['software'] = ($den['software'] ?? 0) + 1;       // share of the machines that sent a list
+            foreach (array_unique(array_filter(array_map('cms_hws_software_label', $r['software']))) as $label) {
+                $add('software', $label);
             }
         }
     }
@@ -531,7 +611,7 @@ function cms_hws_tally(array $records): array
     foreach (array_keys($t) as $slug) {
         $den[$slug] ??= $n;
     }
-    foreach (['os', 'ram', 'cpu_vendor', 'cpu_maker', 'physical_cpus', 'gpu_vendor', 'video_card', 'gpu_class', 'resolution',
+    foreach (['os', 'ram', 'ram_gb', 'gpu_class_v5', 'dx_win', 'cpu_vendor', 'cpu_maker', 'physical_cpus', 'gpu_vendor', 'video_card', 'gpu_class', 'resolution',
               'audio', 'language', 'drive_type', 'hd_free', 'hd_total', 'net_speed', 'vram', 'driver_name'] as $slug) {
         if (isset($t[$slug])) {
             $den[$slug] = array_sum(array_column($t[$slug], 0));
@@ -556,6 +636,12 @@ function cms_hws_generate(?string $month = null, bool $force = false): array
     if ($row && $row['locked'] && !$force) {
         return ['ok' => false, 'message' => 'This month is locked; unlock it to regenerate.', 'samples' => (int)$row['samples']];
     }
+    // Lists of the 2010+ pages; sites installed before December 2026 do not have them yet.
+    $db->exec("INSERT IGNORE INTO hwsurvey_categories (slug, title, overview_ord, page, page_ord, vendor_icons, max_items) VALUES
+               ('software', 'Application, service or suite', NULL, NULL, 0, 0, 100), ('ram_gb', '2010+: System RAM', NULL, NULL, 0, 0, 0),
+               ('gpu_class_v5', '2010+: Overall distribution of cards', NULL, NULL, 0, 0, 0), ('dx11_gpus', '2010+: DirectX 11 GPUs', NULL, NULL, 0, 1, 60),
+               ('dx10_only_gpus', '2010+: DirectX 10 GPUs', NULL, NULL, 0, 1, 60),
+               ('dx11_systems', '2010+: DirectX 11 Systems', NULL, NULL, 0, 1, 60), ('dx_win', '2010+: DirectX and Windows (graph)', NULL, NULL, 0, 0, 0)");
     $records = cms_hws_server_records();
     [$tally, $den, $fixed, $n] = cms_hws_tally($records);
     $cats = cms_hws_categories();
@@ -602,7 +688,7 @@ function cms_hws_generate(?string $month = null, bool $force = false): array
             $ins->execute([$monthId, $cats[$slug]['id'], $label, round($count * 100 / $total, 2), $count, $ord++, $vendor]);
             $items++;
         }
-        if ($other > 0) {
+        if ($other > 0 && $slug !== 'software') {        // a machine has many programs: no "Other" share
             $ins->execute([$monthId, $cats[$slug]['id'], 'Other', round($other * 100 / $total, 2), $other, $ord, null]);
             $items++;
         }
@@ -617,7 +703,9 @@ function cms_hws_clear_page_cache(): void
 {
     require_once __DIR__ . '/full_page_cache.php';
     cms_clear_fullpage_cache('~survey~i');
-    @unlink(__DIR__ . '/cache/survey_classic.json');
+    foreach (glob(__DIR__ . '/cache/survey_classic*.json') ?: [] as $file) {
+        @unlink($file);
+    }
 }
 
 /** Keep the server source's current month fresh (public page views call this). */

@@ -84,7 +84,7 @@ if ($catId) {
 <form method="post" class="card" style="padding:12px 15px;margin-bottom:15px;">
     <h3 style="margin-top:0;">Data source (all survey pages)</h3>
     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(cms_get_csrf_token()); ?>">
-    <label style="margin-right:20px;"><input type="radio" name="source" value="official"<?php echo $surveySource === 'official' ? ' checked' : ''; ?>> Valve's published results (the tables below)</label>
+    <label style="margin-right:20px;"><input type="radio" name="source" value="official"<?php echo $surveySource === 'official' ? ' checked' : ''; ?>> Valve's published results (2004 for themes before 2006, 2006 for the 2006 themes, the tables below for 2007)</label>
     <label style="margin-right:20px;"><input type="radio" name="source" value="server"<?php echo $surveySource === 'server' ? ' checked' : ''; ?>> This server's survey data (<?php echo number_format($surveyMachines); ?> received from Steam2 and Steam3 clients)</label>
     <button class="btn btn-primary btn-small" name="set_source" value="1">Save</button>
     <?php if ($surveySource === 'server') : ?>

@@ -58,6 +58,59 @@ function cms_faq_ensure_modified_column(PDO $db): void
 }
 
 /**
+ * Adds faq_content.pinned to installs from before the column existed and pins
+ * the questions that were pinned on the archived pages.
+ */
+function cms_faq_ensure_pinned_column(PDO $db): void
+{
+    if (!$db->query("SHOW COLUMNS FROM faq_content LIKE 'pinned'")->fetch()) {
+        $db->exec('ALTER TABLE faq_content ADD COLUMN IF NOT EXISTS pinned TINYINT(1) NOT NULL DEFAULT 0');
+        cms_faq_seed_pinned($db);
+    }
+}
+
+/**
+ * Pins the questions shown with the yellow square (img/square2.gif) on the
+ * archived FAQ pages of July 2003 to March 16, 2005. By April 7, 2005 the three
+ * cafe questions were no longer pinned. Runs once per database (setting
+ * faq_pinned_seeded), so it never undoes a choice made in the admin panel.
+ */
+function cms_faq_seed_pinned(PDO $db): void
+{
+    if ($db->exec("INSERT IGNORE INTO settings(`key`,value) VALUES('faq_pinned_seeded','1')") !== 1) {
+        return;
+    }
+    $stmt = $db->prepare('UPDATE faq_content SET pinned=1 WHERE faqid1=? AND faqid2=?');
+    foreach ([
+        [1050915543, 35888300], // What is Steam?
+        [1050915553, 36166600], // Where can I get Steam?
+        [1050915705, 97731900], // I'm getting an error saying I can't connect to Steam right now. Why? (answer not archived)
+        [1050915801, 74686800], // Can I be a Steam content provider?
+        [1064877770, 5471100],  // What is the Official Valve Cyber Cafe program?
+        [1064877937, 78976500], // Why should my cafe become part of the Official Cyber Cafe program?
+        [1064878047, 42105300], // How much does it cost to be in the Official Cyber Cafe program?
+    ] as $id) {
+        $stmt->execute($id);
+    }
+}
+
+/** Pins or unpins a question. Not an edit of the answer: "modified on" stays. */
+function cms_faq_set_pinned(PDO $db, int $faqid1, int $faqid2, bool $pinned): void
+{
+    $db->prepare('UPDATE faq_content SET pinned=? WHERE faqid1=? AND faqid2=?')
+        ->execute([$pinned ? 1 : 0, $faqid1, $faqid2]);
+}
+
+/** Drops the cached public pages after a change to the questions. */
+function cms_faq_clear_page_cache(): void
+{
+    if (!function_exists('cms_clear_fullpage_cache')) {
+        require_once __DIR__ . '/full_page_cache.php';
+    }
+    cms_clear_fullpage_cache();
+}
+
+/**
  * Saves an answer from the admin pages. "modified on" follows a real change of
  * the question or answer, not a move to another category or a plain re-save.
  */

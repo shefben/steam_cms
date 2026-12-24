@@ -2361,6 +2361,312 @@ final class HorizontalBarRenderer
     }
 }
 
+// ===== SurveyRaster.php =====
+/**
+ * Graphs of the 2010 - 2012 Steam Hardware & Software Survey page, as PNG.
+ *
+ *   pie()    306x180, shares listed beside it   (August 2010 - mid 2011)
+ *   trend()  306x180, 100% stacked area         (August 2010 - mid 2011)
+ *   area()   240x90,  100% stacked area only    (from November 2011; the page prints its captions)
+ *
+ * Geometry and colors are measured on Valve's images. Their text was set in
+ * Photoshop, whose hinting no font library reproduces, so the glyphs are the
+ * originals' own coverage masks: images/graph_assets/survey-2010.json, keyed
+ * by font, character and sub-pixel position. Characters Valve's six images do
+ * not contain are included as the closest vertically hinted rendering.
+ */
+final class SurveyRaster
+{
+    const BACKGROUND = 0x262626;
+    const FRAME = 0x4d4d4d;
+    const TEXT = 0x616161;
+    /** Arial kerning the texts need, in 1/1000 em. */
+    const KERNING = array('11' => -74, 'AY' => -74, 'Y,' => -129, 'LY' => -74, 'RY' => -18);
+
+    private static $tables = array();
+    private $assets;
+    private $image;
+
+    public function __construct($assetDirectory = null)
+    {
+        if (!function_exists('imagecreatetruecolor')) {
+            throw new \RuntimeException('The GD extension is required for survey graphs.');
+        }
+        $file = ($assetDirectory ?: dirname(__DIR__, 2) . '/images/graph_assets') . '/survey-2010.json';
+        if (!isset(self::$tables[$file])) {
+            $table = json_decode((string) @file_get_contents($file), true);
+            if (!is_array($table)) { throw new \RuntimeException('Missing survey graph glyphs: ' . $file); }
+            self::$tables[$file] = $table;
+        }
+        $this->assets = self::$tables[$file];
+    }
+
+    private static function color($value): int
+    {
+        return is_int($value) ? $value & 0xffffff : (int) hexdec(ltrim((string) $value, '#'));
+    }
+
+    private function begin($width, $height, $frame): void
+    {
+        $this->image = imagecreatetruecolor($width, $height);
+        imagefilledrectangle($this->image, 0, 0, $width - 1, $height - 1, self::BACKGROUND);
+        if ($frame) { imagerectangle($this->image, 0, 0, $width - 1, $height - 1, self::FRAME); }
+    }
+
+    private function finish(): string
+    {
+        ob_start();
+        imagepng($this->image, null, 9);
+        $png = ob_get_clean();
+        $this->image = null;
+        return $png;
+    }
+
+    private function blend($x, $y, $color, $coverage): void
+    {
+        if ($coverage <= 0 || $x < 0 || $y < 0 || $x >= imagesx($this->image) || $y >= imagesy($this->image)) { return; }
+        $under = imagecolorat($this->image, $x, $y);
+        $result = 0;
+        foreach (array(16, 8, 0) as $shift) {
+            $a = ($under >> $shift) & 255;
+            $result |= (int) round($a + ((($color >> $shift) & 255) - $a) * min(1, $coverage)) << $shift;
+        }
+        imagesetpixel($this->image, $x, $y, $result);
+    }
+
+    private function mask($left, $top, $width, $height, $data, $color): void
+    {
+        $bytes = base64_decode($data);
+        for ($i = 0, $n = $width * $height; $i < $n; ++$i) {
+            $this->blend($left + $i % $width, $top + intdiv($i, $width), $color, ord($bytes[$i]) / 255);
+        }
+    }
+
+    /** A whole original word or legend at its own place; false when Valve never drew it. */
+    private function word($name, $color, $top = null): bool
+    {
+        if (!isset($this->assets['words'][$name])) { return false; }
+        list($x, $y, $width, $height, $data) = $this->assets['words'][$name];
+        $this->mask($x, $top === null ? $y : $top + $y, $width, $height, $data, $color);
+        return true;
+    }
+
+    /** Fonts: L 24px, M 18px, T 14px, V and S 11px. */
+    private function text($font, $text, $x, $baseline, $color): void
+    {
+        $size = $this->assets['size'][$font];
+        $pen = $x;
+        $length = strlen($text);
+        for ($i = 0; $i < $length; ++$i) {
+            $character = $text[$i];
+            $samples = $this->assets['glyphs'][$font][$character] ?? array();
+            $best = null; $distance = 9;
+            foreach ($samples as $sample) {
+                // The sample's own sub-pixel phase; the nearest one is drawn.
+                $offset = $pen - $sample[0];
+                $error = abs($offset - round($offset));
+                if ($error < $distance - 0.001) { $distance = $error; $best = $sample; }
+            }
+            if ($best !== null) {
+                $this->mask((int) round($pen - $best[0]) + $best[1], $baseline + $best[2], $best[3], $best[4], $best[5], $color);
+            }
+            $pen += ($this->assets['units'][$character] ?? 1139) / 2048 * $size;
+            $pen += (self::KERNING[substr($text, $i, 2)] ?? 0) / 1000 * $size;
+        }
+    }
+
+    public static function percent($value): string
+    {
+        $text = number_format((float) $value, 2, '.', '');
+        return (strpos($text, '.') !== false ? rtrim(rtrim($text, '0'), '.') : $text) . '%';
+    }
+
+    /**
+     * $slices: list of array('label' =>, 'value' =>, 'color' =>), in listed order;
+     * 'text' gives the printed share another color.
+     * Options: start (degrees, clockwise from 3 o'clock), order (drawing order of
+     * the slices), link (print "CLICK FOR MORE INFO"), hidden (slices drawn but not listed).
+     */
+    public function pie(array $slices, array $options = array()): string
+    {
+        $this->begin(306, 180, true);
+        $slices = array_values($slices);
+        $total = array_sum(array_column($slices, 'value'));
+        $order = array_values(array_intersect($options['order'] ?? array_keys($slices), array_keys($slices)));
+        $order = array_merge($order, array_diff(array_keys($slices), $order));
+        $start = (float) ($options['start'] ?? 0);
+        $centerX = 90.535; $centerY = 82.07; $radius = 64.405;
+        $edges = array(); $angle = 0;
+        foreach ($order as $index) {
+            if ($total <= 0 || $slices[$index]['value'] <= 0) { continue; }
+            $angle += $slices[$index]['value'] * 360 / $total;
+            $edges[] = array($angle, self::color($slices[$index]['color']));
+        }
+        if ($edges) {
+            $edges[count($edges) - 1][0] = 361;
+            $at = function ($x, $y) use ($centerX, $centerY, $radius, $start, $edges) {
+                $dx = $x - $centerX; $dy = $y - $centerY;
+                if ($dx * $dx + $dy * $dy > $radius * $radius) { return null; }
+                $a = fmod(rad2deg(atan2($dy, $dx)) - $start + 720, 360);
+                foreach ($edges as $edge) { if ($a < $edge[0]) { return $edge[1]; } }
+                return $edges[count($edges) - 1][1];
+            };
+            for ($y = 16; $y < 149; ++$y) {
+                for ($x = 25; $x < 157; ++$x) {
+                    $first = $at($x, $y);
+                    // One colour at all corners and away from the hub: no edge passes through.
+                    if ($first === $at($x + 1, $y) && $first === $at($x, $y + 1) && $first === $at($x + 1, $y + 1)
+                        && (abs($x - $centerX) > 3 || abs($y - $centerY) > 3)) {
+                        if ($first !== null) { imagesetpixel($this->image, $x, $y, $first); }
+                        continue;
+                    }
+                    $sum = array(0, 0, 0);
+                    for ($sy = 0; $sy < 8; ++$sy) {
+                        for ($sx = 0; $sx < 8; ++$sx) {
+                            $color = $at($x + ($sx + 0.5) / 8, $y + ($sy + 0.5) / 8) ?? self::BACKGROUND;
+                            $sum[0] += $color >> 16; $sum[1] += ($color >> 8) & 255; $sum[2] += $color & 255;
+                        }
+                    }
+                    imagesetpixel($this->image, $x, $y, ((int) round($sum[0] / 64) << 16) | ((int) round($sum[1] / 64) << 8) | (int) round($sum[2] / 64));
+                }
+            }
+        }
+        $listed = array_values(array_filter($slices, function ($slice) { return empty($slice['hidden']); }));
+        $small = count($listed) > 4;
+        $listed = array_slice($listed, 0, 5);
+        $row = count($listed) <= 2 ? 1 : 0;
+        foreach ($listed as $slice) {
+            $baseline = $small ? 19 + 35 * $row : 29 + 41 * $row;
+            $this->text($small ? 'M' : 'L', self::percent($slice['value']), 177, $baseline, self::color($slice['text'] ?? $slice['color']));
+            $label = strtoupper((string) $slice['label']);
+            if (!$this->word($label, self::TEXT, $baseline + 5)) {
+                $this->text('S', $label, 177, $baseline + 14, self::TEXT);
+            }
+            ++$row;
+        }
+        if (!empty($options['link'])) { $this->word('click', self::TEXT); }
+        return $this->finish();
+    }
+
+    /**
+     * Stack $series (top to bottom, each array('color' =>, 'values' => array)) in
+     * the given rectangle; rows of $clip limit what is drawn.
+     */
+    private function stack(array $series, $left, $right, $top, $bottom, $clipTop, $clipBottom): array
+    {
+        $series = array_values($series);
+        $points = count($series) ? max(array_map(function ($s) { return count($s['values']); }, $series)) : 0;
+        if ($points < 1) { return array(); }
+        $bounds = array(array_fill(0, $points, (float) $top));
+        $totals = array();
+        for ($p = 0; $p < $points; ++$p) {
+            $totals[$p] = array_sum(array_map(function ($s) use ($p) { return max(0, (float) ($s['values'][$p] ?? 0)); }, $series));
+        }
+        foreach ($series as $i => $s) {
+            for ($p = 0; $p < $points; ++$p) {
+                $share = $totals[$p] > 0 ? max(0, (float) ($s['values'][$p] ?? 0)) / $totals[$p] : 0;
+                $bounds[$i + 1][$p] = $bounds[$i][$p] + $share * ($bottom - $top);
+            }
+        }
+        $height = function ($i, $x) use ($bounds, $points, $left, $right) {
+            if ($points === 1) { return $bounds[$i][0]; }
+            $position = max(0, min($points - 1, ($x - $left) / ($right - $left) * ($points - 1)));
+            $p = min($points - 2, (int) $position);
+            return $bounds[$i][$p] + ($bounds[$i][$p + 1] - $bounds[$i][$p]) * ($position - $p);
+        };
+        $count = count($series); $samples = 8;
+        for ($x = (int) floor($left); $x < ceil($right); ++$x) {
+            $column = array();
+            for ($k = 0; $k < $samples; ++$k) {
+                $at = $x + ($k + 0.5) / $samples;
+                if ($at < $left || $at > $right) { continue; }
+                for ($i = 0; $i < $count; ++$i) {
+                    $from = $i === 0 ? $clipTop : max($clipTop, $height($i, $at));
+                    $to = $i === $count - 1 ? $clipBottom : min($clipBottom, $height($i + 1, $at));
+                    for ($y = (int) floor($from); $y < $to; ++$y) {
+                        $part = min($to, $y + 1) - max($from, $y);
+                        if ($part > 0) { $column[$y][$i] = ($column[$y][$i] ?? 0) + $part / $samples; }
+                    }
+                }
+            }
+            foreach ($column as $y => $parts) {
+                $sum = array(0, 0, 0); $covered = 0;
+                foreach ($parts as $i => $part) {
+                    $color = self::color($series[$i]['color']); $covered += $part;
+                    $sum[0] += ($color >> 16) * $part; $sum[1] += (($color >> 8) & 255) * $part; $sum[2] += ($color & 255) * $part;
+                }
+                $rest = max(0, 1 - $covered);
+                $under = imagecolorat($this->image, $x, $y);
+                $sum[0] += ($under >> 16) * $rest; $sum[1] += (($under >> 8) & 255) * $rest; $sum[2] += ($under & 255) * $rest;
+                imagesetpixel($this->image, $x, $y, ((int) min(255, round($sum[0])) << 16) | ((int) min(255, round($sum[1])) << 8) | (int) min(255, round($sum[2])));
+            }
+        }
+        return array_map(function ($b) { return $b[count($b) - 1]; }, $bounds);
+    }
+
+    /**
+     * Options: title, range ("MAY, 2009 - MAY, 2010"), series (top to bottom:
+     * color, values, and optionally last - the share printed for it), style 'dx'
+     * (values on lead lines) or 'cpu' (values beside their band), link.
+     */
+    public function trend(array $options): string
+    {
+        $this->begin(306, 180, true);
+        $series = array_values($options['series'] ?? array());
+        $directx = ($options['style'] ?? '') === 'dx';
+        $this->text('T', (string) ($options['title'] ?? ''), 10, 21, 0xffffff);
+        $this->text('S', strtoupper((string) ($options['range'] ?? '')), 10, 34, self::TEXT);
+        $edges = $this->stack($series, 10.22, 223.78, 45.65, 123.15, 45.25, 122.75);
+        $last = function ($s) { return $s['last'] ?? (count($s['values']) ? end($s['values']) : 0); };
+        if ($directx) {
+            $bend = 230; $count = count($series);
+            foreach ($series as $i => $s) {
+                $color = self::color($s['color']);
+                $row = array(44, 60, 76, 92, 107, 122)[$i] ?? 44 + 16 * $i;
+                $this->text('V', self::percent($last($s)), 244, 47 + 16 * $i, $color);
+                if (!$edges || $last($s) <= 0) { continue; }
+                $middle = (int) floor(($edges[$i] + $edges[$i + 1]) / 2);
+                if ($i === 0 || $i === $count - 1 || ($row >= $edges[$i] && $row <= $edges[$i + 1])) {
+                    imageline($this->image, 227, $row, 239, $row, $color);
+                } else {
+                    imageline($this->image, 227, $middle, $bend, $middle, $color);
+                    imageline($this->image, $bend, min($middle, $row), $bend, max($middle, $row), $color);
+                    imageline($this->image, $bend, $row, 239, $row, $color);
+                    $bend += 4;
+                }
+            }
+            foreach (array(array(12, 136), array(105, 137), array(200, 137), array(12, 149), array(105, 149), array(200, 149)) as $i => $at) {
+                if (isset($series[$i])) { imagefilledrectangle($this->image, $at[0], $at[1], $at[0] + 5, $at[1] + 5, self::color($series[$i]['color'])); }
+            }
+            $this->word('legend_dx', self::TEXT);
+        } else {
+            $previous = 0;
+            foreach ($series as $i => $s) {
+                if (!$edges) { break; }
+                // Beside the middle of the band, never closer than a text line to the one above.
+                $baseline = max($previous + 12, (int) round(($edges[$i] + $edges[$i + 1]) / 2 + (array(3, 1, 4.6)[$i] ?? 3)));
+                $this->text('V', self::percent($last($s)), 243.5, $baseline, self::TEXT);
+                $previous = $baseline;
+            }
+            foreach (array(11, 75, 148) as $i => $x) {
+                $s = $series[count($series) - 1 - $i] ?? null;
+                if ($s) { imagefilledrectangle($this->image, $x, 134, $x + 5, 139, self::color($s['color'])); }
+            }
+            $this->word('legend_cpu', self::TEXT);
+        }
+        if (!empty($options['link'])) { $this->word('click_area', self::TEXT); }
+        return $this->finish();
+    }
+
+    /** The plain area of the late 2011 / 2012 page. */
+    public function area(array $series, $width = 240, $height = 90): string
+    {
+        $this->begin($width, $height, false);
+        $this->stack($series, 0, $width, 0, $height, 0, $height);
+        return $this->finish();
+    }
+}
+
 // ===== GraphRenderer.php =====
 /** Native PHP/SVG port of the supplied Flash 8 graph.swf. */
 
@@ -3661,6 +3967,24 @@ function steam_graph_loading(array $options = array()): string
 function steam_graph_xml(array $data): string
 {
     return \FlashGraph\Standalone::xml($data);
+}
+
+/** 2010 hardware survey pie (PNG); see FlashGraph\SurveyRaster::pie(). */
+function steam_graph_survey_pie(array $slices, array $options = array()): string
+{
+    return (new \FlashGraph\SurveyRaster($options['asset_directory'] ?? null))->pie($slices, $options);
+}
+
+/** 2010 hardware survey trend graph (PNG); see FlashGraph\SurveyRaster::trend(). */
+function steam_graph_survey_trend(array $options): string
+{
+    return (new \FlashGraph\SurveyRaster($options['asset_directory'] ?? null))->trend($options);
+}
+
+/** 2012 hardware survey stacked area (PNG); see FlashGraph\SurveyRaster::area(). */
+function steam_graph_survey_area(array $series, $width = 240, $height = 90): string
+{
+    return (new \FlashGraph\SurveyRaster())->area($series, $width, $height);
 }
 
 /** Set trusted application defaults; per-call options take precedence. */

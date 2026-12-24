@@ -74,9 +74,9 @@ $categories = $survey['categories'];
 <!-- end header -->
 <div class="content">
 <h1>SURVEY RESULTS</h1>
-<?php if ($info): ?>
-<span style="float:right;"><?php if ($info['start_date']): ?>This survey began on <?php echo date('F jS, Y', strtotime($info['start_date'])); ?>. <?php endif; ?>This page last updated: <?php echo htmlspecialchars($info['last_updated']); ?></span>
-<b style="color:white;">Unique Samples: <?php echo number_format((int)$info['unique_samples']); ?></b>
+<?php if ($info): $updated = strtotime($info['last_updated'] . ' UTC');        // stored as Pacific wall-clock time ?>
+<span style="float:right;"><?php if ($info['start_date'] && cms_survey_classic_era() !== '2004'): ?>This survey began on <?php echo date('F jS, Y', strtotime($info['start_date'])); ?>. <?php endif; ?>This page last updated: <?php echo gmdate('g:ia', $updated) . ' PST (' . gmdate('H:i', $updated + 8 * 3600) . ' GMT), ' . gmdate('F d Y', $updated); ?></span>
+<b style="color:white;">Unique Samples: <?php echo (int)$info['unique_samples']; ?></b>
 <?php endif; ?>
 <?php foreach ($categories as $cat): ?>
 <div class="capsule" name="<?php echo htmlspecialchars($cat['slug']); ?>">

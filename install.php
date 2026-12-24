@@ -369,7 +369,7 @@ CREATE TABLE download_categories(
             $pdo->exec("DROP TABLE IF EXISTS faq_categories");
             $pdo->exec("CREATE TABLE faq_categories(id1 BIGINT,id2 BIGINT,name TEXT,hidden TINYINT(1) DEFAULT 0,PRIMARY KEY(id1,id2))");
             $pdo->exec("DROP TABLE IF EXISTS faq_content");
-            $pdo->exec("CREATE TABLE faq_content(catid1 BIGINT,catid2 BIGINT,faqid1 BIGINT,faqid2 BIGINT,title TEXT,body TEXT,views INT DEFAULT 0,modified DATETIME NULL,PRIMARY KEY(faqid1,faqid2))");
+            $pdo->exec("CREATE TABLE faq_content(catid1 BIGINT,catid2 BIGINT,faqid1 BIGINT,faqid2 BIGINT,title TEXT,body TEXT,views INT DEFAULT 0,modified DATETIME NULL,pinned TINYINT(1) NOT NULL DEFAULT 0,PRIMARY KEY(faqid1,faqid2))");
             $pdo->exec("DROP TABLE IF EXISTS ccafe_registration");
             $pdo->exec("CREATE TABLE ccafe_registration(
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -1591,6 +1591,7 @@ ALTER TABLE product_discounts
             // whose game_details release dates it uses.
             require_once 'sql/install_store_cms.php';
             require_once 'sql/install_faq_dates.php';
+            require_once 'sql/install_faq_pinned.php';
             require_once 'sql/install_support_page.php';
             run_sql_file($pdo, __DIR__.'/sql/troubleshooter_seed.sql');
             require_once 'sql/install_download_pages.php';

@@ -29,7 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($_SESSION['faq_import']);
         require_once __DIR__ . '/../faq_pages.php';
         cms_faq_ensure_modified_column($db);
-        $stmt = $db->prepare('INSERT INTO faq_content(catid1,catid2,faqid1,faqid2,title,body,views,modified) VALUES(?,?,?,?,?,?,?,?)');
+        cms_faq_ensure_pinned_column($db);
+        $stmt = $db->prepare('INSERT INTO faq_content(catid1,catid2,faqid1,faqid2,title,body,views,modified,pinned) VALUES(?,?,?,?,?,?,?,?,?)');
         foreach ($data as $row) {
             $stmt->execute([
                 norm_int($row['catid1'] ?? 0),
@@ -40,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $row['body'] ?? '',
                 norm_int($row['views'] ?? 0),
                 ($row['modified'] ?? '') ?: null,
+                empty($row['pinned']) ? 0 : 1,
             ]);
         }
         cms_admin_log('Imported '.count($data).' FAQs');

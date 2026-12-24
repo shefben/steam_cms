@@ -46,20 +46,23 @@ if ($want !== null) {
         $cats = $only;
     }
 }
-$faqs = $db->query('SELECT * FROM faq_content ORDER BY title')->fetchAll(PDO::FETCH_ASSOC);
+// Pinned questions lead their category, in the order they were written, as on
+// the archived pages; the others follow by title.
+cms_faq_ensure_pinned_column($db);
+$faqs = $db->query('SELECT * FROM faq_content ORDER BY pinned DESC, IF(pinned, faqid1, 0), title')->fetchAll(PDO::FETCH_ASSOC);
 $bycat = [];
 foreach($faqs as $f){
     $bycat[$f['catid1'].','.$f['catid2']][] = $f;
 }
-$threshold = 50;
 foreach($cats as $c){
     echo '<h3><a href="index.php?area=faq&amp;id='.$c['id1'].'" style="color:#BFBA50;font-family:trebuchet ms,arial narrow,helvetica narrow,verdana,tahoma,helvetica;font-size:14px;font-weight:bold;line-height:18px;margin:0;padding:0;letter-spacing:0.1em;text-decoration: none;">'.htmlspecialchars(cms_faq_category_label($c['name'])).'</a></h3>';
     echo '<ul>';
     $key = $c['id1'].','.$c['id2'];
     if(isset($bycat[$key])){
         foreach($bycat[$key] as $f){
-            $icon = ($f['views'] >= $threshold) ? 'img/yellowSquare.gif' : 'img/square2.gif';
-            echo '<li style="list-style-image:url('.$icon.');"> <a href="'.cms_faq_url($f).'">'.htmlspecialchars($f['title'])."</a></li>";
+            // Yellow square for a pinned question, plain white circle for the rest.
+            $bullet = $f['pinned'] ? 'list-style-image:url(img/square2.gif);' : 'list-style-image:none;list-style-type:disc;';
+            echo '<li style="'.$bullet.'"> <a href="'.cms_faq_url($f).'">'.htmlspecialchars($f['title'])."</a></li>";
         }
     }
     echo '</ul>';

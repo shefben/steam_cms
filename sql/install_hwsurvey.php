@@ -73,6 +73,7 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS hwsurvey_entries (
     CONSTRAINT fk_hwsurvey_entries_category FOREIGN KEY (category_id) REFERENCES hwsurvey_categories (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
 
+// 'software' (installed programs, 2010+ pages) is added by cms_hws_generate().
 // slug => [title, overview position, detail page, page position, page section title, vendor icons, max items]
 // Order and titles follow the archived November 2008 overview; max_items caps
 // lists built from server data (the rest are summed into "Other").

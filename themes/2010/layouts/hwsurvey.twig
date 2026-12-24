@@ -1,0 +1,235 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+{#
+  Steam Hardware & Software Survey, 2010 - 2012 (overview and the four detail
+  pages), from archived_steampowered/status_pages/2010_survey_stats and
+  2012_survey_stats. Used by the 2010, 2011 and 2012 themes.
+  Data: cms/hwsurvey_v5.php. Graphs: cms/hwsurvey_chart.php?design=v5.
+#}
+{% set img = hws_assets ~ '/images/hwsurvey' %}
+{% macro icon(img, vendor) %}{% if vendor %}<img src="{{ img }}/hws_{{ vendor }}.gif" border="0"> {% endif %}{% endmacro %}
+{% import _self as m %}
+<html>
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<title>Steam Hardware &amp; Software Survey</title>
+<link href="styles_storev5.css" rel="stylesheet" type="text/css"/>
+<!--[if lte IE 7]> <style type="text/css"> .iepoupfix{ display: block; } </style> <![endif]-->
+<link href="{{ hws_assets }}/css/styles_hwsurvey.css" rel="stylesheet" type="text/css"/>
+<script src="js/prototype.js" type="text/javascript"></script>
+<script src="js/scriptaculous.js?load=effects,controls,slider" type="text/javascript"></script>
+<script src="js/javascript.js" type="text/javascript"></script>
+<script src="js/main.js" type="text/javascript"></script>
+<script src="js/header.js" type="text/javascript"></script>
+<script src="js/search.js" type="text/javascript"></script>
+<script type="text/javascript">
+function toggleRow( statID )
+{
+	var details = document.getElementById( statID + '_details' );
+	var open = details.style.display != 'block';
+	var row = document.getElementById( statID + '_stats_row' );
+	details.style.display = open ? 'block' : 'none';
+	row.className = open ? row.className + ' stats_row_on' : row.className.replace( / ?stats_row_on/, '' );
+	for ( var i = 1; i <= 3; i++ )
+	{
+		document.getElementById( statID + '_val_' + i + '_on' ).style.display = open ? 'none' : 'inline';
+		document.getElementById( statID + '_val_' + i + '_off' ).style.display = open ? 'inline' : 'none';
+	}
+}
+</script>
+</head>
+<body>
+{{ header() }}
+<script type="text/javascript">
+	var g_SteamID = 0;
+</script>
+<div id="main">
+<div id="main_content">
+<!-- Main Content -->
+	<div id="hws_main">
+		<div id="hws_ctn">{% if has_data and month < '2011-04-01' and official %}<div id="new_tag_top"><img src="{{ img }}/hws_new_software.png" width="161" height="106" border="0"></div>{% endif %}
+
+			<h1>Steam Hardware &amp; Software Survey{% if has_data %}: {{ month_title }}{% endif %}</h1>
+{% if not has_data %}
+			<p class="blurb">No survey results have been collected yet. Results appear here once Steam clients have submitted the hardware survey.</p>
+			<br clear="all">
+{% elseif detail %}
+			<a class="backLink" href="{{ hws_root }}/hwsurvey/">&lt;&lt; Back to Overview</a>
+			<div id="main_stats_header">
+				<div id="substats_sort"><form method="GET" action="{{ hws_root }}/hwsurvey/{{ page }}/">Sort by: <select name="sort">
+				<option value="pct"{{ sort == 'pct' ? ' selected="selected"' }}>Percent Share</option>
+				<option value="chg"{{ sort == 'chg' ? ' selected="selected"' }}>% Change this month</option>
+				<option value="name"{{ sort == 'name' ? ' selected="selected"' }}>Item Name</option></select><input type="submit" value="  Sort  "/></form></div>
+				{{ heading }}			</div>
+			<div id="sub_stats">
+{% for s in sections %}
+						<div class="substats_col_left col_header">{{ s.title|upper }}</div>
+{% for month_name in s.months %}
+{% if loop.last %}
+						<div class="substats_col_month_last_pct col_header"><strong>{{ month_name }}</strong></div><div class="substats_col_month_last_chg">&nbsp;</div>
+{% else %}
+						<div class="substats_col_month col_header">{{ month_name }}</div>
+{% endif %}
+{% endfor %}
+{% for row in s.rows %}
+				<div class="substats_row row_{{ loop.index0 % 2 }}">
+					<div class="substats_col_left">{{ m.icon(img, row.vendor) }}{{ row.label }}</div>
+{% for value in row.history %}
+							<div class="substats_col_month">{{ value }}</div>
+{% endfor %}
+							<div class="substats_col_month_last_pct"><strong>{{ row.now }}</strong></div>
+							<div class="substats_col_month_last_chg"> {% if row.change.text %}<span class="{{ row.change.class }}">{{ row.change.text }}</span>{% else %}&nbsp;{% endif %}</div>
+							<br clear="left"/>
+				</div>
+{% endfor %}
+						<br clear="all"/>
+{% if not loop.last %}
+				<br clear="all"/>
+{% endif %}
+{% endfor %}
+			</div>
+{% else %}
+			<p class="blurb"{% if month >= '2012-04-01' and official %} style="width:780px;"{% endif %}>
+				Steam conducts a monthly survey to collect data about what kinds of computer hardware and software our customers are using.
+				Participation in the survey is optional, and anonymous. The information gathered is incredibly helpful to us as we make
+				decisions about what kinds of technology investments to make and products to offer.
+			</p>
+{% if month == '2012-04-01' and official %}
+			<p id="changeExplain" style="width:780px;border:solid #555555 2px;padding:10px;margin:15px 0 10px 0;color:#999;font-size:12px;line-height:17px;">
+				<strong>Why do many of the Steam Hardware Survey numbers seem to undergo a significant change in April 2012?</strong>
+				<br/><br/>
+				There was a bug introduced into Steam's survey code several months ago that caused a bias toward older systems.
+				Specifically, only systems that had run the survey prior to the introduction of the bug would be asked to run the survey again.
+				This caused brand new systems to never run the survey. In March 2012, we caught the bug, causing the survey to be run on a large number of new computers,
+				thus giving us a more accurate survey and causing some of the numbers to vary more than they normally would month-to-month.
+				Some of the most interesting changes revealed by this correction were the <a style="text-decoration:underline;color:#999" href="#cat0" onclick="toggleRow('cat0')">increased OS share of Windows 7 (as Vista fell below XP)</a>,
+				the <a style="text-decoration:underline;color:#999" href="#pcvidcard">rise of Intel as a graphics provider</a> and the overall diversification of Steam worldwide (as seen in the <a style="text-decoration:underline;color:#999" href="#cat9" onclick="toggleRow('cat9')">increase of non-English language usage, particularly Russian</a>).
+			</p>
+{% elseif has_mac %}
+			<p class="blurb2">
+				<img src="{{ img }}/hws_icon_mac.gif" width="16" height="15" border="0"><strong>Now with Mac!</strong> Use the dropdown below the graphs to filter by platform or view combined stats.
+			</p>
+{% endif %}
+			<br>
+
+{% for g in graphs %}
+			<div class="graph_block{{ loop.index % 3 ? ' padRight' }}">{% if loop.first %}<a name="pcvidcard"></a>{% endif %}
+
+				<div class="graph_title">{{ g.title }}</div>
+{% set src = hws_root ~ '/cms/hwsurvey_chart.php?design=v5&amp;chart=' ~ g.key ~ '&amp;theme=' ~ hws_theme ~ '&amp;v=' ~ g.version %}
+{% if g.area %}
+				<div class="graph_holder" style="background-image:url({{ img }}/{{ g.background }});">
+{% if g.caption %}
+					<div class="chartCaption">{{ g.caption }}</div>
+{% endif %}
+					<div class="chartRange">{{ g.range }}</div>
+{% for v in g.values %}
+					<div class="chartVal" style="top:{{ v.top }}px;color:#{{ v.color }}">{{ v.text }}</div>
+{% endfor %}
+{% if g.page %}
+					<a href="{{ hws_root }}/hwsurvey/{{ g.page }}/" class="chartInfoLink">CLICK FOR MORE INFO</a>
+{% endif %}
+					<div class="chartdiv" align="center"><img src="{{ src|raw }}" width="240" height="90" border="0" alt=""></div>
+				</div>
+{% elseif g.page %}
+				<a href="{{ hws_root }}/hwsurvey/{{ g.page }}/"><img src="{{ src|raw }}" width="306" height="180" border="0"></a>
+{% else %}
+				<img src="{{ src|raw }}" width="306" height="180" border="0">
+{% endif %}
+			</div>
+{% if loop.index % 3 == 0 and not loop.last %}
+			<br clear="left">
+{% endif %}
+{% endfor %}
+			<br clear="all">
+
+{% if official %}
+			<span class="pulldown" id="platform_pulldown" onclick="ShowMenu( this, 'platform_dropdown', 'right' );">
+			<img src="{{ img }}/hws_icon_pc.gif" width="16" height="15" border="0">{% if windows %}  Windows Only{% else %}  <img src="{{ img }}/hws_icon_mac.gif" width="16" height="15" border="0">  Windows and Mac{% endif %}</span>
+			<div class="popup_block" id="platform_dropdown" style="display: none;">
+				<div class="shadow_ul"></div><div class="shadow_top"></div><div class="shadow_ur"></div><div class="shadow_left"></div><div class="shadow_right"></div><div class="shadow_bl"></div><div class="shadow_bottom"></div><div class="shadow_br"></div>
+				<div class="popup_body popup_menu shadow_content">
+						<a class="popup_menu_item tight" href="{{ hws_root }}/hwsurvey/?platform=combined" style="{{ windows ? '' : 'display:none;' }}">
+							<h5><img src="{{ img }}/hws_icon_pc.gif" width="16" height="15" border="0">  <img src="{{ img }}/hws_icon_mac.gif" width="16" height="15" border="0">  Windows and Mac</h5>
+						</a>
+						<a class="popup_menu_item tight" href="{{ hws_root }}/hwsurvey/?platform=pc" style="{{ windows ? 'display:none;' : '' }}">
+							<h5><img src="{{ img }}/hws_icon_pc.gif" width="16" height="15" border="0">  Windows Only</h5>
+						</a>
+				</div>
+			</div>{% if month >= '2012-04-01' %} Use the dropdown to filter by platform or view combined stats.{% endif %}
+
+{% else %}
+			<span id="platform_pulldown"><img src="{{ img }}/hws_icon_pc.gif" width="16" height="15" border="0">  Windows Only</span>
+{% endif %}
+			<div id="main_stats_header">
+				{{ month_title }} <span class="h1subtext">(click line item to see more detail)</span>
+			</div>
+			<div id="main_stats">
+				<div class="stats_col_left col_header">ITEM</div>
+				<div class="stats_col_mid col_header">MOST POPULAR</div>
+				<div class="stats_col_right col_header">PERCENTAGE</div>
+				<div class="stats_col_right2 col_header">CHANGE</div>
+{% for cat in categories %}
+{% set id = 'cat' ~ loop.index0 %}
+				<a name="{{ id }}"></a>
+				<div class="stats_row row_{{ loop.index % 2 }}" id="{{ id }}_stats_row" onclick="toggleRow('{{ id }}')">
+					<div class="stats_col_left">{{ cat.title }}</div>
+					<div class="stats_col_mid"><span id="{{ id }}_val_1_on">{{ m.icon(img, cat.top.vendor) }}{{ cat.top.label }}</span><span class="hideme" id="{{ id }}_val_1_off">&nbsp;</span></div>
+					<div class="stats_col_right"><span id="{{ id }}_val_2_on">{{ cat.top.pct }}</span><span class="hideme" id="{{ id }}_val_2_off">&nbsp;</span></div>
+					<div class="stats_col_right2"><span id="{{ id }}_val_3_on" class="{{ cat.top.change.class|replace({stat_unchanged: 'stat_decrease'}) }}">{{ cat.top.change.text }}</span><span class="hideme" id="{{ id }}_val_3_off">&nbsp;</span></div>
+					<br clear="left">
+				</div>
+				<div class="stats_row_details" id="{{ id }}_details">
+{% for item in cat.items %}
+{% set strong = item.label == cat.top.label %}
+					<div class="stats_col_left data_row"><img src="{{ img }}/trans.gif" width="20" height="1" border="0"></div>
+					<div class="stats_col_mid data_row"><nobr>{% if strong %}<strong>{% endif %}{{ m.icon(img, item.vendor) }}{{ item.label }}{% if strong %}</strong>{% endif %}</nobr></div>
+					<div class="stats_col_right data_row">{% if strong %}<strong>{{ item.pct }}</strong>{% else %}{{ item.pct }}{% endif %}</div>
+					<div class="stats_col_right2 data_row"><span class="{{ item.change.class|replace({stat_unchanged: 'stat_decrease'}) }}">{{ item.change.text }}</span></div>
+					<br clear="left">
+{% endfor %}
+					<div class="stats_hr_clear"><img src="{{ img }}/trans.gif" width="900" height="1" border="0"></div>
+				</div>
+{% endfor %}
+			</div>
+{% if software %}
+			<div align="left" style="position:relative;">{% if month < '2011-04-01' and official %}<div id="new_tag_mid"><img src="{{ img }}/hws_new_software.png" width="161" height="106" border="0"></div>{% endif %}{% if month < '2012-04-01' or not official %}<br clear="all">{% endif %}
+				<span class="body_text">
+					<br>
+					<img src="{{ img }}/hws_icon_pc.gif" width="16" border="0" height="15">  &nbsp;Windows{{ official ? ' (Mac data coming soon)' }} </span>
+			</div>
+			<div id="main_stats_header" align="left">
+				{{ software_month }} <span class="h1subtext"></span>
+			</div>
+			<div id="main_stats">
+				<div class="stats_col_left col_header"><div align="left">APPLICATION, SERVICE OR SUITE</div></div>
+				<div class="stats_col_mid col_header"><div align="left">&nbsp;</div></div>
+				<div class="stats_col_right col_header"><div align="right">PERCENTAGE</div></div>
+				<div class="stats_col_right2 col_header"><div align="left">CHANGE</div></div>
+{% for app in software %}
+				<div class="appdata_row row_{{ loop.index % 2 }}">
+					<div class="stats_col_left"><div align="left">{{ app.label }}</div></div>
+					<div class="stats_col_mid">&nbsp;</div>
+					<div class="stats_col_right"><span>{{ app.pct }}</span></div>
+					<div class="stats_col_right2"><span class="{{ app.change.class }}">{{ app.change.text }}</span></div>
+					<br clear="left">
+				</div>
+{% endfor %}
+			</div>
+{% if official %}
+			<p id="softwareNote">* We are continuing to refine this data to provide the most relevant list of installed applications. New items will be added as they are identified.</p>
+{% endif %}
+			<br clear="all">
+			<br clear="all">
+			<br clear="all">
+			<br clear="all">
+{% endif %}
+{% endif %}
+		</div>
+	</div>
+<!-- End Main Content -->
+	<br clear="all">
+</div>
+</div>
+{{ footer() }}
+</body>
+</html>
