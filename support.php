@@ -5,6 +5,7 @@
 require_once __DIR__ . '/public_cache_bootstrap.php';
 require_once __DIR__.'/cms/template_engine.php';
 require_once __DIR__.'/cms/db.php';
+require_once __DIR__.'/cms/faq_pages.php';
 
 $theme = cms_get_current_theme();
 
@@ -21,25 +22,25 @@ $page = cms_get_support_page($theme);
 ob_start();
 ?>
 
-<div class="" id="newsbox" style="
-    position: relative;
-    top: 423px;">
-<br><div class="boxTop">Top Support Questions</div><br clear="all">
-<div class="box" style="z-index: 12;">
-<?php if ($page && !empty($page['faqs'])): ?>
-<?php foreach ($page['faqs'] as $f): ?>
-    <a href="faq_entry.php?id=<?php echo $f['faqid1'].','.$f['faqid2']; ?>"><strong><?php echo htmlspecialchars($f['title']); ?></strong></a><br><br>
-<?php endforeach; ?>
-<?php endif; ?>
-
-</div>
-</div>
-<div id="textcontainer">
-<h1>SUPPORT</H1>
+<?php /* A table, so the box is centered against the text in every browser. */ ?>
+<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="top" style="font-size: 9pt;">
+<h1>SUPPORT</h1>
 <h2>QUESTIONS, <em>ANSWERS, BUG FIXES, ETC</em></h2><img src="./images/Graphic_box.jpg" height="6" width="24" alt=""><br>
 <?php echo $page['content'] ?? '' ?>
+</td>
+<?php if ($page && !empty($page['faqs'])): ?>
+<td valign="middle" width="216" style="font-size: 9pt;">
+<div class="boxTop">Top Support Questions</div><br clear="all">
+<div class="box">
+<?php foreach ($page['faqs'] as $f): ?>
+    <a href="<?php echo cms_faq_url($f, true); ?>"><strong><?php echo htmlspecialchars($f['title']); ?></strong></a><br>
+    <span style="font-size: 10px;"><?php echo cms_faq_date($f); ?></span><br><br>
+<?php endforeach; ?>
 </div>
-</div>
+</td>
+<?php endif; ?>
+</tr></table>
 
 <?php
 $content = ob_get_clean();

@@ -227,46 +227,9 @@ if ($area === 'faq' && (isset($_GET['section']) || (isset($_GET['id']) && ctype_
     include __DIR__ . '/faq.php';
     exit;
 }
-if($area === 'faq' && isset($_GET['id'])){
-    $parts = array_map('intval', explode(',', preg_replace('/[^0-9,]/','',$_GET['id'])));
-    if(count($parts) === 4){
-        list($cat1,$cat2,$faq1,$faq2) = $parts;
-        $stmt = cms_get_db()->prepare('SELECT title,body FROM faq_content WHERE catid1=? AND catid2=? AND faqid1=? AND faqid2=?');
-        $stmt->execute([$cat1,$cat2,$faq1,$faq2]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if($row){
-            $page_title = 'FAQ';
-            // FAQ bodies keep the period site's root-absolute links
-            // (/?area=..., /status/status.html); finalize anchors them.
-            // Rendered in the theme's default layout so the answer is a whole
-            // themed document (it used to be a head-less fragment).
-            $body = '<div class="content" id="container">'
-                . '<h1>FREQUENTLY ASKED QUESTIONS</h1><div class="narrower">'
-                . '<h3>'.htmlspecialchars($row['title']).'</h3>'
-                . $row['body'];
-            if(isset($_GET['return'])){
-                $sec = preg_replace('/[^a-zA-Z0-9_]/','',$_GET['return']);
-                $body .= '<ul><li><a href="index.php?area=faq&section='.$sec.'">Return to '.htmlspecialchars(ucfirst($sec)).' FAQ</a></li></ul>';
-            }
-            $body .= '</div></div>';
-            if (strpos($body, 'endverbatim') === false) {
-                $body = '{% verbatim %}' . $body . '{% endverbatim %}';
-            }
-            cms_render_template(cms_theme_layout('default.twig', cms_get_current_theme()), [
-                'page_title' => $page_title,
-                'content'    => $body,
-            ]);
-            exit;
-        }
-    }
-    // Entry not in faq_content (several 2005 cafe answers were never
-    // archived): show its category's question list instead of a 404.
-    if (count($parts) >= 1 && $parts[0] > 0) {
-        $_GET['id'] = (string)$parts[0];
-        include __DIR__ . '/faq.php';
-        exit;
-    }
-    $area = 'notfound';
+if ($area === 'faq' && isset($_GET['id'])) {
+    include __DIR__ . '/faq_entry.php';
+    exit;
 }
 
 // The cafe change form is a custom page, so its submissions are handled first.

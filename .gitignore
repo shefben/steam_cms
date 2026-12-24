@@ -214,7 +214,7 @@ porkbun_api_keys.txt
 /archived_steampowered/Kayako SupportSuite.7z
 /images/gfx/
 /other_stuff/
-/community_php/
+/community/
 /tools/storefront_grabber/wayback_*/
 /tools/storefront_grabber/db_backups/
 *.sqlite3

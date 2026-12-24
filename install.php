@@ -369,7 +369,7 @@ CREATE TABLE download_categories(
             $pdo->exec("DROP TABLE IF EXISTS faq_categories");
             $pdo->exec("CREATE TABLE faq_categories(id1 BIGINT,id2 BIGINT,name TEXT,hidden TINYINT(1) DEFAULT 0,PRIMARY KEY(id1,id2))");
             $pdo->exec("DROP TABLE IF EXISTS faq_content");
-            $pdo->exec("CREATE TABLE faq_content(catid1 BIGINT,catid2 BIGINT,faqid1 BIGINT,faqid2 BIGINT,title TEXT,body TEXT,views INT DEFAULT 0,PRIMARY KEY(faqid1,faqid2))");
+            $pdo->exec("CREATE TABLE faq_content(catid1 BIGINT,catid2 BIGINT,faqid1 BIGINT,faqid2 BIGINT,title TEXT,body TEXT,views INT DEFAULT 0,modified DATETIME NULL,PRIMARY KEY(faqid1,faqid2))");
             $pdo->exec("DROP TABLE IF EXISTS ccafe_registration");
             $pdo->exec("CREATE TABLE ccafe_registration(
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -1590,6 +1590,7 @@ ALTER TABLE product_discounts
             // so INSERT IGNORE keeps them, and after the store archive dumps
             // whose game_details release dates it uses.
             require_once 'sql/install_store_cms.php';
+            require_once 'sql/install_faq_dates.php';
             require_once 'sql/install_support_page.php';
             run_sql_file($pdo, __DIR__.'/sql/troubleshooter_seed.sql');
             require_once 'sql/install_download_pages.php';
@@ -2226,29 +2227,33 @@ HTML;
 $pageStmt->execute(['features',null,'Features',$features_html,'2003_v1,2003_v2,2004,2005_v1,2005_v2','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 $onlineconduct_html = <<<'HTML'
-<h1>STEAM ONLINE CONDUCT</H1>
+<div class="sitePage">
+<h1>STEAM ONLINE CONDUCT</h1>
 <br>
 <div class="narrower">
 
-As a <a href="steam_subscriber_agreement.php">Steam subscriber</a> you agree to abide by the following conduct rules.<br><br>
+As a <a href="index.php?area=subscriber_agreement">Steam subscriber</a> you agree to abide by the following conduct rules.<br><br>
 You will not:<br>
 
 <ul>
 <li>Upload, or otherwise make available, files that contain images, photographs, software or other material protected by intellectual property laws, including, by way of example, and not as limitation, copyright or trademark laws (or by rights of privacy or publicity) unless you own or control the rights thereto or have received all necessary consents to do the same.</li>
 <li>Use any material or information, including images or photographs, via Steam in any manner that infringes any copyright, trademark, patent, trade secret, or other proprietary right of any party. </li>
-<li>Upload files that contain viruses, trojan horses, worms, or any other similar software or programs that may damage the operation of another&aposs computer or property of another.</li>
+<li>Upload files that contain viruses, trojan horses, worms, or any other similar software or programs that may damage the operation of another's computer or property of another.</li>
 <li>Institute attacks upon a Steam server or otherwise disrupt Steam.</li>
 <li>Use Steam in connection with surveys, contests, pyramid schemes, chain letters, junk email, spamming or any duplicative or unsolicited messages (commercial or otherwise).</li>
 <li>Defame, abuse, harass, stalk, threaten or otherwise violate the legal rights (such as rights of privacy and publicity) of others.</li>
 <li>Restrict or inhibit any other user from using and enjoying Steam services, software or other content. <br>
-<li>Harvest or otherwise collect information about others, including e-mail addresses.</li>
+</li><li>Harvest or otherwise collect information about others, including e-mail addresses.</li>
 <li>Create a false identity for the purpose of misleading others.</li>
 <li>Violate any applicable laws or regulations.</li>
 </ul>
 
 </div>
+</div>
 HTML;
 
+$pageStmt->execute(['online_conduct',null,'Steam Online Conduct',$onlineconduct_html,'2003_v1,2003_v2,2004,2005_v1','default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
+// The other themes link to it as well (support page, footer).
 $pageStmt->execute(['online_conduct',null,'Steam Online Conduct',$onlineconduct_html,null,'default.twig',date('Y-m-d H:i:s'),date('Y-m-d H:i:s'),'published']);
 
 $mapcontestrules_html = <<<'HTML'

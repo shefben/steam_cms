@@ -4,6 +4,8 @@ $faqid2=isset($_GET['faqid2'])?(int)$_GET['faqid2']:0;
 require_once 'admin_header.php';
 cms_require_permission(($faqid1&&$faqid2)?'faq_edit':'faq_add');
 $db=cms_get_db();
+require_once __DIR__.'/../faq_pages.php';
+cms_faq_ensure_modified_column($db);
 if($faqid1&&$faqid2){
     $stmt=$db->prepare('SELECT * FROM faq_content WHERE faqid1=? AND faqid2=?');
     $stmt->execute([$faqid1,$faqid2]);
@@ -17,8 +19,7 @@ if(isset($_POST['save'])){
     $title=$_POST['title'];
     $body=$_POST['body'];
     if($faqid1&&$faqid2){
-        $db->prepare('UPDATE faq_content SET catid1=?,catid2=?,title=?,body=? WHERE faqid1=? AND faqid2=?')
-            ->execute([$cat[0],$cat[1],$title,$body,$faqid1,$faqid2]);
+        cms_faq_update($db,$faqid1,$faqid2,$cat,$title,$body);
         cms_admin_log('Updated FAQ '.$faqid1.'-'.$faqid2);
     }else{
         $t=microtime(true);$sec=floor($t);$usec=(int)(($t-$sec)*1e6);$faqid1=$sec;$faqid2=$usec*100;

@@ -462,3 +462,7 @@ HR.status	{
 #textcontainer {
     overflow: hidden;
 }
+
+/* FAQ pages, as archived in April 2005 (archived_steampowered/2003/v2/FAQ_question.html) */
+.faqPage H2	{ letter-spacing:normal; }
+.faqPage UL	{ line-height:20px; }

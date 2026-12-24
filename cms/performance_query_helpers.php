@@ -76,7 +76,7 @@ function cms_get_support_page_optimized(string $theme): ?array
 
         // Load associated FAQs
         $faqStmt = $db->prepare(
-            'SELECT f.faqid1, f.faqid2, f.title, spf.ord FROM support_page_faqs spf '
+            'SELECT f.*, FROM_UNIXTIME(f.faqid1) AS created, spf.ord FROM support_page_faqs spf '
             . 'JOIN faq_content f ON f.faqid1=spf.faqid1 AND f.faqid2=spf.faqid2 '
             . 'WHERE spf.support_id=? ORDER BY spf.ord'
         );

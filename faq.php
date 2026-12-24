@@ -5,12 +5,17 @@
 require_once __DIR__ . '/public_cache_bootstrap.php';
 require_once __DIR__.'/cms/template_engine.php';
 require_once __DIR__.'/cms/db.php';
+require_once __DIR__.'/cms/faq_pages.php';
 
-$theme = cms_get_setting('theme', '2004');
+$theme = cms_get_current_theme();
 $page_title = 'faq';
+
+$support = cms_faq_from_support();
 
 ob_start();
 ?>
+<div class="sitePage faqPage">
+<?php echo cms_faq_heading(); ?>
 <div class="narrower">
 <?php
 $db = cms_get_db();
@@ -37,8 +42,7 @@ if (isset($_GET['section']) && $_GET['section'] !== '') {
 }
 if ($want !== null) {
     $only = array_values(array_filter($cats, function ($c) use ($want) {
-        // Category names may carry a trailing digit (e.g. "BUSINESS QUESTIONS1").
-        return (string)$c['id1'] === $want || rtrim(strtoupper($c['name']), '0123456789') === $want;
+        return (string)$c['id1'] === $want || cms_faq_category_label($c['name']) === $want;
     }));
     if ($only) {
         $cats = $only;
@@ -51,19 +55,19 @@ foreach($faqs as $f){
 }
 $threshold = 50;
 foreach($cats as $c){
-    echo '<h3><a href="index.php?area=faq&id='.$c['id1'].'" style="color:#BFBA50;font-family:trebuchet ms,arial narrow,helvetica narrow,verdana,tahoma,helvetica;font-size:14px;font-weight:bold;line-height:18px;margin:0;padding:0;letter-spacing:0.1em;text-decoration: none;">'.htmlspecialchars(strtoupper($c['name'])).'</a></h3>';
+    echo '<h3><a href="index.php?area=faq&amp;id='.$c['id1'].($support ? '&amp;support=yes' : '').'" style="color:#BFBA50;font-family:trebuchet ms,arial narrow,helvetica narrow,verdana,tahoma,helvetica;font-size:14px;font-weight:bold;line-height:18px;margin:0;padding:0;letter-spacing:0.1em;text-decoration: none;">'.htmlspecialchars(cms_faq_category_label($c['name'])).'</a></h3>';
     echo '<ul>';
     $key = $c['id1'].','.$c['id2'];
     if(isset($bycat[$key])){
         foreach($bycat[$key] as $f){
-            $id = $c['id1'].','.$c['id2'].','.$f['faqid1'].','.$f['faqid2'];
             $icon = ($f['views'] >= $threshold) ? 'img/yellowSquare.gif' : 'img/square2.gif';
-            echo '<li style="list-style-image:url('.$icon.');"> <a href="index.php?area=faq&id='.$id.'">'.htmlspecialchars($f['title'])."</a></li>";
+            echo '<li style="list-style-image:url('.$icon.');"> <a href="'.cms_faq_url($f, $support).'">'.htmlspecialchars($f['title'])."</a></li>";
         }
     }
     echo '</ul>';
 }
 ?>
+</div>
 </div>
 <?php
 $content = ob_get_clean();

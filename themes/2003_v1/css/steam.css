@@ -189,3 +189,52 @@ A:active {
 	}
 
 .bodynote { font-family:verdana, arial; font-size:11px; color:#000000; line-height:13pt;}
+
+/* FAQ and online conduct pages: the text styles of the 2003-2005 steampowered.css,
+   which this theme's own stylesheet does not have (archived_steampowered/2003/v1/
+   online_conduct.html, 2003/v2/FAQ_question.html). */
+.sitePage	{
+	font-family:verdana, arial, sans-serif;
+	font-size:9pt;
+	color:#D8DED3;
+	line-height:16px;
+	text-align:left;
+	padding:8px 24px 32px 80px;
+	min-height:540px;
+	}
+.sitePage H1	{
+	font-family:trebuchet ms;
+	font-size:19pt;
+	font-weight:bold;
+	line-height:23pt;
+	color:white;
+	margin:18px 0px 6px 0px;
+	letter-spacing:0.2em;
+	}
+.sitePage H2, .sitePage H3	{
+	color:#C4CABE;
+	font-family:trebuchet ms,arial narrow,helvetica narrow;
+	font-size:14px;
+	font-weight:bold;
+	line-height:18px;
+	margin:0px;
+	padding:0px;
+	letter-spacing:0.1em;
+	}
+.sitePage H2	{ margin-bottom:5px; }
+.sitePage H3	{ color:#BFBA50; }
+.sitePage P	{ margin-top:0px; }
+.sitePage UL	{
+	font-family:trebuchet ms,verdana, arial, helvetica, sans-serif;
+	font-size:10pt;
+	font-weight:normal;
+	color:#D8DED3;
+	line-height:16px;
+	padding:0px;
+	margin:8px 0px 8px 16px;
+	list-style-image:url(images/square.gif);
+	}
+.sitePage EM	{ color:white; font-style:normal; }
+.sitePage .narrower	{ padding-right:20%; }
+.faqPage H2	{ letter-spacing:normal; }
+.faqPage UL	{ line-height:20px; }

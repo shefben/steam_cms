@@ -4,11 +4,13 @@ require_once __DIR__ . '/admin_auth.php';
 cms_require_any_permission(['manage_faq','faq_add','faq_edit','faq_delete']);
 $db=cms_get_db();
 require_once __DIR__.'/faq_order.php';
+require_once __DIR__.'/../faq_pages.php';
+cms_faq_ensure_modified_column($db);
 
 $export = $_GET['export'] ?? '';
 if ($export === 'csv' || $export === 'json') {
     cms_require_permission('faq_edit');
-    $data = $db->query('SELECT faqid1,faqid2,catid1,catid2,title,body,views FROM faq_content ORDER BY faqid1,faqid2')->fetchAll(PDO::FETCH_ASSOC);
+    $data = $db->query('SELECT faqid1,faqid2,catid1,catid2,title,body,views,modified FROM faq_content ORDER BY faqid1,faqid2')->fetchAll(PDO::FETCH_ASSOC);
     $file = 'faq.' . ($export === 'csv' ? 'csv' : 'json');
     if ($export === 'csv') {
         header('Content-Type: text/csv');
@@ -57,8 +59,7 @@ if (isset($_POST['ajax_save'])) {
     $body  = $_POST['body'];
     if ($faqid1 && $faqid2) {
         cms_require_permission('faq_edit');
-        $db->prepare('UPDATE faq_content SET catid1=?,catid2=?,title=?,body=? WHERE faqid1=? AND faqid2=?')
-            ->execute([$cat[0], $cat[1], $title, $body, $faqid1, $faqid2]);
+        cms_faq_update($db, $faqid1, $faqid2, $cat, $title, $body);
         cms_admin_log('Updated FAQ '.$faqid1.'-'.$faqid2);
     } else {
         cms_require_permission('faq_add');
