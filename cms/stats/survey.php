@@ -3,18 +3,16 @@
  * Data handler for the Steam Hardware Survey page (status/survey.html,
  * ?area=survey) for the 2006_v1+ themes. Returned array = Twig variables.
  *
- * Data: survey_info (unique_samples, start_date, last_updated),
- * survey_categories (slug, title, ord), survey_entries (category_id, label,
- * percentage, count, ord) - the same tables the pre-2006 survey.php and
- * cms/admin/survey_stats.php use.
+ * Data: cms_survey_classic_data() (cms/survey_classic.php) - Valve's published
+ * results or this server's own surveys, whichever the admin picked. The
+ * pre-2006 survey.php shows the same data.
  *
  * survey_info.last_updated is the Pacific wall-clock time of the update. The
  * archived pages always label it "PST" and give GMT as PST + 8 hours (even in
  * August), so it is read as a fixed UTC-08:00 time to reproduce them.
  */
 require_once dirname(__DIR__) . '/db.php';
-
-$db = cms_get_db();
+require_once dirname(__DIR__) . '/survey_classic.php';
 
 $theme = cms_get_current_theme();
 $era   = cms_theme_era_rank($theme) ?? 20080;
@@ -84,8 +82,8 @@ $colouredSlugs = [
 // Vendor colours only on the 2006_v1 - 2008 sites.
 $useColours = $era <= 20080;
 
-$info = $db->query('SELECT unique_samples, start_date, last_updated FROM survey_info ORDER BY id DESC LIMIT 1')
-           ->fetch(PDO::FETCH_ASSOC) ?: null;
+$data = cms_survey_classic_data();
+$info = $data['info'];
 
 $survey = null;
 if ($info) {
@@ -102,15 +100,11 @@ if ($info) {
     ];
 }
 
-$categories = $db->query('SELECT id, slug, title FROM survey_categories ORDER BY ord, id')->fetchAll(PDO::FETCH_ASSOC);
-$entryStmt  = $db->prepare('SELECT label, percentage, count FROM survey_entries WHERE category_id = ? ORDER BY ord, id');
-
 $capsules = [];
-foreach ($categories as $cat) {
-    $entryStmt->execute([$cat['id']]);
+foreach ($data['categories'] as $cat) {
     $colour = $useColours && in_array($cat['slug'], $colouredSlugs, true);
     $rows = [];
-    foreach ($entryStmt->fetchAll(PDO::FETCH_ASSOC) as $e) {
+    foreach ($cat['rows'] as $e) {
         $pct = (float)$e['percentage'];
         $rows[] = [
             'label'      => (string)$e['label'],

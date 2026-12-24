@@ -3210,7 +3210,7 @@ $defaultCafes = [
 <?php endforeach; ?>
             <div class="form-group">
                 <label><input type="checkbox" name="use_official_survey" value="1"> Use official survey stats</label>
-                <small class="form-text text-muted">Shows Valve's published hardware survey results (2007 survey page; 2008-2009 Steam Hardware Survey). Unticked, the 2008+ Steam Hardware Survey is built from your server's own survey data.</small>
+                <small class="form-text text-muted">Shows Valve's published hardware survey results (2007 survey page; 2008-2009 Steam Hardware Survey). Unticked, the survey pages are built from the hardware surveys your own server receives. This can be changed later in the admin panel.</small>
             </div>
             <div class="form-group">
                 <label><input type="checkbox" name="install_forum" value="1" checked> Install the Steam Users' Forums (vBulletin)</label>

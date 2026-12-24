@@ -1,8 +1,9 @@
 <?php
 require_once __DIR__.'/cms/db.php';
-$db = cms_get_db();
-$info = $db->query('SELECT unique_samples,start_date,last_updated FROM survey_info ORDER BY id DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
-$categories = $db->query('SELECT id,slug,title FROM survey_categories ORDER BY ord,id')->fetchAll(PDO::FETCH_ASSOC);
+require_once __DIR__.'/cms/survey_classic.php';
+$survey = cms_survey_classic_data();
+$info = $survey['info'];
+$categories = $survey['categories'];
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
 <html>
@@ -74,7 +75,7 @@ $categories = $db->query('SELECT id,slug,title FROM survey_categories ORDER BY o
 <div class="content">
 <h1>SURVEY RESULTS</h1>
 <?php if ($info): ?>
-<span style="float:right;">This survey began on <?php echo date('F jS, Y', strtotime($info['start_date'])); ?>. This page last updated: <?php echo htmlspecialchars($info['last_updated']); ?></span>
+<span style="float:right;"><?php if ($info['start_date']): ?>This survey began on <?php echo date('F jS, Y', strtotime($info['start_date'])); ?>. <?php endif; ?>This page last updated: <?php echo htmlspecialchars($info['last_updated']); ?></span>
 <b style="color:white;">Unique Samples: <?php echo number_format((int)$info['unique_samples']); ?></b>
 <?php endif; ?>
 <?php foreach ($categories as $cat): ?>
@@ -84,9 +85,7 @@ $categories = $db->query('SELECT id,slug,title FROM survey_categories ORDER BY o
 <b style="color:white;"><?php echo htmlspecialchars($cat['title']); ?></b><br/>
 <table>
 <?php
-$stmt = $db->prepare('SELECT label,percentage,count FROM survey_entries WHERE category_id=? ORDER BY ord,id');
-$stmt->execute([$cat['id']]);
-foreach ($stmt as $row):
+foreach ($cat['rows'] as $row):
     $blips = (int)round($row['percentage']);
 ?>
 <tr>

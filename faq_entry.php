@@ -47,7 +47,7 @@ if (isset($_GET['return'])) {
     $sec = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET['return']);
     $content .= '<li><a href="index.php?area=faq&amp;section=' . $sec . '">Return to ' . htmlspecialchars(ucfirst($sec)) . " FAQ</a></li>\n";
 }
-$content .= '<li><a href="index.php?area=faq' . ($support ? '&amp;support=yes' : '') . '">Return to  FAQ</a></li>' . "\n</ul>\n</div>\n</div>\n";
+$content .= '<li><a href="index.php?area=faq">Return to  FAQ</a></li>' . "\n</ul>\n</div>\n</div>\n";
 if (strpos($content, 'endverbatim') === false) {
     $content = '{% verbatim %}' . $content . '{% endverbatim %}';
 }

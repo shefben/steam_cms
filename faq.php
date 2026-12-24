@@ -10,8 +10,6 @@ require_once __DIR__.'/cms/faq_pages.php';
 $theme = cms_get_current_theme();
 $page_title = 'faq';
 
-$support = cms_faq_from_support();
-
 ob_start();
 ?>
 <div class="sitePage faqPage">
@@ -55,13 +53,13 @@ foreach($faqs as $f){
 }
 $threshold = 50;
 foreach($cats as $c){
-    echo '<h3><a href="index.php?area=faq&amp;id='.$c['id1'].($support ? '&amp;support=yes' : '').'" style="color:#BFBA50;font-family:trebuchet ms,arial narrow,helvetica narrow,verdana,tahoma,helvetica;font-size:14px;font-weight:bold;line-height:18px;margin:0;padding:0;letter-spacing:0.1em;text-decoration: none;">'.htmlspecialchars(cms_faq_category_label($c['name'])).'</a></h3>';
+    echo '<h3><a href="index.php?area=faq&amp;id='.$c['id1'].'" style="color:#BFBA50;font-family:trebuchet ms,arial narrow,helvetica narrow,verdana,tahoma,helvetica;font-size:14px;font-weight:bold;line-height:18px;margin:0;padding:0;letter-spacing:0.1em;text-decoration: none;">'.htmlspecialchars(cms_faq_category_label($c['name'])).'</a></h3>';
     echo '<ul>';
     $key = $c['id1'].','.$c['id2'];
     if(isset($bycat[$key])){
         foreach($bycat[$key] as $f){
             $icon = ($f['views'] >= $threshold) ? 'img/yellowSquare.gif' : 'img/square2.gif';
-            echo '<li style="list-style-image:url('.$icon.');"> <a href="'.cms_faq_url($f, $support).'">'.htmlspecialchars($f['title'])."</a></li>";
+            echo '<li style="list-style-image:url('.$icon.');"> <a href="'.cms_faq_url($f).'">'.htmlspecialchars($f['title'])."</a></li>";
         }
     }
     echo '</ul>';

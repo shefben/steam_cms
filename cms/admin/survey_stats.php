@@ -1,6 +1,7 @@
 <?php
 ob_start();
 require_once 'admin_header.php';
+require_once __DIR__ . '/../survey_classic.php';
 $db = cms_get_db();
 function cms_survey_recalc($db, int $cat): void
 {
@@ -15,6 +16,20 @@ function cms_survey_recalc($db, int $cat): void
     }
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Whatever changes here, the public survey pages must not keep the old copy.
+    cms_hws_clear_page_cache();
+    if (isset($_POST['set_source'])) {
+        cms_require_permission('manage_game_stats');
+        if (!cms_verify_csrf($_POST['csrf_token'] ?? '')) {
+            die('Invalid CSRF token.');
+        }
+        $source = ($_POST['source'] ?? '') === 'official' ? 'official' : 'server';
+        cms_set_setting('hwsurvey_source', $source);
+        cms_admin_log('Hardware survey source set to ' . $source);
+        ob_end_clean();
+        header('Location: survey_stats.php');
+        exit;
+    }
     if (isset($_POST['add_category'])) {
         $stmt = $db->prepare('INSERT INTO survey_categories(slug,title) VALUES(?,?)');
         $stmt->execute([trim($_POST['slug']), trim($_POST['title'])]);
@@ -64,7 +79,18 @@ if ($catId) {
 }
 ?>
 <h2>Survey Statistics</h2>
-<p class="page-description" style="color:#666;margin-bottom:15px;">View survey and hardware survey statistics.</p>
+<p class="page-description" style="color:#666;margin-bottom:15px;">The hardware survey page of the 2004 - 2007 themes (status/survey.html). The 2008+ pages are under <a href="hwsurvey.php">Hardware Survey (2008+)</a>.</p>
+<?php $surveySource = cms_hws_source(); $surveyMachines = cms_hws_server_machine_count(); ?>
+<form method="post" class="card" style="padding:12px 15px;margin-bottom:15px;">
+    <h3 style="margin-top:0;">Data source (all survey pages)</h3>
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(cms_get_csrf_token()); ?>">
+    <label style="margin-right:20px;"><input type="radio" name="source" value="official"<?php echo $surveySource === 'official' ? ' checked' : ''; ?>> Valve's published results (the tables below)</label>
+    <label style="margin-right:20px;"><input type="radio" name="source" value="server"<?php echo $surveySource === 'server' ? ' checked' : ''; ?>> This server's survey data (<?php echo number_format($surveyMachines); ?> received from Steam2 and Steam3 clients)</label>
+    <button class="btn btn-primary btn-small" name="set_source" value="1">Save</button>
+    <?php if ($surveySource === 'server') : ?>
+    <p style="margin:10px 0 0;color:#666;">The site shows the server's data now; the categories and entries below are only shown when Valve's results are selected.</p>
+    <?php endif; ?>
+</form>
 <div class="survey-admin">
     <div class="categories">
         <h3>Categories</h3>

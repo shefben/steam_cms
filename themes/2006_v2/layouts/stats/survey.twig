@@ -1,7 +1,7 @@
 {#
   Steam Hardware Survey (status/survey.html), 2006_v2 and later.
   Archive: archived_steampowered/status_pages/2007_survey_stats/survey_v2.html
-  Data: cms/stats/survey.php (survey_info / survey_categories / survey_entries).
+  Data: cms/stats/survey.php (cms/survey_classic.php).
   2006_v1 has its own self-contained template (the old green capsule page).
 #}
 {% extends '_shell.twig' %}
@@ -46,7 +46,7 @@
 	<div class="content">
 
 {% if survey %}
-		<span style="float:right;">This survey began {{ survey.start_date }}. Last updated: {{ survey.last_updated }}</span>
+		<span style="float:right;">{% if survey.start_date %}This survey began {{ survey.start_date }}. {% endif %}Last updated: {{ survey.last_updated }}</span>
 		<b>Unique Samples: {{ survey.unique_samples }}</b><br>
 {% endif %}
 		<br>

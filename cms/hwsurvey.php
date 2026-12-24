@@ -11,10 +11,14 @@
  *   server    built by cms_hws_generate() from the emulator's own survey
  *             tables in the stmserver database:
  *               steam3_survey_data  Steam3 clients (WizardData fields)
- *               survey_raw          Steam2 CSER survey submissions (JSON)
+ *               survey_raw          Steam2 CSER survey submissions (JSON; field
+ *                                   names: emulator/utilities/cser_survey.py)
  *             one record per machine (its latest), bucketed into the same
  *             items Valve published. A month is regenerated at most every
  *             hwsurvey_refresh_minutes (default 60) unless an admin locked it.
+ *
+ * The older status/survey.html page follows the same setting and records
+ * (cms/survey_classic.php).
  *
  * Public pages: hwsurvey.php (index.php?area=hwsurvey[&page=...]); charts:
  * cms/hwsurvey_chart.php; admin: cms/admin/hwsurvey.php.
@@ -32,6 +36,18 @@ const CMS_HWS_PAGES = [
 function cms_hws_source(): string
 {
     return cms_get_setting('hwsurvey_source', 'server') === 'official' ? 'official' : 'server';
+}
+
+/** How long server results are kept before they are generated again. */
+function cms_hws_refresh_seconds(): int
+{
+    return max(1, (int)cms_get_setting('hwsurvey_refresh_minutes', '60')) * 60;
+}
+
+/** Pages built from server data must not outlive that in the full-page cache. */
+function cms_hws_limit_page_cache(): void
+{
+    $GLOBALS['cms_cache_max_ttl'] = min($GLOBALS['cms_cache_max_ttl'] ?? PHP_INT_MAX, cms_hws_refresh_seconds());
 }
 
 /** slug => category row */
@@ -88,6 +104,7 @@ function cms_hws_visible_months(?string $theme = null): array
 {
     $source = cms_hws_source();
     if ($source === 'server') {
+        cms_hws_limit_page_cache();
         cms_hws_refresh();
         return cms_hws_months('server');
     }
@@ -103,6 +120,9 @@ function cms_hws_visible_months(?string $theme = null): array
 
 // ============================================================================ server data
 
+/** Emulators up to December 2026 also added an empty Steam3 row for every CSER survey. */
+const CMS_HWS_S3_FILLED = 'COALESCE(OSVersion, CPUVendor, RAM, VideoCard, AdapterDescription) IS NOT NULL';
+
 /** Rows of a stmserver query; [] when the emulator database is unavailable. */
 function cms_hws_server_rows(string $sql): array
 {
@@ -117,7 +137,7 @@ function cms_hws_server_rows(string $sql): array
 function cms_hws_server_machine_count(): int
 {
     $n = 0;
-    foreach (['SELECT COUNT(DISTINCT COALESCE(machineid, uniqueID)) AS n FROM stmserver.steam3_survey_data',
+    foreach (['SELECT COUNT(DISTINCT COALESCE(machineid, uniqueID)) AS n FROM stmserver.steam3_survey_data WHERE ' . CMS_HWS_S3_FILLED,
               'SELECT COUNT(*) AS n FROM stmserver.survey_raw'] as $sql) {
         $n += (int)(cms_hws_server_rows($sql)[0]['n'] ?? 0);
     }
@@ -130,7 +150,8 @@ function cms_hws_server_machine_count(): int
  * cpu_vendor, cpu_mhz, cpus, card, driver_dll, driver_version, driver_date,
  * vendor_id, vram_mb, msaa, multi_gpu, sli_gpus, width, height, desk_width,
  * desk_height, monitors, diag_in, audio, mic, language, drive, hd_free_gb,
- * hd_total_gb, net_kbps, net_label, fcmov, sse2, ntfs, ht
+ * hd_total_gb, net_kbps, language_name, rdtsc, cmov, fcmov, sse, sse2, 3dnow,
+ * ntfs, ht, bus_type, bus_rate, agpgart, refresh, bpp
  */
 function cms_hws_server_records(): array
 {
@@ -138,7 +159,7 @@ function cms_hws_server_records(): array
     $num = static fn($v) => is_numeric($v) ? (float)$v : null;
 
     // Steam3: one row per submission, uniqueID ascending; keep the latest per machine.
-    foreach (cms_hws_server_rows('SELECT * FROM stmserver.steam3_survey_data ORDER BY uniqueID') as $r) {
+    foreach (cms_hws_server_rows('SELECT * FROM stmserver.steam3_survey_data WHERE ' . CMS_HWS_S3_FILLED . ' ORDER BY uniqueID') as $r) {
         $key = 's3:' . ($r['machineid'] ?: 'row' . $r['uniqueID']);
         $records[$key] = [
             'os' => $r['OSVersion'], 'os64' => $r['Is64BitOS'],
@@ -156,11 +177,16 @@ function cms_hws_server_records(): array
             'monitors' => $r['NumMonitors'],
             'diag_in' => $num($r['MonitorDiagonalInMillimeters']) ? $r['MonitorDiagonalInMillimeters'] / 25.4 : null,
             'audio' => $r['AudioDeviceDescription'],
-            'mic' => $r['Microphone'] ?? $r['MicrophoneLabel'],
+            'mic' => $r['Microphone'],
             'language' => $r['LanguageId'], 'drive' => $r['DriveType'],
             'hd_free_gb' => cms_hws_gb($num($r['FreeHD'])), 'hd_total_gb' => cms_hws_gb($num($r['TotalHD'])),
-            'net_kbps' => $num($r['NetSpeed']), 'net_label' => $r['NetSpeedLabel'],
+            // NetSpeedLabel is the answer in the client's language; the site lists speeds.
+            'net_kbps' => cms_hws_kbps($num($r['NetSpeed'])), 'language_name' => null,
+            // Every CPU a Steam3 client runs on has RDTSC, CMOV and SSE; the client no longer reports them.
+            'rdtsc' => 1, 'cmov' => 1, 'sse' => 1, '3dnow' => null,
             'fcmov' => $r['FCMOV'], 'sse2' => $r['SSE2'], 'ntfs' => $r['NTFS'], 'ht' => $r['HyperThreading'],
+            'bus_type' => $r['BusType'], 'bus_rate' => $r['BusRate'], 'agpgart' => null,
+            'refresh' => $r['RefreshRate'], 'bpp' => $r['BitDepth'],
         ];
     }
 
@@ -184,10 +210,11 @@ function cms_hws_server_records(): array
         $key = 's2:' . ($g('clientid') ?? 'row' . $r['id']);
         $dy = $g('driver_year');
         $records[$key] = [
-            'os' => $g('os_version', 'winver'), 'os64' => null,
+            'os' => $g('os_version', 'winver'), 'os64' => $g('is_64bit'),
             'ram_mb' => cms_hws_mb($num($g('ramsize'))),
             'cpu_vendor' => $g('cpu_vendor', 'proctype'), 'cpu_mhz' => cms_hws_mhz($num($g('processorspeed'))),
             'cpus' => $g('physical_processors', 'physicalproccesorcount'),
+            'rdtsc' => $g('rdtsc'), 'cmov' => $g('cmov'), 'sse' => $g('sse'), '3dnow' => $g('3dnow'),
             'card' => $g('video_card', 'adapter', 'videocard'),
             'driver_dll' => $g('directx_videocard_driver', 'videodriverdll'),
             'driver_version' => $g('driver_version', 'directx_videocard_version'),
@@ -198,12 +225,16 @@ function cms_hws_server_records(): array
             'width' => $g('monitor_width_px'), 'height' => $g('monitor_height_px'),
             'desk_width' => $g('desktop_width_px'), 'desk_height' => $g('desktop_height_px'),
             'monitors' => $g('number_of_monitors'),
-            'diag_in' => $num($g('monitor_diagonal_nn')) ? $g('monitor_diagonal_nn') / 25.4 : null,
-            'audio' => null, 'mic' => null,
-            'language' => $g('language_id', 'languageid'), 'drive' => $g('drive_type', 'mediatype'),
-            'hd_free_gb' => cms_hws_gb($num($g('free_hd_space', 'freehdblock')), true),
-            'hd_total_gb' => cms_hws_gb($num($g('total_hd_space', 'totalhdspace')), true),
-            'net_kbps' => $num($g('netspeed')), 'net_label' => null,
+            'diag_in' => $num($g('monitor_diagonal_mm')) ? $g('monitor_diagonal_mm') / 25.4 : null,
+            'audio' => is_string($g('audio_device')) ? $g('audio_device') : null, 'mic' => $g('microphone'),
+            // The numeric ids changed twice between client versions; the emulator stores the name.
+            'language' => $g('language_id', 'languageid'), 'language_name' => $g('language'),
+            'drive' => $g('drive_type', 'mediatype'),
+            'hd_free_gb' => cms_hws_gb($num($g('free_hd_space', 'freehdblock'))),
+            'hd_total_gb' => cms_hws_gb($num($g('total_hd_space', 'totalhdspace'))),
+            'net_kbps' => cms_hws_kbps($num($g('netspeed'))),
+            'bus_type' => $g('bus_type'), 'bus_rate' => $g('bus_rate'), 'agpgart' => $g('agpgart'),
+            'refresh' => $g('monitor_refresh_rate'), 'bpp' => $g('bit_depth', 'bitdepth'),
             'fcmov' => $g('fcmov'), 'sse2' => $g('sse2'), 'ntfs' => $g('ntfs'), 'ht' => $g('hyperthreading'),
         ];
     }
@@ -233,19 +264,35 @@ function cms_hws_mhz(?float $v): ?float
     return $v > 100000 ? $v / 1e6 : ($v < 20 ? $v * 1000 : $v);
 }
 
-/** Hard drive size -> GB. Steam3 reports bytes (or MB); the CSER survey MB. */
-function cms_hws_gb(?float $v, bool $mbDefault = false): ?float
+/** Hard drive size -> GB. Steam2 and Steam3 clients both report MB. */
+function cms_hws_gb(?float $v): ?float
 {
-    if ($v === null || $v < 0) {
-        return null;
-    }
-    if ($v > 1e10) {
-        return $v / 1073741824;       // bytes
-    }
-    if ($mbDefault || $v > 1e5) {
-        return $v / 1024;             // MB
-    }
-    return $v;                        // GB
+    return $v === null || $v < 0 ? null : $v / 1024;
+}
+
+/** Connection speed answer -> Kbps. Clients send bits per second (768000), 0 = "Don't know". */
+function cms_hws_kbps(?float $v): ?float
+{
+    return !$v || $v <= 0 ? null : $v / 1000;
+}
+
+/** "768.0 Kbps" / "Unspecified", as Valve's pages list the connection speeds. */
+function cms_hws_net_label(?float $kbps): string
+{
+    return $kbps ? number_format($kbps, 1) . ' Kbps' : 'Unspecified';
+}
+
+/** The microphone question's answer: the client sends 0 = yes, 1 = no, -1 = don't know. */
+function cms_hws_mic_label($mic): string
+{
+    return match (is_numeric($mic) ? (int)$mic : null) { 0 => 'Yes', 1 => 'No', default => 'Unknown' };
+}
+
+/** Language of a record; 2004-2006 clients had two Korean versions, the site lists one. */
+function cms_hws_record_language(array $r): string
+{
+    $name = trim((string)($r['language_name'] ?? ''));
+    return $name === '' ? cms_hws_language($r['language']) : preg_replace('/^Korean .*/', 'Korean', $name);
 }
 
 /** "Windows XP 32 bit" style label of a reported OS. */
@@ -254,8 +301,9 @@ function cms_hws_os_label($os, $is64): string
     $s = strtolower((string)$os);
     $bits = $is64 === null || $is64 === '' ? (str_contains($s, '64') ? ' 64 bit' : ' 32 bit') : ((int)$is64 ? ' 64 bit' : ' 32 bit');
     $name = match (true) {
+        preg_match('/windows 8|win8|\b6\.[23]\b/', $s) === 1 => 'Windows 8',
         str_contains($s, 'vista') || preg_match('/\b6\.0/', $s) === 1 => 'Windows Vista',
-        str_contains($s, 'windows 7') || preg_match('/\b6\.1/', $s) === 1 => 'Windows 7',
+        str_contains($s, 'windows 7') || str_contains($s, 'win7') || preg_match('/\b6\.1/', $s) === 1 => 'Windows 7',
         str_contains($s, '2003') || preg_match('/\b5\.2/', $s) === 1 => 'Windows 2003',
         str_contains($s, 'xp') || preg_match('/\b5\.1/', $s) === 1 => 'Windows XP',
         str_contains($s, '2000') || preg_match('/\b5\.0/', $s) === 1 => 'Windows 2000',
@@ -466,16 +514,13 @@ function cms_hws_tally(array $records): array
         }
         $audio = trim((string)$r['audio']);
         $add('audio', $audio !== '' ? mb_substr($audio, 0, 31) : null);
-        $mic = $r['mic'];
-        $add('microphone', $mic === null || $mic === '' ? 'Unknown' : (is_numeric($mic) ? ((int)$mic ? 'Yes' : 'No') : (stripos((string)$mic, 'yes') !== false ? 'Yes' : 'No')));
-        $add('language', cms_hws_language($r['language']));
+        $add('microphone', cms_hws_mic_label($r['mic']));
+        $add('language', cms_hws_record_language($r));
         $drive = is_numeric($r['drive']) ? (int)$r['drive'] : null;
         $add('drive_type', $drive === 2 ? 'DVD' : ($drive === 1 ? 'CD-Rom' : 'Undetermined'));
         $add('hd_free', cms_hws_bucket($r['hd_free_gb'], $hd));
         $add('hd_total', cms_hws_bucket($r['hd_total_gb'], $hd));
-        $kbps = $r['net_kbps'];
-        $add('net_speed', trim((string)$r['net_label']) !== '' ? trim((string)$r['net_label'])
-            : ($kbps ? number_format($kbps, 1) . ' Kbps' : 'Unspecified'));
+        $add('net_speed', cms_hws_net_label($r['net_kbps']));
         foreach (['fcmov' => 'FCMOV', 'ntfs' => 'NTFS', 'sse2' => 'SSE2', 'ht' => 'HyperThreading'] as $k => $label) {
             if ($yes($r[$k])) {
                 $add('other_settings', $label);
@@ -537,10 +582,11 @@ function cms_hws_generate(?string $month = null, bool $force = false): array
             uksort($labels, static fn($a, $b) => $labels[$b][0] <=> $labels[$a][0] ?: strnatcasecmp($a, $b));
             $order = array_keys($labels);
             // Resolutions, VRAM and display sizes read in size order.
-            if (in_array($slug, ['resolution', 'multimon_resolution', 'vram', 'display_size_4x3', 'display_size_16x9'], true)) {
+            if (in_array($slug, ['resolution', 'multimon_resolution', 'vram', 'display_size_4x3', 'display_size_16x9', 'net_speed', 'physical_cpus'], true)) {
                 $max = (int)$cats[$slug]['max_items'];
                 $order = $max > 0 ? array_slice($order, 0, $max) : $order;
-                usort($order, static fn($a, $b) => strnatcmp($a, $b));
+                usort($order, static fn($a, $b) => (str_starts_with($b, 'Unspecified') <=> str_starts_with($a, 'Unspecified'))
+                    ?: strnatcmp(str_replace(',', '', $a), str_replace(',', '', $b)));
                 $order = array_merge($order, array_diff(array_keys($labels), $order));
             }
         }
@@ -570,7 +616,8 @@ function cms_hws_generate(?string $month = null, bool $force = false): array
 function cms_hws_clear_page_cache(): void
 {
     require_once __DIR__ . '/full_page_cache.php';
-    cms_clear_fullpage_cache('~hwsurvey~i');
+    cms_clear_fullpage_cache('~survey~i');
+    @unlink(__DIR__ . '/cache/survey_classic.json');
 }
 
 /** Keep the server source's current month fresh (public page views call this). */
@@ -584,8 +631,9 @@ function cms_hws_refresh(): void
     $stmt = cms_get_db()->prepare("SELECT locked, generated_at FROM hwsurvey_months WHERE source = 'server' AND month = ?");
     $stmt->execute([date('Y-m-01')]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    $ttl = max(1, (int)cms_get_setting('hwsurvey_refresh_minutes', '60')) * 60;
-    if (!$row || (!$row['locked'] && strtotime((string)$row['generated_at']) < time() - $ttl)) {
+    // Age by the database clock: generated_at is its NOW(), PHP's zone may differ.
+    $age = $row ? (int)cms_get_db()->query('SELECT TIMESTAMPDIFF(SECOND, ' . cms_get_db()->quote((string)$row['generated_at']) . ', NOW())')->fetchColumn() : 0;
+    if (!$row || (!$row['locked'] && ($age < 0 || $age > cms_hws_refresh_seconds()))) {
         try {
             cms_hws_generate();
         } catch (Throwable $e) {

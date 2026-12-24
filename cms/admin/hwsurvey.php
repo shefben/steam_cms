@@ -289,6 +289,7 @@ function hws_admin_page_links(int $page, int $pages): array
 <p class="page-description" style="color:#666;margin-bottom:15px;">
     The Steam Hardware Survey pages (<a href="<?php echo $h(cms_root_path()); ?>/hwsurvey/" target="_blank">hwsurvey/</a>):
     pick whether they show Valve's official results or your server's own survey data, and correct any survey item.
+    The data source also applies to the older survey page (<a href="survey_stats.php">Survey Stats</a>).
 </p>
 <div id="hws-msg" style="display:none;margin-bottom:12px;padding:8px 12px;border-radius:4px;"></div>
 
