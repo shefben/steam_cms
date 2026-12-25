@@ -49,6 +49,23 @@ function apps_ini_time(string $file): ?string
     return "$d[1]-$d[2]-$d[3] $t[1]:$t[2]:$t[3]";
 }
 
+/**
+ * The nearest directory above this one, at most $levels up, that holds one of
+ * the files; '' when there is none.
+ */
+function apps_find_above(array $files, int $levels): string
+{
+    for ($up = 1; $up <= $levels; $up++) {
+        $dir = dirname(__DIR__, $up);
+        foreach ($files as $file) {
+            if (is_file($dir . '/' . $file)) {
+                return $dir;
+            }
+        }
+    }
+    return '';
+}
+
 /** The blob date STMServer last gave the CMS (no time, so the end of that day). */
 function apps_cms_time(): ?string
 {
@@ -58,11 +75,11 @@ function apps_cms_time(): ?string
 
 require_once __DIR__ . '/cms/db.php';
 
-// The webroot is <emulator>/files/webroot.
-$emulator = dirname(__DIR__, 2);
-$time_stamp = apps_blob_time($emulator . '/files/cache/secondblob_lan.bin')
-    ?? apps_blob_time($emulator . '/files/cache/secondblob_wan.bin')
-    ?? apps_ini_time($emulator . '/emulator.ini')
+$cache = apps_find_above(['cache/secondblob_lan.bin', 'cache/secondblob_wan.bin'], 2);
+$ini = apps_find_above(['emulator.ini'], 3);
+$time_stamp = apps_blob_time($cache . '/cache/secondblob_lan.bin')
+    ?? apps_blob_time($cache . '/cache/secondblob_wan.bin')
+    ?? apps_ini_time($ini . '/emulator.ini')
     ?? apps_cms_time()
     ?? '2008-05-01 01:00:01';
 
