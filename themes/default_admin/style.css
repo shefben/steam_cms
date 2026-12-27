@@ -30,7 +30,7 @@ main{padding:15px;}
 .sidebar .nav-menu li a{display:block;padding:8px 10px;color:#fff;text-decoration:none;margin-right:0;}
 .sidebar .nav-menu li a:hover,
 .sidebar .nav-menu li a.active{background:#444;}
-.admin-content{flex:1;padding:15px;}
+.admin-content{flex:1;min-width:0;padding:15px;}
 table{border-collapse:collapse;width:100%;background:#fff;}
 td,th{border:1px solid #ccc;padding:5px;text-align:left;}
 form input[type=text],form textarea{width:100%;}
