@@ -86,6 +86,13 @@ function cms_install_theme_settings(string $theme): void
             $table = 'settings';
         }
         $default = (string)($setting['default'] ?? '');
+        if ($table === 'settings') {
+            // This table calls its column "key".
+            if (cms_get_setting($name) === null) {
+                cms_set_setting($name, $default);
+            }
+            continue;
+        }
         $stmt = $db->prepare("SELECT COUNT(*) FROM $table WHERE name=?");
         $stmt->execute([$name]);
         if ($stmt->fetchColumn() == 0) {

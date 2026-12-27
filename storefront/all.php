@@ -11,8 +11,12 @@ $sort_order = $_GET['sort_order'] ?? 'ASC';
 $sort_last = $_GET['sort_last'] ?? 'Name';
 
 $valid_sorts = ['Name' => 'name', 'Developer' => 'developer', 'Price' => 'price', 'ReleaseDate' => 'availability', 'Metascore' => 'metacritic'];
-$sort_field = $valid_sorts[$sort_by] ?? 'name';
-$sort_direction = strtoupper($sort_order) === 'DESC' ? 'DESC' : 'ASC';
+if (!is_string($sort_by) || !isset($valid_sorts[$sort_by])) {
+    $sort_by = 'Name';
+}
+$sort_order = is_string($sort_order) && strtoupper($sort_order) === 'DESC' ? 'DESC' : 'ASC';
+$sort_field = $valid_sorts[$sort_by];
+$sort_direction = $sort_order;
 
 $sql = "SELECT appid, name, developer, price, availability, metacritic
         FROM store_apps
@@ -116,6 +120,7 @@ function HiLiteRow(row_id, color) {
 $tpl = cms_theme_layout('default.twig', $theme, 'storefront');
 cms_render_template($tpl, [
   'content' => $content,
+  'content_is_html' => true,
   'apps' => $apps,
   'name_sort_url' => $name_sort_url,
   'dev_sort_url' => $dev_sort_url,

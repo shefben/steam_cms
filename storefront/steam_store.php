@@ -22,6 +22,10 @@ $path = strtolower(trim((string)($_GET['path'] ?? $area ?? ''), '/'));
 $theme = cms_get_current_theme();
 $base = rtrim(cms_base_url(), '/');
 if (!steam_store_enabled($theme) || (!steam_wallet_enabled($theme) && preg_match('~^steamaccount|walletcode~', $path))) {
+    if ($path === 'account') {     // linked from the receipt mails; the page began with the 2009 store
+        header('Location: ' . $base . '/', true, 302);
+        exit;
+    }
     http_response_code(404);
     require __DIR__ . '/../error.php';
     exit;
@@ -305,27 +309,6 @@ try {
         $json(['success' => false, 'message' => 'There was a problem with your request. Nothing has been charged. Please try again later.']);
     }
     $page('message', 'Steam', ['message' => 'The store is having a problem right now. Please try again later.']);
-}
-
-/** [signed in?, message] */
-function steam_store_login(string $name, string $password, string $gid, string $text, bool $remember): array
-{
-    if (steam_login_failures() >= STEAM_CAPTCHA_AFTER && !steam_captcha_check($gid, $text, true)) {
-        return [false, 'Please verify your humanity by re-entering the characters below.'];
-    }
-    $account = steam_find_account($name);
-    // the same work and message whether or not the account exists
-    $ok = steam_check_secret($password, $account['SaltedPassphraseDigest'] ?? str_repeat('0', 32), $account['PassphraseSalt'] ?? '0000000000000000') && $account;
-    if (!$ok) {
-        steam_login_failed();
-        return [false, 'The account name or password that you have entered is incorrect.'];
-    }
-    if (!empty($account['Banned'])) {
-        return [false, 'This account has been disabled. Please contact Steam Support.'];
-    }
-    steam_login_failed(true);
-    steam_login((int)$account['UniqueID'], $remember);
-    return [true, ''];
 }
 
 /** The agreement page without its scripts, for the box on the join page. */

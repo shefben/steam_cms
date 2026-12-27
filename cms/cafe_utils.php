@@ -85,3 +85,28 @@ function cms_cafe_state_names(string $country): array {
     }
     return $cache[$country] = $states;
 }
+
+/**
+ * Page links for the cafe lists, or nothing when everything fits on one page
+ * (a lone "1" only looks like a list that failed to load).
+ *
+ * @param string $url address of the list without its page number
+ */
+function cms_cafe_pager(string $url, int $page, int $pages): string {
+    if ($pages < 2) {
+        return '';
+    }
+    $link = static fn(int $n, string $label): string =>
+        '<a href="' . htmlspecialchars($url . '&page=' . $n) . '">' . $label . '</a> ';
+    $html = '<div class="pagination" style="margin-top:15px; margin-bottom:15px;">';
+    if ($page > 1) {
+        $html .= $link($page - 1, '&laquo; Prev');
+    }
+    for ($i = max(1, $page - 3); $i <= min($pages, $page + 3); $i++) {
+        $html .= $i === $page ? "<b>$i</b> " : $link($i, (string)$i);
+    }
+    if ($page < $pages) {
+        $html .= $link($page + 1, 'Next &raquo;');
+    }
+    return $html . '</div>';
+}

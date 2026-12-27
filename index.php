@@ -246,7 +246,8 @@ $page = cms_get_custom_page($area,$theme);
 $baseArea = $area;
 if($page){
     $page_title = $page['title'];
-    $content = $page['content'];
+    require_once __DIR__ . '/cms/utilities/text_styler.php';
+    $content    = cms_category_bars((string)$page['content']);
     $tpl = cms_theme_layout($page['template'], $theme);
     $vars = ['page_title'=>$page_title,'content'=>$content];
     // 2007_v1/2007_v2 keep their 2006-style content CSS (styles_content.css)
@@ -263,7 +264,7 @@ if($page){
 if (isset($_GET['tab'])) {
         $tab = preg_replace('/[^a-zA-Z0-9_]/','',$_GET['tab']);
         $area = 'tab_'.$tab;
-} elseif (isset($_GET['AppId'])) {
+} elseif (isset($_GET['AppId']) && $area !== 'news') {     // news: only that product's
         $id = preg_replace('/[^0-9]/','',$_GET['AppId']);
         $area = 'app_'.$id;
 } elseif (isset($_GET['SubId'])) {

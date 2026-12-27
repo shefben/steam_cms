@@ -9,7 +9,7 @@ header('Content-Type: application/rss+xml; charset=utf-8');
 $db = cms_get_db();
 $items = $db->query("SELECT id,title,content,publish_date FROM news WHERE publish_at<=NOW() AND status='published' ORDER BY publish_at DESC LIMIT 20")->fetchAll(PDO::FETCH_ASSOC);
 $site = cms_get_setting('site_title','Steam');
-$base = 'http://'.$_SERVER['HTTP_HOST'];
+$base = htmlspecialchars('http://'.$_SERVER['HTTP_HOST'], ENT_QUOTES);
 echo "<?xml version='1.0' encoding='UTF-8'?>\n";
 echo "<rss version='2.0'><channel>";
 echo "<title>".htmlspecialchars($site)." News</title>";

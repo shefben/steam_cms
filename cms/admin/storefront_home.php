@@ -898,21 +898,10 @@ $(function () {
     // ================================================================ items
     var slot = null, data = null, page = 1;
 
-    // Pagination: previous 5, "...", last 5 (admin table contract).
+    // Page links as in every admin table (adminPageLinks() in admin_footer.php).
     function pagerHtml(cur, pages) {
         if (pages < 2) { return ''; }
-        var h = cur > 1 ? '<a href="#" data-p="' + (cur - 1) + '">Prev</a>' : '<span>Prev</span>';
-        var show = {}, i;
-        for (i = Math.max(1, cur - 5); i <= cur; i++) { show[i] = 1; }
-        for (i = Math.max(1, pages - 4); i <= pages; i++) { show[i] = 1; }
-        var last = 0;
-        for (i = 1; i <= pages; i++) {
-            if (!show[i]) { continue; }
-            if (last && i - last > 1) { h += '<span>...</span>'; }
-            h += i === cur ? '<span class="sh-cur">' + i + '</span>' : '<a href="#" data-p="' + i + '">' + i + '</a>';
-            last = i;
-        }
-        h += cur < pages ? '<a href="#" data-p="' + (cur + 1) + '">Next</a>' : '<span>Next</span>';
+        var h = adminPageLinks(cur, pages).replace(/data-page=/g, 'data-p=').replace(/<strong class="current">/g, '<strong class="sh-cur">');
         return h;
     }
     function renderItems() {

@@ -3,67 +3,41 @@
 // re-rendering this page on every request (require_once, so entry points that
 // include this file after index.php already started the cache are unaffected).
 require_once __DIR__ . '/public_cache_bootstrap.php';
-$page_title = 'Steam Network Status';
 require_once __DIR__.'/cms/utilities/functions.php';
 require_once __DIR__.'/cms/template_engine.php';
 require_once __DIR__.'/cms/db.php';
+$page_title = 'Steam Network Status';
+$theme = cms_get_setting('theme', '2004');
+$rank  = cms_theme_era_rank($theme);
+
+// From 2006 on this is the content server page of the stats section.
+if ($rank !== null && $rank >= 20061) {
+    $stats_page = 'content_stats';
+    require __DIR__ . '/stats_pages.php';
+    return;
+}
+// Themes without a block of their own: the sites before 2003_v2 had no such page,
+// so they get the oldest one there was, in its own look.
+if (!is_file(__DIR__ . "/themes/$theme/contentserver_block.php")) {
+    $theme = $rank !== null && $rank < 20040 ? '2003_v2' : '2004';
+}
+
 $db = db_connect();
-$main_ip = get_setting($db,'main_network_ip');
-$main_port = get_setting($db,'main_network_port');
-$steam_online = check_online($main_ip,$main_port);
-$servers = get_servers($db);
-foreach ($servers as &$srv) {
-    $srv['available_bandwidth'] = $srv['total_capacity'];
-    $used = ($srv['total_capacity'] ?? 0) - ($srv['available_bandwidth'] ?? 0);
-    $load = ($srv['total_capacity'] ?? 0) > 0 ? ($used / $srv['total_capacity']) * 100 : 0;
-    $load = max(0, min(100, $load));
-    $srv['load_percent'] = $load;
-    $srv['avail_percent'] = 100 - $load;
-}
-unset($srv);
-$last_update    = date('Y-m-d H:i:s');
-$total_capacity = get_total_capacity($servers);
-$total_available = $total_capacity;
+$main_ip = (string)get_setting($db,'main_network_ip');
+$main_port = (int)get_setting($db,'main_network_port');
+// Without an address there is nothing to ask, so nothing says it is offline.
+$steam_online = $main_ip === '' || !$main_port || check_online($main_ip, $main_port);
+$servers = cms_server_loads(get_servers($db));
+$last_update     = date('Y-m-d H:i:s');
+$total_capacity  = get_total_capacity($servers);
+$total_available = get_total_available($servers);
+$fastest         = $servers ? max(array_column($servers, 'total_capacity')) : 0;
 
-$regions = [];
-foreach ($servers as $srv) {
-    $reg = $srv['region'] ?? 'Unknown';
-    $regions[$reg][] = $srv;
-}
-ksort($regions, SORT_NATURAL | SORT_FLAG_CASE);
-foreach ($regions as &$list) {
-    usort($list, fn($a, $b) => strcasecmp($a['name'], $b['name']));
-}
-unset($list);
+ob_start();
+include __DIR__ . "/themes/$theme/contentserver_block.php";
+$content = ob_get_clean();
 
-$theme  = cms_get_setting('theme', '2004');
-$template = cms_theme_page_template('content_servers', $theme);
-if (basename($template) === 'content_servers.twig') {
-    $tplDir = dirname($template);
-    $content = cms_render_string(
-        file_get_contents($template),
-        [
-            'servers' => $servers,
-            'regions' => $regions,
-            'total_available' => $total_available,
-            'total_capacity' => $total_capacity,
-        ],
-        $tplDir
-    );
-} else {
-    $theme_dir = __DIR__ . '/themes/' . $theme;
-    if (!is_file($theme_dir.'/contentserver_block.php')) {
-        $theme_dir = __DIR__.'/themes/2004';
-        $theme = '2004';
-    }
-    $theme_file = $theme_dir.'/contentserver_block.php';
-    ob_start();
-    include $theme_file;
-    $content = ob_get_clean();
-}
-
-$tpl = cms_theme_layout('default.twig', $theme);
-cms_render_template_theme($tpl, $theme, [
+cms_render_template_theme(cms_theme_layout('default.twig', $theme), $theme, [
     'page_title' => $page_title,
     'content'    => $content,
 ]);

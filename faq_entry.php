@@ -48,11 +48,9 @@ if (isset($_GET['return'])) {
     $content .= '<li><a href="index.php?area=faq&amp;section=' . $sec . '">Return to ' . htmlspecialchars(ucfirst($sec)) . " FAQ</a></li>\n";
 }
 $content .= '<li><a href="index.php?area=faq">Return to  FAQ</a></li>' . "\n</ul>\n</div>\n</div>\n";
-if (strpos($content, 'endverbatim') === false) {
-    $content = '{% verbatim %}' . $content . '{% endverbatim %}';
-}
 
 cms_render_template_theme(cms_theme_layout('default.twig', $theme), $theme, [
     'page_title' => 'FAQ',
     'content'    => $content,
+    'content_is_html' => true,
 ]);

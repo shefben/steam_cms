@@ -60,13 +60,7 @@ $rows = $db->query('SELECT c.*, u.UniqueUserName AS account FROM store_wallet_co
 <?php if (!$rows): ?><tr><td colspan="5">No codes yet.</td></tr><?php endif; ?>
 </tbody>
 </table>
-<div class="pagination" style="margin-top:15px;">
-<?php if ($page > 1) echo '<a href="?page=' . ($page - 1) . '">&laquo; Prev</a> ';
-for ($i = max(1, $page - 5); $i <= $page; $i++) echo $i === $page ? "<strong>$i</strong> " : "<a href=\"?page=$i\">$i</a> ";
-if ($page < $pages - 5) echo '... ';
-for ($i = max($page + 1, $pages - 4); $i <= $pages; $i++) echo "<a href=\"?page=$i\">$i</a> ";
-if ($page < $pages) echo '<a href="?page=' . ($page + 1) . '">Next &raquo;</a>'; ?>
-</div>
+<?php echo cms_admin_pagination((int)$page, (int)$pages); ?>
 <script>
 (function () {
     var form = document.getElementById('wallet-new'), msg = document.getElementById('wallet-msg');

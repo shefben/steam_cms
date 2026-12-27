@@ -220,8 +220,115 @@ HTML;
 }
 
 
+/**
+ * Which news page is shown: 'list', 'article' (one article), 'archive' (every
+ * month) or 'month' (index.php?area=archives&date=11&year=2006).
+ */
+function cms_news_view(): string
+{
+    if (in_array($_GET['area'] ?? '', ['archives', 'news_archive'], true) || basename($_SERVER['SCRIPT_NAME'] ?? '') === 'news_archive.php') {
+        return cms_news_archive_month() ? 'month' : 'archive';
+    }
+    return isset($_GET['id']) || isset($_GET['news']) ? 'article' : 'list';
+}
+
+/** [year, month] asked for with date=<month> (and year=, else the year of the theme), or null. */
+function cms_news_archive_month(): ?array
+{
+    $month = is_string($_GET['date'] ?? null) ? (int)$_GET['date'] : 0;
+    if ($month < 1 || $month > 12) {
+        return null;
+    }
+    $year = is_string($_GET['year'] ?? null) ? (int)$_GET['year'] : 0;
+    return [$year >= 2002 && $year <= 2100 ? $year : (int)substr(cms_get_current_theme(), 0, 4), $month];
+}
+
+/**
+ * Right column of the 2006 and 2007 news pages, as archived in December 2006
+ * (archived_steampowered/2006/v2/news_with_product_filter.html, news_archive.html):
+ * the list has search, RSS feeds, the news of one product and the archive by
+ * month; an article has search, both feeds and the way back; the archive only
+ * search and the links.
+ */
+function cms_news_sidebar(int $year): string
+{
+    $view = cms_news_view();
+    $links = static function (array $links): string {
+        $html = '';
+        foreach ($links as $area => $label) {
+            $html .= '<a href="index.php?area=' . $area . '" class="rightLink_moreUpdates"><img src="ico/ico_arrow_blue_wd.gif" width="22" height="7" border="0" alt="">&nbsp;&nbsp;' . $label . '</a>';
+        }
+        return '<div class="rightLink_update_area" id="secondary_link">' . $html . '</div>';
+    };
+    if ($view === 'archive' || $view === 'month') {
+        return cms_news_search_bar() . $links(['news' => 'Back To Current News'] + ($view === 'month' ? ['archives' => 'Full Archive'] : []));
+    }
+
+    $section = static fn(string $id, string $title, string $body, string $state): string => <<<HTML
+<div id="{$id}_display">
+<div id="$id" class="usr_edit_right_header" onclick="toggle_section('$id');" style="cursor: pointer;"><div style="float:left;">$title</div><div class="usr_edit_right_control" style="cursor: pointer;"><img id="{$id}_header" src="ico/ico_arrow_dn.gif" width="14" height="14" border="0" alt=""></div></div>
+<div id="{$id}_content">$body</div>
+</div>
+<script type="text/javascript">check_section('$id', '$state');</script>
+HTML;
+    $feed = static fn(string $file, string $label): string => '<li><a href="' . $file . '" target="_blank" class="rightLink_news" style="padding: 0;"><img src="./images/ico/ico_rss2.gif" border="0" align="absmiddle" alt=""> &nbsp;' . $label . '</a></li>';
+    $feeds = $section('rss_feeds', 'RSS FEEDS', '<div class="rightLink_news_area" style="width: 240px; height: auto;"><ul>' . $feed('rss.xml', 'STEAM NEWS')
+        . ($view === 'article' ? $feed('new.xml', 'NEW ON STEAM') : '') . '</ul></div><br clear="all">', 'open');
+    if ($view === 'article') {
+        return cms_news_search_bar() . $feeds . $links(['news' => 'Back To Current News']);
+    }
+
+    [$product] = cms_news_filter();
+    $visible = array_filter(cms_news_visible_where(cms_get_current_theme()), static fn(string $w): bool => !str_starts_with($w, 'FIND_IN_SET') && !str_starts_with($w, '(title LIKE'));
+    $options = '';
+    foreach (cms_news_products($visible) as $id => $name) {
+        $options .= '<option value="' . $id . '"' . ($id === $product ? ' selected' : '') . '>' . htmlspecialchars($name) . '</option>';
+    }
+
+    // The months of the year that have news, newest first.
+    $months = '';
+    $time = 'FROM_UNIXTIME(COALESCE(publish_at, publish_date))';
+    foreach (cms_get_db()->query("SELECT DISTINCT MONTH($time) FROM news WHERE YEAR($time) = $year AND " . implode(' AND ', $visible) . ' ORDER BY 1 DESC')->fetchAll(PDO::FETCH_COLUMN) as $m) {
+        $months .= '<li><a href="index.php?area=archives&amp;date=' . (int)$m . '&amp;year=' . $year . '" class="rightLink_news" style="padding: 0; text-transform: uppercase;">' . date('F', mktime(0, 0, 0, (int)$m, 1, $year)) . '</a></li>';
+    }
+    return cms_news_search_bar() . $feeds
+        . $section('filter_news', 'PRODUCT NEWS', '<form action="index.php" id="product_filter_form" name="product_filter_form"><input type="hidden" name="area" value="news"><p>View news for:<br><select name="AppId" onchange="document.product_filter_form.submit();" style="width: 215px;"><option value="">--</option>' . $options . '</select></p></form>', $product ? 'open' : 'closed')
+        . $section('news_archives', sprintf(cms_get_setting('news_archive_title', 'NEWS ARCHIVE (%d)'), $year), '<div class="rightLink_news_area" style="width: 240px; height: auto;"><ul>' . $months . '</ul><a href="index.php?area=archives" class="rightLink_moreUpdates"><img src="ico/ico_arrow_blue_wd.gif" width="22" height="7" border="0" alt=""> &nbsp;Full Archive </a></div>', 'open');
+}
+
+/** Products with news: appid => name, by name. $where: conditions for the news. */
+function cms_news_products(array $where): array
+{
+    $ids = [];
+    foreach (cms_get_db()->query("SELECT DISTINCT associated_appids FROM news WHERE associated_appids<>'' AND " . implode(' AND ', $where))->fetchAll(PDO::FETCH_COLUMN) as $list) {
+        foreach (explode(',', $list) as $id) $ids[(int)$id] = true;
+    }
+    unset($ids[0]);
+    return $ids ? array_map('strval', cms_get_db()->query('SELECT appid, name FROM store_apps WHERE appid IN (' . implode(',', array_keys($ids)) . ') ORDER BY name')->fetchAll(PDO::FETCH_KEY_PAIR)) : [];
+}
+
+/** "Find More..." of October 2007 (archived_steampowered/2007/v2/index.html). */
+function cms_find_more_buttons(): string
+{
+    $cells = '';
+    foreach ([['Games', 'game', 'area=all&amp;initial=1'], ['Demos', 'demo', 'area=free&amp;tab=demos'], ['Trailers', 'trailer', 'area=free&amp;tab=videos']] as [$label, $icon, $query]) {
+        $cells .= '<td align="center" height="57"><table border="0" cellpadding="0" cellspacing="0"><tr><td class="findMore_btnLeft" width="5">&nbsp;</td>'
+            . '<td align="center" class="findMore_btnBG" valign="top"><div class="btn_games" onclick="location.href=\'index.php?' . $query . '\';" onmouseout="this.className=\'btn_games\';" onmouseover="this.className=\'btn_games_ovr\';"><div class="ico_' . $icon . '">&nbsp;</div>' . $label . '</div></td>'
+            . '<td class="findMore_btnRight" width="5">&nbsp;</td></tr></table></td>';
+    }
+    $genres = [];
+    foreach ([1 => 'Action', 3 => 'RPG', 4 => 'Casual', 23 => 'Indie', 9 => 'Racing'] as $id => $label) {
+        $genres[] = '<a href="index.php?area=all&amp;genre=' . $id . '">' . $label . '</a>';
+    }
+    return '<div class="rightFindMore"><table align="center" border="0" cellpadding="0" cellspacing="0" height="99"><tr><td align="center" rowspan="2" width="20">&nbsp;</td>' . $cells
+        . '<td align="center" rowspan="2" width="20">&nbsp;</td></tr><tr><td align="left" colspan="3"><p>Games by genre: ' . implode(', ', $genres) . '</p></td></tr></table></div>';
+}
+
 function cms_find_more_list(int $rows = 1): string
 {
+    if (cms_get_current_theme() === '2007_v2') {
+        return cms_find_more_buttons();
+    }
     $row = <<<ROW
         <tr>
             <td align="center"></td>
@@ -239,7 +346,11 @@ ROW;
 
 function cms_spotlight_content(): string
 {
-    return cms_get_setting('spotlight_content', '<p>Spotlight content</p>');
+    // Until an administrator writes one (Index Sidebar): the archived one of October 2007.
+    return cms_get_setting('spotlight_content', '<div class="spotlight"><h1 id="spotlightTitle">Orange Box TV Commercial</h1>'
+        . '<div class="spotlight_game"><div class="listArea_gameImage"><img alt="Orange Box TV Commercial" border="0" src="./images/promo/spotlight_sm_orangeBoxCommercial.jpg"></div></div>'
+        . '<div id="spotlightText"><p>The Orange Box will be available October 10. Check out the US TV ad now playing in the US.</p></div>'
+        . '<div class="spotlight_footer"><div class="spotlight_btn" onclick="location.href=\'index.php?area=game&amp;AppId=995\';" onmouseout="this.className=\'spotlight_btn\';" onmouseover="this.className=\'spotlight_btn_ovr\';">Watch the Video</div></div></div>');
 }
 
 /**
@@ -329,7 +440,7 @@ function cms_render_sidebar_section(Environment $env, string $section, array $pa
         case 'new_on_steam':
             $theme = cms_get_current_theme();
             $items = cms_get_sidebar_entries('new_on_steam', $theme);
-            if (in_array($theme, ['2006_v1', '2006_v2'])) {
+            if (in_array($theme, ['2006_v1', '2006_v2', '2007_v1'])) {
                 $items[] = '<a class="rightLink_moreNews" href="new.xml" target="_blank"><img border="0" height="11" src="ico/ico_arrow_green_wd.gif" width="22">&nbsp;&nbsp;<img align="absmiddle" border="0" src="ico/ico_rss2.gif"/>&nbsp;&nbsp;New on Steam RSS feed</a>';
             }
             return $env->render('layouts/sidebar_sections/new_on_steam.twig', ['items' => $items]);
@@ -599,11 +710,11 @@ function cms_render_tabbed_games_column(array $games): string
             $img = 'gfx/apps/' . $appid . '/capsule_sm_120.jpg';
         }
         $name  = htmlspecialchars($row['name'] ?? '', ENT_QUOTES);
-        $price = number_format((float)($row['price'] ?? 0), 2);
+        $price = (float)($row['price'] ?? 0) > 0 ? '$' . number_format((float)$row['price'], 2) : '';
         $html .= '<div class="listArea_game" onclick="location.href=\'' . $url . '\';" onmouseout="this.className=\'listArea_game\';" onmouseover="this.className=\'listArea_game_ovr\';">'
             . '<div class="listArea_gameImage"><img alt="' . $name . '" border="0" height="45" src="' . $img . '" width="120"></div>'
             . '<div class="listArea_gameTitle">' . $name . '</div><br>'
-            . '<div class="listArea_gamePrice">$' . $price . '</div>'
+            . '<div class="listArea_gamePrice">' . $price . '</div>'
             . '</div>';
     }
     return $html;
@@ -612,7 +723,9 @@ function cms_render_tabbed_games_column(array $games): string
 function cms_render_tabs(string $theme): string
 {
     $db  = cms_get_db();
-    $sql = 'SELECT t.id AS tab_id,t.title,g.appid,g.image_path,g.ord AS g_ord,a.name,a.price '
+    $sql = 'SELECT t.id AS tab_id,t.title,g.appid,g.image_path,g.ord AS g_ord,a.name,'
+        // the price of the theme's time, where a capsule of the page has it
+        . 'COALESCE((SELECT MAX(c.price) FROM storefront_capsule_items c WHERE c.theme=t.theme AND c.appid=g.appid),a.price) AS price '
         . 'FROM storefront_tabs t '
         . 'LEFT JOIN storefront_tab_games g ON t.id=g.tab_id '
         . 'LEFT JOIN store_apps a ON g.appid=a.appid '
@@ -638,32 +751,24 @@ function cms_render_tabs(string $theme): string
             ];
         }
     }
-    $html = '<div class="leftCol_home_indent"><div class="listArea"><br clear="all">';
-    $i    = 0;
-    foreach ($tabs as $tab) {
-        $i++;
-        $focus = $i === 1;
-        $class = $focus ? 'listArea_tab_focus' : 'listArea_tab';
-        $l     = $focus ? 'listArea_tab_focus_l.gif' : 'listArea_tab_l.gif';
-        $r     = $focus ? 'listArea_tab_focus_r.gif' : 'listArea_tab_r.gif';
-        $html .= '<div class="' . $class . '" id="tab_' . $i . '">'
-            . '<img align="absmiddle" id="tab_' . $i . '_image_l" src="home/' . $l . '"><span class="listArea_tab_txt">' . htmlspecialchars($tab['title']) . '</span><img align="absmiddle" id="tab_' . $i . '_image_r" src="home/' . $r . '">'
-            . '</div>';
-    }
-    $html .= '<br clear="left"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tbody><tr><td height="6"><img height="6" src="_spacer.gif" width="6"></td><td align="right" height="6"><img height="6" src="home/listArea_tr.gif" width="6"></td></tr>';
+    // The archived page opens with its last tab, "New releases".
+    $open = count($tabs);
+    $html = '<div class="listArea"><br clear="all"><div><ul id="main_tab_list">';
     $i = 0;
     foreach ($tabs as $tab) {
         $i++;
-        $display = $i === 1 ? '' : ' style="display: none;"';
-        $html   .= '<tr id="tab_' . $i . '_content"' . $display . '><td valign="top">';
-        $half   = (int) ceil(count($tab['games']) / 2);
-        $html   .= cms_render_tabbed_games_column(array_slice($tab['games'], 0, $half));
-        $html   .= '</td><td valign="top">';
-        $html   .= cms_render_tabbed_games_column(array_slice($tab['games'], $half));
-        $html   .= '</td></tr>';
+        $html .= '<li class="' . ($i === $open ? 'main_tab_on' : 'main_tab_off') . '" id="tab_' . $i . '_li"><span class="tab_link" id="tab_' . $i . '" onclick="showStoreTab(' . $i . ',' . $open . ');">' . htmlspecialchars((string)$tab['title']) . '</span></li>';
     }
-    $html .= '<tr><td height="6"><img height="6" src="home/listArea_bl.gif" width="6"></td><td align="right" height="6"><img height="6" src="home/listArea_br.gif" width="6"></td></tr></tbody></table></div></div>';
-    $html .= "<script type=\"text/javascript\">document.querySelectorAll('.listArea_tab, .listArea_tab_focus').forEach(function(tab,idx){tab.addEventListener('click',function(){document.querySelectorAll('.listArea_tab_focus,.listArea_tab').forEach(function(t,i){var focus=i===idx;t.className=focus?'listArea_tab_focus':'listArea_tab';document.getElementById('tab_'+(i+1)+'_content').style.display=focus?'':'none';document.getElementById('tab_'+(i+1)+'_image_l').src='home/'+(focus?'listArea_tab_focus_l.gif':'listArea_tab_l.gif');document.getElementById('tab_'+(i+1)+'_image_r').src='home/'+(focus?'listArea_tab_focus_r.gif':'listArea_tab_r.gif');});});});</script>";
+    $html .= '</ul></div><br clear="left"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tbody><tr><td height="6"><img height="6" src="./images/_spacer.gif" width="6" alt=""></td><td align="right" height="6"><img height="6" src="./images/home/listArea_tr.gif" width="6" alt=""></td></tr>';
+    $i = 0;
+    foreach ($tabs as $tab) {
+        $i++;
+        $half = (int)ceil(count($tab['games']) / 2);
+        $html .= '<tr id="tab_' . $i . '_content"' . ($i === $open ? '' : ' style="display: none;"') . '><td valign="top">' . cms_render_tabbed_games_column(array_slice($tab['games'], 0, $half))
+            . '</td><td valign="top">' . cms_render_tabbed_games_column(array_slice($tab['games'], $half)) . '</td></tr>';
+    }
+    $html .= '<tr><td height="6"><img height="6" src="./images/home/listArea_bl.gif" width="6" alt=""></td><td align="right" height="6"><img height="6" src="./images/home/listArea_br.gif" width="6" alt=""></td></tr></tbody></table></div>'
+        . '<script type="text/javascript">function showStoreTab(n, count) { for (var i = 1; i <= count; i++) { document.getElementById("tab_" + i + "_li").className = i === n ? "main_tab_on" : "main_tab_off"; document.getElementById("tab_" + i + "_content").style.display = i === n ? "" : "none"; } }</script>';
     return $html;
 }
 function cms_twig_env(string $tpl_dir): Environment
@@ -814,21 +919,7 @@ function cms_twig_env(string $tpl_dir): Environment
 
         $env->addFunction(new TwigFunction('sidebar_right', function(int $year, string $page = 'news') {
             if ($page === 'news') {
-                if ($year >= 2007) {
-                    return cms_news_search_bar();
-                }
-                $steamNews = cms_get_setting('steam_news_title', 'STEAM NEWS');
-                $rss = cms_get_setting('rss_feed_title', 'RSS FEED');
-                $archiveTitle = sprintf(cms_get_setting('news_archive_title', 'NEWS ARCHIVE (%d)'), $year);
-                $fullArchive = cms_get_setting('full_archive_title', 'FULL ARCHIVE');
-                $months = cms_news_archive_months($year);
-                return '<div class="rightCol_2_top_soon">' . $steamNews . '</div>'
-                    . '<a href="rss.xml" class="rightLink"><img src="ico/ico_rss.gif" width="28" height="13" border="0" align="absmiddle">&nbsp; ' . $rss . '</a>'
-                    . '<h1> ' . $archiveTitle . ' </h1>'
-                    . $months
-                    . '<div class="rightCol_2_Hr"></div>'
-                    . '<a href="index.php?area=news_archive" class="rightLink"><img src="ico/ico_arrow_blue_wd.gif" width="22" height="7" border="0">&nbsp; ' . $fullArchive . ' </a>'
-                    . '<div class="rightCol_2_Hr"></div>';
+                return cms_news_sidebar($year);
             }
             return '';
         }, ['is_safe' => ['html']]));
@@ -979,7 +1070,7 @@ function cms_twig_env(string $tpl_dir): Environment
                 $img = $imgPath;
                 $url = 'index.php?area=game&amp;AppId=' . (int)$row['appid'] . '&amp;';
                 if (in_array($theme, ['2007_v1', '2007_v2'], true)) {
-                    return '<div class="capsule" onclick="location.href=\'' . $url . '\';" onmouseout="this.className=\'capsule\'; window.status=\'\';" onmouseover="this.className=\'capsule_ovr\'; window.status=\'' . $url . '\';"><div class="capsuleImage"><img alt="' . $name . '" border="0" height="105" src="' . $img . '" width="280"><div style="position: absolute; width: 280px; height: 105px; top: 0px; left: 0px;"><img src="corners/smallcap_corners.png" width="280" height="105" border="0"></div></div><div align="left" class="capsuleText"></div><div align="right" class="capsuleCost">$' . htmlspecialchars($price) . '</div></div>';
+                    return '<div class="capsule" onclick="location.href=\'' . $url . '\';" onmouseout="this.className=\'capsule\'; window.status=\'\';" onmouseover="this.className=\'capsule_ovr\'; window.status=\'' . $url . '\';"><div class="capsuleImage" style="position: relative;"><img alt="' . $name . '" border="0" height="105" src="' . $img . '" width="280"><div style="position: absolute; width: 280px; height: 105px; top: 0px; left: 0px;"><img src="corners/smallcap_corners.png" width="280" height="105" border="0"></div></div><div align="left" class="capsuleText"></div><div align="right" class="capsuleCost">$' . htmlspecialchars($price) . '</div></div>';
                 }
                 return '<div class="capsule" onclick="location.href=\'' . $url . '\';" onmouseout="this.style.background=\'#000000\'; window.status=\'\';" onmouseover="this.style.background=\'#666666\'; window.status=\'' . $url . '\';" style="background: rgb(0, 0, 0);"><div class="capsuleImage"><img alt="' . $name . '" border="0" height="105" src="' . $img . '" width="280"></div><div align="left" class="capsuleText"></div><div align="right" class="capsuleCost">$' . htmlspecialchars($price) . '&nbsp;</div></div>';
             }
@@ -1023,7 +1114,7 @@ function cms_twig_env(string $tpl_dir): Environment
                 $img = $imgPath;
                 $url = 'index.php?area=game&amp;AppId=' . (int)$row['appid'] . '&amp;';
                 if (in_array($theme, ['2007_v1', '2007_v2'], true)) {
-                    return '<div id="capsule_large_content"><div class="capsuleLarge" onclick="location.href=\'' . $url . '\';" onmouseout="this.className=\'capsuleLarge\'; window.status=\'\';" onmouseover="this.className=\'capsuleLarge_ovr\'; window.status=\'' . $url . '\';"><div class="capsuleLargeImage"><img alt="' . $name . '" border="0" galleryimg="no" height="221" src="' . $img . '" width="572"><div style="position: absolute; width: 572px; height: 221px; top: 0px; left: 0px;"><img src="corners/largecap_corners.png" width="572" height="221" border="0"></div></div><div class="capsuleLargeText"></div><div class="capsuleLargeCost">$' . htmlspecialchars($price) . '</div></div></div>';
+                    return '<div id="capsule_large_content"><div class="capsuleLarge" onclick="location.href=\'' . $url . '\';" onmouseout="this.className=\'capsuleLarge\'; window.status=\'\';" onmouseover="this.className=\'capsuleLarge_ovr\'; window.status=\'' . $url . '\';"><div class="capsuleLargeImage" style="position: relative;"><img alt="' . $name . '" border="0" galleryimg="no" height="221" src="' . $img . '" width="572"><div style="position: absolute; width: 572px; height: 221px; top: 0px; left: 0px;"><img src="corners/largecap_corners.png" width="572" height="221" border="0"></div></div><div class="capsuleLargeText"></div><div class="capsuleLargeCost">$' . htmlspecialchars($price) . '</div></div></div>';
                 }
                 return '<div class="capsuleLarge" onclick="location.href=\'' . $url . '\';" onmouseout="this.style.background=\'#000000\'; window.status=\'\';" onmouseover="this.style.background=\'#666666\'; window.status=\'' . $url . '\';" style="background: rgb(0, 0, 0);"><div class="capsuleLargeImage"><img alt="' . $name . '" border="0" galleryimg="no" height="221" src="' . $img . '" width="572"></div><div class="capsuleLargeText"></div><div class="capsuleLargeCost">$' . htmlspecialchars($price) . '&nbsp;</div></div>';
             }
@@ -1223,7 +1314,7 @@ function cms_twig_env(string $tpl_dir): Environment
                             }
                             $url = 'index.php?area=game&amp;AppId=' . (int)$row['appid'] . '&amp;';
                             $html .= '<div class="capsule" onclick="location.href=\'' . $url . '\';" onmouseout="this.className=\'capsule\'; window.status=\'\';" onmouseover="this.className=\'capsule_ovr\'; window.status=\'' . $url . '\';">'
-                                . '<div class="capsuleImage"><img alt="' . $name . '" border="0" height="105" src="' . $img . '" width="280"><div style="position: absolute; width: 280px; height: 105px; top: 0px; left: 0px;"><img src="corners/smallcap_corners.png" width="280" height="105" border="0"></div></div>'
+                                . '<div class="capsuleImage" style="position: relative;"><img alt="' . $name . '" border="0" height="105" src="' . $img . '" width="280"><div style="position: absolute; width: 280px; height: 105px; top: 0px; left: 0px;"><img src="corners/smallcap_corners.png" width="280" height="105" border="0"></div></div>'
                                 . '<div align="left" class="capsuleText"></div><div align="right" class="capsuleCost">$' . htmlspecialchars($price) . '</div></div>';
                         } else {
                             $img = $base . cms_resolve_capsule_image($row['image_path']);
@@ -1261,11 +1352,11 @@ function cms_twig_env(string $tpl_dir): Environment
                                 $img = $base . cms_resolve_capsule_image($imgPath);
                             }
                             $url = 'index.php?area=game&amp;AppId=' . (int)$row['appid'] . '&amp;';
-                            $html .= '<div id="capsule_large_content">'
+                            $html .= '</div><div class="inline" id="capsule_large"><br clear="all"><div class="capsule_large_area"><div id="capsule_large_content">'
                                 . '<div class="capsuleLarge" onclick="location.href=\'' . $url . '\';" onmouseout="this.className=\'capsuleLarge\'; window.status=\'\';" onmouseover="this.className=\'capsuleLarge_ovr\'; window.status=\'' . $url . '\';">'
-                                . '<div class="capsuleLargeImage"><img alt="' . $name . '" border="0" galleryimg="no" height="221" src="' . $img . '" width="572"><div style="position: absolute; width: 572px; height: 221px; top: 0px; left: 0px;"><img src="corners/largecap_corners.png" width="572" height="221" border="0"></div></div>'
+                                . '<div class="capsuleLargeImage" style="position: relative;"><img alt="' . $name . '" border="0" galleryimg="no" height="221" src="' . $img . '" width="572"><div style="position: absolute; width: 572px; height: 221px; top: 0px; left: 0px;"><img src="corners/largecap_corners.png" width="572" height="221" border="0"></div></div>'
                                 . '<div class="capsuleLargeText"></div><div class="capsuleLargeCost">$' . htmlspecialchars($price) . '</div></div>'
-                                . '</div>';
+                                . '</div></div></div><div class="leftCol_home_indent"><br clear="all">';
                         } else {
                             $img = $base . cms_resolve_capsule_image($row['image_path']);
                             $url = 'index.php?area=app&id=' . (int)$row['appid'];
@@ -1312,12 +1403,12 @@ function cms_twig_env(string $tpl_dir): Environment
                                 $cTitle = htmlspecialchars($row['title'] ?? 'Get The Gear!', ENT_QUOTES);
                                 $defaultContent = 'Get your hands on the brand-new Half-Life® 2: Episode Two poster at the <a href="http://store.valvesoftware.com/" target="_blank">Valve Store</a> now!!! Also featuring official shirts, posters, hats and more!';
                                 $cContent = $row['content'] ?? $defaultContent;
-                                $html .= '<div class="leftCol_home_indent"><div align="center" class="Gear"><div class="GearTitle">' . $cTitle . '</div><div class="GearText">' . $cContent . '</div></div></div>';
+                                $html .= '<br clear="all"><div align="center" class="Gear"><div class="GearTitle">' . $cTitle . '</div><div class="GearText">' . $cContent . '</div></div>';
                             } else {
                                 $cTitle = htmlspecialchars($row['title'] ?? 'Free Stuff!', ENT_QUOTES);
                                 $defaultContent = 'In addition to a catalog of great games, your free Steam account gives you access to game <a href="v/index.php?area=free&amp;tab=demos&amp;">demos</a>, <a href="v/index.php?area=free&amp;tab=mods&amp;">mods</a>, <a href="v/index.php?area=free&amp;tab=videos&amp;">trailers</a> and more. Browse our <a href="v/index.php?area=free&amp;">Free Stuff</a> page for more details.';
                                 $cContent = $row['content'] ?? $defaultContent;
-                                $html .= '<div class="leftCol_home_indent"><div align="center" class="Stuff"><div class="StuffTitle">' . $cTitle . '</div><div class="StuffText">' . $cContent . '</div></div></div>';
+                                $html .= '<div align="center" class="Stuff"><div class="StuffTitle">' . $cTitle . '</div><div class="StuffText">' . $cContent . '</div></div>';
                             }
                         } else {
                             if (!$open) {
@@ -1362,7 +1453,7 @@ function cms_twig_env(string $tpl_dir): Environment
                         }
                         $tabContent = cms_render_tabs($theme);
                         if ($is2007) {
-                            $html .= '<div class="inline">' . $tabContent . '</div>';
+                            $html .= '<br clear="all">' . $tabContent;
                         } else {
                             $html .= $tabContent;
                         }
@@ -1914,6 +2005,30 @@ function cms_render_string(string $html, array $vars, string $tpl_dir): string
     $env  = cms_twig_env($tpl_dir);
     $out  = $env->createTemplate($html)->render($hook['vars']);
     return cms_apply_hooks('template_post_render', $out);
+}
+
+/** Whether a layout belongs to the admin panel (themes/{x}_admin/...). */
+function cms_is_admin_layout(string $path): bool
+{
+    return (bool)preg_match('~/themes/[^/]+_admin/~', $path);
+}
+
+/**
+ * A finished page body, for its layout to print as it is: all of the admin panel's,
+ * and those that public pages hand over with 'content_is_html' => true.
+ *
+ * It is not a template: it holds what members and visitors wrote, which would run
+ * as code, and every compiled string stays as a file in cache/twig. Plugins still
+ * get it through the same hooks as cms_render_string().
+ *
+ * Any public page that puts such text (or a value of the request) into its body has
+ * to set content_is_html, or hand the text over as a variable of the template.
+ */
+function cms_admin_page_content(string $html, array $vars): string
+{
+    cms_load_plugins(CMS_PLUGIN_TYPE_TEMPLATE);     // cms_twig_env() does it too, but only for the layout
+    $hook = cms_apply_hooks('template_pre_render', ['type' => 'string', 'template' => $html, 'vars' => $vars, 'path' => null]);
+    return cms_apply_hooks('template_post_render', $hook['template']);
 }
 
 function cms_cache_last_modified(string $path, string $theme): int
@@ -2575,7 +2690,12 @@ function cms_render_template(string $path, array $vars = []): void
     if ($theme === '' || $theme === null) {
         $theme = '2004';
     }
-    $cache_enabled = cms_get_setting('enable_cache', '0') === '1';
+    $isAdminLayout = cms_is_admin_layout($path);
+    $contentIsHtml = $isAdminLayout || !empty($vars['content_is_html']);
+    // Pages of the admin panel, finished bodies and answers to a form are never
+    // stored: they hold personal data and tokens.
+    $cache_enabled = !$contentIsHtml && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST'
+        && cms_get_setting('enable_cache', '0') === '1';
     
     if ($cache_enabled) {
         // Use new cache manager with source file tracking
@@ -2604,9 +2724,7 @@ function cms_render_template(string $path, array $vars = []): void
         // Try to get from cache
         $cached_html = $cache_manager->get($cache_key, 'templates', 3600); // 1 hour TTL
         if ($cached_html !== null) {
-            echo preg_match('~/themes/[^/]+_admin/~', $path)
-                ? $cached_html
-                : cms_finalize_public_html($cached_html, $theme);
+            echo cms_finalize_public_html($cached_html, $theme);
             return;
         }
     }
@@ -2654,7 +2772,7 @@ function cms_render_template(string $path, array $vars = []): void
     // content branch and print those comments instead of their own default,
     // which is what left the 2006/2007 news pages with an empty article column.
     if (isset($vars['content']) && trim((string)$vars['content']) !== '') {
-        $vars['content'] = cms_render_string($vars['content'], $vars, $tpl_dir);
+        $vars['content'] = $contentIsHtml ? cms_admin_page_content($vars['content'], $vars) : cms_render_string($vars['content'], $vars, $tpl_dir);
     }
 
     $hook = ['type' => 'file', 'template' => basename($path), 'vars' => $vars, 'path' => $path];
@@ -2669,7 +2787,6 @@ function cms_render_template(string $path, array $vars = []): void
     // theme asset system - their relative paths are authored to resolve
     // against the admin page's own URL (e.g. cms/admin/images/...), so they
     // must not be rewritten into the public storefront theme's asset paths.
-    $isAdminLayout = (bool)preg_match('~/themes/[^/]+_admin/~', $path);
     if (!$isAdminLayout) {
         $html = cms_process_all_assets($html, $vars, $theme, $base_url);
     }
@@ -2735,7 +2852,7 @@ function cms_render_template_theme(string $path, string $theme, array $vars = []
     // content branch and print those comments instead of their own default,
     // which is what left the 2006/2007 news pages with an empty article column.
     if (isset($vars['content']) && trim((string)$vars['content']) !== '') {
-        $vars['content'] = cms_render_string($vars['content'], $vars, $tpl_dir);
+        $vars['content'] = cms_is_admin_layout($path) || !empty($vars['content_is_html']) ? cms_admin_page_content($vars['content'], $vars) : cms_render_string($vars['content'], $vars, $tpl_dir);
     }
 
     $hook = ['type' => 'file', 'template' => basename($path), 'vars' => $vars, 'path' => $path];

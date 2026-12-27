@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/admin_auth.php';
+require_once __DIR__ . '/../cache_manager.php';
 cms_require_permission('manage_store');
 
 $theme       = cms_get_setting('theme', '2006_v1');
@@ -11,6 +12,27 @@ $themes_all  = cms_get_themes();
 $themes      = array_values(array_filter($themes_all, fn($t) => ($r = cms_theme_era_rank($t)) !== null && $r >= 20060 && $r < 20080));
 $csrf_token  = cms_get_csrf_token();
 $db          = cms_get_db();
+
+/** The sections as the site shows them, for the preview: pictures get the addresses they have on the site. */
+function cms_sidebar_preview(string $theme): string
+{
+    require_once __DIR__ . '/../template_engine.php';
+    return cms_process_all_assets(cms_get_sidebar_sections_html($theme, true), ['THEME_URL' => rtrim(cms_base_url(), '/') . "/themes/$theme"], $theme, rtrim(cms_base_url(), '/'));
+}
+
+/** Icon, order and the rest of a section are kept with each of its versions (sidebar_section_variants). */
+function cms_sidebar_add_section(PDO $db, string $title, ?string $sidebarName = null): int
+{
+    $db->prepare('INSERT INTO sidebar_sections (title, sidebar_name) VALUES (?, ?)')->execute([$title, $sidebarName]);
+    return (int)$db->lastInsertId();
+}
+
+function cms_sidebar_add_variant(PDO $db, int $section, string $themes, string $html, array $options = []): void
+{
+    $order = $options['sort_order'] ?? (int)$db->query('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM sidebar_section_variants')->fetchColumn();
+    $db->prepare('INSERT INTO sidebar_section_variants (section_id, theme_list, html_content, sort_order, icon_path, is_collapsible, collapsible_id, has_icicles) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([$section, $themes, $html, $order, ($options['icon_path'] ?? '') ?: null, (int)($options['is_collapsible'] ?? 0), ($options['collapsible_id'] ?? '') ?: null, (int)($options['has_icicles'] ?? 0)]);
+}
 
 $builtins = [
     'getsteamnow'      => ['title' => 'GET STEAM NOW',      'html' => '{{ sidebar_section("get_steam_now")|raw }}'],
@@ -52,12 +74,12 @@ try {
 
 if (isset($_GET['ajax']) && $_GET['ajax'] == 1) {
     if (isset($_GET['fetch']) && $_GET['fetch'] === 'html') {
-        echo cms_get_sidebar_sections_html($theme, true);
+        echo cms_sidebar_preview($theme);
         exit;
     }
     if (isset($_GET['id'])) {
         $id = (int)$_GET['id'];
-        $stmt = $db->prepare('SELECT section_id,title,icon_path,is_collapsible,collapsible_id,has_icicles FROM sidebar_sections WHERE section_id=?');
+        $stmt = $db->prepare('SELECT s.section_id,s.title,v.icon_path,v.is_collapsible,v.collapsible_id,v.has_icicles FROM sidebar_sections s LEFT JOIN sidebar_section_variants v ON v.section_id=s.section_id WHERE s.section_id=? ORDER BY v.variant_id LIMIT 1');
         $stmt->execute([$id]);
         $section = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($section) {
@@ -119,50 +141,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     if ($action === 'insert_existing') {
         $source = $_POST['source'] ?? '';
         if (str_starts_with($source, 'builtin:')) {
-            $key = substr($source, 8);
-            if (isset($builtins[$key])) {
-                $b = $builtins[$key];
-                $stmt = $db->prepare('INSERT INTO sidebar_sections(title,icon_path,sort_order) VALUES(?,?,(SELECT IFNULL(MAX(sort_order),0)+1 FROM sidebar_sections))');
-                $stmt->execute([$b['title'], null]);
-                $sid = (int)$db->lastInsertId();
-                $db->prepare('INSERT INTO sidebar_section_variants(section_id,theme_list,html_content) VALUES(?,?,?)')
-                    ->execute([$sid, implode(',', $themes), $b['html']]);
+            if ($b = $builtins[substr($source, 8)] ?? null) {
+                cms_sidebar_add_variant($db, cms_sidebar_add_section($db, $b['title']), implode(',', $themes), $b['html']);
             }
         } elseif (str_starts_with($source, 'section:')) {
-            $id = (int)substr($source, 8);
-            $stmt = $db->prepare('SELECT title,icon_path,is_collapsible,collapsible_id,has_icicles FROM sidebar_sections WHERE section_id=?');
-            $stmt->execute([$id]);
-            if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                $db->prepare('INSERT INTO sidebar_sections(title,icon_path,is_collapsible,collapsible_id,has_icicles,sort_order) VALUES(?,?,?,?,?,(SELECT IFNULL(MAX(sort_order),0)+1 FROM sidebar_sections))')
-                    ->execute([$row['title'], $row['icon_path'], $row['is_collapsible'], $row['collapsible_id'], $row['has_icicles']]);
-                $newId = (int)$db->lastInsertId();
-                $v = $db->prepare('SELECT theme_list,html_content FROM sidebar_section_variants WHERE section_id=?');
-                $v->execute([$id]);
-                $ins = $db->prepare('INSERT INTO sidebar_section_variants(section_id,theme_list,html_content) VALUES(?,?,?)');
-                while ($vr = $v->fetch(PDO::FETCH_ASSOC)) {
-                    $ins->execute([$newId, $vr['theme_list'], $vr['html_content']]);
-                }
+            $stmt = $db->prepare('SELECT s.title, s.sidebar_name, v.* FROM sidebar_sections s JOIN sidebar_section_variants v ON v.section_id = s.section_id WHERE s.section_id = ? ORDER BY v.variant_id');
+            $stmt->execute([(int)substr($source, 8)]);
+            $newId = 0;
+            $order = (int)$db->query('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM sidebar_section_variants')->fetchColumn();
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $newId = $newId ?: cms_sidebar_add_section($db, $row['title'], $row['sidebar_name']);
+                cms_sidebar_add_variant($db, $newId, (string)$row['theme_list'], (string)$row['html_content'], ['sort_order' => $order] + $row);
             }
         } elseif (str_starts_with($source, 'plugin:')) {
             $type = substr($source, 7);
             $stmt = $db->prepare('SELECT title,theme_list FROM sidebar_section_types WHERE type_name=?');
             $stmt->execute([$type]);
             if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                $db->prepare('INSERT INTO sidebar_sections(title,sidebar_name,sort_order) VALUES(?,?,(SELECT IFNULL(MAX(sort_order),0)+1 FROM sidebar_sections))')
-                    ->execute([$row['title'], $type]);
-                $sid = (int)$db->lastInsertId();
-                $themeList = $row['theme_list'] ?: implode(',', $themes);
-                $db->prepare('INSERT INTO sidebar_section_variants(section_id,theme_list,html_content) VALUES(?,?,?)')
-                    ->execute([$sid, $themeList, '{{ sidebar_section("' . $type . '")|raw }}']);
+                cms_sidebar_add_variant($db, cms_sidebar_add_section($db, $row['title'], $type), $row['theme_list'] ?: implode(',', $themes), '{{ sidebar_section("' . $type . '")|raw }}');
             }
         }
+        cms_clear_selective_cache('sidebar');
         echo 'ok';
         exit;
     }
     if ($action === 'order') {
         $order = $_POST['order'] ?? [];
         $ord = 1;
-        $stmt = $db->prepare('UPDATE sidebar_sections SET sort_order=? WHERE section_id=?');
+        $stmt = $db->prepare('UPDATE sidebar_section_variants SET sort_order=? WHERE section_id=?');
         foreach ($order as $sid) {
             $stmt->execute([$ord++, (int)$sid]);
         }
@@ -171,7 +177,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     }
     if ($action === 'delete') {
         $id = (int)($_POST['id'] ?? 0);
+        $db->prepare('DELETE FROM sidebar_section_variants WHERE section_id=?')->execute([$id]);
         $db->prepare('DELETE FROM sidebar_sections WHERE section_id=?')->execute([$id]);
+        cms_clear_selective_cache('sidebar');
         echo 'ok';
         exit;
     }
@@ -182,13 +190,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
         $is_collapsible = isset($_POST['collapsible']) ? 1 : 0;
         $collapsible_id = trim($_POST['collapsible_id'] ?? '');
         $has_icicles = isset($_POST['icicles']) ? 1 : 0;
+        $options = ['icon_path' => $icon, 'is_collapsible' => $is_collapsible, 'collapsible_id' => $collapsible_id, 'has_icicles' => $has_icicles];
         if ($id) {
-            $stmt = $db->prepare('UPDATE sidebar_sections SET title=?,icon_path=?,is_collapsible=?,collapsible_id=?,has_icicles=?,updated_at=NOW() WHERE section_id=?');
-            $stmt->execute([$title, $icon, $is_collapsible, $collapsible_id, $has_icicles, $id]);
+            $db->prepare('UPDATE sidebar_sections SET title=?,updated_at=NOW() WHERE section_id=?')->execute([$title, $id]);
+            $db->prepare('UPDATE sidebar_section_variants SET icon_path=?,is_collapsible=?,collapsible_id=?,has_icicles=? WHERE section_id=?')->execute([$icon ?: null, $is_collapsible, $collapsible_id ?: null, $has_icicles, $id]);
+            $stmt = $db->prepare('SELECT MIN(sort_order) FROM sidebar_section_variants WHERE section_id=?');
+            $stmt->execute([$id]);
+            if (($order = $stmt->fetchColumn()) !== null) {
+                $options['sort_order'] = (int)$order;
+            }
         } else {
-            $stmt = $db->prepare('INSERT INTO sidebar_sections(title,icon_path,is_collapsible,collapsible_id,has_icicles,sort_order) VALUES(?,?,?,?,?,(SELECT IFNULL(MAX(sort_order),0)+1 FROM sidebar_sections))');
-            $stmt->execute([$title, $icon, $is_collapsible, $collapsible_id, $has_icicles]);
-            $id = (int)$db->lastInsertId();
+            $id = cms_sidebar_add_section($db, $title);
         }
         $v_ids = $_POST['variant_id'] ?? [];
         $v_themes = $_POST['variant_themes'] ?? [];
@@ -197,13 +209,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
         for ($i = 0; $i < count($v_themes); $i++) {
             $vid = (int)($v_ids[$i] ?? 0);
             $theme_list = array_filter(array_map('trim', explode(',', $v_themes[$i] ?? '')), fn($t) => in_array($t, $allowed, true));
+            if ($vid) {
+                // Themes that have no tick box here stay as they are.
+                $old = $db->prepare('SELECT theme_list FROM sidebar_section_variants WHERE variant_id=?');
+                $old->execute([$vid]);
+                $theme_list = array_merge($theme_list, array_diff(array_filter(array_map('trim', explode(',', (string)$old->fetchColumn()))), $allowed));
+            }
             $html = $v_html[$i] ?? '';
             if ($vid) {
                 $stmt = $db->prepare('UPDATE sidebar_section_variants SET theme_list=?,html_content=?,updated_at=NOW() WHERE variant_id=? AND section_id=?');
                 $stmt->execute([implode(',', $theme_list), $html, $vid, $id]);
             } else {
-                $stmt = $db->prepare('INSERT INTO sidebar_section_variants(section_id,theme_list,html_content) VALUES(?,?,?)');
-                $stmt->execute([$id, implode(',', $theme_list), $html]);
+                cms_sidebar_add_variant($db, $id, implode(',', $theme_list), $html, $options);
             }
         }
         $del = $_POST['delete_variants'] ?? [];
@@ -231,6 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 cms_add_sidebar_entry($sidebar_name, $entryFields, $variantId);
             }
         }
+        cms_clear_selective_cache('sidebar');
         echo 'ok';
         exit;
     }
@@ -238,9 +256,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
 require_once 'admin_header.php';
 ?>
 <h2>Index Sidebar Management</h2>
-<style>#sidebar-preview{color:#000;}#sidebar-preview .sidebar-section{border:1px solid #ccc;margin-bottom:10px;padding:5px;}#sidebar-preview h1{font-size:1.2em;margin:0 0 5px;}</style>
-<div id="sidebar-preview" class="rightCol_1">
-<?php echo cms_get_sidebar_sections_html($theme, true); ?>
+<?php echo cms_admin_theme_css($theme, ['styles_global.css', 'styles_content.css', 'styles_home.css'], '#sidebar-preview'); ?>
+<style>#sidebar-preview{color:#fff;background:#262626;width:320px;margin:0 0 15px;float:none;}#sidebar-preview .sidebar-section{clear:both;overflow:hidden;border:1px solid #ccc;margin-bottom:10px;padding:5px;}#sidebar-preview h1{font-size:1.2em;margin:0 0 5px;}</style>
+<div id="sidebar-preview" class="rightCol_1 site-preview">
+<?php echo cms_sidebar_preview($theme); ?>
 </div>
 <button id="add-content" class="btn btn-primary">Add Content</button>
 <h3 style="margin-top:20px">Built-in section texts</h3>

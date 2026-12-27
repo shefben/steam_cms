@@ -86,7 +86,12 @@ $requirements2006v2 = <<<'HTML'
 <p>If you are not sure your computer meets these system requirements, please check with your computer manufacturer.</p>
 HTML;
 
+$requirements2007 = str_replace(['Windows 98, ME, 2000 or XP', '64 MB RAM'], ['Windows 2000, XP or Vista', '256 MB RAM'], $requirements2006v2);
+
 $now = date('Y-m-d H:i:s');
+
+// The 2007 sites showed the same page (archived_steampowered/2007/v1/getsteamnow.html).
+foreach (['2006_v2' => $requirements2006v2, '2007_v1' => $requirements2007, '2007_v2' => $requirements2007] as $pageTheme => $requirements) {
 
 // download_pages has no unique key on version in older schemas, so check first
 // rather than relying on ON DUPLICATE KEY.
@@ -94,26 +99,26 @@ $exists = $pdo->prepare('SELECT COUNT(*) FROM download_pages WHERE version=?');
 $updPage = $pdo->prepare('UPDATE download_pages SET content=?, updated=? WHERE version=? AND (content IS NULL OR content=\'\')');
 $insPage = $pdo->prepare('INSERT INTO download_pages(version,years,content,created,updated) VALUES(?,?,?,?,?)');
 
-$exists->execute(['2006_v2_v1']);
+$exists->execute(["{$pageTheme}_v1"]);
 if ((int)$exists->fetchColumn() === 0) {
-    $insPage->execute(['2006_v2_v1', '2006_v2', $content2006v2, $now, $now]);
-    $say('  inserted download_pages row 2006_v2_v1');
+    $insPage->execute(["{$pageTheme}_v1", $pageTheme, $content2006v2, $now, $now]);
+    $say("  inserted download_pages row {$pageTheme}_v1");
 } else {
-    $updPage->execute([$content2006v2, $now, '2006_v2_v1']);
+    $updPage->execute([$content2006v2, $now, "{$pageTheme}_v1"]);
     if ($updPage->rowCount() > 0) {
-        $say('  filled empty download_pages content for 2006_v2_v1');
+        $say("  filled empty download_pages content for {$pageTheme}_v1");
     }
 }
 
 $srExists = $pdo->prepare('SELECT COUNT(*) FROM download_system_requirements WHERE theme=? AND version=?');
-$srExists->execute(['2006_v2', 1]);
+$srExists->execute([$pageTheme, 1]);
 if ((int)$srExists->fetchColumn() === 0) {
     $pdo->prepare('INSERT INTO download_system_requirements(theme,version,content) VALUES(?,?,?)')
-        ->execute(['2006_v2', 1, $requirements2006v2]);
-    $say('  inserted system requirements for 2006_v2 version 1');
+        ->execute([$pageTheme, 1, $requirements]);
+    $say("  inserted system requirements for $pageTheme version 1");
 }
 
-// -------------------------------------------------- 2006_v2 per-file rows ----
+// ---- per-file rows ----
 
 // The archived page carries only the two HLDS update tools, in the sidebar,
 // and no download links in the main column - the install button is the
@@ -136,14 +141,14 @@ $seeded = 0;
 $order  = 1;
 foreach ($pdo->query('SELECT id FROM download_files ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) as $fileId) {
     $fileId = (int)$fileId;
-    $dfvHas->execute([$fileId, '2006_v2', 'v1']);
+    $dfvHas->execute([$fileId, $pageTheme, 'v1']);
     if ((int)$dfvHas->fetchColumn() > 0) {
         continue;
     }
     $isSidebar = isset($sidebar[$fileId]);
     $dfv->execute([
         $fileId,
-        '2006_v2',
+        $pageTheme,
         'v1',
         $isSidebar ? 1 : 0,
         $isSidebar ? 'right_link' : 'title_size_mirrors_buttons',
@@ -153,12 +158,13 @@ foreach ($pdo->query('SELECT id FROM download_files ORDER BY id')->fetchAll(PDO:
     $seeded++;
 }
 if ($seeded) {
-    $say("  seeded $seeded download_file_versions rows for 2006_v2/v1 ("
+    $say("  seeded $seeded download_file_versions rows for $pageTheme/v1 ("
         . count($sidebar) . ' in the sidebar)');
 }
 
 // The selected page version, so the admin radio reflects reality.
 $setStmt = $pdo->prepare('INSERT INTO settings(`key`,`value`) VALUES(?,?) ON DUPLICATE KEY UPDATE `value`=`value`');
-$setStmt->execute(['download_page_2006_v2', '2006_v2_v1']);
+$setStmt->execute(["download_page_$pageTheme", "{$pageTheme}_v1"]);
+}
 
 $say('Download page configuration check complete.');

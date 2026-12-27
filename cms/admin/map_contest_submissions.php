@@ -106,17 +106,7 @@ function mc_admin_page_links(int $page, int $pages): array
 <?php endforeach; ?>
 </table>
 
-<?php if ($pages > 1): ?>
-<div class="pagination" style="margin-top:12px;">
-<?php if ($page > 1): ?><a class="btn btn-small" href="?p=<?php echo $page - 1; ?>">&laquo; Prev</a><?php endif; ?>
-<?php foreach (mc_admin_page_links($page, $pages) as $l): ?>
-<?php if ($l === '...'): ?><span>...</span>
-<?php elseif ($l === $page): ?><strong class="btn btn-small active"><?php echo $l; ?></strong>
-<?php else: ?><a class="btn btn-small" href="?p=<?php echo $l; ?>"><?php echo $l; ?></a><?php endif; ?>
-<?php endforeach; ?>
-<?php if ($page < $pages): ?><a class="btn btn-small" href="?p=<?php echo $page + 1; ?>">Next &raquo;</a><?php endif; ?>
-</div>
-<?php endif; ?>
+<?php echo cms_admin_pagination((int)$page, (int)$pages, [], '', 'p'); ?>
 
 <div id="mc-delete-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:1000;justify-content:center;align-items:center;" role="dialog" aria-modal="true">
 <div class="modal" style="background:#fff;border-radius:8px;width:90%;max-width:460px;box-shadow:0 4px 12px rgba(0,0,0,0.3);color:#222;padding:20px;">

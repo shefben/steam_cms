@@ -8,7 +8,8 @@
  * is denied to HTTP by its .htaccess, and files are only ever read back
  * through PHP (the entrant's own screenshot previews, the admin download
  * script). Stored names are random, with a whitelisted extension, so an
- * upload can never become a script.
+ * upload can never become a script. Screenshots are decoded and written anew, so
+ * of a picture only the picture is kept.
  *
  *   <storage>/_tmp/<session hash>/   uploads of an entry still being filled in
  *   <storage>/<entry id>/            files of a submitted entry
@@ -22,6 +23,12 @@ const CMS_MC_TYPES = [
     'screen' => ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
 ];
 const CMS_MC_MAX_SCREENS = 3;
+// Uploads need no login: at most so much from one address in a day, and in all.
+const CMS_MC_ADDRESS_FOLDERS = 5;
+const CMS_MC_ADDRESS_BYTES = 300 * 1024 * 1024;
+const CMS_MC_TOTAL_BYTES = 5 * 1024 * 1024 * 1024;
+const CMS_MC_SCREEN_BYTES = 10 * 1024 * 1024;
+const CMS_MC_SCREEN_PIXELS = 4000;     // each way; checked before decoding, a small file can unpack to gigabytes
 
 function cms_mc_storage(): string
 {
@@ -59,6 +66,54 @@ function cms_mc_purge_tmp(): void
     }
 }
 
+/** Name of the empty file that marks a folder as this visitor's; the address itself is not kept. */
+function cms_mc_address_mark(): string
+{
+    $file = cms_mc_storage() . '/.key';
+    $key = (string)@file_get_contents($file);
+    if ($key === '') {
+        $key = bin2hex(random_bytes(32));
+        file_put_contents($file, $key, LOCK_EX);
+    }
+    return 'from_' . substr(hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''), $key), 0, 32);
+}
+
+/** Why $bytes more may not be stored in $dir, or null. */
+function cms_mc_limit(string $dir, int $bytes): ?string
+{
+    $mark = cms_mc_address_mark();
+    $total = $own = $bytes;
+    $folders = 0;
+    foreach (array_merge(glob(cms_mc_storage() . '/_tmp/*', GLOB_ONLYDIR) ?: [], glob(cms_mc_storage() . '/[0-9]*', GLOB_ONLYDIR) ?: []) as $folder) {
+        $size = array_sum(array_map('filesize', glob($folder . '/*') ?: []));
+        $total += $size;
+        if (is_file("$folder/$mark") && filemtime("$folder/$mark") > time() - 86400) {
+            $own += $size;
+            $folders += realpath($folder) === realpath($dir) ? 0 : 1;
+        }
+    }
+    if ($folders >= CMS_MC_ADDRESS_FOLDERS || $own > CMS_MC_ADDRESS_BYTES) {
+        return 'Too many files were sent from your address today. Please try again tomorrow.';
+    }
+    if ($total > CMS_MC_TOTAL_BYTES) {
+        return 'No more files can be stored at the moment. Please try again later.';
+    }
+    // Tell the administrators once; again only after there was room in between.
+    $told = cms_mc_storage() . '/.told';
+    if ($total < CMS_MC_TOTAL_BYTES * 0.8) {
+        is_file($told) && unlink($told);
+    } elseif (!is_file($told)) {
+        try {
+            cms_create_notification('Map Contest', 'The storage for map contest files is ' . floor($total / CMS_MC_TOTAL_BYTES * 100)
+                . '% full. When it is full, no more entries are taken; delete entries to make room.');
+            touch($told);
+        } catch (Throwable $e) {
+            error_log('map contest: administrators not told: ' . $e->getMessage());     // the next upload tries again
+        }
+    }
+    return null;
+}
+
 /**
  * Validate one uploaded file of $kind and move it into $dir under a random
  * name. Returns [stored name, null] or [null, error message].
@@ -74,12 +129,40 @@ function cms_mc_store_upload(?array $file, string $kind, string $dir): array
     if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
         return [null, 'The upload failed, please try again.'];
     }
+    // One upload after the other, from here until it is stored: the limit counts what is there.
+    $lock = fopen(cms_mc_storage() . '/.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX)) {
+        return [null, 'The upload could not be saved.'];
+    }
+    try {
+        return cms_mc_store_checked($file, $kind, $dir);
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+/** The rest of cms_mc_store_upload(), while it holds the lock. */
+function cms_mc_store_checked(array $file, string $kind, string $dir): array
+{
+    cms_mc_purge_tmp();
+    if ($limit = cms_mc_limit($dir, (int)filesize($file['tmp_name']))) {
+        return [null, $limit];
+    }
+    touch($dir . '/' . cms_mc_address_mark());
     $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
     if (!in_array($ext, CMS_MC_TYPES[$kind], true)) {
         return [null, 'Only ' . implode(', ', array_map(fn($e) => ".$e", CMS_MC_TYPES[$kind])) . ' files are accepted here.'];
     }
-    if ($kind === 'screen' && @getimagesize($file['tmp_name']) === false) {
-        return [null, 'That file is not an image.'];
+    if ($kind === 'screen') {
+        return cms_mc_store_screen($file['tmp_name'], $dir);
+    }
+    if ($kind === 'source') {
+        $magic = (string)@file_get_contents($file['tmp_name'], false, null, 0, 6);
+        $begins = ['zip' => "PK", 'rar' => 'Rar!', '7z' => "7z\xBC\xAF\x27\x1C"][$ext];
+        if (!str_starts_with($magic, $begins)) {
+            return [null, "That file is not a .$ext archive."];
+        }
     }
     if ($kind === 'map') {
         $magic = (string)@file_get_contents($file['tmp_name'], false, null, 0, 4);
@@ -89,6 +172,34 @@ function cms_mc_store_upload(?array $file, string $kind, string $dir): array
     }
     $name = $kind . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
     if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
+        return [null, 'The upload could not be saved.'];
+    }
+    return [$name, null];
+}
+
+/** Write the picture in $source anew into $dir. Returns [stored name, null] or [null, error message]. */
+function cms_mc_store_screen(string $source, string $dir): array
+{
+    if (filesize($source) > CMS_MC_SCREEN_BYTES) {
+        return [null, 'The picture is larger than ' . CMS_MC_SCREEN_BYTES / 1024 / 1024 . ' MB.'];
+    }
+    $decoders = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng',
+        IMAGETYPE_GIF => 'imagecreatefromgif', IMAGETYPE_BMP => 'imagecreatefrombmp'];
+    $info = @getimagesize($source);
+    if (!$info || !isset($decoders[$info[2]])) {
+        return [null, 'That file is not a JPEG, PNG, GIF or BMP image.'];
+    }
+    if ($info[0] < 1 || $info[1] < 1 || $info[0] > CMS_MC_SCREEN_PIXELS || $info[1] > CMS_MC_SCREEN_PIXELS) {
+        return [null, 'The picture is larger than ' . CMS_MC_SCREEN_PIXELS . ' x ' . CMS_MC_SCREEN_PIXELS . ' pixels.'];
+    }
+    $picture = @$decoders[$info[2]]($source);
+    if (!$picture) {
+        return [null, 'That file is not an image.'];
+    }
+    imagesavealpha($picture, true);
+    $jpeg = $info[2] === IMAGETYPE_JPEG;
+    $name = 'screen_' . bin2hex(random_bytes(8)) . ($jpeg ? '.jpg' : '.png');
+    if (!($jpeg ? @imagejpeg($picture, "$dir/$name", 92) : @imagepng($picture, "$dir/$name"))) {
         return [null, 'The upload could not be saved.'];
     }
     return [$name, null];

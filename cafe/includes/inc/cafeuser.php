@@ -17,6 +17,17 @@ function cafe_cookie_path()
 	return $pos !== false ? substr( $script, 0, $pos ) . '/cafe/' : '/';
 }
 
+/**
+ * The token that the forms of a logged-in cafe carry. It is made from the login's
+ * secret in the CafeUserLogin cookie, which no other site can read, so a form that
+ * another site sends with the visitor's cookies does not have it.
+ */
+function cafe_form_token()
+{
+	$cookie = isset( $_COOKIE[ 'CafeUserLogin' ] ) && is_string( $_COOKIE[ 'CafeUserLogin' ] ) ? explode( "\t", $_COOKIE[ 'CafeUserLogin' ] ) : array();
+	return hash( 'sha256', 'cafe form ' . ( isset( $cookie[ 1 ] ) ? $cookie[ 1 ] : '' ) );
+}
+
 #[\AllowDynamicProperties]
 class CafeUser {
 
@@ -310,5 +321,18 @@ elseif ( isset($_event) &&  $_event == "login" )
 
 else
 	$user->check( );
+
+// Whatever a logged-in cafe sends must come from a form of this site. The sign-up is
+// for new cafes and changes nothing of an account; logging in needs the password.
+if ( $user->bAuthenticated && $_SERVER[ 'REQUEST_METHOD' ] === 'POST' && !( isset( $_event ) && $_event === 'login' )
+	&& strtolower( isset( $area ) ? (string)$area : basename( (string)$_SERVER[ 'SCRIPT_NAME' ], '.php' ) ) !== 'signup'
+	&& !( isset( $_POST[ 'cafe_token' ] ) && is_string( $_POST[ 'cafe_token' ] ) && hash_equals( cafe_form_token(), $_POST[ 'cafe_token' ] ) ) )
+{
+	http_response_code( 403 );
+	echo '<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"><html><head><title>Valve Cyber Caf&eacute; Program</title>'
+		. '<link rel="stylesheet" type="text/css" href="includes/css/styles_cafe.css"></head><body style="background: #282b1d; color: #ffffff;">'
+		. '<p class="textTight">Your form could not be accepted and nothing was changed. Please <a href="index.php?area=cafe/myCafe">go back to My Caf&eacute;</a> and try again.</p></body></html>';
+	exit;
+}
 
 ?>

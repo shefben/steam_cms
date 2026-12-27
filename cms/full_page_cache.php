@@ -83,8 +83,17 @@ class FullPageCache
             return false;
         }
 
+        // ?s= is the list of what the visitor owns, kept in the owndata cookie
+        // (cms_get_owned_appids()); store pages are marked with it.
+        if (!empty($_GET['s']) || !empty($_COOKIE['owndata'])) {
+            return false;
+        }
+
         // Check if URL is admin area
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+        if (!str_starts_with($requestUri, '/') || str_starts_with($requestUri, '//') || parse_url($requestUri) === false) {
+            return false;
+        }
         if (strpos($requestUri, '/admin/') !== false) {
             return false;
         }
@@ -108,12 +117,14 @@ class FullPageCache
     {
         $uri  = $_SERVER['REQUEST_URI'] ?? '/';
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $path = parse_url($uri, PHP_URL_PATH) ?: '/';
+        // The address as it was sent. parse_url() fails for some (///index.php?area=news),
+        // which must not get the key of another page.
+        [$path, $query] = explode('?', $uri, 2) + ['', ''];
 
         // Normalize the query string: drop known tracking parameters and sort
         // the rest, so ?a=1&b=2 and ?b=2&a=1 share one entry.
         $params = [];
-        parse_str((string) parse_url($uri, PHP_URL_QUERY), $params);
+        parse_str($query, $params);
         $params = array_diff_key($params, array_flip(self::IGNORED_PARAMS));
         ksort($params);
 
@@ -209,6 +220,14 @@ class FullPageCache
     {
         if (!self::isCacheable()) {
             return;
+        }
+
+        // Pages about one person say so themselves (dormant.php, paypal_webscr.php,
+        // the pages behind links in mails, ...).
+        foreach (headers_list() as $header) {
+            if (preg_match('/^Cache-Control:.*\b(no-store|private)\b/i', $header)) {
+                return;
+            }
         }
 
         $ttl = $ttl ?? self::ttl();

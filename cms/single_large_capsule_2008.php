@@ -28,9 +28,7 @@ $stmt = $db->prepare('
         slc.description,
         slc.url,
         a.name AS title,
-        a.price,
-        a.discount_percent,
-        a.original_price
+        a.price
     FROM single_large_capsule slc
     LEFT JOIN store_apps a ON slc.appid = a.appid
     WHERE slc.theme = ?

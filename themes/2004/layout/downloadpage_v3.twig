@@ -6,7 +6,8 @@ Installing Steam is the easiest way to get your favorite games, like Half-Life 2
 <br>
 
 {# Render main content downloads using our new render system #}
-{% for file in main_content_files %}
+{# the first one here, the others further down #}
+{% for file in main_content_files|slice(0, 1) %}
 {{ cms_render_download_file(file, '2004')|raw }}
 {% endfor %}
 
@@ -22,12 +23,10 @@ If you want to run a game server on the Internet or a private LAN, get the neces
 {{ cms_render_download_file(file, '2004')|raw }}
 {% endfor %}
 </div>
-{% else %}
-{# Fallback for main content additional files #}
+{% endif %}
 {% for file in main_content_files|slice(1) %}
 {{ cms_render_download_file(file, '2004')|raw }}
 {% endfor %}
-{% endif %}
 
 <table cellpadding="8">
 <tr>

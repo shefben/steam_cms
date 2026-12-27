@@ -87,7 +87,26 @@ function cms_news_visible_where(string $theme, ?array $settings = null): array
     }elseif($settings['source']==='custom'){
         $where[] = 'is_official=0';
     }
+    // The product list and the search field beside the 2007 news (cms_news_sidebar()).
+    [$product, $term] = cms_news_filter();
+    if ($product) {
+        $where[] = "FIND_IN_SET($product, associated_appids)";
+    }
+    if ($term !== '') {
+        $like = cms_get_db()->quote('%' . addcslashes($term, '%_\\') . '%');
+        $where[] = "(title LIKE $like OR content LIKE $like)";
+    }
     return $where;
+}
+
+/** What a visitor asked for with index.php?area=news&AppId=N or &term=...: [appid, word]. */
+function cms_news_filter(): array
+{
+    if (($_GET['area'] ?? '') !== 'news') {
+        return [0, ''];
+    }
+    $term = is_string($_GET['term'] ?? null) && mb_check_encoding($_GET['term'], 'UTF-8') ? trim($_GET['term']) : '';
+    return [is_string($_GET['AppId'] ?? null) ? (int)$_GET['AppId'] : 0, mb_substr($term, 0, 64, 'UTF-8')];
 }
 
 function cms_render_news($type,$count=null){
@@ -99,6 +118,8 @@ function cms_render_news($type,$count=null){
     $cdr_date_enabled = cms_get_setting('news_cdr_date_limit','0');
     $cdr_date_val = $cdr_date_enabled === '1' ? cms_get_setting('CDRDATE','') : '';
     $cache_key = $type.'|'.$count.'|'.$settings['source'].'|'.$theme.'|'.$cdr_date_enabled.'|'.$cdr_date_val;
+    $filter = cms_news_filter();
+    if ($filter[0] || $filter[1] !== '') $cache_key .= '|' . md5(json_encode($filter));
     
     // Check memory cache first (fastest - no I/O)
     if (isset($cms_news_cache[$cache_key])) {

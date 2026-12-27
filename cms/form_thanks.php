@@ -26,6 +26,7 @@ function cms_form_thanks_page(string $pageTitle, string $heading, string $body, 
     cms_render_template(cms_theme_layout($layout, cms_get_current_theme()), [
         'page_title' => $pageTitle,
         'content'    => cms_form_thanks_html($heading, $body),
+        'content_is_html' => true,  // has what the visitor typed in it
         'show_title' => false,
     ]);
 }

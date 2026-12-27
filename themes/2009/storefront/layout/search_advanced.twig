@@ -62,7 +62,7 @@
 					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">Developed by:</span></td>
 					<td width="511" height="40" align="left" valign="middle">
 						<select class="dropdown" name="developer"><option value="">--</option>
-						{% for dev in developers %}<option value="{{ dev.name|url_encode }}"{% if search.developer == dev.name %} selected="selected"{% endif %}>{{ dev.name }}</option>
+						{% for dev in developers %}<option value="{{ dev.name }}"{% if search.developer == dev.name %} selected="selected"{% endif %}>{{ dev.name }}</option>
 						{% endfor %}</select>
 					</td>
 				</tr>
@@ -73,7 +73,7 @@
 					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">Published by:</span></td>
 					<td width="511" height="40" align="left" valign="middle">
 						<select class="dropdown" name="publisher"><option value="">--</option>
-						{% for pub in publishers %}<option value="{{ pub|url_encode }}"{% if search.publisher == pub %} selected="selected"{% endif %}>{{ pub }}</option>
+						{% for pub in publishers %}<option value="{{ pub }}"{% if search.publisher == pub %} selected="selected"{% endif %}>{{ pub }}</option>
 						{% endfor %}</select>
 					</td>
 				</tr>
@@ -95,7 +95,7 @@
 					<td width="196" height="40" align="left" valign="middle">&nbsp;&nbsp;<span class="advFindLabel">In genre:</span></td>
 					<td width="511" height="40" align="left" valign="middle">
 						<select class="dropdown" name="genre"><option value="">--</option>
-						{% for genre in genres %}<option value="{{ genre|url_encode }}"{% if search.genre == genre %} selected="selected"{% endif %}>{{ genre }}</option>
+						{% for genre in genres %}<option value="{{ genre }}"{% if search.genre == genre %} selected="selected"{% endif %}>{{ genre }}</option>
 						{% endfor %}</select>
 					</td>
 				</tr>

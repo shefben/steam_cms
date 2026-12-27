@@ -13,8 +13,8 @@ elseif ( $user->bAuthenticated )
 	$DISPLAY['content'] = file_get_contents('includes/cafe/locations.html');
 	$DISPLAY['title'] = "Manage Caf&eacute; Locations - Valve Cyber Caf&eacute; Program";
 
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 
 // locations		
 	$c3 = new C3_Wrapper();
@@ -35,8 +35,8 @@ elseif ( $user->bAuthenticated )
 	$num_locations = count($AccountLocations);
 	
 	$y = 25;
-	if ($_REQUEST['n']){
-	$n = $_REQUEST['n'];
+	if (isset($_REQUEST['n']) && is_string($_REQUEST['n']) && ctype_digit($_REQUEST['n']) && (int)$_REQUEST['n'] > 0){
+	$n = (int)$_REQUEST['n'];
 	if ($n > 1){
 	$prev_link = '<a href="index.php?area=cafe/locations&n='.($n - $y).'">Previous '.$y.'</a>';
 	}
@@ -98,7 +98,7 @@ elseif ( $user->bAuthenticated )
 			$hours_used = $hours_used." Minutes";
 
 		$locations .= '<tr bgcolor="'.$bgcolor.'">'."\n";
-		$locations .= '	<td height="20" width="340" align="left"><span class="textTight"><a href="index.php?area=cafe/locationDetails&loc='.$AccountLocation->cafeAccountID.'&nid='.$AccountLocation->locationID.'">'.shortenstr(30, $AccountLocation->locationName).'</a>&nbsp;'.$primary_text.'</span></td>';
+		$locations .= '	<td height="20" width="340" align="left"><span class="textTight"><a href="index.php?area=cafe/locationDetails&loc='.$AccountLocation->cafeAccountID.'&nid='.$AccountLocation->locationID.'">'.cafe_html(shortenstr(30, $AccountLocation->locationName)).'</a>&nbsp;'.$primary_text.'</span></td>';
 		$locations .= '	<td width="5"><img src="img/_spacer.gif" height="1" width="5"></td>';
 		$locations .= '	<td width="140" class="textTight_NoMargin" align="center">'.$pc_count.'</td>';
 		$locations .= '	<td width="5"><img src="img/_spacer.gif" height="1" width="5"></td>';

@@ -19,6 +19,7 @@
 require_once __DIR__ . '/cms/template_engine.php';
 require_once __DIR__ . '/cms/paypal.php';
 
+header('Cache-Control: no-store, private');     // one buyer's payment
 $cmd = (string)($_GET['cmd'] ?? '');
 
 // Real PayPal (cms/paypal_config.php): PayPal sends the buyer back here as

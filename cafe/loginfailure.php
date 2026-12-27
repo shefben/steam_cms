@@ -58,7 +58,7 @@ if ( $user->bAuthenticated )
 	if ( $err == "login" || $err == "" )
 	{
 		$msg_title = "LOG-IN FAILED.";
-		$msg = "Your cafe id and password do not match any that we have on file.<br>Please try again.";
+		$msg = "Your cafe id and password do not match any that we have on file,<br>or there were too many wrong attempts. Please try again later.";
 	} elseif ( $err == "pending" ) {
 		$msg_title = "ACCOUNT NOT APPROVED YET.";
 		$msg = "Your cyber caf&eacute; sign-up has been received and is waiting for approval.<br>You will be able to log in as soon as it has been approved.";

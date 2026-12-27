@@ -76,8 +76,7 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <div class="pagination">
 <?php
 $query = $_GET;
-if($page>1){ $query['page']=$page-1; echo '<a href="?'.http_build_query($query).'">&laquo; Prev</a>'; }
-if($page<$pages){ $query['page']=$page+1; echo ' <a href="?'.http_build_query($query).'">Next &raquo;</a>'; }
+echo cms_admin_pagination((int)$page, (int)$pages, array_diff_key($query, ['page' => 1]));
 ?>
 </div>
 <?php include 'admin_footer.php'; ?>

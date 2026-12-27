@@ -1,4 +1,7 @@
 <?php
+// Every administrator: the list is in the header of every page. Only their own and those for all.
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_guard([]);
 require_once 'admin_header.php';
 header('Content-Type: application/json');
 
@@ -17,6 +20,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['act
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     $id = (int)$_POST['id'];
+    $stmt = cms_get_db()->prepare('SELECT 1 FROM notifications WHERE id = ? AND (admin_id = ? OR admin_id = 0)');
+    $stmt->execute([$id, cms_current_admin()]);
+    if (!$stmt->fetchColumn()) {
+        cms_admin_refuse('This notification does not exist.', true, 404);
+    }
     cms_mark_notification_read($id);
     cms_admin_log("notification $id read");
     echo json_encode(['success' => 1]);

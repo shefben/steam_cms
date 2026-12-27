@@ -36,7 +36,7 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 15px 20px;
-    max-width: 1200px;
+    max-width: 1428px;
     margin: 0 auto;
     width: 100%;
 }
@@ -145,13 +145,14 @@ body {
     display: flex;
     flex: 1;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1428px;
     margin: 0 auto;
 }
 
 /* Sidebar */
 .admin-sidebar {
-    width: 250px;
+    width: 288px;
+    flex-shrink: 0;
     background: #2c3e50;
     min-height: calc(100vh - 70px);
 }
@@ -209,6 +210,7 @@ body {
 /* Main Content */
 .admin-content {
     flex: 1;
+    min-width: 0;
     padding: 20px;
     background: white;
     margin: 20px auto;
@@ -1011,3 +1013,26 @@ a, a:visited { color: #f1c40f; }
     color: #fff;
     border-color: #2980b9;
 }
+
+/* The troubleshooter's editor is a drawing board: 60% more room than other pages had. */
+.admin-troubleshooter_manage .admin-layout,
+.admin-troubleshooter_manage .header-content {
+    max-width: 1828px;
+}
+.admin-troubleshooter_manage .admin-content {
+    max-width: 1520px;
+}
+
+/* Links in the white content area, but not in previews of the site. The yellow above is for the dark header and menu. */
+.admin-content a:not(.btn):not(.site-preview *),
+.admin-content a:not(.btn):not(.site-preview *):visited { color: #1b62a5; }
+.admin-content a:not(.btn):not(.site-preview *):hover { color: #0d3d6b; }
+.admin-content a.btn, .admin-content a.btn:visited { color: #222; }
+.admin-content a.btn-primary, .admin-content a.btn-success, .admin-content a.btn-danger, .admin-content a.btn-warning,
+.admin-content a.btn-primary:visited, .admin-content a.btn-success:visited, .admin-content a.btn-danger:visited, .admin-content a.btn-warning:visited { color: #fff; }
+
+/* Page links: also those that are buttons of a form look like links. */
+.admin-content .pagination { margin: 15px 0; }
+.admin-content .pagination a,
+.admin-content .pagination button { display: inline; margin: 0 5px 0 0; padding: 0 3px; border: 0; background: none; box-shadow: none; color: #1b62a5; font: inherit; text-decoration: underline; cursor: pointer; }
+.admin-content .pagination .current { margin: 0 5px 0 0; padding: 0 3px; background: none; color: #222; }

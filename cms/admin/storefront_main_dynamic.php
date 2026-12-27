@@ -1,4 +1,5 @@
 <?php
+if (!isset($db, $theme)) { http_response_code(404); exit; } // part of storefront_main.php
 // Dynamic capsules admin page for themes 2006+
 
 $is2007 = str_starts_with($theme, '2007');
@@ -86,6 +87,7 @@ if($is2007){
 <h2>Main Page</h2>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Manage the dynamic storefront homepage layout and content.</p>
 <form method="post" style="margin-bottom:15px;">
+  <?php echo cms_admin_token_field(); ?>
   <fieldset>
     <legend>Page Titles</legend>
     <table class="table">
@@ -102,6 +104,7 @@ if($is2007){
   </fieldset>
 </form>
 <form method="post" id="capsForm" style="margin-bottom:15px;">
+  <?php echo cms_admin_token_field(); ?>
   <fieldset>
     <legend>Capsules</legend>
     <label><input type="checkbox" name="use_all" <?php if($use_all) echo 'checked'; ?>> Use same capsules for all themes</label>
@@ -134,6 +137,7 @@ if($is2007){
 </form>
 <?php if($is2007): ?>
 <form method="post" id="tabsForm" style="margin-bottom:15px;">
+  <?php echo cms_admin_token_field(); ?>
   <fieldset>
     <legend>Tabbed Capsule</legend>
     <table class="table" id="tabs-table">

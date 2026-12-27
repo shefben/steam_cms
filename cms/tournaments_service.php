@@ -14,6 +14,12 @@ final class TournamentsService
     /** @var array<string, array{label:string, id:int, active:int, sort_order:int}> */
     private array $gameOptions = [];
 
+    /** The address if a link may point to it (http or https), else ''. filter_var() also lets javascript: through. */
+    public static function webAddress(?string $url): string
+    {
+        return preg_match('~^https?://~i', (string)$url) ? (string)$url : '';
+    }
+
     public function __construct(PDO $db)
     {
         $this->db = $db;
@@ -500,7 +506,7 @@ final class TournamentsService
         $data['venue_postal_code'] = trim($input['tTourZipPostal'] ?? '');
         $data['venue_country'] = trim($input['tTourCountry'] ?? '');
         $data['event_website'] = trim($input['tTourWeb'] ?? '');
-        if ($data['event_website'] !== '' && !filter_var($data['event_website'], FILTER_VALIDATE_URL)) {
+        if ($data['event_website'] !== '' && (self::webAddress($data['event_website']) === '' || !filter_var($data['event_website'], FILTER_VALIDATE_URL))) {
             $errors[] = 'Tournament website must be a valid URL.';
         }
         $data['event_email'] = trim($input['tTourEmail'] ?? '');

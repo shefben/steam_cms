@@ -1,9 +1,24 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_guard(['manage_store']);
+require_once __DIR__ . '/../store_capsules.php';
+$db = cms_get_db();
+
+// One capsule from the pop-up, without a page around the answer.
+if (isset($_POST['update'])) {
+    header('Content-Type: application/json');
+    try {
+        cms_store_capsule_save($_POST['position'] ?? '', $_POST['appid'] ?? 0, $_POST['image'] ?? '');
+        cms_admin_log('Changed front page capsule ' . $_POST['position']);
+        echo json_encode(['ok' => true]);
+    } catch (DomainException $e) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'message' => $e->getMessage()]);
+    }
+    exit;
+}
 require_once 'admin_header.php';
-cms_require_permission('manage_store');
-$db=cms_get_db();
 $theme = cms_get_setting('theme', '2004');
-$use_all = cms_get_setting('capsules_same_all', '1') === '1';
 $is2006 = preg_match('/^200[67]/',$theme) === 1;
 if ($is2006) {
     require __DIR__ . '/storefront_main_dynamic.php';
@@ -20,20 +35,6 @@ if ((cms_theme_era_rank($theme) ?? 0) >= 20080) {
     include 'admin_footer.php';
     return;
 }
-$positions = ['top1','top2','large','under1','under2','bottom1','bottom2'];
-$posMap = [
-    'top1'=>1,
-    'top2'=>2,
-    'large'=>3,
-    'under1'=>4,
-    'under2'=>5,
-    'bottom1'=>6,
-    'bottom2'=>7,
-    'gear'=>8,
-    'free'=>9,
-    'tabbed'=>10
-];
-$ordPosMap = array_flip($posMap);
 $showTabs = $theme === '2007_v2';
 $page_slugs = ['all'=>'All Games','browse'=>'Browse Games','search'=>'Search'];
 $pages = [];
@@ -50,41 +51,22 @@ if(isset($_POST['save_pages'])){
     }
 }
 
-if(isset($_POST['update'])){
-    $pos=$_POST['position'];
-    $img=trim($_POST['image']);
-    $appid=(int)$_POST['appid'];
-    $size=$pos==='large'?'large':'small';
-    $ord = $posMap[$pos] ?? 0;
-    if($use_all){
-        $stmt=$db->prepare('REPLACE INTO storefront_capsules_all(position,size,image_path,appid,price,hidden) VALUES(?,?,?,?,0,0)');
-        $stmt->execute([$pos,$size,$img,$appid]);
-    }else{
-        $stmt=$db->prepare('REPLACE INTO storefront_capsules_per_theme(theme,ord,size,image_path,appid,price,hidden,title,content) VALUES(?,?,?,?,?,?,0,NULL,NULL)');
-        $stmt->execute([$theme,$ord,$size,$img,$appid,null]);
-    }
-    exit('OK');
-}
-
+$capsule_error = '';
 if (isset($_POST['save_caps'])) {
-    $use_all = isset($_POST['use_all']);
-    cms_set_setting('capsules_same_all', $use_all ? '1' : '0');
-    foreach ($positions as $pos) {
-        $appid = (int)($_POST['appid'][$pos] ?? 0);
-        $price = isset($_POST['price'][$pos]) ? floatval($_POST['price'][$pos]) : null;
-        $img = $_POST['current_image'][$pos] ?? '';
-        $size = $pos === 'large' ? 'large' : 'small';
-        $ord = $posMap[$pos] ?? 0;
-        if ($use_all) {
-            $stmt = $db->prepare('REPLACE INTO storefront_capsules_all(position,size,image_path,appid,price,hidden) VALUES(?,?,?,?,?,0)');
-            $stmt->execute([$pos,$size,$img,$appid,$price]);
-        } else {
-            $stmt = $db->prepare('REPLACE INTO storefront_capsules_per_theme(theme,ord,size,image_path,appid,price,hidden,title,content) VALUES(?,?,?,?,?,?,0,NULL,NULL)');
-            $stmt->execute([$theme,$ord,$size,$img,$appid,$price]);
+    try {
+        foreach (array_keys(CMS_CAPSULE_POSITIONS) as $pos) {
+            $appid = (int)($_POST['appid'][$pos] ?? 0);
+            if (!$appid) {
+                continue;
+            }
+            cms_store_capsule_save($pos, $appid);
+            $price = trim((string)($_POST['price'][$pos] ?? ''));
+            if (is_numeric($price) && $price >= 0) {
+                $db->prepare('UPDATE store_apps SET price=? WHERE appid=?')->execute([$price, $appid]);
+            }
         }
-        if ($appid && $price !== null) {
-            $db->prepare('UPDATE store_apps SET price=? WHERE appid=?')->execute([$price,$appid]);
-        }
+    } catch (DomainException $e) {
+        $capsule_error = $e->getMessage();
     }
 }
 
@@ -121,22 +103,11 @@ if ($showTabs && isset($_POST['save_tabs'])) {
 
 
 
-$rows = [];
-if ($use_all) {
-    $rows = $db->query('SELECT * FROM storefront_capsules_all')->fetchAll(PDO::FETCH_ASSOC);
-} else {
-    $stmt = $db->prepare('SELECT * FROM storefront_capsules_per_theme WHERE theme=?');
-    $stmt->execute([$theme]);
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
 $caps = [];
-foreach ($rows as $r) {
-    $p = $ordPosMap[$r['ord']] ?? null;
-    if ($p) {
-        $caps[$p] = $r + ['image' => $r['image_path']];
-    }
+foreach ($db->query('SELECT position, image, appid FROM store_capsules') as $r) {
+    $caps[$r['position']] = $r;
 }
-$caps += array_fill_keys($positions, ['appid'=>0,'image'=>'']);
+$capsule_src = static fn(?string $image): string => '../../' . cms_resolve_capsule_image((string)$image);
 $apps = $db->query('SELECT appid,name,price,images FROM store_apps ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
 $price_map = [];
 foreach ($apps as $a) { $price_map[$a['appid']] = $a['price']; }
@@ -157,6 +128,7 @@ if ($showTabs) {
 <h2>Main Page</h2>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Manage the storefront homepage content.</p>
 <form method="post" style="margin-bottom:15px;">
+  <?php echo cms_admin_token_field(); ?>
   <fieldset>
     <legend>Page Titles</legend>
     <table class="table">
@@ -173,21 +145,19 @@ if ($showTabs) {
   </fieldset>
 </form>
 <form method="post" style="margin-bottom:15px;">
+  <?php echo cms_admin_token_field(); ?>
   <fieldset class="capsule-box-group">
     <legend>Capsule Links</legend>
-    <label><input type="checkbox" name="use_all" value="1" <?php if($use_all) echo 'checked'; ?>> Use same capsules across all themes</label>
+    <p>These four capsules are on the front page of the 2005 themes.</p>
+    <?php if ($capsule_error !== ''): ?><p class="error"><?php echo htmlspecialchars($capsule_error); ?></p><?php endif; ?>
     <?php
-      $labels = $is2006
-        ? ['top1'=>'Top 1','top2'=>'Top 2','large'=>'Large','under1'=>'Under 1','under2'=>'Under 2','bottom1'=>'Bottom 1','bottom2'=>'Bottom 2']
-        : ['top'=>'Top','middle'=>'Middle','bottom_left'=>'Bottom Left','bottom_right'=>'Bottom Right'];
-      foreach($labels as $p=>$label):
+      foreach(CMS_CAPSULE_POSITIONS as $p=>[$label]):
       $app = $caps[$p]['appid'] ?? 0;
       $img = $caps[$p]['image'] ?? '';
       $price = $price_map[$app] ?? '';
     ?>
     <div class="capsule-box">
-      <img id="preview_<?php echo $p; ?>" src="../../storefront/images/capsules/<?php echo htmlspecialchars($img); ?>" alt="<?php echo $label; ?> preview" class="capsule-preview">
-      <input type="hidden" name="current_image[<?php echo $p; ?>]" value="<?php echo htmlspecialchars($img); ?>">
+      <img id="preview_<?php echo $p; ?>" src="<?php echo htmlspecialchars($capsule_src($img)); ?>" alt="<?php echo $label; ?> preview" class="capsule-preview">
       <button type="button" class="btn change-btn" data-pos="<?php echo $p; ?>">Change Capsule</button>
       <div>
         <input type="text" class="filter" data-select="sel_<?php echo $p; ?>" placeholder="Filter apps"><br>
@@ -205,32 +175,16 @@ if ($showTabs) {
     <button type="submit" name="save_caps" class="btn btn-primary" style="margin-top:10px;">Save Capsules</button>
   </fieldset>
 </form>
-<div id="caps" style="position:relative;width:590px;height:<?php echo $is2006?580:511;?>px;">
-  <?php $styleMap = $is2006 ? [
-        'top1' => 'left:0;top:0;width:288px;height:105px',
-        'top2' => 'left:301px;top:0;width:289px;height:105px',
-        'large' => 'left:0;top:112px;width:590px;height:221px',
-        'under1' => 'left:0;top:344px;width:288px;height:105px',
-        'under2' => 'left:301px;top:344px;width:289px;height:105px',
-        'bottom1' => 'left:0;top:456px;width:288px;height:105px',
-        'bottom2' => 'left:301px;top:456px;width:289px;height:105px'
-      ] : [
-        'top' => 'left:1px;top:1px;width:588px;height:98px',
-        'middle' => 'left:0;top:112px;width:589px;height:228px',
-        'bottom_left' => 'left:0;top:352px;width:288px;height:158px',
-        'bottom_right' => 'left:301px;top:352px;width:289px;height:158px'
-      ];
+<div id="caps" style="position:relative;width:590px;height:511px;">
+  <?php
       $dimsMap = [];
-      foreach ($styleMap as $pos=>$style){
-        if(preg_match('/width:(\\d+)px;height:(\\d+)px/',$style,$m)){
-          $dimsMap[$pos] = ['width'=>(int)$m[1],'height'=>(int)$m[2]];
-        }
-      }
-      foreach($styleMap as $p=>$style):
+      foreach (CMS_CAPSULE_POSITIONS as $p => [, $left, $top, $w, $hgt]):
+        $dimsMap[$p] = ['width' => $w, 'height' => $hgt];
+        $style = "left:{$left}px;top:{$top}px;width:{$w}px;height:{$hgt}px";
         $img=$caps[$p]['image']??'';
         $appid=$caps[$p]['appid']??0;
   ?>
-  <img src="../../storefront/images/capsules/<?php echo htmlspecialchars($img); ?>" data-pos="<?php echo $p?>" data-app="<?php echo $appid?>" style="position:absolute;<?php echo $style; ?>;border:0;cursor:pointer;" alt="<?php echo ucfirst(str_replace('_',' ', $p)); ?> capsule" aria-label="<?php echo ucfirst(str_replace('_',' ', $p)); ?> capsule preview">
+  <img src="<?php echo htmlspecialchars($capsule_src($img)); ?>" data-pos="<?php echo $p?>" data-app="<?php echo $appid?>" style="position:absolute;<?php echo $style; ?>;border:0;cursor:pointer;" alt="<?php echo ucfirst(str_replace('_',' ', $p)); ?> capsule" aria-label="<?php echo ucfirst(str_replace('_',' ', $p)); ?> capsule preview">
   <?php endforeach; ?>
 </div>
   <div id="capsuleModal" class="capsule-modal" aria-label="Change capsule">
@@ -266,6 +220,7 @@ if ($showTabs) {
 <?php if ($showTabs): ?>
 <h3>Spotlight Tabs</h3>
 <form method="post" id="tabsForm" style="margin-top:10px;">
+  <?php echo cms_admin_token_field(); ?>
  <table class="table" id="tabs-table">
   <thead><tr><th></th><th>Title</th><th>Games</th><th>Remove</th></tr></thead>
   <tbody>
@@ -314,6 +269,8 @@ if ($showTabs) {
   var apps = <?php echo json_encode($apps);?>;
   var dims = <?php echo json_encode($dimsMap); ?>;
   var cropper = null;
+  var csrf = <?php echo json_encode(cms_get_csrf_token()); ?>;
+  function capsuleFailed(x){ alert((x.responseJSON && x.responseJSON.message) || 'The capsule could not be saved.'); }
   var selectedFile='';
 
   function populateAppLists() {
@@ -371,7 +328,7 @@ if ($showTabs) {
     var file=selectedFile;
     var appid=$('#existingAppid').val();
     if(!file||!appid){ alert('Select image and app'); return; }
-    $.post('storefront_main.php',{update:1,position:pos,image:file,appid:appid},function(){
+    $.post('storefront_main.php',{update:1,position:pos,image:file,appid:appid,csrf_token:csrf},function(){
        $('#preview_'+pos).attr('src','../../storefront/images/capsules/'+file);
        $('#sel_'+pos).val(appid);
        $('img[data-pos='+pos+']').attr('src','../../storefront/images/capsules/'+file).data('app',appid);
@@ -379,7 +336,7 @@ if ($showTabs) {
        $('#cropContainer').hide();
        $('#uploadAccept').prop('disabled',false);
        if(cropper){ cropper.destroy(); cropper=null; }
-    });
+    },'json').fail(capsuleFailed);
   });
 
   $('#btnUploadNew').on('click',function(){
@@ -421,10 +378,12 @@ if ($showTabs) {
     var dw=dims[pos].width, dh=dims[pos].height;
     cropper.getCroppedCanvas({width:dw,height:dh}).toBlob(function(blob){
       var fd=new FormData();
+      fd.append('csrf_token',csrf);
       fd.append('position',pos);
       fd.append('appid',appid);
       fd.append('file',blob,'capsule.png');
-      $.ajax({url:'upload_capsule.php',type:'POST',data:fd,processData:false,contentType:false,success:function(rel){
+      $.ajax({url:'upload_capsule.php',type:'POST',data:fd,processData:false,contentType:false,dataType:'json',error:capsuleFailed,success:function(d){
+         var rel=d.image;
          $('#preview_'+pos).attr('src','../../storefront/images/capsules/'+rel);
          $('#sel_'+pos).val(appid);
          $('img[data-pos='+pos+']').attr('src','../../storefront/images/capsules/'+rel).data('app',appid);

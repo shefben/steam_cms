@@ -13,11 +13,11 @@ elseif ( $user->bAuthenticated )
 	$DISPLAY['content'] = file_get_contents('includes/cafe/usage.html');
 	$DISPLAY['title'] = "Usage - Valve Cyber Caf&eacute; Program";
 
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 
 	if ($_GET['loc']){
-	$_SESSION['loc_vtt'] = $_GET['loc'];
+	$_SESSION['loc_vtt'] = (int)$_GET['loc']; // graphing/ names a file after it
 	$DISPLAY[ 'content' ] = preg_replace( "/%first_xml%/", "xml_2_days_loc", $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%second_xml%/", "xml_7_days_loc", $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%third_xml%/", "xml_30_days_loc", $DISPLAY[ 'content' ] );

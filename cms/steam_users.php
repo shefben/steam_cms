@@ -268,6 +268,27 @@ function steam_login_failed(bool $clear = false): void
         ->execute([steam_visitor()]);
 }
 
+/** [signed in?, message] */
+function steam_store_login(string $name, string $password, string $gid, string $text, bool $remember): array
+{
+    if (steam_login_failures() >= STEAM_CAPTCHA_AFTER && !steam_captcha_check($gid, $text, true)) {
+        return [false, 'Please verify your humanity by re-entering the characters below.'];
+    }
+    $account = steam_find_account($name);
+    // the same work and message whether or not the account exists
+    $ok = steam_check_secret($password, $account['SaltedPassphraseDigest'] ?? str_repeat('0', 32), $account['PassphraseSalt'] ?? '0000000000000000') && $account;
+    if (!$ok) {
+        steam_login_failed();
+        return [false, 'The account name or password that you have entered is incorrect.'];
+    }
+    if (!empty($account['Banned'])) {
+        return [false, 'This account has been disabled. Please contact Steam Support.'];
+    }
+    steam_login_failed(true);
+    steam_login((int)$account['UniqueID'], $remember);
+    return [true, ''];
+}
+
 // ------------------------------------------------------------------- captcha
 
 function steam_captcha_new(): string

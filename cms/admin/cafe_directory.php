@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/admin_auth.php';
 require_once dirname(__DIR__).'/cafe_utils.php';
+require_once dirname(__DIR__).'/cafe_accounts.php';
 cms_require_permission('manage_pages');
 $db = cms_get_db();
+cafe_accounts_ensure_schema($db);   // cafés with an account list themselves
 
 if($_SERVER['REQUEST_METHOD']==='POST'){
     $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']);
@@ -103,41 +105,24 @@ $tbodyHtml = '';
 foreach ($entries as $e) {
     $tbodyHtml .= '<tr data-id="'.$e['id'].'">';
     $tbodyHtml .= '<td class="handle">&#9776;</td>';
-    $tbodyHtml .= '<td>'.htmlspecialchars($e['name'] ?? '').'</td>';
+    $tbodyHtml .= '<td>'.htmlspecialchars($e['name'] ?? '').($e['account_id'] ? ' <small>(caf&eacute; account)</small>' : '').'</td>';
     $tbodyHtml .= '<td>'.htmlspecialchars($e['url'] ?? '').'</td>';
     $tbodyHtml .= '<td>'.htmlspecialchars($e['phone'] ?? '').'</td>';
     $tbodyHtml .= '<td>'.htmlspecialchars($e['address'] ?? '').'</td>';
     $tbodyHtml .= '<td>'.htmlspecialchars($e['city_state'] ?? '').'</td>';
     $tbodyHtml .= '<td>'.htmlspecialchars($e['zip'] ?? '').'</td>';
     $tbodyHtml .= '<td>';
-    $tbodyHtml .= '<button type="button" class="btn btn-primary btn-small edit-btn" data-id="'.$e['id'].'">Edit</button>';
-    $tbodyHtml .= ' <button type="button" class="btn btn-danger btn-small delete-btn" data-id="'.$e['id'].'">Delete</button>';
+    if ($e['account_id']) {
+        // Follows the account: changes here would be lost with the next one there.
+        $tbodyHtml .= '<a class="btn btn-small" href="cafe_accounts.php?edit='.(int)$e['account_id'].'">Edit account</a>';
+    } else {
+        $tbodyHtml .= '<button type="button" class="btn btn-primary btn-small edit-btn" data-id="'.$e['id'].'">Edit</button>';
+        $tbodyHtml .= ' <button type="button" class="btn btn-danger btn-small delete-btn" data-id="'.$e['id'].'">Delete</button>';
+    }
     $tbodyHtml .= '</td></tr>';
 }
 
-ob_start();
-$q_params = [];
-if ($country !== '') {
-    $q_params[] = 'country=' . urlencode($country);
-}
-if ($state !== '') {
-    $q_params[] = 'state=' . urlencode($state);
-}
-$q = implode('&', $q_params) . ($q_params ? '&' : '');
-?>
-<div class="pagination">
-<?php if($page>1): ?><a href="?<?php echo $q; ?>page=<?php echo $page-1; ?>">&laquo; Prev</a><?php endif; ?>
-<?php for($i=1;$i<=$pages;$i++): ?>
-    <?php if($i==$page): ?>
-        <strong><?php echo $i; ?></strong>
-    <?php else: ?>
-        <a href="?<?php echo $q; ?>page=<?php echo $i; ?>"><?php echo $i; ?></a>
-    <?php endif; ?>
-<?php endfor; ?>
-<?php if($page<$pages): ?><a href="?<?php echo $q; ?>page=<?php echo $page+1; ?>">Next &raquo;</a><?php endif; ?>
-</div>
-<?php
-$paginationHtml = ob_get_clean();
+$paginationHtml = cms_admin_pagination((int)$page, (int)$pages, array_filter(['country' => $country, 'state' => $state], 'strlen'));
 
 if (isset($_GET['ajax'])) {
     header('Content-Type: application/json');

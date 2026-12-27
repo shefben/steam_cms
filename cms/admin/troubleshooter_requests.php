@@ -39,12 +39,10 @@ $(function(){
     function showPage(p){rows.hide().slice((p-1)*per,p*per).show();}
     var pager=$('.pager[data-table="'+$table.attr('id')+'"]').empty();
     var total=Math.ceil(rows.length/per);var cur=1;
-    function render(){pager.contents().first()[0].textContent='Page '+cur+' of '+total;}
-    var prev=$('<button>Prev</button>');
-    var next=$('<button>Next</button>');
-    pager.append('Page '+cur+' of '+total+' ').append(prev).append(' ').append(next);
-    prev.on('click',function(){if(cur>1){cur--;showPage(cur);render();}});
-    next.on('click',function(){if(cur<total){cur++;showPage(cur);render();}});
+    pager.addClass('pagination');
+    function render(){pager.html(adminPageLinks(cur,total));}
+    pager.on('click','[data-page]',function(e){e.preventDefault();cur=$(this).data('page');showPage(cur);render();});
+    $(render);
     showPage(1);
     $table.find('th').on('click',function(){var i=$(this).index();rows.sort(function(a,b){return $(a).children().eq(i).text().localeCompare($(b).children().eq(i).text());});$table.find('tbody').append(rows);showPage(1);});
     $('.filter[data-table="'+$table.attr('id')+'"]').on('input',function(){

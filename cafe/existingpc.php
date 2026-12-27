@@ -38,7 +38,7 @@ elseif ( $user->bAuthenticated )
 		else
 			$is_selected = "";
 
-		$locations .= '<option value="'.$AccountLocation->locationID.'"'.$is_selected.'>'.$AccountLocation->locationName.$default_note.'</option>'."\n";
+		$locations .= '<option value="'.$AccountLocation->locationID.'"'.$is_selected.'>'.cafe_html($AccountLocation->locationName).$default_note.'</option>'."\n";
 	}
 	}
 	$AllPCs = $c3->GetAllPCs( $user->sAccountId, $user->sPassword, $loc );
@@ -66,17 +66,17 @@ elseif ( $user->bAuthenticated )
 			}
 		}
 		}
-	$DISPLAY[ 'content' ] = preg_replace( "/%VTTPCID%/", strtoupper( $VTTPCID ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%pcname%/", strtoupper( $pcname ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%pcipaddress%/", strtoupper( $pcipaddress ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%pcmacaddress%/", strtoupper( $pcmacaddress ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%VTTPCID%/", cafe_html( strtoupper( (string)$VTTPCID ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%pcname%/", cafe_html( strtoupper( (string)$pcname ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%pcipaddress%/", cafe_html( strtoupper( (string)$pcipaddress ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%pcmacaddress%/", cafe_html( strtoupper( (string)$pcmacaddress ) ), $DISPLAY[ 'content' ] );
 	
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 	if ( empty( $single_error_icon ) ) { $single_error_icon = ""; } $DISPLAY[ 'content' ] = preg_replace( "/%single_error_icon%/", $single_error_icon, $DISPLAY[ 'content' ] );
 	if ( empty( $single_error_message ) ) { $single_error_message = ""; } $DISPLAY[ 'content' ] = preg_replace( "/%single_error_message%/", $single_error_message, $DISPLAY[ 'content' ] );
 	if ( empty( $show_add_error_single ) ) { $show_add_error_single = ""; } $DISPLAY[ 'content' ] = preg_replace( "/%show_add_error_single%/", $show_add_error_single, $DISPLAY[ 'content' ] );
-	if ( empty( $name ) ) { $name = ""; } $DISPLAY[ 'content' ] = preg_replace( "/%sname%/", $name, $DISPLAY[ 'content' ] );
+	if ( empty( $name ) ) { $name = ""; } $DISPLAY[ 'content' ] = str_replace( "%sname%", htmlspecialchars( (string)$name, ENT_QUOTES ), $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%adds_locations%/", $locations, $DISPLAY[ 'content' ] );
 }
 

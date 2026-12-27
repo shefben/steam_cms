@@ -1,0 +1,22 @@
+# Small logo pictures that cafe/signup.php writes. Nothing here is ever run, and
+# nothing but pictures with a plain name is served.
+Options -Indexes -ExecCGI
+SetHandler none
+RemoveHandler .php .phtml .pht .phar .phps .php3 .php4 .php5 .php7 .cgi .pl .py .asp .shtml
+<IfModule mod_authz_core.c>
+	Require all denied
+	<FilesMatch "^[A-Za-z0-9_-]+\.(jpg|png|gif)$">
+		Require all granted
+	</FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+	Order allow,deny
+	Deny from all
+	<FilesMatch "^[A-Za-z0-9_-]+\.(jpg|png|gif)$">
+		Order allow,deny
+		Allow from all
+	</FilesMatch>
+</IfModule>
+<IfModule mod_headers.c>
+	Header set X-Content-Type-Options nosniff
+</IfModule>

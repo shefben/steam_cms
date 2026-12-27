@@ -125,6 +125,8 @@ function get_servers($db){
         $cols['website'] = (bool) ($res && $res->rowCount() > 0);
         $res = $db->query("SHOW COLUMNS FROM content_servers LIKE 'filtered'");
         $cols['filtered'] = (bool) ($res && $res->rowCount() > 0);
+        $res = $db->query("SHOW COLUMNS FROM content_servers LIKE 'source'");
+        $cols['source'] = (bool) ($res && $res->rowCount() > 0);
     }
     $has_region   = $cols['region'];
     $has_website  = $cols['website'];
@@ -134,6 +136,8 @@ function get_servers($db){
     if($has_website) $select .= ", cs.website";
     if($has_filtered) $select .= ", cs.filtered";
     $sql = "SELECT $select, ss.available_bandwidth, ss.unique_connections, ss.last_checked, ss.status FROM content_servers cs LEFT JOIN server_stats ss ON cs.id=ss.server_id";
+    // Valve's list of 2004 and the servers added in the admin panel, or only the latter.
+    if ($cols['source'] && get_setting($db, 'content_server_source') === 'own') $sql .= " WHERE cs.source = 'own'";
     try {
         $res = $db->query($sql);
     } catch(PDOException $e){
@@ -184,55 +188,72 @@ function update_server_stats($db, &$server){
     }
 }
 
-function render_server_block($s){
-    $capWidth = min(100, ($s['total_capacity'] / 1000) * 100);
-    $loadPct = $s['total_capacity'] ? (1 - $s['available_bandwidth'] / $s['total_capacity']) * 100 : 0;
-    $loadPct = max(0, min(100, $loadPct));
-    $availPct = 100 - $loadPct;
+/**
+ * Fills in what the content server pages draw from server_stats: the bandwidth that
+ * is free, the load and the free part in percent, and whether the server is down.
+ * A server without figures counts as idle.
+ */
+function cms_server_loads(array $servers): array {
+    foreach ($servers as &$s) {
+        $capacity  = max(0, (float)($s['total_capacity'] ?? 0));
+        $s['down'] = strtoupper((string)($s['status'] ?? '')) === 'DOWN';
+        $free = $s['down'] ? 0 : (float)($s['available_bandwidth'] ?? $capacity);
+        $s['total_capacity']      = $capacity;
+        $s['available_bandwidth'] = max(0, min($capacity, $free));
+        $s['load_percent']  = $capacity > 0 && !$s['down'] ? (1 - $s['available_bandwidth'] / $capacity) * 100 : 0;
+        $s['avail_percent'] = 100 - $s['load_percent'];
+    }
+    unset($s);
+    return $servers;
+}
+
+/**
+ * One server of the 2003 status page (archived_steampowered/status_pages/2003_server_status).
+ * $fastest is the largest capacity on the page: its bar has the full width.
+ */
+function render_server_block(array $s, float $fastest): string {
+    $id    = (int)$s['id'];
+    $h     = fn($text): string => htmlspecialchars((string)$text);
+    $mbps  = fn($n): string => number_format((float)$n, 2, '.', '') . 'Mbps';
+    $down  = $s['down'];
+    $load  = (int)$s['load_percent'];
+    $width = $fastest > 0 ? (int)round($s['total_capacity'] / $fastest * 100) : 0;
+    $title = $down ? 'Server is down.  No information available.'
+        : 'Available: ' . $mbps($s['total_capacity']) . ' | Current Load: ' . number_format($s['load_percent'], 1) . '%';
+    $host  = !empty($s['website']) ? '<a href="' . $h($s['website']) . '">' . $h($s['name']) . '</a>'
+        : $h($s['ip'] ?: $s['name']);
     ob_start();
     ?>
     <!-- ===== BEGIN CONTENT SERVER BLOCK ===== -->
-    <span class="linky" onclick="showBranch('Server<?php echo $s['id']; ?>Details');swapPlus('plus<?php echo $s['id']; ?>')"><img class="plusMinus" id="plus<?php echo $s['id']; ?>" src="./img/plus.gif"></span>
-    <div class="statusBlock" title="<?php if($s['status']=='UP'){ echo 'Available: '.$s['total_capacity'].'Mbps | Current Load: '.($s['total_capacity']?round((1-($s['available_bandwidth']/$s['total_capacity']))*100,1):0).'%'; } else { echo 'Server is down.  No information available.'; } ?>">
-    <h2 class="<?php echo $s['status']=='UP' ? 'status' : 'status-down'; ?>">CONTENT SERVER <?php echo $s['id']; ?> -
-        <?php if(!empty($s['website'])): ?>
-            <a href="<?php echo htmlspecialchars($s['website']); ?>"><?php echo htmlspecialchars($s['name']); ?></a>
-        <?php else: ?>
-            <?php echo htmlspecialchars($s['name']); ?>
-        <?php endif; ?>
-        <?php if(!empty($s['filtered'])): ?> <font color="#5B5B5B">[<a class="filter_link" href="javascript:popUp('filtered_servers.php')">filtered</a>]</font><?php endif; ?>
-        <?php if($s['status']!='UP') echo ' - DOWN'; ?>
-    </h2>
-    <?php if($s['status']=='UP'): ?>
-    <table class="statusGraph" cellspacing="0" width="<?php echo (int)$capWidth; ?>%">
+    <span class="linky" onclick="showBranch('Server<?php echo $id; ?>Details');swapPlus('plus<?php echo $id; ?>')"><img class="plusMinus" id="plus<?php echo $id; ?>" src="./img/plus.gif" alt=""></span>
+    <div class="statusBlock" title="<?php echo $title; ?>">
+    <h2 class="<?php echo $down ? 'status-down' : 'status'; ?>">CONTENT SERVER <?php echo $id; ?> - <?php echo $h(mb_strtoupper((string)$s['name'], 'UTF-8')); ?><?php if ($down) echo ' - DOWN'; ?></h2>
+    <?php if (!$down): ?>
+    <table class="statusGraph" cellspacing="0" width="<?php echo $width; ?>%">
             <tr>
-                    <td class="CurrentLoad" width="<?php echo (int)$loadPct; ?>%" height="6"></td>
-                    <td class="AvailableBytesPerSecond" width="<?php echo (int)$availPct; ?>%"></td>
+                    <?php if ($load > 0): ?><td class="CurrentLoad" width="<?php echo $load; ?>%" height="6"></td><?php endif; ?>
+                    <td class="AvailableBytesPerSecond" width="<?php echo 100 - $load; ?>%" height="6"></td>
             </tr>
     </table>
     <?php endif; ?>
-    <div class="statusDetails" id="Server<?php echo $s['id']; ?>Details">
+    <div class="statusDetails" id="Server<?php echo $id; ?>Details">
     <table class="status">
             <tr>
                     <td class="details">Status</td>
-                    <td class="<?php echo $s['status']=='UP' ? 'maize' : 'status-down'; ?>"><?php echo $s['status']=='UP' ? 'Alive' : 'DOWN'; ?></td>
+                    <td class="<?php echo $down ? 'status-down' : 'maize'; ?>"><?php echo $down ? 'DOWN' : 'Alive'; ?></td>
             </tr>
             <tr>
                     <td>Host</td>
-                    <td><?php echo htmlspecialchars($s['ip']); ?></td>
+                    <td><?php echo $host; ?><?php if (!empty($s['filtered'])): ?> [<a class="filter_link" href="filtered_servers.php">filtered</a>]<?php endif; ?></td>
             </tr>
-            <?php if($s['status']=='UP'): ?>
-            <tr>
-                    <td>Unique connections</td>
-                    <td><?php echo $s['unique_connections']; ?></td>
-            </tr>
+            <?php if (!$down): ?>
             <tr>
                     <td>Total capacity (bandwidth)</td>
-                    <td><?php echo $s['total_capacity']; ?>Mbps</td>
+                    <td><?php echo $mbps($s['total_capacity']); ?></td>
             </tr>
             <tr>
                     <td>Current available bandwidth</td>
-                    <td><?php echo $s['available_bandwidth']; ?>Mbps</td>
+                    <td><?php echo $mbps($s['available_bandwidth']); ?></td>
             </tr>
             <?php endif; ?>
     </table>

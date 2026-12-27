@@ -6,6 +6,7 @@ error_reporting( E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED );
 include_once( 'includes/inc/c3_wrapper.php' );
 //discount handler
 
+$link = static fn(string $k): string => is_string($_GET[$k] ?? null) ? urlencode($_GET[$k]) : '';
 $msg = '';
 $jscript = '';
 if(isset($_POST['discountcode']))
@@ -23,7 +24,7 @@ if(isset($_POST['discountcode']))
 	{
 		$actualdiscount = $thisDiscount->nDiscount;
 		$_SESSION['discountcode'] = $discountcode;
-		$jscript = "<script language=\"javascript\">passValues($actualdiscount, '$discountcode');</script>\n";
+		$jscript = "<script language=\"javascript\">passValues($actualdiscount, " . json_encode((string)$discountcode, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ");</script>\n";
 		$msg = '<font color="white">'.$thisDiscount->sDescription.'</font>';
 	}
 }
@@ -86,8 +87,8 @@ else
 			<tr>
 				<td align="center">
 					Enter your discount code and click apply.
-					<form action="discount.php?method=<?=$_GET['method'];?>&source=<?=$_GET['source'];?>" method="post" id="Discount" name="Discount" class="form">
-						<input type="text" id="discountcode" name="discountcode" class="formTextInput" value="<?= $discountcode; ?>">
+					<form action="discount.php?method=<?=$link('method');?>&source=<?=$link('source');?>" method="post" id="Discount" name="Discount" class="form">
+						<input type="text" id="discountcode" name="discountcode" class="formTextInput" value="<?= htmlspecialchars((string)$discountcode, ENT_QUOTES); ?>">
 						<input name="submit" id="submit" type="image" src="img/apply.gif" style="position: relative; bottom: -1px;"><br>
 						<?=$msg;?>
 					</form>

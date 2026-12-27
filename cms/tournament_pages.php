@@ -177,7 +177,7 @@ function cms_tourney_infobox(array $e): string
     if ($games) {
         $text .= 'Valve games available at this event: <em>' . $h(implode(', ', $games)) . "</em><br>\n<br>\n";
     }
-    $site = $e['event_website'] ? '<a href="' . $h($e['event_website']) . '" target="_blank" rel="noopener">website</a>' : '';
+    $site = TournamentsService::webAddress($e['event_website']) !== '' ? '<a href="' . $h($e['event_website']) . '" target="_blank" rel="noopener">website</a>' : '';
     $mail = $e['event_email'] ?: $e['organizer_email'];
     $mailLink = $mail ? '<a href="mailto:' . $h($mail) . '">email</a>' : '';
     $reg = array_column($e['registration'], 'slug');
@@ -313,7 +313,8 @@ function cms_tourney_render(string $slug, array $vars, array $fill = []): void
         $content = str_replace('<div class="content tourney" id="container">', '<div class="tourney">', $content);
     }
     $tpl = cms_theme_layout($page['template'] ?: 'default.twig', $theme);
-    $layoutVars = ['page_title' => $page['title'], 'content' => $content, 'show_title' => false,
+    // The page has been run as a template above; now it holds what visitors typed.
+    $layoutVars = ['page_title' => $page['title'], 'content' => $content, 'content_is_html' => true, 'show_title' => false,
         // the signup page carries its own banner; the 2006/2007 frames then leave theirs out
         'own_banner' => strpos($page['content'], 'header_710_hl03.jpg') !== false];
     // Same asset scope rule as index.php for 2007_v1/2007_v2 layouts.

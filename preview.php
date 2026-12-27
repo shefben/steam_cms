@@ -29,6 +29,16 @@ if ($type === 'news') {
 
 if ($type === 'page') {
     cms_require_permission('manage_pages');
+    // The text in the editor's window, sent by custom_pages.php and not saved.
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!cms_verify_csrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '')) {
+            http_response_code(403);
+            exit('This page is out of date. Please reload the editor.');
+        }
+        $template = preg_match('/^[\w.-]+\.twig$/', (string)($_POST['template'] ?? '')) ? $_POST['template'] : 'default.twig';
+        cms_render_template_theme(cms_theme_layout($template, $theme), $theme, ['page_title' => (string)($_POST['title'] ?? ''), 'content' => (string)($_POST['content'] ?? '')]);
+        exit;
+    }
     $slug = preg_replace('/[^a-zA-Z0-9_\-]/', '', $_GET['slug'] ?? '');
     if ($slug === '') {
         echo 'Page not specified.';

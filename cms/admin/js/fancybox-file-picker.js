@@ -319,7 +319,7 @@ class FancyboxFilePicker {
                 const picker = this;
                 
                 this.on('sending', function(file, xhr, formData) {
-                    formData.append('action', 'upload');
+                    formData.append('action', 'upload'); formData.append('csrf_token', window.CMS_CSRF_TOKEN || '');
                     formData.append('path', picker.currentUploadPath || 'images');
                 });
                 

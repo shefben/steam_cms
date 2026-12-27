@@ -182,6 +182,7 @@ function mc_accept(int $page, array &$mc): array
         $tmp = cms_mc_tmp_dir();
         $dest = cms_mc_storage() . '/' . $id;
         mkdir($dest, 0775, true);
+        touch($dest . '/' . cms_mc_address_mark());     // counts for the limit per address
         $move = static function (?string $name) use ($tmp, $dest, $id): ?string {
             return $name && is_file("$tmp/$name") && rename("$tmp/$name", "$dest/$name") ? "$id/$name" : null;
         };
@@ -406,8 +407,14 @@ $body
 HTML;
 }
 
-cms_render_template(cms_theme_layout('productpage.twig', $theme), [
+// Only the 2004 and 2005 themes have the product page with a place for the banner.
+$layout = cms_theme_layout('productpage.twig', $theme);
+if (basename($layout) !== 'productpage.twig') {
+    $content = '<p><img src="' . htmlspecialchars($banner) . '" alt="Half-Life 2: Deathmatch" style="display:block;width:100%;height:auto;"></p>' . $content;
+}
+cms_render_template($layout, [
     'page_title' => 'Half-Life 2: Deathmatch Map Making Contest',
     'content'    => $content,
+    'content_is_html' => true,  // has what the visitor typed in it
     'banner'     => $banner,
 ]);

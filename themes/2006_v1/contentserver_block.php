@@ -63,10 +63,19 @@
         font-family:Verdana, Arial, Helvetica, sans-serif;
  }
 </style>
-<script src="/pop.js"></script>
+<script src="<?php echo cms_root_path(); ?>/pop.js"></script>
 <p>&nbsp;</p>
 <h1>CONTENT SERVER STATS</h1>
-<p><img height="10" src="img/hr_stats_clr.gif" width="636"/></p>
+<p><img height="10" src="<?php echo $stats_images; ?>/content/hr_stats_clr.gif" width="636"/></p>
+<div class="statsTop">
+<table border="0" cellpadding="0" cellspacing="0" width="638">
+<tr><td align="center"><span class="statsTopSmall">Updated: <?php echo htmlspecialchars($updated); ?></span></td></tr>
+</table>
+</div>
+<?php if ($bandwidth !== null): ?>
+<p><span class="copyHead">Content Server Bandwidth </span>(most recent 48 hours)</p>
+<?php echo cms_stats_graph($bandwidth, 'stats', 670, 310); ?>
+<?php endif; ?>
 <div class="statsTop">
 <table border="0" cellpadding="0" cellspacing="0" width="612">
 <tr>
@@ -85,8 +94,8 @@
 </tr>
 <tr>
 <td align="left">Available Bandwidth:</td>
-<td align="right"><span class="statsTopHi"><?php echo number_format($total_available); ?></span></td>
-<td align="right"><span class="statsTopHi"><?php echo number_format($total_available); ?></span></td>
+<td align="right"><span class="statsTopHi"><?php echo number_format($total_capacity); ?></span></td>
+<td align="right"><span class="statsTopHi"><?php echo number_format($total_capacity); ?></span></td>
 <td align="left">&nbsp;&nbsp;Mbit</td>
 </tr>
 </table></td>
@@ -142,7 +151,7 @@ foreach ($regions as $region => $list) {
 <?php else: ?>
     <?php echo htmlspecialchars($s['name']); ?>
 <?php endif; ?>
-<?php if(!empty($s['filtered'])): ?> <font color="#5B5B5B">[<a class="filter_link" href="javascript:popUp('filtered_servers.php')">filtered</a>]</font><?php endif; ?>&nbsp;&nbsp;
+<?php if(!empty($s['filtered'])): ?> <font color="#5B5B5B">[<a class="filter_link" href="javascript:popUp('<?php echo cms_root_path(); ?>/filtered_servers.php')">filtered</a>]</font><?php endif; ?>&nbsp;&nbsp;
 </td>
 <td align="left" width="420"><table cellspacing="0" class="statusGraph" width="405">
 <tr><td class="CurrentLoad" width="<?php echo (int) $load; ?>%"></td><td class="AvailableBytesPerSecond" width="<?php echo (int) $avail; ?>%"></td></tr></table></td>
@@ -152,24 +161,22 @@ foreach ($regions as $region => $list) {
 </div>
 <?php } ?>
 </div>
-<p><img height="10" src="img/hr_stats.gif" width="636"/></p>
+<p><img height="10" src="<?php echo $stats_images; ?>/content/hr_stats.gif" width="636"/></p>
+<?php
+$links = [
+    ['Player and Server Statistics', cms_stats_page_url('home', $theme)], ['Day of Defeat Gameplay Stats ', 'http://www.dayofdefeat.com/stats/'],
+    ['Steam Hardware Survey', cms_stats_page_url('survey', $theme)], ['Half-Life 2: Episode One Gameplay Stats ', cms_stats_page_url('ep1', $theme)],
+    ['Counter-Strike Weapons Market', cms_stats_page_url('csmarket', $theme)], ['', null],
+];
+?>
 <div class="statsOverview">
 <table border="0" cellpadding="2" cellspacing="0" width="638">
+<?php foreach (array_chunk($links, 2) as $row): ?>
 <tr>
-<td width="302"><img src="img/icons/ico_arrow_blue.gif"/> <a href="http://www.steampowered.com/v/index.php?area=stats">Player and Server Statistics</a></td>
-<td width="328"><img src="img/icons/ico_arrow_blue.gif"/> <a href="http://www.dayofdefeat.com/stats/">Day of Defeat Gameplay Stats </a></td>
+<?php foreach ($row as $n => [$label, $url]): ?>
+<td width="<?php echo $n ? 328 : 302; ?>"><?php if ($url !== null): ?><img src="<?php echo $stats_images; ?>/content/ico_arrow_blue.gif" alt=""/>&nbsp;<a href="<?php echo htmlspecialchars($url); ?>"><?php echo $label; ?></a><?php else: ?>&nbsp;<?php endif; ?></td>
+<?php endforeach; ?>
 </tr>
-<tr>
-<td><img src="img/icons/ico_arrow_blue.gif"/> <a href="http://www.steampowered.com/status/survey.html">Steam Hardware Survey</a></td>
-<td><img src="img/icons/ico_arrow_blue.gif"/> <a href="stats/ep1/">Half-Life 2: Episode One Gameplay Stats </a></td>
-</tr>
-<tr>
-<td><img src="img/icons/ico_arrow_blue.gif"/> <a href="http://steampowered.com/stats/csmarket">Counter-Strike Weapons Market</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td>&nbsp;</td>
-<td>&nbsp;</td>
-</tr>
+<?php endforeach; ?>
 </table>
 </div>

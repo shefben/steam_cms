@@ -1,7 +1,10 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_check_size();
 ob_start();
 require_once 'admin_header.php';
 $admin_header = ob_get_clean();
+require_once __DIR__ . '/../admin_files.php';
 cms_require_permission('manage_pages');
 $db = cms_get_db();
 
@@ -57,6 +60,31 @@ function getRenderOptions($theme, $version) {
     ];
 }
 
+// The themes with download pages of their own; the others show those of 2004.
+$downloadThemes = array_values(array_filter(cms_get_themes(), static fn(string $t): bool => cms_theme_era_rank($t) !== null && cms_theme_download_versions($t) !== null));
+
+/** file id => the themes that show it on at least one version of their page. Without a row a file is shown. */
+function cms_download_file_themes(PDO $db, array $themes): array
+{
+    $rows = [];
+    foreach ($db->query('SELECT file_id, theme, page_version, is_visible FROM download_file_versions') as $r) {
+        $rows[$r['file_id']][$r['theme']][$r['page_version']] = (bool)$r['is_visible'];
+    }
+    $shown = [];
+    foreach ($db->query('SELECT id FROM download_files')->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        $shown[$id] = [];
+        foreach ($themes as $theme) {
+            foreach (array_keys(cms_theme_download_versions($theme)) as $version) {
+                if ($rows[$id][$theme][$version] ?? true) {
+                    $shown[$id][] = $theme;
+                    break;
+                }
+            }
+        }
+    }
+    return $shown;
+}
+
 // AJAX handlers
 if (isset($_GET['ajax'])) {
     header('Content-Type: application/json');
@@ -79,8 +107,10 @@ if (isset($_GET['ajax'])) {
         $stmt->execute([$theme, $version]);
         $files = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
+        $fileThemes = cms_download_file_themes($db, $downloadThemes);
         // Get mirror counts
         foreach ($files as &$file) {
+            $file['themes'] = $fileThemes[$file['id']] ?? [];
             $cnt = $db->prepare('SELECT COUNT(*) FROM download_file_mirrors WHERE file_id=?');
             $cnt->execute([$file['id']]);
             $file['mirror_count'] = $cnt->fetchColumn();
@@ -102,6 +132,7 @@ if (isset($_GET['ajax'])) {
             $m = $db->prepare('SELECT host,url FROM download_file_mirrors WHERE file_id=? ORDER BY ord,id');
             $m->execute([$id]);
             $file['mirrors'] = $m->fetchAll(PDO::FETCH_ASSOC);
+            $file['themes'] = cms_download_file_themes($db, $downloadThemes)[$id] ?? [];
         }
         echo json_encode($file);
         exit;
@@ -113,7 +144,7 @@ if (isset($_POST['ajax'])) {
     if (isset($_POST['update_file_settings'])) {
         $fileId = (int)$_POST['file_id'];
         $version = $_POST['version'];
-        $isVisible = isset($_POST['is_visible']) ? 1 : 0;
+        $isVisible = empty($_POST['is_visible']) ? 0 : 1;   // the page always sends it, as 0 or 1
         $renderType = $_POST['render_type'];
         $location = $_POST['location'] ?? 'main_content';
         $sortOrder = (int)$_POST['sort_order'];
@@ -170,10 +201,26 @@ if (isset($_POST['ajax'])) {
     $usingButton = isset($_POST['usingbutton']) ? 1 : 0;
     $buttonText = trim($_POST['buttonText'] ?? '');
     
-    if (isset($_FILES['main_file']) && $_FILES['main_file']['tmp_name']) {
-        $fname = basename($_FILES['main_file']['name']);
-        $dest = CMS_ROOT.'/downloads/'.$fname;
-        move_uploaded_file($_FILES['main_file']['tmp_name'], $dest);
+    if (($_FILES['main_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        // Installers and archives, not pictures: the shared picture check does not fit.
+        // The server only hands out these types, it runs none of them.
+        $upload = $_FILES['main_file'];
+        $ext = is_string($upload['name']) ? strtolower(pathinfo($upload['name'], PATHINFO_EXTENSION)) : '';
+        if ($upload['error'] !== UPLOAD_ERR_OK) {
+            http_response_code(400);
+            exit('The file did not arrive. It may be too large.');
+        }
+        if (!in_array($ext, ['exe', 'msi', 'zip', 'rar', '7z', 'gz', 'tgz', 'bz2', 'tar', 'dmg', 'iso', 'bin', 'sh', 'run', 'deb', 'rpm', 'torrent', 'pdf', 'txt'], true)) {
+            http_response_code(400);
+            exit('This type of file cannot be offered for download.');
+        }
+        try {
+            $fname = cms_admin_store_upload($upload, CMS_ROOT . '/downloads', pathinfo($upload['name'], PATHINFO_FILENAME), $ext);
+        } catch (RuntimeException $e) {
+            cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+            http_response_code(500);
+            exit('The file could not be stored.');
+        }
         $url = 'downloads/'.$fname;
     }
     
@@ -187,6 +234,20 @@ if (isset($_POST['ajax'])) {
         $id = $db->lastInsertId();
     }
     
+    // The themes: ticked shows the file on every version of the theme's page unless one shows it already; not ticked hides it.
+    if (isset($_POST['themes_sent'])) {
+        $before = cms_download_file_themes($db, $downloadThemes)[$id] ?? [];
+        $set = $db->prepare('INSERT INTO download_file_versions (file_id, theme, page_version, is_visible) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE is_visible = VALUES(is_visible)');
+        foreach ($downloadThemes as $t) {
+            $show = in_array($t, (array)($_POST['themes'] ?? []), true);
+            if ($show !== in_array($t, $before, true)) {
+                foreach (array_keys(cms_theme_download_versions($t)) as $v) {
+                    $set->execute([$id, $t, $v, (int)$show]);
+                }
+            }
+        }
+    }
+
     if (isset($_POST['mirror_urls']) && is_array($_POST['mirror_urls'])) {
         $hosts = $_POST['mirror_hosts'] ?? [];
         $urls = $_POST['mirror_urls'];
@@ -233,6 +294,7 @@ echo $admin_header;
             <th>Filename</th>
             <th>File Size</th>
             <th>Mirrors</th>
+            <th>Shown on themes</th>
             <th>Visible</th>
             <th>Location</th>
             <th>Rendering</th>
@@ -265,6 +327,12 @@ echo $admin_header;
         </div>
         <div class="full-width">
             <label>Main download <input type="text" name="main_url" id="fileUrl"><input type="file" name="main_file"></label>
+            <p style="color:#666;margin:4px 0 10px;">A file is never stored over another. A newer file of the same name gets a new address (name_1), which is entered here; links to the older address keep giving the older file.</p>
+        </div>
+        <div class="full-width" id="fileThemes">
+            <input type="hidden" name="themes_sent" value="1">
+            <strong>Shown on themes</strong> <small>(themes that are not listed use the download page of 2004)</small><br>
+            <?php foreach ($downloadThemes as $t): ?><label style="display:inline-block;margin-right:14px;"><input type="checkbox" name="themes[]" value="<?php echo $t; ?>" checked> <?php echo $t; ?></label><?php endforeach; ?>
         </div>
         <div id="mirrorFields" class="full-width">
             <!-- mirrors -->
@@ -314,6 +382,7 @@ $(function() {
                     <td>${escapeHtml(file.title)}</td>
                     <td>${escapeHtml(file.file_size || '')}</td>
                     <td>${file.mirror_count}</td>
+                    <td>${file.themes.length ? escapeHtml(file.themes.join(', ')) : '<em>none</em>'}</td>
                     <td><input type="checkbox" class="visible-checkbox" data-id="${file.id}" ${visibleChecked}></td>
                     <td>${locationSelect}</td>
                     <td>${renderSelect}</td>
@@ -380,7 +449,7 @@ $(function() {
             render_type: renderType,
             location: location,
             sort_order: sortOrder
-        });
+        }, function() { loadFiles(currentVersion); });
     }
     
     // Initialize sortable
@@ -433,6 +502,7 @@ $(function() {
             $('#fileDescInput').val(d.description);
             $('#fileSize').val(d.file_size);
             $('#fileUrl').val(d.main_url);
+            $('#fileThemes input[type=checkbox]').each(function() { this.checked = d.themes.indexOf(this.value) >= 0; });
             
             if (d.usingbutton == 1) {
                 $('#usingButton').prop('checked', true);
@@ -513,6 +583,9 @@ $(function() {
             success: function() {
                 closeModal();
                 loadFiles(currentVersion);
+            },
+            error: function(xhr) {
+                alert((xhr.responseJSON && xhr.responseJSON.error) || (xhr.status === 400 || xhr.status === 500 ? xhr.responseText : 'This did not work. Please try again later.'));
             }
         });
     });

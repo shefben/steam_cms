@@ -51,6 +51,31 @@ nav li ul.dropdown li {
 .nav-menu .submenu-toggle{
   display:none;
 }
+/* Submenus open on hover, or on a click until the next one. !important: the panel's
+   script also writes display and height into the elements. */
+nav ul.nav-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+nav ul.nav-menu ul.dropdown {
+  display: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  margin: 0;
+  white-space: nowrap;
+}
+nav ul.nav-menu li:hover > ul.dropdown,
+nav ul.nav-menu li > .submenu-toggle[aria-expanded="true"] + ul.dropdown {
+  display: block !important;
+}
+nav ul.nav-menu li:hover {
+  z-index: 2;
+}
+nav ul.nav-menu ul.dropdown ul.dropdown {
+  top: 0;
+  left: 100%;
+}
 /*** Form Controls: Buttons, Checkboxes, Radio Buttons, Text Fields, etc. ***/
 button,
 input[type=button],

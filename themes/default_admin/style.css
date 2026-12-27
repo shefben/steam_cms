@@ -24,7 +24,7 @@ main{padding:15px;}
 
 /* Layout */
 .admin-layout{display:flex;}
-.sidebar{width:200px;background:#333;color:#fff;padding:10px;}
+.sidebar{width:230px;flex-shrink:0;background:#333;color:#fff;padding:10px;}
 .sidebar .nav-menu{list-style:none;margin:0;padding:0;}
 .sidebar .nav-menu li{border-bottom:1px solid #444;}
 .sidebar .nav-menu li a{display:block;padding:8px 10px;color:#fff;text-decoration:none;margin-right:0;}
@@ -149,3 +149,17 @@ a, a:visited { color: #f1c40f; }
 #new-scheduled-table select {
     max-width: 180px;
 }
+
+/* Links in the white content area, but not in previews of the site. The yellow above is for the dark header and menu. */
+.admin-content a:not(.btn):not(.site-preview *),
+.admin-content a:not(.btn):not(.site-preview *):visited { color: #1b62a5; }
+.admin-content a:not(.btn):not(.site-preview *):hover { color: #0d3d6b; }
+.admin-content a.btn, .admin-content a.btn:visited { color: #222; }
+.admin-content a.btn-primary, .admin-content a.btn-success, .admin-content a.btn-danger, .admin-content a.btn-warning,
+.admin-content a.btn-primary:visited, .admin-content a.btn-success:visited, .admin-content a.btn-danger:visited, .admin-content a.btn-warning:visited { color: #fff; }
+
+/* Page links: also those that are buttons of a form look like links. */
+.admin-content .pagination { margin: 15px 0; }
+.admin-content .pagination a,
+.admin-content .pagination button { display: inline; margin: 0 5px 0 0; padding: 0 3px; border: 0; background: none; box-shadow: none; color: #1b62a5; font: inherit; text-decoration: underline; cursor: pointer; }
+.admin-content .pagination .current { margin: 0 5px 0 0; padding: 0 3px; background: none; color: #222; }

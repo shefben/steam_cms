@@ -16,7 +16,7 @@ require_once __DIR__ . '/graph_lib.php';
 
 $db = db_connect();
 
-$servers = get_servers($db);
+$servers = cms_server_loads(get_servers($db));
 $regions = [];
 $total_capacity = get_total_capacity($servers);
 $total_available = 0;
@@ -64,6 +64,22 @@ if ($last) {
     }
 }
 
+$bandwidth = $rank >= 20062 ? cms_stats_graph_bandwidth() : null;    // 48 hours, from bw_history
+
+// The 2006 and 2007 themes draw the page with their own contentserver_block.php.
+$server_block = null;
+$theme = cms_get_current_theme();
+$block = dirname(__DIR__, 2) . "/themes/$theme/contentserver_block.php";
+if ($rank >= 20061 && $rank < 20080 && is_file($block)) {
+    $stats_images = cms_root_path() . '/images/stats';
+    ob_start();
+    (static function (string $block, array $vars): void {
+        extract($vars);
+        include $block;
+    })($block, compact('servers', 'theme', 'total_capacity', 'total_available', 'updated', 'bandwidth', 'stats_images'));
+    $server_block = ob_get_clean();
+}
+
 return [
     'regions'             => $regions,
     'updated'             => $updated,
@@ -75,6 +91,6 @@ return [
     'available_peak'      => $total_capacity,       // no history table: peak = current
     'free_bandwidth'      => $total_available,
     'filtered_url'        => cms_root_path() . '/filtered_servers.php',
-    // 48-hour bandwidth graph from steamcms.bw_history (2006_v2+ layouts).
-    'graphs'              => ['bandwidth' => $rank >= 20062 ? cms_stats_graph_bandwidth() : null],
+    'graphs'              => ['bandwidth' => $bandwidth],
+    'server_block'        => $server_block,
 ];

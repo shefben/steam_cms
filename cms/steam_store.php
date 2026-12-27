@@ -701,7 +701,7 @@ function steam_grant_gift(array $buyer, array $item): void
     $st = $db->prepare('SELECT GifteeEmail, GiftMessage, Sentiment, Signature FROM ' . steam_t('steam3_transactions_record') . ' WHERE UniqueID = ?');
     $st->execute([$item['transaction_id']]);
     $gift = $st->fetch(PDO::FETCH_ASSOC);
-    $st = $db->prepare('SELECT UniqueID FROM ' . steam_t('userregistry') . ' WHERE AccountEmailAddress = ? ORDER BY UniqueID LIMIT 1');
+    $st = $db->prepare('SELECT UniqueID FROM ' . steam_t('userregistry') . ' WHERE AccountEmailAddress = ? ORDER BY email_verified DESC, UniqueID LIMIT 1');
     $st->execute([$gift['GifteeEmail']]);
     $recipient = (int)$st->fetchColumn() ?: null;
     $db->prepare('INSERT INTO ' . steam_t('GuestPasses_Registry') . " (PackageID, SourcePackageID, TimeCreated, TimeSent, TimeAcked, TimeRedeemed, Sent, Acked, Redeemed,

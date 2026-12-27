@@ -226,23 +226,7 @@ class C3Local
 	/** Write address/contact fields given as column => value. */
 	private function update_row( $id, array $fields )
 	{
-		$fields = array_intersect_key( $fields, array_flip( cafe_account_columns() ) );
-		if ( !$fields )
-		{
-			return;
-		}
-		if ( isset( $fields[ 'country' ] ) )
-		{
-			$fields[ 'country' ] = cafe_country_code( $this->db, (string)$fields[ 'country' ] );
-		}
-		$set = array();
-		foreach ( array_keys( $fields ) as $c )
-		{
-			$set[] = "$c = ?";
-		}
-		$vals   = array_values( $fields );
-		$vals[] = $id;
-		$this->db->prepare( 'UPDATE cafe_accounts SET ' . implode( ', ', $set ) . ' WHERE id = ?' )->execute( $vals );
+		cafe_account_update( $this->db, (int)$id, $fields );   // also keeps the directory up to date
 	}
 
 	private static function truthy( $v )
@@ -365,6 +349,9 @@ class C3Local
 			throw new C3LocalError( 'The new password does not meet the password requirements.' );
 		}
 		cafe_account_set_password( $this->db, (int)$acct[ 'id' ], $new );
+		// Whoever else is logged in to this account is not any more.
+		$this->db->prepare( 'DELETE FROM cafe_sessions WHERE account_id = ? AND token_hash <> ?' )
+			->execute( array( $acct[ 'id' ], hash( 'sha256', (string)$this->p( $p, array( 'sPasswordIn', 'sPassword', 'sCurrentPasswordIn' ) ) ) ) );
 		return 'true';
 	}
 

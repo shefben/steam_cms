@@ -4,6 +4,10 @@
 a {color: #bfba50; text-decoration: none}
 a:hover {color: #938f3c; text-decoration:;
 font-weight: regular}
+/* pages without <font> tags of their own look like the archived ones */
+.page2002, .page2002 td, .page2002 p, .page2002 li {font-family: Arial,Helvetica,Geneva,Swiss,SunSans-Regular; font-size: 13px; color: #c4cabe}
+.page2002 h1, .page2002 h2, .page2002 h3 {font-family: Arial,Helvetica,Geneva,Swiss,SunSans-Regular; font-size: 18px; color: white}
+.page2002 h3 {font-size: 13px}
 -->
 </style>
 		<meta http-equiv="content-type" content="text/html;charset=iso-8859-1">
@@ -23,10 +27,7 @@ font-weight: regular}
 				</tr>
 				<tr height="35">
 					<td width="16" height="35"><spacer type="block" width="16" height="35"></spacer></td>
-					<td width="770" height="35" colspan="3" valign="top" align="left" xpos="16"><!-- fixme page title-->
-{{ sitetitle }}
-<!-- end fixme -->
-</td>
+					<td width="770" height="35" colspan="3" valign="top" align="left" xpos="16"><img src="Type_steampowered.gif" width="770" height="29" border="0"></td>
 					<td width="13" height="142" rowspan="3"><spacer type="block" width="13" height="142"></spacer></td>
 					<td width="1" height="35"><spacer type="block" width="1" height="35"></spacer></td>
 				</tr>
@@ -34,17 +35,15 @@ font-weight: regular}
 					<td width="310" height="14" colspan="3"><spacer type="block" width="310" height="14"></spacer></td>
 					<td width="476" height="107" rowspan="2" align="left" xpos="310" content="" valign="top" csheight="92">
 						<div align="right">
-							{{nav_buttons()}}
+<span style="font:16px 'Times New Roman',serif;">&#8203;</span>
+							<font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="2" color="#c4cabe">{{ nav_buttons() }}</font>
 </div>
 					</td>
 					<td width="1" height="14"><spacer type="block" width="1" height="14"></spacer></td>
 				</tr>
 				<tr height="93">
 					<td width="17" height="93" colspan="2"><spacer type="block" width="17" height="93"></spacer></td>
-					<td width="293" height="93" valign="top" align="left" xpos="17"><!-- fixme logo-->
-{{ logo }}
-<!-- end fixme -->
-</td>
+					<td width="293" height="93" valign="top" align="left" xpos="17">{{ logo() }}</td>
 					<td width="1" height="93"><spacer type="block" width="1" height="93"></spacer></td>
 				</tr>
 				<tr height="1" cntrlrow="">
@@ -61,7 +60,7 @@ font-weight: regular}
 				<tbody>
 				<tr>
 					<td>
-						<div style="padding: 1px 35px 0px 11px;">
+						<div class="page2002" style="padding: 1px 35px 0px 11px;">
 {{ content|raw }}
 </div><div style="margin-top: 100px;">
 <div>

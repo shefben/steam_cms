@@ -8,6 +8,9 @@ $db = cms_get_db();
 
 // ------------------ Input Handling -----------------
 $term       = trim($_GET['term'] ?? '');
+if (in_array(strtolower($term), ['enter search term', 'search the store'], true)) {
+    $term = $_GET['term'] = '';   // the hint text of an untouched search box
+}
 $type       = $_GET['type'] ?? '';
 $category   = $_GET['category'] ?? '';
 $developer  = trim($_GET['developer'] ?? '');
@@ -16,6 +19,15 @@ $developer  = trim($_GET['developer'] ?? '');
 // where the imported storefront keeps the attribution.
 $publisher  = trim($_GET['publisher'] ?? '');
 $price      = $_GET['price'] ?? '';
+// The 2008/2009 advanced form names its category and price fields differently.
+if ($category === '' && ctype_digit((string)($_GET['category2'] ?? ''))) {
+    $category = $_GET['category2'];
+}
+$priceLow  = trim((string)($_GET['priceLow'] ?? ''));
+$priceHigh = trim((string)($_GET['priceHigh'] ?? ''));
+if ($price === '' && (is_numeric($priceLow) || is_numeric($priceHigh))) {
+    $price = (is_numeric($priceLow) ? $priceLow : '0') . ',' . (is_numeric($priceHigh) ? $priceHigh : '99999');
+}
 $order      = $_GET['order'] ?? '';
 $sort_by    = $_GET['sort_by'] ?? 'Name';
 $sort_last  = $_GET['sort_last'] ?? $sort_by;
@@ -188,7 +200,10 @@ $links = cms_store_sidebar_links();
 $page  = cms_get_store_page('search');
 
 // ?advanced=1 renders the 2009 advanced search form, for themes that ship it.
-if (!empty($_GET['advanced'])) {
+// Once it is filled in, its criteria go to the results list below.
+$advanced_filled = $term . $developer . $publisher . $category . $price
+    . trim((string)($_GET['genre'] ?? '')) . trim((string)($_GET['category1'] ?? '')) !== '';
+if (!empty($_GET['advanced']) && !$advanced_filled) {
     $advanced_tpl = null;
     foreach (['layout', 'layouts'] as $dir) {
         $candidate = CMS_ROOT . "/themes/$theme/storefront/$dir/search_advanced.twig";
@@ -240,13 +255,13 @@ function sort_link_func($label,$col,$base_params,$current,$order){
     return 'index.php?area=search&' . http_build_query($params, '', '&');
 }
 
-// 2009+ (v4 and v5 stores): the theme's own storefront/layout/search.twig, the
+// 2008+ (v4 and v5 stores): the theme's own storefront/layout/search.twig, the
 // results list of archived_steampowered/2009/holiday_search.html and
 // 2010/search.html. Those pages listed the whole catalogue ("All") before any
 // criteria, 25 rows a page, every row a product with art, release date,
 // Metascore, type icon and (sale) price.
 $era_search_tpl = CMS_ROOT . "/themes/$theme/storefront/layout/search.twig";
-if ((cms_theme_era_rank($theme) ?? 0) >= 20090 && is_file($era_search_tpl)) {
+if ((cms_theme_era_rank($theme) ?? 0) >= 20080 && is_file($era_search_tpl)) {
     $genre     = trim((string)($_GET['genre'] ?? ''));
     $os        = (string)($_GET['os'] ?? '');
     $metascore = (string)($_GET['metascore'] ?? '');
@@ -344,7 +359,7 @@ if ((cms_theme_era_rank($theme) ?? 0) >= 20090 && is_file($era_search_tpl)) {
 
 // Determine layout based on theme
 $layout = 'default.twig';
-if (in_array($theme, ['2005_v2', '2006_v1', '2006_v2'], true)) {
+if (in_array($theme, ['2005_v2', '2006_v1', '2006_v2', '2007_v1', '2007_v2'], true)) {
     $layout = 'search.twig';
 }
 $tpl = cms_theme_layout($layout, $theme, 'storefront');

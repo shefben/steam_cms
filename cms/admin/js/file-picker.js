@@ -497,7 +497,7 @@ class FilePickerModal {
             
             try {
                 const formData = new FormData();
-                formData.append('action', 'upload');
+                formData.append('action', 'upload'); formData.append('csrf_token', window.CMS_CSRF_TOKEN || '');
                 formData.append('path', this.currentUploadPath);
                 formData.append('file', file);
                 
@@ -657,6 +657,7 @@ function openFilePickerForMedia(uploadPath, callback, options = {}) {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: 'filename=' + encodeURIComponent('/cms/content/' + selectedPath)
+                    + '&csrf_token=' + encodeURIComponent(window.CMS_CSRF_TOKEN || '')
             }).then(response => response.json())
               .then(data => {
                   if (data.success) {

@@ -1061,19 +1061,19 @@ class C3_Wrapper {
 	}
 	function GetDiscount( $sPromoCode )
 	{
-		// The promotion codes the café site shipped with (discount_codes.php).
+		// The promotion codes are kept in the admin panel (Cafe Management > Cafe Discount Codes).
 		// discount.php reads ->nDiscount (a percentage) and ->sDescription,
 		// and treats FALSE as an unknown code.
-		$discounts = array();
-		include dirname( dirname( dirname( __FILE__ ) ) ) . '/discount_codes.php';
+		$db = cafe_db();
 		$code = strtolower( trim( (string)$sPromoCode ) );
-		if ( $code === '' || !isset( $discounts[ $code ] ) )
+		$percent = $db && $code !== '' ? cafe_discount( $db, $code ) : null;
+		if ( $percent === null )
 		{
 			return FALSE;
 		}
 		$obj = new stdClass();
 		$obj->sPromoCode   = $code;
-		$obj->nDiscount    = (int)$discounts[ $code ];
+		$obj->nDiscount    = $percent;
 		$obj->sDescription = $obj->nDiscount . '% discount applied.';
 		return $obj;
 	}

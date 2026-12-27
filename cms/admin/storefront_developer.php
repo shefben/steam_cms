@@ -8,7 +8,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['delete'])) {
         $id = (int) $_POST['delete'];
         $db->prepare('DELETE FROM store_developers WHERE id=?')->execute([$id]);
-        $db->prepare('DELETE FROM developer_apps WHERE developer_id=?')->execute([$id]);
+        // Only older installs have this table.
+        if ($db->query("SHOW TABLES LIKE 'developer_apps'")->fetchColumn() !== false) {
+            $db->prepare('DELETE FROM developer_apps WHERE developer_id=?')->execute([$id]);
+        }
         echo 'ok';
         exit;
     }

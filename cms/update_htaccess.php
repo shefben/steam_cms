@@ -25,6 +25,11 @@ function cms_update_htaccess(): void
     }
 
     $lines = [
+        // Names that begin with a dot (.git/, .idea/, .claude/, ...; git~1 is Windows'
+        // short name) are nobody's business; only .well-known/, for certificates, is
+        // open. mod_alias, so that it also counts in folders whose own rule file has a
+        // RewriteEngine.
+        'RedirectMatch 404 "(?i)[/\x5c](\.(?!\.?([/\x5c]|$)|well-known(/|$))|git~[0-9])"',
         'ErrorDocument 404 /error.php',
         'RewriteEngine On',
         // Work out the URL path this directory is served from (e.g. "/" or
@@ -89,6 +94,11 @@ function cms_update_htaccess(): void
         'RewriteCond %{DOCUMENT_ROOT}%{ENV:CMS_BASE}storefront/$1 -f',
         'RewriteRule ^(3rdparty|games|packs|image|images)\.php$ storefront/$1.php [L,QSA]',
         // Cart, sign-in, checkout and account pages of the 2009+ store.
+        // The link in the "verify your email address" mail; works in every theme.
+        'RewriteRule ^account/validateemail/?$ validateemail.php [L,QSA]',
+        // Two more addresses from Valve's mails.
+        'RewriteRule ^getsteam/?$ index.php?area=getsteamnow [L,QSA]',
+        'RewriteRule ^steamtour/?$ redirect.php?mail=tour [L]',
         'RewriteRule ^(cart|login(?:/getrsakey|/dologin)?|logout|join(?:/[a-z]+)?|checkout(?:/[a-z]+)?|account(?:/[a-z]+)?|steamaccount(?:/[a-z]+)?|public/captcha\.php)/?$ storefront/steam_store.php?path=$1 [L,QSA]',
         'RewriteRule ^search\.php$ index.php?area=search [L,QSA]',
 

@@ -8,6 +8,8 @@ require_once __DIR__ . '/../plugin_api.php'; // load plugin system
 require_once __DIR__ . '/../cache_manager.php'; // load cache system
 require_once __DIR__ . '/admin_auth.php';
 require_once __DIR__ . '/breadcrumbs.php';
+require_once __DIR__ . '/admin_popup.php';
+require_once __DIR__ . '/../community_bridge.php';
 
 $admin_theme = cms_get_setting('admin_theme', 'v2');
 $theme_dir   = dirname(__DIR__, 2) . "/themes/{$admin_theme}_admin";
@@ -93,11 +95,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
 
         // Use selective cache clearing instead of clearing everything
         require_once __DIR__ . '/../cache_manager.php';
-        $cleared = cms_clear_selective_cache($context);
-
-        // Store cache clear notification for display
-        $_SESSION['cache_cleared'] = $cleared;
-        $_SESSION['cache_context'] = $context;
+        // Not for somebody whom the page refuses: with the token of the panel now,
+        // else once the page's permission check has passed.
+        $clear_cache = function () use ($context): void {
+            // Store cache clear notification for display
+            $_SESSION['cache_cleared'] = cms_clear_selective_cache($context);
+            $_SESSION['cache_context'] = $context;
+        };
+        if (is_string($_POST['csrf_token'] ?? null) && cms_verify_csrf($_POST['csrf_token'])) {
+            $clear_cache();
+        } else {
+            cms_after_permission($clear_cache);
+        }
     }
 }
 
@@ -144,6 +153,8 @@ if (!empty($plugin_links)) {
     $nav_items = array_merge($nav_items, $plugin_links);
 }
 
+$nav_items = cms_community_filter_menu($nav_items);
+
 // Organize items by parent
 $items_by_parent = [];
 foreach ($nav_items as $item) {
@@ -156,14 +167,25 @@ foreach ($nav_items as $item) {
 
 $use_spans = ($admin_theme === 'neon');
 
+// Whether a menu entry is the page being shown: the same file, with the entry's own parameters
+$is_current = function (string $url) use ($page_id): bool {
+    [$file, $query] = explode('?', $url, 2) + [1 => ''];
+    if (preg_replace('#^.*/cms/admin/#', '', $file) !== $page_id . '.php') return false;
+    parse_str($query, $params);
+    foreach ($params as $name => $value) {
+        if (($_GET[$name] ?? null) !== $value) return false;
+    }
+    return true;
+};
+
 // Determine if a menu branch contains the active page
-$has_active = function (string $file) use (&$has_active, $items_by_parent): bool {
+$has_active = function (string $file) use (&$has_active, $items_by_parent, $is_current): bool {
     static $cache = [];
     if (isset($cache[$file])) return $cache[$file];
     
     foreach ($items_by_parent[$file] ?? [] as $child) {
         $chk = $child['url'] ?? $child['file'];
-        if (strpos($_SERVER['REQUEST_URI'], $chk) !== false || $has_active($child['file'])) {
+        if ($is_current($chk) || $has_active($child['file'])) {
             return $cache[$file] = true;
         }
     }
@@ -171,7 +193,7 @@ $has_active = function (string $file) use (&$has_active, $items_by_parent): bool
 };
 
 // Render menu items recursively
-$render_items = function (string $parent, int $depth = 0) use (&$render_items, $items_by_parent, $use_spans, $has_active): string {
+$render_items = function (string $parent, int $depth = 0) use (&$render_items, $items_by_parent, $use_spans, $has_active, $is_current): string {
     if ($depth > 10) return ''; // Prevent infinite recursion
     $html = '';
     foreach ($items_by_parent[$parent] ?? [] as $item) {
@@ -182,7 +204,7 @@ $render_items = function (string $parent, int $depth = 0) use (&$render_items, $
         // Prevent item from being its own parent
         $children = ($file !== $parent) ? ($items_by_parent[$file] ?? []) : [];
         $link = $children ? '#' : $url;
-        $active = strpos($_SERVER['REQUEST_URI'], $url) !== false ? ' class="active"' : '';
+        $active = $is_current($url) ? ' class="active"' : '';
         $open = $children && ($active || $has_active($file));
         if ($open && !$active) {
             $active = ' class="active"';
@@ -234,7 +256,7 @@ if ($admin_header_buffering) {
     echo '    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>' . "\n";
     echo '    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>' . "\n";
     echo '    <script src="' . $base_url . '/cms/admin/js/filepond.min.js"></script>' . "\n";
-    echo '    <script src="' . $base_url . '/cms/admin/js/reliable-file-picker.js"></script>' . "\n";
+    echo '    <script src="' . $base_url . '/cms/admin/js/reliable-file-picker.js?v=' . (int)filemtime(__DIR__ . '/js/reliable-file-picker.js') . '"></script>' . "\n";
 }
 
 if (!$admin_layout && !$is_xhr) {

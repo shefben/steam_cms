@@ -1,11 +1,6 @@
 <?php
-session_start();
-require_once __DIR__ . '/../db.php';
-
-if (!cms_current_admin()) {
-    header('Location: ../login.php');
-    exit;
-}
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_guard(['manage_store']);
 
 $db = cms_get_db();
 $action = $_GET['action'] ?? '';
@@ -15,9 +10,7 @@ $csrfToken = cms_get_csrf_token();
 
 // Handle form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!cms_verify_csrf($_POST['csrf_token'] ?? '')) {
-        $error = 'Invalid CSRF token';
-    } elseif ($action === 'create_tab') {
+    if ($action === 'create_tab') {
         $tab_name = trim($_POST['tab_name']);
         $tab_order = (int)$_POST['tab_order'];
         $active = isset($_POST['active']) ? 1 : 0;
@@ -117,144 +110,42 @@ if ($selected_tab_id) {
     $tab_games = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
+require_once __DIR__ . '/admin_header.php';
 ?>
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Tabbed Capsule Management - Steam CMS Admin</title>
-    <link rel="stylesheet" href="../admin/style.css">
-    <script src="js/jquery.min.js"></script>
-    <style>
-    .tab-section {
-        background: #f5f5f5;
-        border: 1px solid #ddd;
-        padding: 20px;
-        margin: 20px 0;
-        border-radius: 5px;
-    }
-    .game-item {
-        background: #fff;
-        border: 1px solid #ddd;
-        padding: 10px;
-        margin: 10px 0;
-        border-radius: 3px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .game-info {
-        flex-grow: 1;
-    }
-    .game-actions {
-        flex-shrink: 0;
-    }
-    .form-group {
-        margin: 10px 0;
-    }
-    .form-group label {
-        display: block;
-        margin-bottom: 5px;
-        font-weight: bold;
-    }
-    .form-group input, .form-group select {
-        width: 100%;
-        padding: 5px;
-        border: 1px solid #ddd;
-        border-radius: 3px;
-    }
-    .btn {
-        background: #2196F3;
-        color: white;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 3px;
-        cursor: pointer;
-        margin: 5px;
-    }
-    .btn:hover {
-        background: #1976D2;
-    }
-    .btn-danger {
-        background: #f44336;
-    }
-    .btn-danger:hover {
-        background: #d32f2f;
-    }
-    .btn-success {
-        background: #4CAF50;
-    }
-    .btn-success:hover {
-        background: #45a049;
-    }
-    .message {
-        background: #dff0d8;
-        border: 1px solid #d6e9c6;
-        color: #3c763d;
-        padding: 10px;
-        border-radius: 3px;
-        margin: 10px 0;
-    }
-    .error {
-        background: #f2dede;
-        border: 1px solid #ebccd1;
-        color: #a94442;
-        padding: 10px;
-        border-radius: 3px;
-        margin: 10px 0;
-    }
-    .modal {
-        display: none;
-        position: fixed;
-        z-index: 1000;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0,0,0,0.5);
-    }
-    .modal-content {
-        background-color: #fefefe;
-        margin: 15% auto;
-        padding: 20px;
-        border: 1px solid #888;
-        width: 80%;
-        max-width: 600px;
-        border-radius: 5px;
-    }
-    .close {
-        color: #aaa;
-        float: right;
-        font-size: 28px;
-        font-weight: bold;
-        cursor: pointer;
-    }
-    .close:hover {
-        color: black;
-    }
-    </style>
-</head>
-<body>
-    <div class="admin-container">
-        <h1>Tabbed Capsule Management</h1>
+<style>
+.tab-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9; }
+.tab-section .btn { margin: 2px; }
+.game-item { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 3px; background: #fff; }
+.tc-popup .form-group { margin: 10px 0; }
+.tc-popup .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+.tc-popup .form-group input:not([type=checkbox]), .tc-popup .form-group select { width: 100%; padding: 6px; border: 1px solid #bbb; border-radius: 3px; box-sizing: border-box; }
+.tc-message { margin: 10px 0; padding: 10px; border: 1px solid #d6e9c6; border-radius: 3px; background: #dff0d8; color: #3c763d; }
+.tc-message.tc-error { border-color: #ebccd1; background: #f2dede; color: #a94442; }
+.tc-popup { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background: rgba(0,0,0,0.6); }
+.tc-popup-box { width: 80%; max-width: 600px; margin: 8% auto; padding: 20px; border-radius: 5px; background: #fff; color: #222; }
+.tc-close { float: right; font-size: 28px; font-weight: bold; color: #888; cursor: pointer; }
+</style>
+<div class="admin-container">
+        <h2>Tabbed Capsule Management</h2>
         <p class="notice" style="background:#fff8e1;border:1px solid #e0c060;padding:8px;">No current theme shows these tabs:
             the 2008 home page now takes its New Releases / Top Sellers / Top Rated / Coming Soon tabs, like 2009+, from
             <a href="storefront_home.php?theme=2008">Store Front Home</a>.</p>
         <p>Manage the tabbed single column capsule system for the 2008 Steam theme.</p>
         
         <?php if ($message): ?>
-            <div class="message"><?= htmlspecialchars($message) ?></div>
+            <div class="tc-message"><?= htmlspecialchars($message) ?></div>
         <?php endif; ?>
         
         <?php if ($error): ?>
-            <div class="error"><?= htmlspecialchars($error) ?></div>
+            <div class="tc-message tc-error"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
         
         <div class="tab-section">
-            <h2>Tabs</h2>
+        <h3>Tabs</h3>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Manage tabbed capsule image groups shown on the storefront.</p>
             <button class="btn btn-success" onclick="openCreateTabModal()">Create New Tab</button>
             
-            <table class="admin-table" style="width: 100%; margin-top: 20px; border-collapse: collapse;">
+            <table class="data-table" style="width: 100%; margin-top: 20px; border-collapse: collapse;">
                 <thead>
                     <tr style="background: #f0f0f0;">
                         <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">ID</th>
@@ -327,9 +218,9 @@ if ($selected_tab_id) {
     </div>
     
     <!-- Create Tab Modal -->
-    <div id="createTabModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('createTabModal')">&times;</span>
+    <div id="createTabModal" class="tc-popup">
+        <div class="tc-popup-box">
+            <span class="tc-close" onclick="closeModal('createTabModal')">&times;</span>
             <h2>Create New Tab</h2>
             <form method="post" action="?action=create_tab">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken); ?>">
@@ -352,9 +243,9 @@ if ($selected_tab_id) {
     </div>
     
     <!-- Edit Tab Modal -->
-    <div id="editTabModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('editTabModal')">&times;</span>
+    <div id="editTabModal" class="tc-popup">
+        <div class="tc-popup-box">
+            <span class="tc-close" onclick="closeModal('editTabModal')">&times;</span>
             <h2>Edit Tab</h2>
             <form method="post" action="?action=edit_tab">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken); ?>">
@@ -378,9 +269,9 @@ if ($selected_tab_id) {
     </div>
     
     <!-- Add Game Modal -->
-    <div id="addGameModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('addGameModal')">&times;</span>
+    <div id="addGameModal" class="tc-popup">
+        <div class="tc-popup-box">
+            <span class="tc-close" onclick="closeModal('addGameModal')">&times;</span>
             <h2>Add Game to Tab</h2>
             <form method="post" action="?action=add_game">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken); ?>">
@@ -390,7 +281,7 @@ if ($selected_tab_id) {
                     <select id="appid" name="appid" required>
                         <option value="">Select a game...</option>
                         <?php foreach ($apps as $app): ?>
-                            <option value="<?= $app['appid'] ?>"><?= htmlspecialchars($app['name']) ?> (ID: <?= $app['appid'] ?>) - $<?= number_format($app['price'], 2) ?></option>
+                            <option value="<?= $app['appid'] ?>"><?= htmlspecialchars((string)$app['name']) ?> (ID: <?= $app['appid'] ?>) - $<?= number_format((float)$app['price'], 2) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -486,7 +377,7 @@ if ($selected_tab_id) {
     
     // Close modal when clicking outside of it
     window.onclick = function(event) {
-        var modals = document.getElementsByClassName('modal');
+        var modals = document.getElementsByClassName('tc-popup');
         for (var i = 0; i < modals.length; i++) {
             if (event.target == modals[i]) {
                 modals[i].style.display = 'none';
@@ -494,5 +385,4 @@ if ($selected_tab_id) {
         }
     }
     </script>
-</body>
-</html>
+<?php include __DIR__ . '/admin_footer.php'; ?>

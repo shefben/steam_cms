@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../admin_files.php';
+cms_admin_guard(['manage_settings']);
 require_once 'admin_header.php';
 $base = cms_base_url();
 $default_logo = file_exists(__DIR__.'/../content/logo.png') ? $base.'/cms/content/logo.png' : $base.'/img/steam_logo_onblack.gif';
@@ -6,7 +8,6 @@ $json = cms_get_setting('header_config', null);
 $data = $json?json_decode($json,true):['logo'=>$default_logo,'buttons'=>[]];
 if(!$data) $data=['logo'=>$default_logo,'buttons'=>[]];
 if(isset($_POST['reorder']) && isset($_POST['order'])){
-    cms_require_permission('manage_settings');
     $indices = array_map('intval', explode(',', $_POST['order']));
     $buttons = $data['buttons'];
     $reordered = [];
@@ -24,23 +25,27 @@ if(isset($_POST['save'])){
     $logo = trim($_POST['logo']);
     $buttons = $_POST['buttons'] ?? [];
     $out = [];
+    $errors = [];
     foreach($buttons as $i=>$b){
         if(isset($b['delete'])) continue;
         if(trim($b['url'])=='' && trim(($b['img']??''))=='' && trim(($b['text']??''))=='') continue;
 
         $img = trim($b['img']);
         $hover = trim($b['hover']);
-        if(isset($_FILES['img_file']['name'][$i]) && is_uploaded_file($_FILES['img_file']['tmp_name'][$i])){
-            $ext = pathinfo($_FILES['img_file']['name'][$i], PATHINFO_EXTENSION);
-            $fname = 'btn_'.$i.'_'.time().'.'.$ext;
-            move_uploaded_file($_FILES['img_file']['tmp_name'][$i], __DIR__.'/../content/'.$fname);
-            $img = '/cms/content/'.$fname;
-        }
-        if(isset($_FILES['hover_file']['name'][$i]) && is_uploaded_file($_FILES['hover_file']['tmp_name'][$i])){
-            $ext = pathinfo($_FILES['hover_file']['name'][$i], PATHINFO_EXTENSION);
-            $fname = 'btn_'.$i.'_hover_'.time().'.'.$ext;
-            move_uploaded_file($_FILES['hover_file']['tmp_name'][$i], __DIR__.'/../content/'.$fname);
-            $hover = '/cms/content/'.$fname;
+        foreach(['img_file'=>'', 'hover_file'=>'hover_'] as $field=>$part){
+            $upload = [];
+            foreach(['name','tmp_name','error','size'] as $k) $upload[$k] = $_FILES[$field][$k][$i] ?? null;
+            if(($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
+            // A picture that cannot be stored is left out: the button keeps the one it had.
+            try {
+                $url = '/cms/content/'.cms_admin_store_picture($upload, CMS_ROOT.'/cms/content', 'btn_'.(int)$i.'_'.$part.time());
+                if($field === 'img_file') $img = $url; else $hover = $url;
+            } catch(DomainException $e){
+                $errors[] = $e->getMessage();
+            } catch(RuntimeException $e){
+                cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+                $errors[] = 'A picture could not be stored.';
+            }
         }
         $out[] = [
             'url'=>trim($b['url']),
@@ -58,11 +63,13 @@ if(isset($_POST['add'])){
 }
 ?>
 <h2>Edit Header</h2>
+<?php foreach(array_unique($errors ?? []) as $e): ?><p role="alert" style="color:#b00;"><?php echo htmlspecialchars($e); ?></p><?php endforeach; ?>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Configure the site header logo and navigation buttons.</p>
 <p>Current logo:</p>
 <?php $logo = $data['logo']; if($logo && $logo[0]=='/') $logo = $base.$logo; ?>
 <img src="<?php echo htmlspecialchars($logo); ?>" id="logo-preview" alt="logo" style="max-height:40px"><br>
 <form method="post" enctype="multipart/form-data">
+<?php echo cms_admin_token_field(); ?>
 Logo URL: <input type="text" name="logo" id="logo-url" value="<?php echo htmlspecialchars($data['logo']); ?>" size="50"><br><br>
 <table id="buttons-table" class="data-table">
 <thead><tr><th></th><th>Preview</th><th>URL</th><th>Text</th><th>Image</th><th>Hover</th><th>Alt</th><th>Delete</th></tr></thead>
@@ -99,6 +106,7 @@ $(function(){
         tbody.querySelectorAll('tr').forEach(function(tr){ids.push(tr.dataset.index);});
         var data=new URLSearchParams();
         data.set('reorder','1');
+        data.set('csrf_token',<?php echo json_encode(cms_get_csrf_token()); ?>);
         data.set('order',ids.join(','));
         fetch('header.php',{method:'POST',body:data});
     }

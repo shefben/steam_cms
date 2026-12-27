@@ -24,9 +24,9 @@ elseif ( $user->bAuthenticated )
 
 	$DISPLAY[ 'content' ] = preg_replace( "/%button_title%/",  $button_title , $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%button_desc%/",  $button_desc , $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nAccountId%/", strtoupper( $user->nAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nAccountId%/", cafe_html( strtoupper( $user->nAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 	
 	if (!$loc){
 	$loc = $user->nAccountId;
@@ -66,8 +66,8 @@ elseif ( $user->bAuthenticated )
 		$locationName = $PC->locationName;
 		
 		$sortedAllPCs = $PC->locationID;
-		$macaddress = $PC->MACAddress;
-		$ipaddress = $PC->IPAddress;
+		$macaddress = cafe_html($PC->MACAddress);
+		$ipaddress = cafe_html($PC->IPAddress);
 		$time = $PC->created;
 		
 		$cert = $PC->publicKey;
@@ -89,8 +89,8 @@ elseif ( $user->bAuthenticated )
 		}
 		$computer .= '		<tr>'."\n";
 		$computer .= '			<td align="left" class="textTight_NoMargin"><img src="img/_spacer.gif" height="1" width="1"></td>'."\n";
-		$computer .= '			<td align="left" class="textTight_NoMargin">'.$deviceName.'</td>'."\n";
-		$computer .= '			<td align="left" class="textTight_NoMargin">'.$locationName.'</td>'."\n";
+		$computer .= '			<td align="left" class="textTight_NoMargin">'.cafe_html($deviceName).'</td>'."\n";
+		$computer .= '			<td align="left" class="textTight_NoMargin">'.cafe_html($locationName).'</td>'."\n";
 		$computer .= '			<td align="left" class="textTight_NoMargin" nowrap>'.$cert.'</td>'."\n";
 		$computer .= '			<td align="left" class="textTight_NoMargin">'.$ipaddress.'</td>'."\n";
 		$computer .= '			<td class="textTight_NoMargin" align="left">'.$macaddress.'</td>'."\n";

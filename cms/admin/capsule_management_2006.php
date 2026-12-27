@@ -217,9 +217,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $target = $use_all ? 'all' : $theme;
         $base = dirname(__DIR__, 2) . '/storefront/images/capsules/' . $target;
         $images = [];
-        if (is_dir($base)) {
-            foreach (glob($base . '/*.png') as $f) {
-                $images[] = $target . '/' . basename($f);
+        // Those of this theme first, then the ones every theme can use.
+        foreach (array_unique([$target, 'app_capsules', 'top', 'middle', 'bottom_left', 'bottom_right']) as $folder) {
+            foreach (glob(dirname($base) . '/' . $folder . '/*.{png,jpg,gif}', GLOB_BRACE) ?: [] as $f) {
+                $images[] = $folder . '/' . basename($f);
             }
         }
         echo json_encode(['status' => 'ok', 'images' => $images]);
@@ -267,7 +268,7 @@ if ($use_all) {
 <p class="page-description" style="color:#666;margin-bottom:15px;">Manage 2006-era storefront capsule images for games and packages.</p>
 <div id="capsule-grid" class="capsule-grid">
 <?php foreach ($rows as $r): ?>
-  <div class="capsule <?php echo htmlspecialchars($r['type']); ?>" data-id="<?php echo $r['id']; ?>" data-appid="<?php echo $r['appid']; ?>" data-price="<?php echo htmlspecialchars($r['price']); ?>" data-type="<?php echo htmlspecialchars($r['type']); ?>" data-image="<?php echo htmlspecialchars($r['image_path']); ?>" data-title="<?php echo htmlspecialchars($r['title'] ?? '', ENT_QUOTES); ?>" data-content="<?php echo htmlspecialchars($r['content'] ?? '', ENT_QUOTES); ?>">
+  <div class="capsule <?php echo htmlspecialchars((string)$r['type']); ?>" data-id="<?php echo $r['id']; ?>" data-appid="<?php echo $r['appid']; ?>" data-price="<?php echo htmlspecialchars((string)$r['price']); ?>" data-type="<?php echo htmlspecialchars((string)$r['type']); ?>" data-image="<?php echo htmlspecialchars((string)$r['image_path']); ?>" data-title="<?php echo htmlspecialchars($r['title'] ?? '', ENT_QUOTES); ?>" data-content="<?php echo htmlspecialchars($r['content'] ?? '', ENT_QUOTES); ?>">
     <span class="handle">&#9776;</span>
     <button type="button" class="delete-circle">&times;</button>
     <?php if ($r['type'] === 'single-large'): ?>
@@ -281,10 +282,10 @@ if ($use_all) {
         <small>Configure via: <a href="single_large_capsule.php" target="_blank" style="color:#b6d9ff;">Single Large Capsule Admin</a></small>
       </div>
     <?php else: ?>
-      <?php if ($r['image_path']): ?><img src="<?php echo htmlspecialchars('../storefront/images/capsules/' . $r['image_path']); ?>" alt="">
+      <?php if ($r['image_path']): ?><img src="<?php echo htmlspecialchars('capsule_picture.php?path=' . $r['image_path']); ?>" alt="">
       <?php endif; ?>
       <?php if (!empty($r['content'])): ?>
-        <div class="cap-content"><?php echo $r['content']; ?></div>
+        <div class="cap-content site-preview"><?php echo $r['content']; ?></div>
       <?php endif; ?>
     <?php endif; ?>
     <div class="cap-name"><?php echo htmlspecialchars(in_array($r['type'], ['single-large', 'single-large-2008']) ? ($r['type'] === 'single-large' ? 'Single Large Capsule (2007)' : 'Single Large Capsule (2008-2010)') : ($r['name'] ?: ($r['title'] ?? '')), ENT_QUOTES); ?></div>
@@ -374,8 +375,8 @@ if ($use_all) {
     <div class="form-row">
       <label for="multi-appid">Application</label>
       <select name="appid" id="multi-appid">
-        <?php foreach($apps as $a): ?>
-        <option value="<?php echo $a['appid']; ?>"><?php echo $a['appid'].' - '.htmlspecialchars($a['name']); ?></option>
+        <?php foreach($db->query('SELECT appid, name FROM store_apps ORDER BY name') as $a): ?>
+        <option value="<?php echo $a['appid']; ?>"><?php echo $a['appid'].' - '.htmlspecialchars((string)$a['name']); ?></option>
         <?php endforeach; ?>
       </select>
     </div>
@@ -405,20 +406,7 @@ if ($use_all) {
   </form>
 </div>
 <?php
-$cssDir = dirname(__DIR__, 2) . '/themes/' . $theme . '/css';
-$cssFiles = [
-    'steampowered.css',
-    'styles_global.css',
-    'styles_capsules.css',
-    'styles_content.css',
-    'styles_home.css'
-];
-foreach ($cssFiles as $css) {
-    $abs = $cssDir . '/' . $css;
-    if (is_file($abs)) {
-        echo '<link rel="stylesheet" href="../themes/' . htmlspecialchars($theme) . '/css/' . htmlspecialchars($css) . '">';
-    }
-}
+echo cms_admin_theme_css($theme, ['steampowered.css', 'styles_global.css', 'styles_capsules.css', 'styles_content.css', 'styles_home.css'], '#capsule-grid .cap-content');
 ?>
 <link rel="stylesheet" href="css/image-picker.css">
 <script src="js/image-picker.min.js"></script>
@@ -457,7 +445,7 @@ $(function(){
       var attr=$el.is('link')||$el.is('a')?'href':'src';
       var val=$el.attr(attr);
       if(val && !val.match(/^(?:https?:|\/|\.\.\/)/)){
-        $el.attr(attr,'../'+val);
+        $el.attr(attr,'../../'+val);
       }
     });
   }
@@ -466,8 +454,8 @@ $(function(){
       var $el=$(this);
       var attr=$el.is('link')||$el.is('a')?'href':'src';
       var val=$el.attr(attr);
-      if(val && val.indexOf('../')===0){
-        $el.attr(attr,val.substring(3));
+      if(val && val.indexOf('../../')===0){
+        $el.attr(attr,val.substring(6));
       }
     });
   }
@@ -515,7 +503,7 @@ $(function(){
       loadMultiApps(currentGroup);
     }
     if(data.image && data.type !== 'multi-large'){
-      $('#cap-preview').attr('src','../storefront/images/capsules/'+data.image).show();
+      $('#cap-preview').attr('src','capsule_picture.php?path='+data.image).show();
     }else{
       $('#cap-preview').hide();
     }
@@ -630,7 +618,7 @@ $(function(){
       $game.find('.game-img-path').val(selectedPath);
       // Update preview image
       var $preview = $game.find('.preview');
-      $preview.attr('src', '../' + selectedPath).show();
+      $preview.attr('src', '../../' + selectedPath).show();
       // Update button text to show selected file
       var filename = selectedPath.split('/').pop();
       $btn.text('Image: ' + filename);
@@ -674,7 +662,7 @@ $(function(){
           var c=$('#capsule-grid .capsule[data-id="'+id+'"]');
           c.data({appid:appid,price:price,type:type,image:img,title:title,content:content});
           if(img){
-            if(c.find('img').length){c.find('img').attr('src','../storefront/images/capsules/'+img);}else{c.prepend('<img src="../storefront/images/capsules/'+img+'" alt="">');}
+            if(c.find('img').length){c.find('img').attr('src','capsule_picture.php?path='+img);}else{c.prepend('<img src="capsule_picture.php?path='+img+'" alt="">');}
           }else{
             c.find('img').remove();
           }
@@ -696,7 +684,7 @@ $(function(){
             el.append('<div style="padding:20px;text-align:center;background:#4A4945;border:1px dashed #ccc;color:#cfcbc2;"><strong>🖼️ Single Large Capsule (2008-2010)</strong><br><small>Configure via: <a href="single_large_capsule.php" target="_blank" style="color:#b6d9ff;">Single Large Capsule Admin</a></small></div>');
             el.append('<div class="cap-name">Single Large Capsule (2008-2010)</div><button type="button" class="edit btn btn-small">Edit</button>');
           }else{
-            if(img){el.append('<img src="../storefront/images/capsules/'+img+'" alt="">');}
+            if(img){el.append('<img src="capsule_picture.php?path='+img+'" alt="">');}
             if(content){el.append('<div class="cap-content">'+content+'</div>');}
             el.append('<div class="cap-name">'+$('<div>').text(type==='gear'||type==='free'?title:name).html()+'</div><button type="button" class="edit btn btn-small">Edit</button>');
             fixPaths(el.find('.cap-content'));
@@ -716,7 +704,7 @@ $(function(){
   function buildImageOptions(selected){
     var opts='<option value="">-- Select Image --</option>';
     existingImages.forEach(function(img){
-      opts+='<option data-img-src="../storefront/images/capsules/'+img+'" value="'+img+'"'+(img===selected?' selected':'')+'>'+img+'</option>';
+      opts+='<option data-img-src="capsule_picture.php?path='+img+'" value="'+img+'"'+(img===selected?' selected':'')+'>'+img+'</option>';
     });
     return opts;
   }
@@ -726,7 +714,7 @@ $(function(){
     var imgPath=data&&data.image?data.image:'';
     var html='<div class="game"><input type="hidden" class="game-img-path" value="'+imgPath+'">'
       +'<div><label>Existing Image<select class="game-existing">'+buildImageOptions(imgPath)+'</select></label></div>'
-      +'<div><button type="button" class="btn btn-small game-image-picker" data-reliable-file-picker data-upload-path="storefront/images/capsules" data-allowed-types="png,jpg,jpeg">Choose Image</button><img class="preview"'+(imgPath?' src="../storefront/images/capsules/'+imgPath+'" style="display:block;"':'')+'></div>'
+      +'<div><button type="button" class="btn btn-small game-image-picker" data-reliable-file-picker data-upload-path="storefront/images/capsules" data-allowed-types="png,jpg,jpeg">Choose Image</button><img class="preview"'+(imgPath?' src="capsule_picture.php?path='+imgPath+'" style="display:block;"':'')+'></div>'
       +'<div><label>Name<input type="text" class="game-name" value="'+(data&&data.name?data.name:'')+'"></label></div>'
       +'<div><label>Game ID<input type="text" class="game-appid" value="'+(data&&data.appid?data.appid:'')+'"></label></div>'
       +'<div><label>Price<input type="text" class="game-price" value="'+(data&&data.price?data.price:'')+'"></label></div>'
@@ -766,7 +754,7 @@ $(function(){
     var path=$(this).val();
     game.find('.game-img-path').val(path);
     if(path){
-      game.find('img.preview').attr('src','../storefront/images/capsules/'+path).show();
+      game.find('img.preview').attr('src','capsule_picture.php?path='+path).show();
     }else{
       game.find('img.preview').hide();
     }
@@ -778,10 +766,10 @@ $(function(){
       if(r.status==='ok'){
         existingImages.push(r.path);
         var sel=game.find('select.game-existing');
-        sel.append('<option data-img-src="../storefront/images/capsules/'+r.path+'" value="'+r.path+'">'+r.path+'</option>');
+        sel.append('<option data-img-src="capsule_picture.php?path='+r.path+'" value="'+r.path+'">'+r.path+'</option>');
         sel.val(r.path).imagepicker();
         game.find('.game-img-path').val(r.path);
-        game.find('img.preview').attr('src','../storefront/images/capsules/'+r.path).show();
+        game.find('img.preview').attr('src','capsule_picture.php?path='+r.path).show();
       }
     }});
   });

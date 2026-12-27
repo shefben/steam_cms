@@ -178,6 +178,12 @@ function split_sql_statements($sql)
  */
 function ensureUtf8Encoding(string $sql): string
 {
+    // Valid UTF-8 stays as it is. mb_detect_encoding() must not decide that: it takes UTF-8
+    // files with few special characters for ISO-8859-1, which garbled their text.
+    if (mb_check_encoding($sql, 'UTF-8')) {
+        return $sql;
+    }
+
     // Detect the encoding of the string
     $encoding = mb_detect_encoding($sql, ['UTF-8', 'ISO-8859-1', 'ASCII', 'Windows-1252'], true);
 
@@ -343,7 +349,8 @@ CREATE TABLE download_links(
 CREATE TABLE download_categories(
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) UNIQUE,
-    file_size VARCHAR(50)
+    file_size VARCHAR(50),
+    themes VARCHAR(500) NULL
 );");
             $pdo->exec("DROP TABLE IF EXISTS content_servers");
             $pdo->exec("CREATE TABLE content_servers(
@@ -354,7 +361,8 @@ CREATE TABLE download_categories(
                 total_capacity INT,
                 region VARCHAR(100),
                 filtered TINYINT(1) NOT NULL DEFAULT 0,
-                website VARCHAR(255) DEFAULT NULL
+                website VARCHAR(255) DEFAULT NULL,
+                source VARCHAR(10) NOT NULL DEFAULT 'own'
             )");
             $pdo->exec("DROP TABLE IF EXISTS server_stats");
             $pdo->exec("CREATE TABLE server_stats(
@@ -528,7 +536,8 @@ CREATE TABLE `0405_storefront_packages` (
                 zip TEXT,
                 ord INT DEFAULT 0,
                 country CHAR(2) NOT NULL DEFAULT 'US',
-                state VARCHAR(100) NULL
+                state VARCHAR(100) NULL,
+                account_id INT NULL UNIQUE
             )");
             $pdo->exec("DROP TABLE IF EXISTS cafe_representatives");
             $pdo->exec("CREATE TABLE cafe_representatives(
@@ -728,6 +737,9 @@ CREATE TABLE `0405_storefront_packages` (
                 role_id INT DEFAULT NULL,
                 created DATETIME,
                 password VARCHAR(255),
+                -- see sql/install_admin_steam_account.php
+                steam_account_id INT NULL DEFAULT NULL,
+                UNIQUE KEY uniq_steam_account (steam_account_id),
                 FOREIGN KEY (role_id) REFERENCES admin_roles(id)
             )");
             $pdo->exec("DROP TABLE IF EXISTS admin_tokens");
@@ -735,6 +747,17 @@ CREATE TABLE `0405_storefront_packages` (
                 token_hash VARCHAR(64) PRIMARY KEY,
                 user_id INT,
                 expires DATETIME,
+                FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
+            )");
+            $pdo->exec("DROP TABLE IF EXISTS admin_password_resets");
+            // same as cms_reset_table() in cms/password_reset.php
+            $pdo->exec("CREATE TABLE admin_password_resets(
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NULL,
+                token_hash CHAR(64) NULL UNIQUE,
+                visitor CHAR(64) NOT NULL,
+                created DATETIME NOT NULL,
+                KEY visitor_created (visitor, created),
                 FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
             )");
             $pdo->exec("DROP TABLE IF EXISTS admin_logs");
@@ -1590,6 +1613,7 @@ ALTER TABLE product_discounts
             // so INSERT IGNORE keeps them, and after the store archive dumps
             // whose game_details release dates it uses.
             require_once 'sql/install_store_cms.php';
+            require_once 'sql/install_storefront_tabs.php';
             require_once 'sql/install_faq_dates.php';
             require_once 'sql/install_faq_pinned.php';
             require_once 'sql/install_support_page.php';
@@ -1614,13 +1638,13 @@ ALTER TABLE product_discounts
             // Café site accounts, locations, PCs, logins and usage (the local
             // replacement for Valve's C3 service; see cms/cafe_accounts.php).
             require_once __DIR__ . '/cms/cafe_accounts.php';
-            foreach (['cafe_usage', 'cafe_sessions', 'cafe_pcs', 'cafe_accounts'] as $cafe_table) {
+            foreach (['cafe_usage', 'cafe_sessions', 'cafe_pcs', 'cafe_accounts', 'cafe_discounts'] as $cafe_table) {
                 $pdo->exec("DROP TABLE IF EXISTS $cafe_table");
             }
             foreach (cafe_accounts_schema_sql() as $cafe_sql) {
                 $pdo->exec($cafe_sql);
             }
-            @unlink(__DIR__ . '/cms/cache/schema/cafe_accounts_v1.ok');
+            @unlink(__DIR__ . '/cms/cache/schema/cafe_accounts_v2.ok');
             // Website store of the 2009+ themes: its tables are made on first use
             // (cms/steam_store.php); a marker left by an earlier installation would stop that.
             array_map('unlink', array_merge(glob(__DIR__ . '/cms/cache/schema/store_*.ok') ?: [], glob(__DIR__ . '/cms/cache/schema/stmserver_*.ok') ?: []));
@@ -1634,7 +1658,7 @@ ALTER TABLE product_discounts
             require_once 'sql/install_hwsurvey.php';
             // use first inserted content server as default network target
             try {
-                $res = $pdo->query("SELECT ip,port FROM content_servers ORDER BY id ASC LIMIT 1");
+                $res = $pdo->query("SELECT ip,port FROM content_servers WHERE ip IS NOT NULL ORDER BY id ASC LIMIT 1");
                 $server = $res ? $res->fetch(PDO::FETCH_ASSOC) : false;
                 if ($server) {
                     $stmt = $pdo->prepare('INSERT INTO settings(`key`,value) VALUES(?,?)');
@@ -1696,7 +1720,6 @@ HTML;
                 ['file' => 'cafe_pricing.php','label' => 'Cafe Pricing','visible' => 1, 'parent' => 'cafe_management','icon' => '💲'],
                 ['file' => 'cafe_representatives.php','label' => 'Cafe Representatives','visible' => 1, 'parent' => 'cafe_management','icon' => '🤝'],
                 ['file' => 'tournaments.php','label' => 'Tournament Management','visible' => 1,'icon' => '🏆'],
-                ['file' => 'media.php','label' => 'Media','visible' => 1,'icon' => ''],
                 ['file' => 'support_faq','label' => 'Support & FAQ Management','visible' => 1,'icon' => '🛟'],
                 ['file' => 'faq_management','label' => 'FAQ Management','visible' => 1, 'parent' => 'support_faq','icon' => '📚'],
                 ['file' => 'faq.php','label' => 'FAQ','visible' => 1, 'parent' => 'faq_management','icon' => '❓'],
@@ -1738,17 +1761,16 @@ HTML;
                 ['file' => 'settings.php','label' => 'Settings','visible' => 1, 'parent' => 'cms_settings','icon' => '⚙️'],
                 ['file' => 'theme.php','label' => 'Themes','visible' => 1, 'parent' => 'cms_settings','icon' => '🎨'],
                 ['file' => 'storefront_management','label' => 'Storefront Management','visible' => 1,'icon' => '🏪'],
-                ['file' => 'storefront','label' => 'Storefront','visible' => 1, 'parent' => 'storefront_management','icon' => '🏬'],
-                ['file' => 'storefront_main.php','label' => 'Main Page','visible' => 1, 'parent' => 'storefront','icon' => '🖼️'],
-                ['file' => 'storefront_products.php','label' => 'Products','visible' => 1, 'parent' => 'storefront','icon' => '🛒'],
-                ['file' => 'storefront_categories.php','label' => 'Categories','visible' => 1, 'parent' => 'storefront','icon' => '📂'],
-                ['file' => 'storefront_sidebar.php','label' => 'Sidebar','visible' => 1, 'parent' => 'storefront','icon' => '🔗'],
-                ['file' => 'storefront_developers.php','label' => 'Developers','visible' => 1, 'parent' => 'storefront','icon' => '👥'],
+                ['file' => 'storefront_main.php','label' => 'Main Page','visible' => 1, 'parent' => 'storefront_management','icon' => '🖼️'],
+                ['file' => 'storefront_products.php','label' => 'Products','visible' => 1, 'parent' => 'storefront_management','icon' => '🛒'],
+                ['file' => 'storefront_categories.php','label' => 'Categories','visible' => 1, 'parent' => 'storefront_management','icon' => '📂'],
+                ['file' => 'storefront_sidebar.php','label' => 'Sidebar','visible' => 1, 'parent' => 'storefront_management','icon' => '🔗'],
+                ['file' => 'storefront_developers.php','label' => 'Developers','visible' => 1, 'parent' => 'storefront_management','icon' => '👥'],
                 ['file' => 'index_management','label' => '2006+ Index Management','visible' => 1,'icon' => '🗂️'],
                 ['file' => 'capsule_management_2006.php','label' => 'Index Capsule Management','visible' => 1, 'parent' => 'index_management','icon' => '🧩'],
                 ['file' => 'single_large_capsule.php','label' => 'Single Large Capsule','visible' => 1, 'parent' => 'index_management','icon' => '🖼️'],
                 ['file' => 'index_sidebar_management.php','label' => 'Index Sidebar Management','visible' => 1, 'parent' => 'index_management','icon' => '📚'],
-                ['file' => 'legacy_storefront','label' => '2004/2005 Storefront Management','visible' => 1, 'parent' => 'storefront','icon' => '🎮'],
+                ['file' => 'legacy_storefront','label' => '2004/2005 Storefront Management','visible' => 1, 'parent' => 'storefront_management','icon' => '🎮'],
                 ['file' => 'legacy_storefront_games.php','label' => 'Game management','visible' => 1, 'parent' => 'legacy_storefront','icon' => '🎮'],
                 ['file' => 'legacy_storefront_thirdparty.php','label' => 'Thirdparty Game management','visible' => 1, 'parent' => 'legacy_storefront','icon' => '🎮'],
                 ['file' => 'legacy_storefront_packages.php','label' => 'Package/Subscription Management','visible' => 1, 'parent' => 'legacy_storefront','icon' => '🎮'],
@@ -1809,10 +1831,10 @@ HTML;
                     ['url' => 'index.php',                    'text' => 'HOME'],
                     ['url' => 'index.php?area=news',          'text' => 'NEWS'],
                     ['url' => 'index.php?area=getsteamnow',   'text' => 'GET STEAM NOW'],
-                    ['url' => 'index.php?area=cybercafes',    'text' => 'CYBER CAFÉS'],
+                    ['url' => 'index.php?area=cafe/cafeHome', 'text' => 'CYBER CAFÉS'],
                     ['url' => 'support.php',                  'text' => 'SUPPORT'],
                     ['url' => 'index.php?area=forums',        'text' => 'FORUMS'],
-                    ['url' => 'index.php?area=status',        'text' => 'STATUS'],
+                    ['url' => 'index.php?area=status',        'text' => 'STATS'],
                 ],
 
                 /* 2008/2009 v4 header bar (archived index.html) ------------ */
@@ -1865,6 +1887,16 @@ HTML;
                     ['url' => 'index.php?area=stats',          'text' => 'STATS'],
                 ],
 
+                /* 2002_v2: support site; the front page has its own, see $page_buttons */
+                '2002_v2' => [
+                    ['url' => '{BASE}/index.php',                               'text' => 'Home',            'bold' => 1],
+                    ['url' => '{BASE}/support.php',                             'text' => 'Support',         'bold' => 1],
+                    ['url' => '{BASE}/index.php?area=forums',                   'text' => 'Forums',          'bold' => 1],
+                    ['url' => '{BASE}/index.php?area=support_top5_bugs',        'text' => 'Bugs',            'bold' => 1],
+                    ['url' => '{BASE}/index.php?area=support#anchor3',          'text' => 'Troubleshooting', 'bold' => 1],
+                    ['url' => '{BASE}/index.php?area=support#anchor4',          'text' => 'Contact',         'bold' => 1],
+                ],
+
                 /* 2003_v1 → Support | Forums | Contact ------------------ */
                 '2003_v1' => [
                     // As archived (2003/v1/index.html): Support -> support
@@ -1874,12 +1906,6 @@ HTML;
                     ['url' => 'index.php#contactanchor2', 'text' => 'Contact'],
                 ],
 
-                /* 2002_v2 → Try Steam Now! | Steam Support Site | Valve Home */
-                '2002_v2' => [
-                    ['url' => 'index.php?area=getsteamnow','text' => 'Try Steam Now!'],
-                    ['url' => 'support.php',   'text' => 'Steam Support Site'],
-                    ['url' => 'http://www.valvesoftware.com','text' => 'Valve Home'],
-                ],
             ];
 
             /* -----------------------------------------------------------
@@ -1913,6 +1939,18 @@ HTML;
                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
             );
 
+            // The 2007 sites had the same header links as 2006_v2.
+            $button_overrides['2007_v1'] = $button_overrides['2007_v2'] = $button_overrides['2006_v2'];
+
+            /* links of one page only: theme => page => links ---------------- */
+            $page_buttons = [
+                '2002_v2' => ['index' => [
+                    ['url' => 'index.php?area=getsteamnow',    'text' => 'Try Steam Now!', 'bold' => 1],
+                    ['url' => 'support.php',                   'text' => 'Steam Support Site'],
+                    ['url' => 'http://www.valvesoftware.com',  'text' => 'Valve Home'],
+                ]],
+            ];
+
             foreach ($logos as $theme => $logo) {
 
                 /* 2002_v1 has **no** header bar ----------------------------------- */
@@ -1923,24 +1961,26 @@ HTML;
                 /* pick button seed: override or default --------------------------- */
                 $buttons = $button_overrides[$theme] ?? $default_buttons;
 
-                $ord     = 0;
                 $spacer  = in_array($theme, ['2002_v2','2003_v1']) ? ' <font size="2" color="white"><b><font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular">| </font></b></font> ' : '';
 
-                foreach ($buttons as $btn) {
-                    $thStmt->execute([
-                        $theme,
-                        '',
-                        $ord++,
-                        $logo,
-                        $btn['text'],
-                        null,           // img
-                        null,           // hover
-                        null,           // depressed
-                        $btn['url'],
-                        1,
-                        0,
-                        $spacer
-                    ]);
+                foreach (['' => $buttons] + ($page_buttons[$theme] ?? []) as $page => $links) {
+                    foreach ($links as $ord => $btn) {
+                        $thStmt->execute([
+                            $theme,
+                            $page,
+                            $ord,
+                            $logo,
+                            $btn['text'],
+                            null,           // img
+                            null,           // hover
+                            null,           // depressed
+                            $btn['url'],
+                            1,
+                            $btn['bold'] ?? 0,
+                            // the pages of the support site had them in the colour of the text
+                            $theme === '2002_v2' && $page === '' ? '<b> | </b>' : $spacer
+                        ]);
+                    }
                 }
             }
 
@@ -2726,55 +2766,8 @@ $pageStmt->execute(['autoupdate',null, 'Auto-Update via Steam',$autoupdate_html,
 // cybercafe_program: sql/legacy_pages_cybercafes.php
 
 
-$dirStmt = $pdo->prepare('INSERT INTO cafe_directory(url,name,phone,address,city_state,zip,ord) VALUES(?,?,?,?,?,?,?)');
-$defaultCafes = [
-                ['http://www.gparadise.com','Gamers Paradise (IGUK)','(178) 424-7985','5 Station Road','Ashford','TW15 2UW'],
-                [null,'Fragz R Us Ltd','+441268271650','11 East Walk','Basildon, Essex','SS141HG'],
-                ['http://ozzis.co.uk','Ozzi\'s Online Gaming (IGUK)','(192) 447-1777','23 Commercial Street','Batley','WF17 5HJ'],
-                ['http://www.quarks.co.uk','Quarks - Reading (IGUK)','0118 9782229','7 Union Street - Reading','Berkshire','RG1 1EU'],
-                ['http://www.dotcomicide.net','Dotcomicide (IGUK)','(+44) (0) 1214725248','616 Bristol Road - Selly Oak','Birmingham','B29 6BQ'],
-                [null,'NetAdventure/GlobalGaming Arena (IGUK)','44-121-693-6655','68-70 Dalton Street - Dale End','Birmingham','B4 7LX'],
-                ['http://www.wireworld.co.uk','Wireworld Bournemouth','(44) 1202 859680','280 Charminster Road','Bournemouth','BH8 9RT'],
-                [null,"Surf 'N' Play (IGUK)",'44 (0) 117 950 8833','14 High Street - Westbury on Trym','Bristol','BS93DU'],
-                ['http://www.thelanrooms.co.uk','The LAN Rooms (IGUK)','973-3886','6 Cotham Hill - Cotham','Bristol','BS6 6LF'],
-                ['http://www.plexusweb.co.uk','Plexus (IGUK)','01282 422858','5 Yorkshire St','Burnley','BB11 2DB'],
-                ['http://www.cyberemporium.co.uk','Cyber Emporium (IGUK)','01298214455','28 High Street','Buxton','SK17 6EU'],
-                ['http://lansport.co.uk','Lansport(iGUK)','332344177','Agard street','Derby','DE1 1DZ'],
-                ['http://www.ubernet.org.uk','I.G.Net/UberNet (IGUK)','01382 322949','6 Panmure street','Dundee','DD5 2ll'],
-                ['http://www.impactgaming.co.uk','Impact Gaming Ltd','01323 642299','21a Langney Road','Eastbourne','Bn21 3QA'],
-                ['http://www.netplay.co.uk','NetPlay LTD (IGUK)','01424 853996','117-119 Seaside Road','Eastbourne','BN21 3PH'],
-                ['http://www.cyber-gamer.net','CyberNetHX (IGUK)','01422 300011','1-9 Silver Street','Halifax','HX1 1HS'],
-                ['http://cyberscene.co.uk','Cyberscene(IGUK)','01279 419111','Shop 4 Bush house - Bush fair shopping centre','Harlow,Esssex','cm18 6ns'],
-                ['http://www.harrowarena.com','HarrowArena (IGUK)','02088638264','276 Station Road','Harrow','HA1 2EA'],
-                ['http://www.webfrenzy.co.uk','Web Frenzy ltd (IGUK)','01424 426777','1 Breeds Place','hastings','TN34 3AA'],
-                ['http://www.cyber-gamer.net','CyberNetHD(IGUK)','713497','80 John William Street','Huddersfield','HD6 3RG'],
-                [null,'Compsel Ltd/The Hub (IGUK)','(441) 482-6582','206 Newland Avenue','Hull','HU106JG'],
-                ['http://www.equestiow.tk','E-Quest (IGUK)','(198) 353-2597','14 Scarrots Lane - Newport','Isle of Wight','PO30 1JD'],
-                ['http://www.cafeclix.co.uk','Cafe Clix (IGUK)','01926 863200','46 Abby End','Kenilworth','CV8 1QJ'],
-                ['http://www.gamesgenius.com','Games Genius Limited(IGUK)','355- 281','10 High Street - Gravesend','Kent','DA11 0BQ'],
-                ['http://www.lcionline.co.uk','LCI Online (IGUK)','264-0620','1093-1095 Melton Road - Syston','Leicester','LE7 2JS'],
-                ['http://www.gametheworld.com','GAMETHEWORLD Lisburn (IGUK)','02892 628880','3 Graham Gardens','Lisburn','BT28 1 XE'],
-                ['http://www.lanforce.co.uk','LANFORCE','','1st Floor - 6 & 8 Norwich Street','Norfolk','NR21 9AE'],
-                ['http://www.battlenet.co.uk','Battlenet (IGUK)','01603 765595','2a Queens Road','Norwich','NR2 3PR'],
-                [null,'CombatStrike Ltd.','44 115 9881880','The Cornerhouse - Burton Street','Nottingham','NG9 5EA'],
-                [null,'Gamecentre2 (IGUK)','01723 500505','1 Harcourt Place','SCARBOROUGH','YO11 2EP'],
-                ['http://www.starbytes.co.uk','StarBytes Cyber Cafes Limited (IGUK)','023 8033 0000','12 New Road','Southampton','SO14 0AA'],
-                ['http://www.xcession.com','Xcession Cybercafe (IGUK)','245-6549','Stevenage Leisure Centre - Lytton Way','Stevenage','SG1 1LZ'],
-                ['http://enamorgaming.co.uk','Enamor (IGUK)','01915658855','46 Frederick Street','Sunderland','SR1NF'],
-                ['http://www.quarks.co.uk','Quarks - Guildford (IGUK)','','7 Jeffries Passage - Guildford','Surrey','GU1 4AP'],
-                ['http://www.quarks.co.uk','Quarks - Richmond (IGUK)','','4 Red Lion Street - Richmond','Surrey','TW3 1RW'],
-                ['http://www.wiredinn.co.uk','Wired Inn (IGUK)','(0) 1793 430 300','Fleetway House - Queen Street','SWINDON','SN1 1RN'],
-                ['http://www.escape-interactive.com','e-scape (IGUK)','+44 (0) 1926 887211','111 Warwick Street - Leamington Spa','Warwickshire','CN32 4QZ'],
-                ['http://www.ecobwebs.co.uk','Cobwebs (IGUK)','01305 779688','28 St Thomas Street','Weymouth','DT4 8EJ'],
-                ['http://www.cyber-realm.co.uk','Cyber Realm Limited (IGUK)','07739 024954','56 High Street','Wickford','SS12 9AT'],
-                [null,"Snor'z Game Systems Ltd (IGUK)",'01902 781451','Unit 10 Marsh Lane Parade - Stafford Road','Wolverhampton','WV10 6RT'],
-                ['http://www.lan-den.net','landen ltd(IGUK)','(190) 5 2-6260','Top floor,22-24 New street','worcester','WR1 2DN']
-            ];
+// The cafe directory comes from sql/install_cafe_directory.sql.
             $ord = 1;
-            foreach ($defaultCafes as $c) {
-                $dirStmt->execute(array_merge($c, [$ord++]));
-            }
-
             $repStmt = $pdo->prepare('INSERT INTO cafe_representatives(url,website,email,rep_name,address,city_province,zip,country,phone,ord) VALUES(?,?,?,?,?,?,?,?,?,?)');
             $defaultReps = [
                 ['http://www.transferbg.com/','TRANSFER GROUP LTD.','transfer@transferbg.com','Vasil Enfedzhiyan','80 Danail Nikolaev Street','Plovdiv','4000','Bulgaria','359 32 624 080'],

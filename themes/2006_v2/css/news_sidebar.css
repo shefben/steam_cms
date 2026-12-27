@@ -1,0 +1,150 @@
+/* Right column of the news pages, December 2006 (archived_steampowered/2006/v2/styles_global.css).
+   Only below .rightCol_2: the front page has its own older rules of the same names. */
+.rightCol_2 .usr_edit_right_header {
+	margin: 1px 0px 0px 0px;
+	padding: 4px 10px 2px 15px;
+	height: 16px;
+	text-align: left;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #BBBDBF;
+	letter-spacing: 1px;
+	background-attachment: scroll;
+	background-image: url(../../../images/img_rightHeader.gif);
+	background-repeat: repeat-y;
+	background-position: 0px 0px;
+	clear:both;
+	overflow: visible;
+	line-height: 12px;
+}
+.rightCol_2 .usr_edit_right_control {
+	float: right;
+	display: inline;
+}
+.rightCol_2 .rightLink_news_area {
+	overflow: hidden;
+	width: 310px;
+	clear: both;
+	margin-top: 5px;
+}
+.rightCol_2 .rightLink_news_area li {
+	list-style-position: outside;
+	list-style-image: url(../images/ico/ico_arrow_grey.gif);
+	margin: 0px;
+	margin-left: 30px !important;
+	margin-left: 22px;
+	margin-top: 3px;
+	padding: 0px;
+	text-indent: -1px !important;
+	text-indent: 6px;
+	line-height: 16px;
+}
+.rightCol_2 .rightLink_news {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 9px;
+	display:block;
+	margin: 0px;
+	padding: 0px 0px 0px 0px;
+	width:295px !important;
+	width:310px;
+	text-transform: none;
+	color: #6F9FC8;
+	text-decoration:none;
+	height: auto;
+}
+.rightCol_2 .rightLink_moreNews {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 9px;
+	display:block;
+	margin: 0px 0px 7px 0px;
+	padding: 7px 0px 0px 0px;
+	width:295px !important;
+	width:310px;
+	text-transform: uppercase;
+	color: #8BC53F;
+	text-decoration:none;
+	height: auto;
+}
+.rightCol_2 .rightLink_moreUpdates {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 9px;
+	display:block;
+	margin: 0px 0px 7px 0px;
+	padding: 7px 0px 0px 0px;
+	width:225px !important;
+	width:240px;
+	text-transform: uppercase;
+	color: #6F9FC8;
+	text-decoration:none;
+	height: auto;
+}
+.rightCol_2 a:hover.rightLink_news, .rightCol_2 a:hover.rightLink_moreNews, .rightCol_2 a:hover.rightLink_moreUpdates {
+	color: #FFFFFF;
+}
+.rightCol_2 .rightLink_news p {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	display:block;
+	width:260px;
+	margin-top: 1px;
+	padding-top: 0px;
+	padding-left: 0px;
+	text-transform: none;
+	color: #999999;
+	text-decoration:none;
+	margin-right: 0px;
+	margin-left: 10px;
+	padding-right: 0px;
+	margin-bottom: 0px;
+	padding-bottom: 0px;
+	cursor:pointer;
+}
+.rightCol_2 a.btn_search {
+	color: #6F9FC8;
+	background-color: #000000;
+	text-decoration: none;
+	padding: 3px 6px;
+	margin: 0px;
+	font-size: 10px;
+	text-transform: capitalize;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	letter-spacing: 0em;
+	line-height: 10px;
+}
+.rightCol_2 a.btn_search:hover {
+	color: #FFFFFF;
+	background-color: #333333;
+	text-decoration: none;
+}
+.rightCol_2 .rightLink_update_area {
+	width: 240px;
+	clear: both;
+	margin: 5px 0px 0px 15px;
+	text-align: left;
+}
+.rightCol_2 .rightLink_news_area {
+	text-align: left;
+}
+.rightCol_2 .rightLink_news_area > a {
+	margin-left: 15px;
+}
+.leftCol_news_header {
+	letter-spacing: 2px;
+	font-family: "Trebuchet MS", "Arial Narrow", HelveticaNeue-Thin, Helvetica-Light;
+	font-size: 28px;
+	font-weight: bold;
+	color: #FFFFFF;
+	line-height: 28px;
+	text-align: left;
+	padding: 0px;
+	margin-left: 25px;
+	margin-top: 10px;
+	margin-bottom: 7px;
+}
+
+/* The archived field (size="25") is wider in current browsers and pushed the button over the edge. */
+.rightCol_2 #searchterm {
+	width: 150px;
+}

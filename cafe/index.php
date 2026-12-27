@@ -5,7 +5,35 @@
 // expected, most of all -- and an uncaught one prints above the <!DOCTYPE>,
 // which puts the browser into quirks mode and breaks the layout.
 error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED);
-extract($_REQUEST);
+
+// The names that the forms, links and scripts of these pages send. Only these become
+// variables: any other name would let an address fill the variables the pages put
+// their HTML together in. A new form field that is read as a variable belongs here.
+$cafe_codes = array('goto', 'loc', 'n', 'page', 'primary', 'country', 'err', 'edit', 'multiple',
+    'sortby', 'sort_dir', 'ipaddress', 'macaddress', 'add_ip_address', 'add_mac_address', 'add_loc', 'VTTPCID',
+    'nLocationID', 'nVTTID', 'sIPAddress', 'sMACAddress', 'nid', 'if_page', '_event');
+$cafe_texts = array('result', 'adderror', 'name', 'add_name', 'deviceName', 'computerSelected', 'state', 'bDirectory',
+    'sAccountIdIn', 'sPasswordIn', 'sCurrentPasswordIn', 'sEmailIn', 'sNewPasswordIn', 'sConfirmNewPasswordIn',
+    'sCafeName', 'sCafeOwner', 'sAddress1', 'sAddress2', 'sCity', 'sState', 'sCountry', 'sPostalCode', 'sPhone', 'sURL', 'sEmail',
+    'sContactEmail', 'sContactPhone', 'sContactAltPhone', 'sContactFax',
+    'sTechContactName', 'sTechContactEmail', 'sTechContactPhone', 'sTechContactAltPhone', 'sTechContactFax');
+// Numbers, codes and page names never hold these characters; they are printed into links and fields.
+foreach ($cafe_codes as $cafe_name) {
+    foreach (array('_GET', '_POST', '_REQUEST') as $cafe_from) {
+        if (isset($GLOBALS[$cafe_from][$cafe_name])) {
+            $cafe_value = $GLOBALS[$cafe_from][$cafe_name];
+            $GLOBALS[$cafe_from][$cafe_name] = is_string($cafe_value) ? preg_replace('/["\'<>\\\\\x00-\x1f]/', '', $cafe_value) : '';
+        }
+    }
+}
+// An action counts only in a sent form; a link may log out and nothing else.
+$cafe_event = $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['_event']) ? $_POST['_event']
+    : (isset($_GET['_event']) && $_GET['_event'] === 'logout' ? 'logout' : null);
+unset($_GET['_event'], $_POST['_event'], $_REQUEST['_event']);
+if ($cafe_event !== null) {
+    $_REQUEST['_event'] = $cafe_event;
+}
+extract(array_intersect_key($_REQUEST, array_flip(array_merge($cafe_codes, $cafe_texts))));
 
 // The templates carry %global_header% where each page's own copy of the
 // 2006 navigation bar used to be; cafe_cms_header_html() renders the active
@@ -13,7 +41,7 @@ extract($_REQUEST);
 require_once __DIR__ . '/includes/inc/cmsheader.php';
 
 $DISPLAY = array();
-$area = isset($_REQUEST['area']) ? $_REQUEST['area'] : "cafehome";
+$area = isset($_REQUEST['area']) && is_string($_REQUEST['area']) ? $_REQUEST['area'] : "cafehome";
 
 if (strpos(strtolower($area), "cafe/") === 0) {
     $area = substr($area, 5);
@@ -46,7 +74,15 @@ if (isset($aliases[$area])) {
 
 $file = $area . ".php";
 
-if (!empty($area) && file_exists($file)) {
+// The pages there are; a new script belongs here. index.php itself is not one.
+$cafe_areas = array(
+    'aboutcertificates', 'addip', 'addpc', 'addressedit', 'addressfind', 'cafeabout', 'cafefeatures',
+    'cafehome', 'cafemanual', 'cafepricing', 'certed', 'directory', 'discount', 'existingpc', 'genrequest',
+    'ierequired', 'locationdetails', 'locationnew', 'locationpcs', 'locations', 'loggedout', 'login',
+    'loginfailure', 'logininfo', 'manage', 'missingcert', 'mycafe', 'passwordchange', 'pcsmissingcerts',
+    'program', 'setup', 'signup', 'tips', 'tournamentlimited', 'usage', 'viewpcs'
+);
+if (in_array($area, $cafe_areas, true)) {
     include($file);
 } elseif (in_array(strtolower($_SERVER['HTTP_SEC_FETCH_DEST'] ?? ''), array('iframe', 'frame'), true)) {
     // An unknown area requested by a frame must not get the home page: that
@@ -80,6 +116,11 @@ if (isset($DISPLAY['content'])) {
         htmlspecialchars(isset($_REQUEST['page']) ? (string)$_REQUEST['page'] : ''),
         $DISPLAY['content']
     );
+    // Every form that a logged-in cafe can send carries its token (see cafeuser.php).
+    if (isset($user) && $user->bAuthenticated) {
+        $DISPLAY['content'] = preg_replace('~<form\b[^>]*\bmethod\s*=\s*["\']?post\b[^>]*>~i',
+            '$0<input type="hidden" name="cafe_token" value="' . cafe_form_token() . '">', $DISPLAY['content']);
+    }
     echo $DISPLAY['content'];
 }
 ?>

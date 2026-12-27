@@ -1,5 +1,6 @@
 <?php
-if (isset($_GET['id'])) {
+// The id becomes part of a file name.
+if (isset($_GET['id']) && is_string($_GET['id']) && preg_match('/\A[A-Za-z0-9_-]+\z/', $_GET['id'])) {
 	$area = $_GET['id'];
 }
 else { $area = "notfound"; }

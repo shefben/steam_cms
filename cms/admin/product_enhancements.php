@@ -1,10 +1,12 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_guard(['manage_store']);
 require_once __DIR__.'/../template_engine.php';
 require_once __DIR__.'/../db.php';
 
 $db = cms_get_db();
 $action = $_GET['action'] ?? 'list';
-$type = $_GET['type'] ?? 'overlays'; // overlays or discounts
+$type = ($_GET['type'] ?? '') === 'discounts' ? 'discounts' : 'overlays';
 
 // Handle form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -242,6 +244,7 @@ $tpl = cms_admin_layout('default.twig');
         <h2 id="modalTitle">Add <?= ucfirst(substr($type, 0, -1)) ?></h2>
         <form method="post" action="?action=save&type=<?= $type ?>">
             <input type="hidden" name="id" id="itemId" value="0">
+            <?= cms_admin_token_field() ?>
             
             <div class="form-group">
                 <label for="appid">App:</label>
@@ -364,6 +367,7 @@ function deleteItem(id) {
         idInput.value = id;
         
         form.appendChild(idInput);
+        form.insertAdjacentHTML('beforeend', <?= json_encode(cms_admin_token_field()) ?>);
         document.body.appendChild(form);
         form.submit();
     }

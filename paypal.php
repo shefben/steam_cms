@@ -26,6 +26,9 @@ $status  = strtolower((string)($_GET['status'] ?? 'success')) === 'cancel' ? 'ca
 $transid = preg_replace('/[^0-9]/', '', (string)($_GET['transid'] ?? $_GET['transid_q'] ?? ''));
 $era     = $transid !== '' ? '2013' : '2007';
 
+if ($transid !== '') {
+    header('Cache-Control: no-store, private');     // one buyer's payment
+}
 $return = 'steam://checkout_return/paypal_' . $status . ($transid !== '' ? '/' . $transid : '');
 
 cms_render_template(cms_theme_layout("paypal_return_$era.twig"), [

@@ -3,7 +3,7 @@
 $servers = require __DIR__ . '/content_servers_seed.php';
 
 $stmtSrv = $pdo->prepare(
-    'INSERT IGNORE INTO content_servers(name, ip, port, total_capacity, region, website, filtered) VALUES(?,?,?,?,?,?,?)'
+    'INSERT IGNORE INTO content_servers(name, ip, port, total_capacity, region, website, filtered, source) VALUES(?,?,?,?,?,?,?,"valve")'
 );
 
 $stmtStat = $pdo->prepare(

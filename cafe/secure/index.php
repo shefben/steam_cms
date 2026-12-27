@@ -140,10 +140,10 @@ include_once( '../includes/inc/c3_wrapper.php' );
 		}
 		var CafeName = get_cookie ( "CafeName" );
 		var CafeID = get_cookie ( "CafeID" );
-		var splitCafe = CafeName.split("+");
+		var splitCafe = (CafeName || "").split("+");
 		var joinCafe = splitCafe.join(" ");
-		document.getElementById('CafeName').innerHTML = joinCafe;
-		document.getElementById('CafeID').innerHTML = CafeID;
+		document.getElementById('CafeName').appendChild(document.createTextNode(joinCafe));
+		document.getElementById('CafeID').appendChild(document.createTextNode(CafeID || ""));
 		</script>
 
 </body>

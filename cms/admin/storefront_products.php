@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/admin_auth.php';
 cms_require_permission('manage_store');
 $db = cms_get_db();
+require_once __DIR__ . '/admin_popup.php';
 
 $page = max(1, (int)($_GET['p'] ?? 1));
 $per = 25;
@@ -46,13 +47,13 @@ $total = (int)$db->query('SELECT COUNT(*) FROM store_apps')->fetchColumn();
      $imgTag = '';
     if ($imgs) {
         $img = htmlspecialchars($imgs[0]);
-        $imgTag = '<img src="../storefront/images/apps/' . $r['appid'] . '/screenshots/' . $img . '" width="40">';
+        $imgTag = '<img src="../../storefront/images/apps/' . $r['appid'] . '/screenshots/' . $img . '" width="40">';
     }
      $tbodyHtml .= '<td>' . $imgTag . '</td>';
-     $tbodyHtml .= '<td>' . htmlspecialchars($r['name']) . '</td>';
-     $tbodyHtml .= '<td>' . htmlspecialchars($r['developer']) . '</td>';
+     $tbodyHtml .= '<td>' . htmlspecialchars((string)$r['name']) . '</td>';
+     $tbodyHtml .= '<td>' . htmlspecialchars((string)$r['developer']) . '</td>';
     $tbodyHtml .= '<td>' . $r['price'] . '</td>';
-    $tbodyHtml .= '<td>' . htmlspecialchars($r['availability']) . '</td>';
+    $tbodyHtml .= '<td>' . htmlspecialchars((string)$r['availability']) . '</td>';
     $tbodyHtml .= '<td>';
     $tbodyHtml .= '<button class="btn btn-primary edit-btn" data-id="' . $r['appid'] . '">Edit</button> ';
     $tbodyHtml .= '<button class="btn btn-danger delete-btn" data-id="' . $r['appid'] . '">Delete</button>';
@@ -61,32 +62,7 @@ $total = (int)$db->query('SELECT COUNT(*) FROM store_apps')->fetchColumn();
 }
 
  $pages = (int)ceil($total / $per);
- ob_start();
- if ($pages > 1) {
-    echo '<div class="pagination" data-page="' . $page . '" data-pages="' . $pages . '">';
-    echo '<button id="prevPage"' . ($page <= 1 ? ' disabled' : '') . '>&laquo; Prev</button> ';
-    $start = max(1, $page - 3);
-    for ($i = $start; $i <= $page; $i++) {
-        if ($i == $page) {
-            echo '<span class="current">' . $i . '</span>';
-        } else {
-            echo '<a href="#" data-page="' . $i . '">' . $i . '</a>';
-        }
-    }
-    if ($page < $pages - 3) {
-        echo '<span class="ellipsis">...</span>';
-        for ($i = $pages - 2; $i <= $pages; $i++) {
-            echo '<a href="#" data-page="' . $i . '">' . $i . '</a>';
-        }
-    } else {
-        for ($i = $page + 1; $i <= $pages; $i++) {
-            echo '<a href="#" data-page="' . $i . '">' . $i . '</a>';
-        }
-    }
-    echo ' <button id="nextPage"' . ($page >= $pages ? ' disabled' : '') . '>Next &raquo;</button>';
-     echo '</div>';
- }
- $paginationHtml = ob_get_clean();
+ $paginationHtml = str_replace('<div class="pagination">', '<div class="pagination" data-page="' . (int)$page . '" data-pages="' . (int)$pages . '">', cms_admin_pagination((int)$page, (int)$pages, [], '', 'p'));
 
  if (isset($_GET['ajax'])) {
      header('Content-Type: application/json');
@@ -129,19 +105,13 @@ function bindPagination(){
         var p=$(this).data('page');
         loadProducts(p);
     });
-    $('#prevPage').on('click',function(){
-        var p=parseInt($('.pagination').data('page'),10); if(p>1){ loadProducts(p-1); }
-    });
-    $('#nextPage').on('click',function(){
-        var pag=$('.pagination'); var p=parseInt(pag.data('page'),10); var t=parseInt(pag.data('pages'),10); if(p<t){ loadProducts(p+1); }
-    });
 }
 function bindRowActions(){
     $('#products-body').on('click','.edit-btn',function(){
         var id=$(this).data('id');
         $('#product-modal').load('storefront_product.php?ajax=1&id='+id,function(){
             $('#product-modal').show();
-            bindForm();
+            bindForm(id);
         });
     });
     $('#products-body').on('click','.delete-btn',function(){
@@ -149,16 +119,21 @@ function bindRowActions(){
         if(confirm('Delete this product?')){
             $.post('storefront_product.php',{ajax:1,delete_app:id},function(){
                 loadProducts($('.pagination').data('page'));
-            },'json');
+            },'json').fail(function(xhr){
+                alert((xhr.responseJSON&&xhr.responseJSON.error)||'This did not work. Please try again later.');
+                loadProducts($('.pagination').data('page'));
+            });
         }
     });
 }
-function bindForm(){
+// id: the product being changed, 0 for a new one. The App ID in the form may be a new one.
+function bindForm(id){
     $('#product-form').off('submit').on('submit',function(e){
         e.preventDefault();
         var data=new FormData(this);
         data.append('ajax',1);
-        $.ajax({url:'storefront_product.php',type:'POST',data:data,processData:false,contentType:false,dataType:'json',success:function(){
+        data.append('save',1); // FormData leaves the button out
+        $.ajax({url:'storefront_product.php?id='+id,type:'POST',data:data,processData:false,contentType:false,dataType:'json',error:function(xhr){ alert((xhr.responseJSON&&xhr.responseJSON.error)||'This did not work. Please try again later.'); },success:function(){
             $('#product-modal').hide().empty();
             loadProducts($('.pagination').data('page'));
         }});
@@ -171,7 +146,7 @@ $(function(){
     $('#addProduct').on('click',function(){
         $('#product-modal').load('storefront_product.php?ajax=1',function(){
             $('#product-modal').show();
-            bindForm();
+            bindForm(0);
         });
     });
 });

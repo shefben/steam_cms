@@ -84,7 +84,7 @@ $rowsList = $db->query('SELECT DISTINCT c.tag_name, g.name AS group_name, c.grou
 <?php foreach ($rowsList as $row) : ?>
 <tr>
   <td><?php echo htmlspecialchars($row['group_name']); ?></td>
-  <td>{% verbatim %}{{random_<?php echo htmlspecialchars($row['tag_name']); ?>}}{% endverbatim %}</td>
+  <td>{{random_<?php echo htmlspecialchars($row['tag_name']); ?>}}</td>
   <td class="actions">
     <button type="button" class="btn btn-primary edit-btn" data-tag="<?php echo htmlspecialchars($row['tag_name']); ?>">Edit</button>
     <form method="post" style="display:inline">
@@ -181,7 +181,7 @@ $(function(){
             } else {
                 $('#modalOverlay').hide();
                 var groupName = $('#new-group option:selected').text();
-                var row = '<tr><td>'+escapeHtml(groupName)+'</td><td>{% verbatim %}{{random_'+escapeHtml(name)+'}}{% endverbatim %}</td><td class="actions"><button type="button" class="btn btn-primary edit-btn" data-tag="'+escapeHtml(name)+'">Edit</button><form method="post" style="display:inline"><button class="btn btn-danger" name="delete_tag" value="'+escapeHtml(name)+'" onclick="return confirm(\'Delete tag?\')">Delete</button></form></td></tr>';
+                var row = '<tr><td>'+escapeHtml(groupName)+'</td><td>{{random_'+escapeHtml(name)+'}}</td><td class="actions"><button type="button" class="btn btn-primary edit-btn" data-tag="'+escapeHtml(name)+'">Edit</button><form method="post" style="display:inline"><button class="btn btn-danger" name="delete_tag" value="'+escapeHtml(name)+'" onclick="return confirm(\'Delete tag?\')">Delete</button></form></td></tr>';
                 $('table.data-table tbody').append(row);
             }
         }, 'json');

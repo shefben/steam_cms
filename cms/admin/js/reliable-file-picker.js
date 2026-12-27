@@ -555,49 +555,10 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Initialize buttons
         initReliableFilePickerButtons();
-        
-        // Preload files for faster modal opening
-        setTimeout(() => {
-            preloadFilePickerData();
-        }, 1000);
     } catch (error) {
         console.error('ReliableFilePicker: Initialization error:', error);
     }
 });
-
-// Preload file picker data for better performance
-function preloadFilePickerData() {
-    try {
-        console.log('ReliableFilePicker: Preloading file data...');
-        
-        // Preload common image directories
-        const commonPaths = ['images', 'storefront/images/capsules'];
-        
-        commonPaths.forEach(path => {
-            fetch(cmsApiUrl('/cms/admin/simple_file_api.php'), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `action=list&path=${encodeURIComponent(path)}`
-            })
-            .then(response => response.text())
-            .then(text => {
-                try {
-                    const data = JSON.parse(text);
-                    if (data.success && data.files) {
-                        console.log(`ReliableFilePicker: Preloaded ${data.files.length} files from ${path}`);
-                    }
-                } catch (e) {
-                    console.log(`ReliableFilePicker: Preload failed for ${path}:`, e.message);
-                }
-            })
-            .catch(error => {
-                console.log(`ReliableFilePicker: Preload network error for ${path}:`, error);
-            });
-        });
-    } catch (error) {
-        console.log('ReliableFilePicker: Preload error:', error);
-    }
-}
 
 // Global function
 function openReliableFilePicker(uploadPath, callback) {

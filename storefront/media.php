@@ -11,8 +11,12 @@ $sort_order = $_GET['sort_order'] ?? 'ASC';
 $sort_last = $_GET['sort_last'] ?? 'Name';
 
 $valid_sorts = ['Name' => 'name', 'Developer' => 'developer', 'Producer' => 'developer', 'Price' => 'price'];
-$sort_field = $valid_sorts[$sort_by] ?? 'name';
-$sort_direction = strtoupper($sort_order) === 'DESC' ? 'DESC' : 'ASC';
+if (!is_string($sort_by) || !isset($valid_sorts[$sort_by])) {
+    $sort_by = 'Name';
+}
+$sort_order = is_string($sort_order) && strtoupper($sort_order) === 'DESC' ? 'DESC' : 'ASC';
+$sort_field = $valid_sorts[$sort_by];
+$sort_direction = $sort_order;
 
 // Media items are typically trailers, demos, videos - we'll filter for media content
 $sql = "SELECT appid, name, developer, price, availability, metacritic
@@ -100,6 +104,7 @@ function HiLiteRow(row_id, color) {
 $tpl = cms_theme_layout('media.twig', $theme, 'storefront');
 cms_render_template($tpl, [
   'content' => $content,
+  'content_is_html' => true,
   'media_items' => $media_items,
   'name_sort_url' => $name_sort_url,
   'producer_sort_url' => $producer_sort_url,

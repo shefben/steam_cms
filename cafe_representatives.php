@@ -5,26 +5,18 @@
 require_once __DIR__ . '/public_cache_bootstrap.php';
 $page_title = 'Cyber Café Representatives';
 require_once __DIR__.'/cms/db.php';
+require_once __DIR__.'/cms/cafe_utils.php';
 include __DIR__.'/cms/header.php';
 $db = cms_get_db();
 $page = max(1, (int)($_GET['page'] ?? 1));
 $limit = 50;
 $offset = ($page - 1) * $limit;
 $total = (int)$db->query('SELECT COUNT(*) FROM cafe_representatives')->fetchColumn();
-$pages = max(1, ceil($total / $limit));
+$pages = max(1, (int)ceil($total / $limit));
 
 $entries = $db->query("SELECT * FROM cafe_representatives ORDER BY ord,id LIMIT $limit OFFSET $offset")->fetchAll(PDO::FETCH_ASSOC);
 
-ob_start();
-echo '<div class="pagination" style="margin-top:15px; margin-bottom:15px;">';
-if ($page > 1) echo '<a href="index.php?area=cafe_representatives&page='.($page-1).'">&laquo; Prev</a> ';
-for($i=max(1, $page-3); $i<=min($pages, $page+3); $i++) {
-    if ($i == $page) echo "<b>$i</b> ";
-    else echo '<a href="index.php?area=cafe_representatives&page='.$i.'">'.$i.'</a> ';
-}
-if ($page < $pages) echo '<a href="index.php?area=cafe_representatives&page='.($page+1).'">Next &raquo;</a>';
-echo '</div>';
-$paginationHtml = ob_get_clean();
+$paginationHtml = cms_cafe_pager('index.php?area=cafe_representatives', $page, $pages);
 ?>
 <div class="content" id="container">
 <h1>CYBER CAF&Eacute; REPRESENTATIVES</h1>

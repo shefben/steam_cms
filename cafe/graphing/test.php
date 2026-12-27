@@ -1,4 +1,11 @@
 <?php
+// For the command line only: it logs in with a fixed cafe ID, which would count as a
+// wrong password of whoever opens it.
+if ( PHP_SAPI !== 'cli' )
+{
+	http_response_code( 404 );
+	exit;
+}
 
 error_reporting( 0 );
 include( '../includes/inc/c3_wrapper.php' );

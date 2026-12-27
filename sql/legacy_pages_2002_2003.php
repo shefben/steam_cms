@@ -724,7 +724,7 @@ provided.</font></p>',
 <td height="167" width="1"></td>
 </tr>
 <tr height="37">
-<td align="left" colspan="6" height="37" valign="top" width="531"><img border="0" height="36" src="./images/Bar_GetAnswers.jpg" width="531"/></td>
+<td align="left" colspan="6" height="37" valign="top" width="531">{{ category_bar("GET ANSWERS TO YOUR QUESTIONS") }}</td>
 <td height="48" rowspan="2" width="4"></td>
 <td height="37" width="1"></td>
 </tr>
@@ -742,7 +742,7 @@ provided.</font></p>',
 <td height="91" width="1"></td>
 </tr>
 <tr height="38">
-<td align="left" colspan="6" height="38" valign="top" width="531"><img border="0" height="36" src="./images/Bar_Instructions.jpg" width="531"/></td>
+<td align="left" colspan="6" height="38" valign="top" width="531">{{ category_bar("STEP-BY-STEP INSTRUCTIONS FOR STEAM") }}</td>
 <td height="513" rowspan="9" width="4"></td>
 <td height="38" width="1"></td>
 </tr>
@@ -760,7 +760,7 @@ provided.</font></p>',
 <td height="99" width="1"></td>
 </tr>
 <tr height="36">
-<td align="left" colspan="6" height="36" valign="top" width="531"><img border="0" height="36" src="./images/Bar_TroubleShootng.jpg" width="531"/></td>
+<td align="left" colspan="6" height="36" valign="top" width="531">{{ category_bar("TROUBLESHOOTING") }}</td>
 <td height="36" width="1"></td>
 </tr>
 <tr height="19">
@@ -779,7 +779,7 @@ provided.</font></p>',
 <td height="113" width="1"></td>
 </tr>
 <tr height="38">
-<td align="left" colspan="6" height="38" valign="top" width="531"><img border="0" height="36" src="./images/Bar_Contact.jpg" width="531"/></td>
+<td align="left" colspan="6" height="38" valign="top" width="531">{{ category_bar("CONTACT STEAM SUPPORT") }}</td>
 <td height="38" width="1"></td>
 </tr>
 <tr height="12">
@@ -1685,16 +1685,16 @@ yes">&nbsp; </span>Please retain your Special Offer Key until the end of the bet
     0 => 'support',
     1 => 'Support',
     2 => 'Steam Support',
-    3 => '<img border="0" height="36" src="./images/Bar_GetAnswers.jpg" width="531"/>
+    3 => '{{ category_bar("GET ANSWERS TO YOUR QUESTIONS") }}
 <a name="anchor1"></a>
 <font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="2">1. <a href="support/whatissteam.html" target="_top">What is Steam?<br>
 </a>2. <a href="support/bugfixes.html" target="_top">What are the lastest updates and fixes?<br>
 </a></font>
-<img border="0" height="36" src="./images/Bar_TroubleShootng.jpg" width="531"/>
+{{ category_bar("TROUBLESHOOTING") }}
 <a name="TroubleshootingAnchor"></a>
 <font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="2">1. <a href="support/cannotconnect.html" target="_top">Cannot connect to Steam server.<br>
 </a></font>
-<img border="0" height="36" src="./images/Bar_Contact.jpg" width="531"/>
+{{ category_bar("CONTACT STEAM SUPPORT") }}
 <a name="ContactAnchor"></a>
 <font face="Arial,Helvetica,Geneva,Swiss,SunSans-Regular" size="2">For account or password problems, e-mail:<br>
 <a href="mailto:SteamSupport@SteamPowered.com">steamsupport@steampowered.com</a></font>',

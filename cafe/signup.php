@@ -22,8 +22,34 @@
 	
 	include_once( 'includes/inc/header.php' );
 	include_once( 'includes/inc/cafeuser.php' );
-	$page = isset($_GET['page']) ? $_GET['page'] : "";
-	$country = isset($_GET['country']) ? $_GET['country'] : "";
+	
+/** Text of the visitor for HTML and attributes. */
+function cafe_h($text)
+{
+	return is_scalar($text) ? htmlspecialchars((string)$text, ENT_QUOTES | ENT_SUBSTITUTE) : '';
+}
+/** The same for a script: a quoted string. */
+function cafe_js($text)
+{
+	return json_encode(is_scalar($text) ? (string)$text : '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+}
+/** A quantity; nothing typed stays nothing. */
+function cafe_number($text)
+{
+	if (!is_scalar($text)) return '';
+	return $text === '' || is_numeric($text) ? (string)$text : (string)(int)$text;
+}
+foreach (array_keys($_REQUEST) as $key)
+{
+	if (preg_match('/^(time_\w+|seats|annual_seats|onetime_seats|onetime_months|tournament_seats|tournament_days|idiscount)$/', $key))
+	{
+		$_REQUEST[$key] = cafe_number($_REQUEST[$key]);
+		if (isset($_POST[$key])) $_POST[$key] = cafe_number($_POST[$key]);
+	}
+}
+
+$page = isset($_GET['page']) && is_string($_GET['page']) ? preg_replace('/[^A-Za-z0-9]/', '', $_GET['page']) : "";
+	$country = isset($_GET['country']) && is_string($_GET['country']) ? preg_replace('/[^A-Za-z0-9_-]/', '', $_GET['country']) : "";
 
 	// Each of these is only assigned inside the branch for the plan the
 	// visitor picked, so reaching page 1 with a session that holds no plan
@@ -502,14 +528,14 @@ if ($GetCountryInfo != NULL){
 		foreach ( $GetCountryInfo as $CountryInfo )
 		{
 			if ($CountryInfo->Type == "TOURNAMENT"){
-				$tournament_input .= '<input name="tournament_seats" type="Text" value="'.$_SESSION['tournament_seats'].'" size="3" class="formTextInput"><font style="position: relative; bottom: 2px;"> seats x </font><input name="tournament_days" type="Text" value="'.$_SESSION['tournament_days'].'" size="3" class="formTextInput"><font style="position: relative; bottom: 2px;"> days x $'.substr($CountryInfo->Price, 0, -2).'</font><br>';
+				$tournament_input .= '<input name="tournament_seats" type="Text" value="'.cafe_h($_SESSION['tournament_seats']).'" size="3" class="formTextInput"><font style="position: relative; bottom: 2px;"> seats x </font><input name="tournament_days" type="Text" value="'.cafe_h($_SESSION['tournament_days']).'" size="3" class="formTextInput"><font style="position: relative; bottom: 2px;"> days x $'.substr($CountryInfo->Price, 0, -2).'</font><br>';
 			}
 
 			if ($CountryInfo->Type == "TOURNAMENT" && $_REQUEST['tournament_seats'] != NULL){
 				$_SESSION['tournament_seats'] = $_REQUEST['tournament_seats'];
 				$_SESSION['tournament_days'] = $_REQUEST['tournament_days'];
-				$tournament_input_hidden .= '<input name="tournament_seats" value="'.$_REQUEST['tournament_seats'].'" type="hidden" size="3" class="formTextInput">';
-				$tournament_input_hidden .= '<input name="tournament_days" value="'.$_REQUEST['tournament_days'].'" type="hidden" size="3" class="formTextInput">';
+				$tournament_input_hidden .= '<input name="tournament_seats" value="'.cafe_h($_REQUEST['tournament_seats']).'" type="hidden" size="3" class="formTextInput">';
+				$tournament_input_hidden .= '<input name="tournament_days" value="'.cafe_h($_REQUEST['tournament_days']).'" type="hidden" size="3" class="formTextInput">';
 			} if ($CountryInfo->Type == "TOURNAMENT" && $_SESSION['tournament_seats'] && $_SESSION['tournament_days']){
 				$tourney_cost = ($_SESSION['tournament_seats'] * $_SESSION['tournament_days']) * 6;
 				$selected_plan .= '<table width="600" cellpadding="0" cellspacing="0" border="0">';
@@ -637,7 +663,7 @@ if ($GetCountryInfo != NULL){
 				$selected_plan .= '	<tr>';
 				$selected_plan .= '		<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>';
 				$selected_plan .= '		<td width="125">Discount:</td>';
-				$selected_plan .= '		<td width="210" align="left">(Code: '.$_SESSION['discount_code'].')</td>';
+				$selected_plan .= '		<td width="210" align="left">(Code: '.cafe_h($_SESSION['discount_code']).')</td>';
 				$selected_plan .= '		<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>';
 				$selected_plan .= '		<td align="left">'.$friendly_discount.'</td>';
 				$selected_plan .= '	</tr>';
@@ -741,95 +767,95 @@ if ($GetCountryInfo != NULL){
 		$_SESSION['next_charge'] = $the_future;
 		
 if ($_REQUEST['sCafeName']){
-	$contact_input_hidden .= '<input type="hidden" name="sCafeName" value="'.$_REQUEST['sCafeName'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sCafeName" value="'.cafe_h($_REQUEST['sCafeName']).'">';
 	$_SESSION['sCafeName'] = $_REQUEST['sCafeName'];
 }
 if ($_REQUEST['sAddress1']){	
-	$contact_input_hidden .= '<input type="hidden" name="sAddress1" value="'.$_REQUEST['sAddress1'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sAddress1" value="'.cafe_h($_REQUEST['sAddress1']).'">';
 	$_SESSION['sAddress1'] = $_REQUEST['sAddress1'];
 }
 if ($_REQUEST['sAddress2']){	
-	$contact_input_hidden .= '<input type="hidden" name="sAddress2" value="'.$_REQUEST['sAddress2'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sAddress2" value="'.cafe_h($_REQUEST['sAddress2']).'">';
 	$_SESSION['sAddress2'] = $_REQUEST['sAddress2'];
 }
 if ($_REQUEST['sCity']){	
-	$contact_input_hidden .= '<input type="hidden" name="sCity" value="'.$_REQUEST['sCity'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sCity" value="'.cafe_h($_REQUEST['sCity']).'">';
 	$_SESSION['sCity'] = $_REQUEST['sCity'];
 }
 if ($_REQUEST['sState']){
-	$contact_input_hidden .= '<input type="hidden" name="sState" value="'.$_REQUEST['sState'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sState" value="'.cafe_h($_REQUEST['sState']).'">';
 	$_SESSION['sState'] = $_REQUEST['sState'];
 }
 if ($_REQUEST['country']){	
-	$contact_input_hidden .= '<input type="hidden" name="country" value="'.$_REQUEST['country'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="country" value="'.cafe_h($_REQUEST['country']).'">';
 	$_SESSION['country'] = $_REQUEST['country'];
 }
 if ($_REQUEST['sPostalCode']){	
-	$contact_input_hidden .= '<input type="hidden" name="sPostalCode" value="'.$_REQUEST['sPostalCode'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sPostalCode" value="'.cafe_h($_REQUEST['sPostalCode']).'">';
 	$_SESSION['sPostalCode'] = $_REQUEST['sPostalCode'];
 }
 if ($_REQUEST['bDirectory']){	
-	$contact_input_hidden .= '<input type="hidden" name="bDirectory" value="'.$_REQUEST['bDirectory'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="bDirectory" value="'.cafe_h($_REQUEST['bDirectory']).'">';
 	$_SESSION['bDirectory'] = $_REQUEST['bDirectory'];
 }
 if ($_REQUEST['sURL']){	
-	$contact_input_hidden .= '<input type="hidden" name="sURL" value="'.$_REQUEST['sURL'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sURL" value="'.cafe_h($_REQUEST['sURL']).'">';
 	$_SESSION['sURL'] = $_REQUEST['sURL'];
 }
 if ($_REQUEST['sEmail']){	
-	$contact_input_hidden .= '<input type="hidden" name="sEmail" value="'.$_REQUEST['sEmail'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sEmail" value="'.cafe_h($_REQUEST['sEmail']).'">';
 	$_SESSION['sEmail'] = $_REQUEST['sEmail'];
 }
 if ($_REQUEST['sCafeOwner']){	
-	$contact_input_hidden .= '<input type="hidden" name="sCafeOwner" value="'.$_REQUEST['sCafeOwner'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sCafeOwner" value="'.cafe_h($_REQUEST['sCafeOwner']).'">';
 	$_SESSION['sCafeOwner'] = $_REQUEST['sCafeOwner'];
 }
 if ($_REQUEST['sCafeName']){	
-	$contact_input_hidden .= '<input type="hidden" name="sCafeName" value="'.$_REQUEST['sCafeName'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sCafeName" value="'.cafe_h($_REQUEST['sCafeName']).'">';
 	$_SESSION['sCafeName'] = $_REQUEST['sCafeName'];
 }
 if ($_REQUEST['sContactEmail']){	
-	$contact_input_hidden .= '<input type="hidden" name="sContactEmail" value="'.$_REQUEST['sContactEmail'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sContactEmail" value="'.cafe_h($_REQUEST['sContactEmail']).'">';
 	$_SESSION['sContactEmail'] = $_REQUEST['sContactEmail'];
 }
 if ($_REQUEST['sContactEmail2']){	
-	$contact_input_hidden .= '<input type="hidden" name="sContactEmail2" value="'.$_REQUEST['sContactEmail2'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sContactEmail2" value="'.cafe_h($_REQUEST['sContactEmail2']).'">';
 	$_SESSION['sContactEmail2'] = $_REQUEST['sContactEmail2'];
 }
 if ($_REQUEST['sContactPhone']){	
-	$contact_input_hidden .= '<input type="hidden" name="sContactPhone" value="'.$_REQUEST['sContactPhone'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sContactPhone" value="'.cafe_h($_REQUEST['sContactPhone']).'">';
 	$_SESSION['sContactPhone'] = $_REQUEST['sContactPhone'];
 }
 if ($_REQUEST['sContactAltPhone']){	
-	$contact_input_hidden .= '<input type="hidden" name="sContactAltPhone" value="'.$_REQUEST['sContactAltPhone'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sContactAltPhone" value="'.cafe_h($_REQUEST['sContactAltPhone']).'">';
 	$_SESSION['sContactAltPhone'] = $_REQUEST['sContactAltPhone'];
 }
 if ($_REQUEST['sContactFax']){	
-	$contact_input_hidden .= '<input type="hidden" name="sContactFax" value="'.$_REQUEST['sContactFax'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sContactFax" value="'.cafe_h($_REQUEST['sContactFax']).'">';
 	$_SESSION['sContactFax'] = $_REQUEST['sContactFax'];
 }
 if ($_REQUEST['sTechContactName']){	
-	$contact_input_hidden .= '<input type="hidden" name="sTechContactName" value="'.$_REQUEST['sTechContactName'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sTechContactName" value="'.cafe_h($_REQUEST['sTechContactName']).'">';
 	$_SESSION['sTechContactName'] = $_REQUEST['sTechContactName'];
 }
 if ($_REQUEST['sTechContactEmail']){	
-	$contact_input_hidden .= '<input type="hidden" name="sTechContactEmail" value="'.$_REQUEST['sTechContactEmail'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sTechContactEmail" value="'.cafe_h($_REQUEST['sTechContactEmail']).'">';
 	$_SESSION['sTechContactEmail'] = $_REQUEST['sTechContactEmail'];
 }
 if ($_REQUEST['sTechContactEmail2']){	
-	$contact_input_hidden .= '<input type="hidden" name="sTechContactEmail2" value="'.$_REQUEST['sTechContactEmail2'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sTechContactEmail2" value="'.cafe_h($_REQUEST['sTechContactEmail2']).'">';
 	$_SESSION['sTechContactEmail2'] = $_REQUEST['sTechContactEmail2'];
 }
 if ($_REQUEST['sTechContactPhone']){	
-	$contact_input_hidden .= '<input type="hidden" name="sTechContactPhone" value="'.$_REQUEST['sTechContactPhone'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sTechContactPhone" value="'.cafe_h($_REQUEST['sTechContactPhone']).'">';
 	$_SESSION['sTechContactPhone'] = $_REQUEST['sTechContactPhone'];
 }
 if ($_REQUEST['sTechContactAltPhone']){	
-	$contact_input_hidden .= '<input type="hidden" name="sTechContactAltPhone" value="'.$_REQUEST['sTechContactAltPhone'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sTechContactAltPhone" value="'.cafe_h($_REQUEST['sTechContactAltPhone']).'">';
 	$_SESSION['sTechContactAltPhone'] = $_REQUEST['sTechContactAltPhone'];
 }
 if ($_REQUEST['sTechContactFax']){	
-	$contact_input_hidden .= '<input type="hidden" name="sTechContactFax" value="'.$_REQUEST['sTechContactFax'].'">';
+	$contact_input_hidden .= '<input type="hidden" name="sTechContactFax" value="'.cafe_h($_REQUEST['sTechContactFax']).'">';
 	$_SESSION['sTechContactFax'] = $_REQUEST['sTechContactFax'];
 }
 
@@ -839,51 +865,51 @@ if ($_REQUEST['sPassword']){
 }
 
 if ($_REQUEST['CardHolder']){	
-	$billing_input_hidden .= '<input type="hidden" name="CardHolder" value="'.$_REQUEST['CardHolder'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="CardHolder" value="'.cafe_h($_REQUEST['CardHolder']).'">';
 	$_SESSION['CardHolder'] = $_REQUEST['CardHolder'];
 }
 if ($_REQUEST['CardNumber']){	
-	$billing_input_hidden .= '<input type="hidden" name="CardNumber" value="'.$_REQUEST['CardNumber'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="CardNumber" value="'.cafe_h($_REQUEST['CardNumber']).'">';
 	$_SESSION['CardNumber'] = $_REQUEST['CardNumber'];
 }
 if ($_REQUEST['CCV']){	
-	$billing_input_hidden .= '<input type="hidden" name="CCV" value="'.$_REQUEST['CCV'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="CCV" value="'.cafe_h($_REQUEST['CCV']).'">';
 	$_SESSION['CCV'] = $_REQUEST['CCV'];
 }
 if ($_REQUEST['CardType']){	
-	$billing_input_hidden .= '<input type="hidden" name="CardType" value="'.$_REQUEST['CardType'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="CardType" value="'.cafe_h($_REQUEST['CardType']).'">';
 	$_SESSION['CardType'] = $_REQUEST['CardType'];
 }
 if ($_REQUEST['cc_year']){	
-	$billing_input_hidden .= '<input type="hidden" name="cc_year" value="'.$_REQUEST['cc_year'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="cc_year" value="'.cafe_h($_REQUEST['cc_year']).'">';
 	$_SESSION['cc_year'] = $_REQUEST['cc_year'];
 }
 if ($_REQUEST['cc_month']){	
-	$billing_input_hidden .= '<input type="hidden" name="cc_month" value="'.$_REQUEST['cc_month'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="cc_month" value="'.cafe_h($_REQUEST['cc_month']).'">';
 	$_SESSION['cc_month'] = $_REQUEST['cc_month'];
 }
 if ($_REQUEST['BillingAddress1']){	
-	$billing_input_hidden .= '<input type="hidden" name="BillingAddress1" value="'.$_REQUEST['BillingAddress1'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="BillingAddress1" value="'.cafe_h($_REQUEST['BillingAddress1']).'">';
 	$_SESSION['BillingAddress1'] = $_REQUEST['BillingAddress1'];
 }
 if ($_REQUEST['BillingAddress2']){	
-	$billing_input_hidden .= '<input type="hidden" name="BillingAddress2" value="'.$_REQUEST['BillingAddress2'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="BillingAddress2" value="'.cafe_h($_REQUEST['BillingAddress2']).'">';
 	$_SESSION['BillingAddress2'] = $_REQUEST['BillingAddress2'];
 }
 if ($_REQUEST['BillingCity']){	
-	$billing_input_hidden .= '<input type="hidden" name="BillingCity" value="'.$_REQUEST['BillingCity'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="BillingCity" value="'.cafe_h($_REQUEST['BillingCity']).'">';
 	$_SESSION['BillingCity'] = $_REQUEST['BillingCity'];
 }
 if ($_REQUEST['BillingStateProv']){	
-	$billing_input_hidden .= '<input type="hidden" name="BillingStateProv" value="'.$_REQUEST['BillingStateProv'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="BillingStateProv" value="'.cafe_h($_REQUEST['BillingStateProv']).'">';
 	$_SESSION['BillingStateProv'] = $_REQUEST['BillingStateProv'];
 }
 if ($_REQUEST['BillingCountry']){	
-	$billing_input_hidden .= '<input type="hidden" name="BillingCountry" value="'.$_REQUEST['BillingCountry'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="BillingCountry" value="'.cafe_h($_REQUEST['BillingCountry']).'">';
 	$_SESSION['BillingCountry'] = $_REQUEST['BillingCountry'];
 }
 if ($_REQUEST['BillingZip']){	
-	$billing_input_hidden .= '<input type="hidden" name="BillingZip" value="'.$_REQUEST['BillingZip'].'">';
+	$billing_input_hidden .= '<input type="hidden" name="BillingZip" value="'.cafe_h($_REQUEST['BillingZip']).'">';
 	$_SESSION['BillingZip'] = $_REQUEST['BillingZip'];
 }
 if ($_POST['discount_code']){
@@ -891,61 +917,86 @@ if ($_POST['discount_code']){
 }
 
 //upload handler
-if ($_FILES['uploaded'] && $_FILES['uploaded']['name']){
-	//generate random file name
-	srand(time());
-	$random = (rand()%1000000000);
-	//strip whitespaces
-	$file_name = preg_replace('/\s\s+/', ' ', basename( $_FILES['uploaded']['name']));
-	
-	$base_dir = "tmp/"; 
-	//$target = $base_dir . basename( $_FILES['uploaded']['name']);
-	$target = $base_dir . $random.$file_name; 
-	$ok=1; 
-	if(move_uploaded_file($_FILES['uploaded']['tmp_name'], $target)) 
+/**
+ * The logo as a new small picture in tmp/. The file that was sent, its name and
+ * its bytes never get into the web folder: it is decoded where PHP put it, and
+ * only the scaled copy is written. Returns the path, '' when no file was sent, or
+ * throws a DomainException with a message for the visitor.
+ */
+function cafe_save_logo($file)
+{
+	$error = is_array($file) && is_int($file['error'] ?? NULL) ? $file['error'] : (is_array($file) ? UPLOAD_ERR_EXTENSION : UPLOAD_ERR_NO_FILE);
+	if ($error === UPLOAD_ERR_NO_FILE)
 	{
-	//echo "The file ". basename( $_FILES['uploaded']['name']). " has been uploaded";
-	} 
-	else {
-	//echo "Sorry, there was a problem uploading your file.";
+		return '';
 	}
-	function createthumb($name,$filename,$new_w,$new_h){
-	$system=explode('.',$name);
-	if (preg_match('/jpg|jpeg/',$system[1])){
-		$src_img=imagecreatefromjpeg($name);
-	}
-	if (preg_match('/png/',$system[1])){
-		$src_img=imagecreatefrompng($name);
-	}
-	$old_x=imageSX($src_img);
-	$old_y=imageSY($src_img);
-	if ($old_x > $old_y) {
-		$thumb_w=$new_w;
-		$thumb_h=$old_y*($new_h/$old_x);
-	}
-	if ($old_x < $old_y) {
-		$thumb_w=$old_x*($new_w/$old_y);
-		$thumb_h=$new_h;
-	}
-	if ($old_x == $old_y) {
-		$thumb_w=$new_w;
-		$thumb_h=$new_h;
-	}
-	$dst_img=ImageCreateTrueColor($thumb_w,$thumb_h);
-	imagecopyresampled($dst_img,$src_img,0,0,0,0,$thumb_w,$thumb_h,$old_x,$old_y); 
-	if (preg_match("/png/",$system[1]))
+	if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || ($error === UPLOAD_ERR_OK && filesize($file['tmp_name']) > 2 * 1024 * 1024))
 	{
-		imagepng($dst_img,$filename); 
-	} else {
-		imagejpeg($dst_img,$filename); 
+		throw new DomainException('Your logo is too large. The limit is 2 MB.');
 	}
-	imagedestroy($dst_img); 
-	imagedestroy($src_img); 
+	if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name']))
+	{
+		throw new DomainException('Your logo could not be uploaded.');
 	}
-	createthumb('tmp/'.$random.$file_name.'','tmp/'.$random.$file_name.'',100,100);
-	$_SESSION['cafe_logo'] = '<img src="'.$target.'">';
+	$endings = array(IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png');
+	$info = @getimagesize($file['tmp_name']);
+	if (!$info || !isset($endings[$info[2]]))
+	{
+		throw new DomainException('Your logo must be a JPEG or PNG picture.');
 	}
-	
+	list($width, $height, $type) = $info;
+	// Before decoding: a small file can claim to be huge and use up the memory.
+	if ($width < 1 || $height < 1 || $width > 4000 || $height > 4000)
+	{
+		throw new DomainException('Your logo must not be larger than 4000 x 4000 pixels.');
+	}
+	$picture = $type === IMAGETYPE_JPEG ? @imagecreatefromjpeg($file['tmp_name']) : @imagecreatefrompng($file['tmp_name']);
+	if (!$picture)
+	{
+		throw new DomainException('Your logo must be a JPEG or PNG picture.');
+	}
+	$scale = 100 / max($width, $height);
+	$new_width = max(1, (int)round($width * $scale));
+	$new_height = max(1, (int)round($height * $scale));
+	$small = imagecreatetruecolor($new_width, $new_height);
+	imagealphablending($small, FALSE);
+	imagesavealpha($small, TRUE);
+	imagecopyresampled($small, $picture, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
+	// Logos of sign-ups that nobody finished. Only names of the pattern below.
+	foreach (glob(__DIR__ . '/tmp/*') ?: array() as $old)
+	{
+		if (preg_match('~^[0-9a-f]{32}\.(?:jpg|png)$~D', basename($old)) && filemtime($old) < time() - 86400)
+		{
+			@unlink($old);
+		}
+	}
+	$target = 'tmp/' . bin2hex(random_bytes(16)) . '.' . $endings[$type];
+	$written = $type === IMAGETYPE_JPEG ? @imagejpeg($small, __DIR__ . '/' . $target, 90) : @imagepng($small, __DIR__ . '/' . $target);
+	if (!$written)
+	{
+		throw new DomainException('Your logo could not be saved.');
+	}
+	return $target;
+}
+$logo_error = '';
+try
+{
+	$target = cafe_save_logo($_FILES['uploaded'] ?? NULL);
+	if ($target !== '')
+	{
+		// One picture per visitor: the one before goes.
+		if (preg_match('~"(tmp/[0-9a-f]{32}\.(?:jpg|png))"~', (string)($_SESSION['cafe_logo'] ?? ''), $before))
+		{
+			@unlink(__DIR__ . '/' . $before[1]);
+		}
+		$_SESSION['cafe_logo'] = '<img src="' . $target . '">';
+	}
+}
+catch (DomainException $e)
+{
+	$logo_error = $e->getMessage() . ' You can go on without it.';
+}
+
 $GetCountries = $c3->GetCountries( $sRepID );
 $GetCountries = $GetCountries->diffgram->NewDataSet;
 $signup_locations .= '<select name="signup_country" class="formTextInput" onchange="window.location.href=this.value;">';
@@ -998,13 +1049,13 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					<td height="8" bgcolor="<?php echo ($page == 5) ? '#eda312' : '#4c5844'; ?>" width="120"><img src="img/_spacer.gif" height="1" width="5"></td>
 				</tr>
 				<tr>
-					<td height="22" valign="top" align="center" <?php if ($page == 1) { echo 'class="signupActive"';} else { echo 'class="signupInactive"';} ?>><A href="index.php?area=cafe/signup&country=<?=$_GET['country'];?>&page=1" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Billing Plan</a></td>
+					<td height="22" valign="top" align="center" <?php if ($page == 1) { echo 'class="signupActive"';} else { echo 'class="signupInactive"';} ?>><A href="index.php?area=cafe/signup&country=<?=$country;?>&page=1" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Billing Plan</a></td>
 					<td valign="top"><img src="img/_spacer.gif" height="1" width="5"></td>
 					<td valign="top" align="center" <?php if ($page == 2) { echo 'class="signupActive"';} else { echo 'class="signupInactive"';} ?>>
 						<?php
 						if ($_SESSION['highest_page'] >= 2){
 						?>
-						<A href="index.php?area=cafe/signup&country=<?=$_GET['country'];?>&page=2<?= ($bypassrep == 1) ? '&bypassrep=1' : ''; ?>" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Terms of Use</a>
+						<A href="index.php?area=cafe/signup&country=<?=$country;?>&page=2<?= ($bypassrep == 1) ? '&bypassrep=1' : ''; ?>" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Terms of Use</a>
 						<?php
 						} else {
 						?>
@@ -1018,7 +1069,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 						<?php
 						if ($_SESSION['highest_page'] >= 3){
 						?>
-						<A href="index.php?area=cafe/signup&country=<?=$_GET['country'];?>&page=3<?= ($bypassrep == 1) ? '&bypassrep=1' : ''; ?>" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Contact Info</a>
+						<A href="index.php?area=cafe/signup&country=<?=$country;?>&page=3<?= ($bypassrep == 1) ? '&bypassrep=1' : ''; ?>" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Contact Info</a>
 						<?php
 						} else {
 						?>
@@ -1032,7 +1083,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 						<?php
 						if ($_SESSION['highest_page'] >= 4){
 						?>
-						<A href="index.php?area=cafe/signup&country=<?=$_GET['country'];?>&page=4<?= ($bypassrep == 1) ? '&bypassrep=1' : ''; ?>" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Payment Info</a>
+						<A href="index.php?area=cafe/signup&country=<?=$country;?>&page=4<?= ($bypassrep == 1) ? '&bypassrep=1' : ''; ?>" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Payment Info</a>
 						<?php
 						} else {
 						?>
@@ -1046,7 +1097,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 						<?php
 						if ($_SESSION['highest_page'] >= 5){
 						?>
-						<A href="index.php?area=cafe/signup&country=<?=$_GET['country'];?>&page=5<?= ($bypassrep == 1) ? '&bypassrep=1' : ''; ?>" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Purchase Review</a>
+						<A href="index.php?area=cafe/signup&country=<?=$country;?>&page=5<?= ($bypassrep == 1) ? '&bypassrep=1' : ''; ?>" onclick="needToConfirm = true;" class="signupActive" style="text-decoration: none;">Purchase Review</a>
 						<?php
 						} else {
 						?>
@@ -1349,7 +1400,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 											</tr>
 											<tr>
 												<td align="center" valign="top">Discount</td>
-												<td valign="top" width="100" align="center"><div class="textTight_NoMargin" align="right" style="position: relative; bottom: 9px;" name="discount_text" id="discount_text">$0.00</div><input type="hidden" name="discount_code" id="discount_code" value="<?=$_SESSION['discount_code'];?>" size="4" class="formTextInput"><input disabled type="hidden" name="discount" id="discount" size="15" class="formTextInput"><input type="hidden" name="idiscount" id="idiscount" size="2" value="<?=$_SESSION['idiscount'];?>" class="formTextInput"></td>
+												<td valign="top" width="100" align="center"><div class="textTight_NoMargin" align="right" style="position: relative; bottom: 9px;" name="discount_text" id="discount_text">$0.00</div><input type="hidden" name="discount_code" id="discount_code" value="<?=cafe_h($_SESSION['discount_code']);?>" size="4" class="formTextInput"><input disabled type="hidden" name="discount" id="discount" size="15" class="formTextInput"><input type="hidden" name="idiscount" id="idiscount" size="2" value="<?=cafe_h($_SESSION['idiscount']);?>" class="formTextInput"></td>
 												<td><img src="img/_spacer.gif" height="1" width="5"></td>
 											</tr>
 											<tr>
@@ -1545,7 +1596,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Cafe Name:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sCafeName" id="sCafeName" value="<?=$_SESSION['sCafeName'];?>" onBlur="validatePresent(this, 'cafe_name_error', true);" class="formTextInput"></td>
+									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sCafeName" id="sCafeName" value="<?=cafe_h($_SESSION['sCafeName']);?>" onBlur="validatePresent(this, 'cafe_name_error', true);" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="cafe_name_error" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1555,7 +1606,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Street Address 1:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sAddress1" id="sAddress1" value="<?=$_SESSION['sAddress1'];?>" onBlur="validatePresent(this, 'cafe_address_error', true);" class="formTextInput"></td>
+									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sAddress1" id="sAddress1" value="<?=cafe_h($_SESSION['sAddress1']);?>" onBlur="validatePresent(this, 'cafe_address_error', true);" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="cafe_address_error" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1565,7 +1616,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Street Address 2:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sAddress2" value="<?=$_SESSION['sAddress2'];?>" class="formTextInput"></td>
+									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sAddress2" value="<?=cafe_h($_SESSION['sAddress2']);?>" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td><img src="img/_spacer.gif" height="1" width="1"></td>
 								</tr>
@@ -1575,7 +1626,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">City:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sCity" id="sCity" value="<?=$_SESSION['sCity'];?>" onBlur="validatePresent(this, 'cafe_city_error', true);" class="formTextInput"></td>
+									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sCity" id="sCity" value="<?=cafe_h($_SESSION['sCity']);?>" onBlur="validatePresent(this, 'cafe_city_error', true);" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="cafe_city_error" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1648,7 +1699,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Zip/Postal Code:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sPostalCode" value="<?=$_SESSION['sPostalCode'];?>" class="formTextInput"></td>
+									<td valign="center" width="50"><input type="text" maxlength="50" size="50" name="sPostalCode" value="<?=cafe_h($_SESSION['sPostalCode']);?>" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td><img src="img/_spacer.gif" height="1" width="1"></td>
 								</tr>
@@ -1658,7 +1709,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Web URL:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input type="text" size="50" name="sURL" value="<?=$_SESSION['sURL'];?>" class="formTextInput"></td>
+									<td valign="center" width="50"><input type="text" size="50" name="sURL" value="<?=cafe_h($_SESSION['sURL']);?>" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td><img src="img/_spacer.gif" height="1" width="1"></td>
 								</tr>
@@ -1669,7 +1720,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Logo or Image:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input type="file" size="36" name="uploaded" value="<?=$_SESSION['uploaded'];?>" class="formTextInput"></td>
+									<td valign="center" width="50"><input type="file" size="36" name="uploaded" value="<?=cafe_h($_SESSION['uploaded']);?>" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" >(Image will appear with listing in Caf&eacute; Directory)
 										<br><?=$_SESSION['cafe_logo'];?>
@@ -1721,7 +1772,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Contact Name:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sCafeOwner'];?>" onBlur="validatePresent(this, 'contact_name_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sCafeOwner" id="sCafeOwner" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sCafeOwner']);?>" onBlur="validatePresent(this, 'contact_name_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sCafeOwner" id="sCafeOwner" size="50" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="contact_name_error" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1731,7 +1782,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Email:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sContactEmail'];?>" onBlur="validateEmail(this, 'contact_email_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sContactEmail" id="sContactEmail" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sContactEmail']);?>" onBlur="validateEmail(this, 'contact_email_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sContactEmail" id="sContactEmail" size="50" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="contact_email_error" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1741,7 +1792,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Verify Email:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sContactEmail2'];?>" onBlur="validateEmail2(this, 'contact_email_error2', true, 'sContactEmail');" OnChange="javascript:duplicate_data_update(this.form);" name="sContactEmail2" id="sContactEmail2" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sContactEmail2']);?>" onBlur="validateEmail2(this, 'contact_email_error2', true, 'sContactEmail');" OnChange="javascript:duplicate_data_update(this.form);" name="sContactEmail2" id="sContactEmail2" size="50" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="contact_email_error2" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1751,7 +1802,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Phone:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sContactPhone'];?>" onBlur="validatePresent(this, 'contact_phone_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sContactPhone" id="sContactPhone" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sContactPhone']);?>" onBlur="validatePresent(this, 'contact_phone_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sContactPhone" id="sContactPhone" size="50" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="contact_phone_error" class="textTight_NoMargin">Required - Include Country Code</td>
 								</tr>
@@ -1761,7 +1812,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Alternate Phone:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sContactAltPhone'];?>" OnChange="javascript:duplicate_data_update(this.form);" name="sContactAltPhone" id="sContactAltPhone" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sContactAltPhone']);?>" OnChange="javascript:duplicate_data_update(this.form);" name="sContactAltPhone" id="sContactAltPhone" size="50" class="formTextInput"></td>
 									<td valign="center" align="left" id="contact_alt_phone_error" class="textTight_NoMargin"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" width="5" colspan="2"><img src="img/_spacer.gif" height="1" width="5"></td>
 								</tr>
@@ -1771,7 +1822,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Fax:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sContactFax'];?>" OnChange="javascript:duplicate_data_update(this.form);" name="sContactFax" id="sContactFax" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sContactFax']);?>" OnChange="javascript:duplicate_data_update(this.form);" name="sContactFax" id="sContactFax" size="50" class="formTextInput"></td>
 									<td valign="center" align="left" id="contact_fax_error" class="textTight_NoMargin"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" width="5" colspan="2"><img src="img/_spacer.gif" height="1" width="5"></td>
 								</tr>
@@ -1789,7 +1840,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Contact Name:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sTechContactName'];?>" onBlur="validatePresent(this, 'tech_name_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactName" id="sTechContactName" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sTechContactName']);?>" onBlur="validatePresent(this, 'tech_name_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactName" id="sTechContactName" size="50" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="tech_name_error" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1799,7 +1850,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Email:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sTechContactEmail'];?>" onBlur="validateEmail(this, 'tech_email_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactEmail" id="sTechContactEmail" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sTechContactEmail']);?>" onBlur="validateEmail(this, 'tech_email_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactEmail" id="sTechContactEmail" size="50" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="tech_email_error" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1809,7 +1860,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Verify Email:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sTechContactEmail2'];?>" onBlur="validateEmail2(this, 'tech_email_error2', true, 'sTechContactEmail');" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactEmail2" id="sTechContactEmail2" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sTechContactEmail2']);?>" onBlur="validateEmail2(this, 'tech_email_error2', true, 'sTechContactEmail');" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactEmail2" id="sTechContactEmail2" size="50" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="tech_email_error2" class="textTight_NoMargin">Required</td>
 								</tr>
@@ -1819,7 +1870,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Phone:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sTechContactPhone'];?>" onBlur="validatePresent(this, 'tech_phone_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactPhone" id="sTechContactPhone" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sTechContactPhone']);?>" onBlur="validatePresent(this, 'tech_phone_error', true);" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactPhone" id="sTechContactPhone" size="50" class="formTextInput"></td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" align="left" id="tech_phone_error" class="textTight_NoMargin">Required - Include Country Code</td>
 								</tr>
@@ -1829,7 +1880,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Alternate Phone:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sTechContactAltPhone'];?>" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactAltPhone" id="sTechContactAltPhone" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sTechContactAltPhone']);?>" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactAltPhone" id="sTechContactAltPhone" size="50" class="formTextInput"></td>
 									<td valign="center" align="left" id="tech_alt_phone_error" class="textTight_NoMargin"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" width="5" colspan="2"><img src="img/_spacer.gif" height="1" width="5"></td>
 								</tr>
@@ -1839,7 +1890,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<tr>
 									<td valign="center" width="150" align="right" class="textTight_NoMargin">Fax:</td>
 									<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=$_SESSION['sTechContactFax'];?>" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactFax" id="sTechContactFax" size="50" class="formTextInput"></td>
+									<td valign="center" width="50"><input maxlength="50" type="text" value="<?=cafe_h($_SESSION['sTechContactFax']);?>" OnChange="javascript:duplicate_data_update(this.form);" name="sTechContactFax" id="sTechContactFax" size="50" class="formTextInput"></td>
 									<td valign="center" align="left" id="tech_fax_error" class="textTight_NoMargin"><img src="img/_spacer.gif" height="1" width="5"></td>
 									<td valign="center" width="5" colspan="2"><img src="img/_spacer.gif" height="1" width="5"></td>
 								</tr>
@@ -1908,10 +1959,10 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					  function duplicate_session_data(form) {
 							if (form.copy.checked) {
 								InitSaveVariables_session(form);
-								form.BillingAddress1.value = "<?=$_SESSION['sAddress1'];?>";
-								form.BillingAddress2.value = "<?=$_SESSION['sAddress2'];?>";
-								form.BillingCity.value = "<?=$_SESSION['sCity'];?>";
-								form.BillingZip.value = "<?=$_SESSION['sPostalCode'];?>";
+								form.BillingAddress1.value = <?=cafe_js($_SESSION['sAddress1']);?>;
+								form.BillingAddress2.value = <?=cafe_js($_SESSION['sAddress2']);?>;
+								form.BillingCity.value = <?=cafe_js($_SESSION['sCity']);?>;
+								form.BillingZip.value = <?=cafe_js($_SESSION['sPostalCode']);?>;
 							}	else {
 								form.BillingAddress1.value = BillingAddress1;
 								form.BillingAddress2.value = BillingAddress2;
@@ -1923,8 +1974,11 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					
 				<br /><br />
 				<h1>BILLING INFORMATION</h1><br>
+				<?php if($logo_error !== '') { ?>
+				<center><p align="center" style="text-align:center; font-size:13px; font-weight:bolder; color:#ff0000;"><?= cafe_h($logo_error); ?></p></center>
+				<?php } ?>
 				<?php if(isset($_GET['ccErr'])) { ?>
-				<center><p align="center" style="text-align:center; font-size:13px; font-weight:bolder; color:#ff0000;"><!--<?= $_GET['ccErr']; ?><br />-->We were unable to process your creditcard information.<br />Please re-check your billing details and try again.</span></p>
+				<center><p align="center" style="text-align:center; font-size:13px; font-weight:bolder; color:#ff0000;">We were unable to process your creditcard information.<br />Please re-check your billing details and try again.</span></p>
 				<?php } ?>
 					
 				<form action="index.php?area=cafe/signup&country=<?=$country;?>&page=5" method="post" name="NewCafe" class="form" onsubmit="subIt(this);return validateOnSubmit();">
@@ -1937,7 +1991,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					<tr>
 						<td valign="center" width="150" align="right" class="textTight_NoMargin">Name on Card:</td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5" border="1"></td>
-						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=$_SESSION['CardHolder'];?>" name="CardHolder" id="Cardholder" onchange="validatePresent(this, 'billing_cardholder_error', true);" class="formTextInput"></td>
+						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=cafe_h($_SESSION['CardHolder']);?>" name="CardHolder" id="Cardholder" onchange="validatePresent(this, 'billing_cardholder_error', true);" class="formTextInput"></td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 						<td valign="center"  align="left" id="billing_cardholder_error" class="textTight_NoMargin">Required</td>
 					</tr>
@@ -2050,7 +2104,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					<tr>
 						<td valign="center" width="150" align="right" class="textTight_NoMargin">Street Address 1:</td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=$_SESSION['BillingAddress1'];?>"  name="BillingAddress1" id="BillingAddress1" onBlur="validatePresent(this, 'billing_address_error', true);" class="formTextInput"></td>
+						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=cafe_h($_SESSION['BillingAddress1']);?>"  name="BillingAddress1" id="BillingAddress1" onBlur="validatePresent(this, 'billing_address_error', true);" class="formTextInput"></td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 						<td valign="center"  align="left" id="billing_address_error" class="textTight_NoMargin">Required</td>
 					</tr>
@@ -2060,7 +2114,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					<tr>
 						<td valign="center" width="150" align="right" class="textTight_NoMargin">Street Address 2:</td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=$_SESSION['BillingAddress2'];?>"  name="BillingAddress2" class="formTextInput"></td>
+						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=cafe_h($_SESSION['BillingAddress2']);?>"  name="BillingAddress2" class="formTextInput"></td>
 						<td valign="center" colspan="2"><img src="img/_spacer.gif" height="1" width="1"></td>
 					</tr>
 					<tr>
@@ -2069,7 +2123,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					<tr>
 						<td valign="center" width="150" align="right" class="textTight_NoMargin">City:</td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=$_SESSION['BillingCity'];?>"  name="BillingCity" id="BillingCity" onBlur="validatePresent(this, 'billing_city_error', true);" class="formTextInput"></td>
+						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=cafe_h($_SESSION['BillingCity']);?>"  name="BillingCity" id="BillingCity" onBlur="validatePresent(this, 'billing_city_error', true);" class="formTextInput"></td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 						<td valign="center"  align="left" id="billing_city_error" class="textTight_NoMargin">Required</td>
 					</tr>
@@ -2152,7 +2206,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					<!--<tr>
 						<td valign="center" width="150" align="right" class="textTight_NoMargin">State/Locale:</td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-						<td valign="center" width="50"><select name="sState" size="50" maxlength="50" value="<?= $_SESSION['BillingStateProv']; ?>" class="formTextInput"></td>
+						<td valign="center" width="50"><select name="sState" size="50" maxlength="50" value="<?=cafe_h($_SESSION['BillingStateProv']);?>" class="formTextInput"></td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 						<td><img src="img/_spacer.gif" height="1" width="1"></td>
 					</tr>-->
@@ -2175,7 +2229,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 					<tr>
 						<td valign="center" width="150" align="right" class="textTight_NoMargin">Zip/Postal Code:</td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="25" width="5"></td>
-						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=$_SESSION['BillingZip'];?>"  name="BillingZip" onBlur="validatePresent(this, 'billing_zip_error', true);" class="formTextInput"></td>
+						<td valign="center" width="50"><input type="text" maxlength="50" size="50" value="<?=cafe_h($_SESSION['BillingZip']);?>"  name="BillingZip" onBlur="validatePresent(this, 'billing_zip_error', true);" class="formTextInput"></td>
 						<td valign="center" width="5"><img src="img/_spacer.gif" height="1" width="5"></td>
 						<td valign="center" align="left" id="billing_zip_error" class="textTight_NoMargin">Required</td>
 					</tr>
@@ -2221,45 +2275,45 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<td width="10"><img src="img/_spacer.gif" height="8" width="10"></td>
 								<td width="125" align="right">Cafe Name:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sCafeName'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sCafeName']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Street Address 1:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sAddress1'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sAddress1']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Street Address 2:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sAddress2'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sAddress2']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">City:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sCity'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sCity']);?></td>
 							</tr>
 <?php if($country == "US" || $country == "AU" || $country == "CA") { ?>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">State/Province:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sState'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sState']);?></td>
 							</tr>
 <?php } ?>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Country:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['country'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['country']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Zip/Postal Code:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sPostalCode'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sPostalCode']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
@@ -2271,7 +2325,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Web URL:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sURL'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sURL']);?></td>
 							</tr>
 							<!--//
 							<tr>
@@ -2290,31 +2344,31 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Contact Name:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sCafeOwner'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sCafeOwner']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Email:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sContactEmail'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sContactEmail']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Phone:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sContactPhone'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sContactPhone']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Alternate Phone:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sContactAltPhone'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sContactAltPhone']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Fax:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sContactFax'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sContactFax']);?></td>
 							</tr>
 					  </table>
 						</div>
@@ -2325,31 +2379,31 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Contact Name:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sTechContactName'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sTechContactName']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Email:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sTechContactEmail'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sTechContactEmail']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Phone:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sTechContactPhone'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sTechContactPhone']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Alternate Phone:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sTechContactAltPhone'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sTechContactAltPhone']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Fax:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sTechContactFax'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sTechContactFax']);?></td>
 							</tr>
 					  </table>
 						</div>
@@ -2362,43 +2416,43 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Street Address 1:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['BillingAddress1'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['BillingAddress1']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Street Address 2:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['BillingAddress2'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['BillingAddress2']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">City:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['BillingCity'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['BillingCity']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">State/Province:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['BillingStateProv'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['BillingStateProv']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Country:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['BillingCountry'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['BillingCountry']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Zip/Postal Code:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['BillingZip'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['BillingZip']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Billing Fax:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['sTechContactFax'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['sTechContactFax']);?></td>
 							</tr>
 					  </table>
 						</div>
@@ -2409,13 +2463,13 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Card Holder:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['CardHolder'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['CardHolder']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Card Type:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['CardType'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['CardType']);?></td>
 							</tr>
 							<tr>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
@@ -2434,7 +2488,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
 								<td width="125" align="right">Card Expiration:</td>
 								<td width="10"><img src="img/_spacer.gif" height="1" width="10"></td>
-								<td align="left"><?=$_SESSION['cc_month'];?> / <?=$_SESSION['cc_year'];?></td>
+								<td align="left"><?=cafe_h($_SESSION['cc_month']);?> / <?=cafe_h($_SESSION['cc_year']);?></td>
 							</tr>
 					  </table>
 						</div>
@@ -2447,7 +2501,7 @@ if ($rep_info == "NO REP" || $bypassrep == 1){
 				</table>
 				<br />
 				</form>
-				<!-- <?= $_SESSION['extPaymentDescription']; ?> -->
+				<!-- <?=cafe_h($_SESSION['extPaymentDescription']);?> -->
 							<?php
 						} elseif ($page == "save"){
 								$_SESSION['highest_page'] = 6;

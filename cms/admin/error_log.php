@@ -53,27 +53,7 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </tr>
 <?php endforeach; ?>
 </table>
-<div class="pagination">
-<?php
-$query = $_GET;
-if ($page > 1) { 
-    $query['page'] = $page - 1; 
-    echo '<a href="?' . http_build_query($query) . '" class="pagination-btn">&laquo; Previous</a>'; 
-}
-
-// Show page numbers with current page indicator
-for ($i = 1; $i <= $pages; $i++) {
-    $query['page'] = $i;
-    $class = ($i == $page) ? 'pagination-current' : 'pagination-link';
-    echo '<a href="?' . http_build_query($query) . '" class="' . $class . '">' . $i . '</a>';
-}
-
-if ($page < $pages) { 
-    $query['page'] = $page + 1; 
-    echo '<a href="?' . http_build_query($query) . '" class="pagination-btn">Next &raquo;</a>'; 
-}
-?>
-</div>
+<?php echo cms_admin_pagination((int)$page, (int)$pages); ?>
 <form method="post" onsubmit="return confirm('Clear all error logs?');">
  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
  <input type="hidden" name="clear_all" value="1">

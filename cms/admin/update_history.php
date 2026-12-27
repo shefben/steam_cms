@@ -1,10 +1,6 @@
 <?php
-session_start();
-require_once __DIR__.'/../db.php';
-if(!cms_current_admin()){
-    http_response_code(403);
-    exit;
-}
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_guard(['manage_pages']);
 $db = cms_get_db();
 if(isset($_GET['ajax'])){
     header('Content-Type: application/json');
@@ -55,13 +51,16 @@ $appids = $db->query('SELECT DISTINCT appid FROM platform_update_history ORDER B
 ?>
 <h2>Update History Management</h2>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Manage the client update/changelog history.</p>
-<label for="appidFilter">Select AppID:</label>
-<select id="appidFilter">
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;padding:14px 18px;border:2px solid #3498db;border-left-width:8px;border-radius:6px;background:#eef6fc;color:#222;">
+<label for="appidFilter" style="font-size:18px;font-weight:bold;color:#222;margin:0;">Select AppID:</label>
+<select id="appidFilter" style="font-size:17px;padding:8px 12px;min-width:240px;border:2px solid #3498db;border-radius:4px;background:#fff;color:#222;">
     <option value="">--Select AppID--</option>
     <?php foreach($appids as $a): ?>
     <option value="<?php echo (int)$a; ?>"><?php echo (int)$a; ?></option>
     <?php endforeach; ?>
 </select>
+<span style="color:#444;">Choose the application whose updates you want to see.</span>
+</div>
 <table id="updateTable" class="data-table">
     <thead>
         <tr>
@@ -73,7 +72,7 @@ $appids = $db->query('SELECT DISTINCT appid FROM platform_update_history ORDER B
     </thead>
     <tbody></tbody>
 </table>
-<div id="pagination"></div>
+<div id="pagination" class="pagination"></div>
 <hr>
 <button type="button" class="btn btn-success" id="add-history-btn" style="margin-top: 20px;">Add new history article</button>
 <div id="historyModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; justify-content:center; align-items:center;">
@@ -96,6 +95,7 @@ $appids = $db->query('SELECT DISTINCT appid FROM platform_update_history ORDER B
 <script>
 CKEDITOR.replace('formContent', {baseHref: '/' });
 $('#formDate').datepicker({dateFormat:'yy-mm-dd', changeMonth:true, changeYear:true});
+const csrfToken = <?php echo json_encode(cms_get_csrf_token()); ?>;
 const perPage = 10;
 let entries = [];
 let sortCol = 'date';
@@ -123,12 +123,7 @@ function renderTable(){
     renderPagination();
 }
 function renderPagination(){
-    const totalPages=Math.ceil(entries.length/perPage);
-    const pag=$('#pagination').empty();
-    if(totalPages<=1) return;
-    if(currentPage>1) pag.append('<button class="btn btn-small" id="prevPage">Prev</button>');
-    pag.append('<span> Page '+currentPage+' of '+totalPages+' </span>');
-    if(currentPage<totalPages) pag.append('<button class="btn btn-small" id="nextPage">Next</button>');
+    $('#pagination').html(adminPageLinks(currentPage, Math.ceil(entries.length/perPage)));
 }
 function loadEntries(){
     const appid=$('#appidFilter').val();
@@ -141,12 +136,11 @@ function loadEntries(){
     });
 }
 $('#appidFilter').on('change', loadEntries);
-$('#pagination').on('click','#prevPage',function(){ if(currentPage>1){ currentPage--; renderTable(); } });
-$('#pagination').on('click','#nextPage',function(){ const t=Math.ceil(entries.length/perPage); if(currentPage<t){ currentPage++; renderTable(); } });
+$('#pagination').on('click','[data-page]',function(e){ e.preventDefault(); currentPage=$(this).data('page'); renderTable(); });
 $('#updateTable').on('click','.delete-btn',function(){
     if(!confirm('Delete this entry?')) return;
     const id=$(this).data('id');
-    $.post('update_history.php?ajax=1',{action:'delete',id:id},function(){ loadEntries(); },'json');
+    $.post('update_history.php?ajax=1',{action:'delete',id:id,csrf_token:csrfToken},function(){ loadEntries(); },'json');
 });
 $('#updateTable').on('click','.edit-btn',function(){
     const id=$(this).data('id');
@@ -183,7 +177,7 @@ $('#updateTable th').on('click',function(){
 });
 $('#updateForm').on('submit',function(e){
     e.preventDefault();
-    const payload={action:'save', id:$('#formId').val(), date:$('#formDate').val(), appid:$('#formAppid').val(), title:$('#formTitle').val(), content:CKEDITOR.instances.formContent.getData()};
+    const payload={action:'save', csrf_token:csrfToken, id:$('#formId').val(), date:$('#formDate').val(), appid:$('#formAppid').val(), title:$('#formTitle').val(), content:CKEDITOR.instances.formContent.getData()};
     $.post('update_history.php?ajax=1', payload, function(){
         $('#updateForm')[0].reset();
         CKEDITOR.instances.formContent.setData('');

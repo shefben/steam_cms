@@ -38,6 +38,13 @@ if($cdr_date_limit){
     }
 }
 
+// One month: index.php?area=archives&date=11&year=2006
+$archive_month = cms_news_archive_month();
+if ($archive_month) {
+    $from = mktime(0, 0, 0, $archive_month[1], 1, $archive_month[0]);
+    $where[] = "$publishCol >= $from AND $publishCol < " . strtotime('+1 month', $from);
+}
+
 $sql = "SELECT id,title,publish_date FROM news WHERE ".implode(' AND ',$where)." ORDER BY $publishCol DESC";
 $rows = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
@@ -62,6 +69,9 @@ if ($use_sidebar) {
         $content .= '<a href="'.$link.'">'. $title .'</a> ['.$short.']<br>'."\n";
     }
     if($current) $content .= "</p>\n";
+    if (!$rows && $archive_month) {
+        $content = '<h1>' . date('F Y', $from) . "</h1>\n<p>There was no news in this month.</p>";
+    }
 
     $tpl = cms_theme_layout('news_archive.twig', $theme);
     if (!$tpl || !cms_file_exists($tpl)) {

@@ -48,8 +48,10 @@ cms_storefront_raw_page_begin(); // assets from themes/<theme>/storefront/
 <body>
 
 <?php
-$i = $_GET['i'] ?? '';
-$s = $_GET['s'] ?? '';
+// From the address into a link inside a script inside an attribute: encoded for all three.
+$link = static fn(string $k): string => is_string($_GET[$k] ?? null) ? str_replace('%2C', ',', urlencode($_GET[$k])) : '';
+$i = $link('i');
+$s = $link('s');
 ?>
 
 <table bgcolor="black" width="100%" cellspacing="0">
@@ -88,7 +90,7 @@ foreach($rows as $game): ?>
 <div class="capsule3">
         <div class="captop3"><div>&nbsp; &nbsp;
 <!-- begin thirdparty game title area -->
-<?php echo htmlspecialchars($game['title']); ?>
+<?php echo htmlentities(html_entity_decode((string)$game['title'], ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8'); ?>
 <!-- end thirdparty game title area -->
 </div></div>
         <div class="capcontent">
@@ -103,7 +105,7 @@ foreach($rows as $game): ?>
                 <td nowrap>&nbsp;</td>
                 <td width="100%">
 <!-- begin thirdparty game description area -->
-<?php echo htmlspecialchars($game['description']); ?>
+<?php echo htmlentities(html_entity_decode((string)$game['description'], ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8'); ?>
 <!-- end thirdparty game description area -->
 </td>
                 <td nowrap>&nbsp;</td>

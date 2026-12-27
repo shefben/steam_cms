@@ -25,6 +25,20 @@ if (isset($admin_header_buffering) && $admin_header_buffering) {
     $page_content .= '
 <!-- Universal Admin JavaScript Functionality -->
 <script>
+window.CMS_CSRF_TOKEN = ' . json_encode(cms_get_csrf_token()) . ';
+// The page links of cms_admin_pagination(), for tables that page in the browser.
+window.adminPageLinks = function (page, pages) {
+    if (pages < 2) return "";
+    function link(to, text) { return "<a href=\"#\" data-page=\"" + to + "\">" + text + "</a> "; }
+    var html = page > 1 ? link(page - 1, "&laquo; Back") : "", last = 0;
+    for (var i = 1; i <= pages; i++) {
+        if (i > 5 && i < pages - 4 && Math.abs(i - page) > 2) continue;
+        if (i > last + 1) html += "<span class=\"ellipsis\">...</span> ";
+        html += i === page ? "<strong class=\"current\">" + i + "</strong> " : link(i, i);
+        last = i;
+    }
+    return html + (page < pages ? link(page + 1, "Next &raquo;") : "");
+};
 $(function(){
     // Navigation menu functionality
     $(\'.nav-menu\').on(\'click\',\'.submenu-toggle\', function(e){
@@ -56,7 +70,7 @@ $(function(){
         e.preventDefault();
         var id = $(this).data(\'id\');
         var $li = $(this).closest(\'li\');
-        $.post(\'notifications.php\', {id:id}).done(function(){
+        $.post(\'notifications.php\', {id:id, csrf_token:window.CMS_CSRF_TOKEN}).done(function(){
             $li.fadeOut(150, function(){ $(this).remove(); });
         });
     });
@@ -136,6 +150,7 @@ $(function(){
     $sidebar = cms_admin_tag('sidebar', [
         'nav' => $nav_html,
         'theme_url' => $theme_url,
+        'style_version' => (int)@filemtime($theme_dir . '/style.css'),
     ], $admin_theme);
     $page_title = $page_title ?? ucwords(str_replace('_', ' ', $page_id ?? ''));
     $content = cms_admin_tag('content', [
@@ -151,6 +166,7 @@ $(function(){
         'sidebar' => $sidebar,
         'content' => $content,
         'theme_url' => $theme_url,
+        'style_version' => (int)@filemtime($theme_dir . '/style.css'),
         'base_url' => $base_url,
         'page_id' => $page_id ?? '',
         'admin_name' => $admin_name,

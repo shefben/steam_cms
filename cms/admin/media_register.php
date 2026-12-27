@@ -1,45 +1,17 @@
 <?php
-require_once 'admin_header.php';
-
-// Ensure admin permissions
-cms_require_permission('manage_pages');
-
-header('Content-Type: application/json');
-
-$response = ['success' => false, 'error' => ''];
-
-try {
-    $filename = $_POST['filename'] ?? '';
-    
-    if (empty($filename)) {
-        $response['error'] = 'No filename provided';
-    } else {
-        $db = cms_get_db();
-        
-        // Check if file already exists in database
-        $stmt = $db->prepare('SELECT id FROM media WHERE filename = ?');
-        $stmt->execute([$filename]);
-        
-        if ($stmt->fetch()) {
-            $response['success'] = true;
-            $response['message'] = 'File already registered';
-        } else {
-            // Register the new file
-            $stmt = $db->prepare('INSERT INTO media(filename, uploaded) VALUES(?, NOW())');
-            $stmt->execute([$filename]);
-            
-            $response['success'] = true;
-            $response['message'] = 'File registered successfully';
-            $response['id'] = $db->lastInsertId();
-            
-            cms_admin_log("Registered media file: $filename");
-        }
-    }
-} catch (Exception $e) {
-    $response['error'] = $e->getMessage();
-    cms_admin_log('Media register error: ' . $e->getMessage());
+/** Enters a file of the media folder into the media library, for js/file-picker.js. */
+require_once __DIR__ . '/../media_files.php';
+cms_admin_guard(['manage_pages'], true);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    cms_admin_refuse('No filename provided', true, 405);
 }
-
-echo json_encode($response);
-exit;
-?>
+try {
+    [$id, $new] = cms_media_register($_POST['filename'] ?? null);
+} catch (DomainException $e) {
+    cms_admin_refuse($e->getMessage(), true, 400);
+} catch (RuntimeException $e) {
+    cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+    cms_admin_refuse('This did not work. Please try again later.', true, 500);
+}
+header('Content-Type: application/json');
+echo json_encode(['success' => true, 'error' => '', 'message' => $new ? 'File registered successfully' : 'File already registered', 'id' => $id]);

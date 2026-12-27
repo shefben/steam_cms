@@ -20,7 +20,7 @@ cms_register_admin_page('demo_settings', 'Demo Settings', function () {
         echo '<p>Demo option saved.</p>';
     }
     $val = cms_get_setting('demo_option', 'default');
-    echo '<form method="post">';
+    echo '<form method="post">' . cms_admin_token_field();
     echo '<label>Demo Option: <input type="text" name="demo_option" value="' . htmlspecialchars($val, ENT_QUOTES) . '"></label>';
     echo '<br><br><input type="submit" value="Save"></form>';
 }, 'demo_root.php');

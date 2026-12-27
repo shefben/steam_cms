@@ -266,3 +266,44 @@ function cms_stats_graph_bandwidth(int $plotWidth = 600, int $plotHeight = 240):
     return cms_stats_graph_lines($points, $plotWidth, $plotHeight, 'Bandwidth',
         ['ttSuf' => 'Gbps', 'dataPoints' => 'false'], 9);
 }
+
+/**
+ * "Steam Players and Game Servers", the most recent 48 hours in points of 20 minutes.
+ * There is no history of either number, so the curves are made up: a day's rhythm that
+ * reaches the given peak and ends at the given current number. Seeded by the current
+ * 20 minutes, so that everybody sees the same graph until the next point.
+ */
+function cms_stats_graph_players(int $players, int $playersPeak, int $servers, int $serversPeak, int $plotWidth = 600, int $plotHeight = 240): array
+{
+    $end = intdiv(time(), 1200) * 1200;
+    $count = 144;
+    mt_srand(intdiv($end, 1200));
+    $curve = static function (int $now, int $peak, float $low, float $noise) use ($end, $count): array {
+        $peak = max($now, $peak, 1);
+        $walk = 0.0;
+        $raw = [];
+        for ($i = 0; $i < $count; $i++) {
+            $hour = fmod(($end - ($count - 1 - $i) * 1200) / 3600 - 8, 24);    // Pacific time, busiest at noon
+            $walk = $walk * 0.85 + mt_rand(-1000, 1000) / 1000 * $noise;
+            $raw[] = $low + (1 - $low) * (0.5 + 0.5 * cos(($hour - 12) / 24 * 2 * M_PI)) + $walk;
+        }
+        $top = max($raw);
+        foreach ($raw as $i => $v) {
+            $v = max(0, $v / $top * $peak);
+            $near = max(0, $i - ($count - 13)) / 12;                             // the last four hours lead to $now
+            $raw[$i] = (int)round($v + ($now - $v) * $near);
+        }
+        return $raw;
+    };
+    $a = $curve($players, $playersPeak, 0.55, 0.015);
+    $b = $curve($servers, $serversPeak, 0.90, 0.004);
+    mt_srand();
+
+    $graph = cms_stats_graph_lines([], $plotWidth, $plotHeight, 'Players', ['dataPoints' => 'false'], 9);
+    $graph['legend'][] = ['text' => 'Servers', 'dataPoints' => 'false', 'clr' => '#9c9c9c'];
+    $graph['range']['maxYrange'] = cms_stats_graph_ceiling((float)max(max($a), max($b)));
+    foreach ($a as $i => $v) {
+        $graph['rows'][] = ['dataInterval' => date('D H:i', $end - ($count - 1 - $i) * 1200), 'values' => [$v, $b[$i]]];
+    }
+    return $graph;
+}

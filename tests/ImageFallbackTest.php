@@ -1,4 +1,7 @@
 <?php
+// This test writes and deletes cms/config.php: never from the web, never where a real one exists.
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+if (is_file(__DIR__ . '/../cms/config.php')) { fwrite(STDERR, "Refused: cms/config.php exists. Run this in a copy without it.\n"); exit(1); }
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $config = __DIR__ . '/../cms/config.php';
 file_put_contents($config, "<?php return ['host'=>'localhost','port'=>3306,'dbname'=>'test','user'=>'root','pass'=>''];");

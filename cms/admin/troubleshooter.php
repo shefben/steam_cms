@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_guard(['manage_pages']);
 require_once 'admin_header.php';
 ?>
 <h2>Troubleshooter Administration</h2>

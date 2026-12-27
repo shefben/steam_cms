@@ -159,7 +159,8 @@
 
 	if ( $test->bAuthenticated )
 	{
-		$loc = $_SESSION['loc_vtt'];
+		$sAccountIdIn = $test->sCafeAccountId;	// as stored, not as sent: it names a folder
+		$loc = (int)$_SESSION['loc_vtt'];	// part of a file name below
 		$code = substr( $sAccountIdIn, 0, 2 );
 
 		$xml_file = "data/$code/$sAccountIdIn/30days_$loc.xml";

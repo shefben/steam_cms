@@ -58,10 +58,10 @@
 <h2>Official Steam time: {{ steam_time }}</h2>
 </div>
 <!-- End Steam News header -->
-{% if filter_label or term or month %}
+{% if filter_label or term or month or product %}
 <div id="news_area_filter">
 <p><strong>You are currently filtering news posts by:</strong><br/><br/></p>
-<p>{{ filter_label }}{{ term ? ' "' ~ term ~ '"' }}{{ month ? ' ' ~ month }} &nbsp; <a href="index.php?area=news" title="Remove filter">[x]</a></p>
+<p>{{ product ? products[product] ~ ' ' }}{{ filter_label }}{{ term ? ' "' ~ term ~ '"' }}{{ month ? ' ' ~ month }} &nbsp; <a href="index.php?area=news" title="Remove filter">[x]</a></p>
 </div>
 {% endif %}
 <!-- Center Column -->
@@ -99,6 +99,15 @@
 <img align="top" alt="Search news" height="22" onclick="document.newssearchform.submit();" src="btn_search.gif" width="22"/>
 </form>
 </div>
+{% if not single %}
+<div class="news_area_subNav" id="news_area_product">
+<h3>Filter by product</h3>
+<form action="index.php" id="selectproduct" method="get" name="selectproduct">
+<input type="hidden" name="area" value="news"/>
+<select name="AppId" onchange="this.form.submit();" style="width: 184px; background-color: #c0c0c0;"><option value=""></option>{% for id, name in products %}<option value="{{ id }}"{{ id == product ? ' selected' }}>{{ name }}</option>{% endfor %}</select>
+</form>
+</div>
+{% endif %}
 <div class="news_area_subNav">
 <h3>Categories</h3>
 <ul>
@@ -108,16 +117,19 @@
 {% endfor %}
 </ul>
 </div>
+{% if not single %}
 <div class="news_area_subNav">
 <h3>News Archive ({{ archive_year }})</h3>
 <ul>
 {% for m in archive_months %}<a href="index.php?area=news&amp;month={{ m.key }}">{{ m.label }} </a> &nbsp;{% endfor %}
 </ul>
 </div>
+{% endif %}
 <div class="news_area_subNav">
 <h3>RSS feeds</h3>
 <ul>
 <li><a href="rss.xml"><img alt="" border="0" height="13" src="./images/ico/ico_rss2.gif" width="13"/>&nbsp;&nbsp;Steam News</a></li>
+<li><a href="new.xml"><img alt="" border="0" height="13" src="./images/ico/ico_rss2.gif" width="13"/>&nbsp;&nbsp;New on Steam</a></li>
 </ul>
 </div>
 </div>

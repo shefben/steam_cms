@@ -1,5 +1,8 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_check_size();
 require_once 'admin_header.php';
+require_once __DIR__ . '/../admin_files.php';
 cms_require_permission('manage_store');
 $db=cms_get_db();
 
@@ -31,15 +34,18 @@ if(isset($_GET['load'])){
 if(isset($_GET['ajax']) && $_GET['ajax']==='upload' && isset($_FILES['file'])){
     $appid=(int)($_POST['appid']??0);
     $type=$_POST['type']??'thumb';
-    $dir=CMS_ROOT.'/storefront/images';
-    if(!is_dir($dir)) mkdir($dir,0777,true);
-    $ext=pathinfo($_FILES['file']['name'],PATHINFO_EXTENSION);
-    if($type==='screen'){$fname="gi2_{$appid}.{$ext}";}
-    elseif($type==='title'){$fname="gn_{$appid}.{$ext}";}
-    else{$fname="gi1_{$appid}.{$ext}";}
-    $dest="$dir/$fname";
-    move_uploaded_file($_FILES['file']['tmp_name'],$dest);
-    echo '/storefront/images/'.$fname;
+    $base=($type==='screen'?'gi2_':($type==='title'?'gn_':'gi1_')).$appid;
+    header('Content-Type: text/plain');
+    try {
+        echo '/storefront/images/' . cms_admin_store_picture($_FILES['file'], CMS_ROOT . '/storefront/images', $base);
+    } catch (DomainException $e) {
+        http_response_code(400);
+        exit($e->getMessage());
+    } catch (RuntimeException $e) {
+        cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+        http_response_code(500);
+        exit('The picture could not be stored.');
+    }
     exit;
 }
 if(isset($_POST['delete'])){
@@ -69,16 +75,7 @@ $pages = max(1, ceil($total / $limit));
 
 $games=$db->query("SELECT * FROM `0405_storefront_games` ORDER BY id LIMIT $limit OFFSET $offset")->fetchAll(PDO::FETCH_ASSOC);
 
-ob_start();
-echo '<div class="pagination" style="margin-top:15px; margin-bottom:15px;">';
-if ($page > 1) echo '<a href="?page='.($page-1).'" class="btn btn-small">&laquo; Prev</a> ';
-for($i=max(1, $page-3); $i<=min($pages, $page+3); $i++) {
-    $class = ($i == $page) ? 'btn btn-small btn-primary' : 'btn btn-small';
-    echo '<a href="?page='.$i.'" class="'.$class.'">'.$i.'</a> ';
-}
-if ($page < $pages) echo '<a href="?page='.($page+1).'" class="btn btn-small">Next &raquo;</a>';
-echo '</div>';
-$paginationHtml = ob_get_clean();
+$paginationHtml = cms_admin_pagination((int)$page, (int)$pages);
 ?>
 <h2>Legacy Storefront Game Management</h2>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Manage legacy storefront game listings (pre-2006 storefront).</p>
@@ -168,6 +165,9 @@ $(function () {
                     $('#title_image').val(p);
                     $('#title_mode_image').prop('checked', true);
                 }
+            },
+            error: function (xhr) {
+                alert((xhr.responseJSON && xhr.responseJSON.error) || xhr.responseText || 'The picture could not be uploaded.');
             }
         });
     }

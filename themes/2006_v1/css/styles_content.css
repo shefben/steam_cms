@@ -318,7 +318,6 @@
 	text-align: left;
 	padding: 0px;
 	margin: 10px 20px 15px 0px;
-	text-transform: capitalize;
 }
 .leftCol_news p sup {
 	font-size: 7px;
@@ -1126,4 +1125,22 @@ a:hover.btn_genre {
 	letter-spacing: 0em;
 	text-decoration: none;
 	margin-top: 10px;
+}
+
+/* The feed link below "New on Steam" on the front page, as in styles_global.css of 2006_v2. */
+.rightLink_moreNews {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 9px;
+	display:block;
+	margin: 0px 0px 7px 0px;
+	padding: 7px 0px 0px 0px;
+	width:295px !important;
+	width:310px;
+	text-transform: uppercase;
+	color: #8BC53F;
+	text-decoration:none;
+	height: auto;
+}
+a.rightLink_moreNews:hover {
+	color: #FFFFFF;
 }

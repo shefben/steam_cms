@@ -7,6 +7,7 @@ define( "PWD_CHANGE_SUCCESS", 1 );
 define( "PWD_CHANGE_FIELDS", 2 );
 define( "PWD_CHANGE_MISMATCH", 3 );
 define( "PWD_CHANGE_INVALID", 4 );
+define( "PWD_CHANGE_CURRENT", 5 );
 define( "PWD_CHANGE_UNKNOWN", 99 );
 
 function password_is_valid( $password )
@@ -30,13 +31,25 @@ function password_is_valid( $password )
 	return TRUE;
 }
 
+// The password itself: what the login cookie holds does not count here.
+function cafe_current_password_is( $id, $password )
+{
+	$db = cafe_db();
+	$account = $db ? cafe_account_by_login( $db, (string)$id ) : NULL;
+	return $account && is_string( $password ) && cafe_password_ok( $db, (string)$id, $account, $password );
+}
 
 if ( $user->bAuthenticated && $_event == "passwordChange" )
 {
-	if ( $sNewPasswordIn == "" || $sConfirmNewPasswordIn == "" )
+	if ( (string)$sCurrentPasswordIn === "" || $sNewPasswordIn == "" || $sConfirmNewPasswordIn == "" )
 	{
-		// reload with message about filling in both fields
+		// reload with message about filling in all fields
 		$DISPLAY[ 'reload' ] = "index.php?area=cafe/passwordChange&result=".PWD_CHANGE_FIELDS;
+	}
+
+	elseif ( !cafe_current_password_is( $user->sAccountId, $sCurrentPasswordIn ) )
+	{
+		$DISPLAY[ 'reload' ] = "index.php?area=cafe/passwordChange&result=".PWD_CHANGE_CURRENT;
 	}
 
 	elseif ( $sNewPasswordIn != $sConfirmNewPasswordIn )
@@ -82,14 +95,17 @@ elseif ( $user->bAuthenticated )
 	$DISPLAY['content'] = file_get_contents('includes/cafe/passwordchange.html');
 	$DISPLAY['title'] = "Change Password - Valve Cyber Caf&eacute; Program";
 
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 
 	if ( $result == PWD_CHANGE_SUCCESS )
 		$result_message = "Your password was successfully updated.";
 
 	elseif ( $result == PWD_CHANGE_FIELDS )
 		$result_message = "Please fill in all of the fields.";
+
+	elseif ( $result == PWD_CHANGE_CURRENT )
+		$result_message = "Your current password is not correct, or there were too many wrong attempts. Please try again later.";
 
 	elseif ( $result == PWD_CHANGE_MISMATCH )
 		$result_message = "The passwords did not match.";

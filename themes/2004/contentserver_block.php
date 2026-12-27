@@ -14,10 +14,9 @@ TD{ font-size:8pt; padding:0 16px 0 0; }
 .legendRight{ float:right; text-align:right; margin:4px 7px; line-height:18px; }
 </style>
 <script src="/pop.js"></script>
-<div class="content">
 <h1>CONTENT SERVERS</h1>
-<span style="float:right;">This page last updated: <?php echo date('g:ia \P\S\T (O), F d Y', strtotime($last_update)); ?></span>
-Total Available Bandwidth: <?php echo number_format($total_available,2); ?>Mbps<br>
+<span style="float:right;">This page last updated: <?php $now = new DateTime('now', new DateTimeZone('-08:00')); echo $now->format('g:ia'), ' PST (', gmdate('H:i', $now->getTimestamp()), ' GMT), ', $now->format('F d Y'); ?></span>
+Total Available Bandwidth: <?php echo number_format($total_capacity,2); ?>Mbps<br>
 Total Used Bandwidth: <?php echo number_format($total_capacity-$total_available,2); ?>Mbps
 <?php
 $regions = [];
@@ -69,4 +68,3 @@ foreach ($regions as $region => $list) {
 <div class="capbot"><div></div></div>
 </div>
 <?php } ?>
-</div>

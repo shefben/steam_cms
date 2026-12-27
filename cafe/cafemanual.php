@@ -38,7 +38,7 @@ $DISPLAY[ 'title' ]    = "Caf&eacute; Manual - Valve Cyber Caf&eacute; Program";
 
 if ( $user->bAuthenticated )
 {
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( (string)$user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( (string)$user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( (string)$user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( (string)$user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 }
 ?>

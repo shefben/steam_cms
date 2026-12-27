@@ -17,11 +17,15 @@
 {{ store_sidebar()|raw }}
 </div>
 <div class="leftCol_news">
-<div class="leftCol_news_head">{{ steam_news_title() }}</div>
+<table width="462" cellpadding="0" cellspacing="0" background="img/headers/header_news.jpg">
+<tr>
+<td width="462" height="105"><span class="leftCol_news_header">&nbsp;{{ page_title|default('Steam News') }} </span></td>
+</tr>
+</table>
 {% if content is defined and content %}
 {{ content|raw }}
 {% else %}
-{{ news('full_article', 10)|raw }}
+{{ news('news_page_2006', 10)|raw }}
 {% endif %}
 </div>
 <div class="rightCol_2">

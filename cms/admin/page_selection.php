@@ -77,7 +77,7 @@ $img_base = cms_base_url() . '/cms/admin/';
 <h2>Page Version Management</h2>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Choose which template version is active for versioned pages (e.g. cafe sign-up).</p>
 <form method="post" id="pageForm">
-<?php foreach ($pages as $key => $info):
+<?php $shown = 0; foreach ($pages as $key => $info):
     $versions = [];
     foreach ($info['versions'] as $ver) {
         if ($ver['themes']) {
@@ -101,6 +101,7 @@ $img_base = cms_base_url() . '/cms/admin/';
     if (!$versions) {
         continue;
     }
+    $shown++;
 ?>
   <div class="page-group">
     <h3><?php echo htmlspecialchars($info['title']); ?></h3>
@@ -118,8 +119,12 @@ $img_base = cms_base_url() . '/cms/admin/';
   </div>
   <hr>
 <?php endforeach; ?>
+<?php if ($shown): ?>
   <button type="submit" name="save" class="btn btn-primary">Save</button>
   <a href="index.php" class="btn btn-danger">Cancel</a>
+<?php else: ?>
+  <p>No versioned pages available for this theme.</p>
+<?php endif; ?>
 </form>
 <style>
 .page-options{display:flex;gap:20px;margin-top:5px;}

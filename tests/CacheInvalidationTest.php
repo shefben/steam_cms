@@ -6,6 +6,9 @@
 
 declare(strict_types=1);
 
+// This test replaces cms/config.php for a moment: never from the web.
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+
 require_once __DIR__ . '/../cms/cache_manager.php';
 
 class CacheInvalidationTest

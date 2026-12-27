@@ -1,5 +1,8 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_check_size();
 require_once 'admin_header.php';
+require_once __DIR__ . '/../admin_files.php';
 cms_require_permission('manage_settings');
 
 $base_dir = dirname(__DIR__,2);
@@ -74,13 +77,18 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $ext_ok  = in_array($ext, $allowed_exts, true);
 
         if($size && $size[0]===340 && $size[1]===56 && $ext_ok && $type_ok){
-            $target = "$img_dir/$base.$ext";
-            $i=1;
-            while(file_exists($target)){
-                $target = "$img_dir/{$base}_{$i}.{$ext}";
-                $i++;
+            try {
+                cms_admin_store_picture($_FILES['banner'], $img_dir, $base);
+                $stored = true;
+            } catch (DomainException $e) {
+                $stored = false;
+                $errors[$year] = $e->getMessage();
+            } catch (RuntimeException $e) {
+                cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+                $stored = false;
+                $errors[$year] = 'The banner could not be stored.';
             }
-            if(move_uploaded_file($tmp, $target)){
+            if($stored){
                 if ($is_ajax) {
                     header('Content-Type: application/json');
                     echo json_encode(['ok' => true]);
@@ -88,13 +96,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     header('Location: contentserver_banners.php?year=' . rawurlencode($year));
                 }
                 exit;
-            } else {
-                $errors[$year] = 'Failed to move uploaded file.';
-                if ($is_ajax) {
-                    header('Content-Type: application/json');
-                    echo json_encode(['ok' => false, 'error' => $errors[$year]]);
-                    exit;
-                }
+            } elseif ($is_ajax) {
+                header('Content-Type: application/json');
+                echo json_encode(['ok' => false, 'error' => $errors[$year]]);
+                exit;
             }
         } else {
             $errors[$year] = 'Banner must be exactly 340x56 and a GIF/JPG/PNG (.gif, .jpg, .jpeg, .png).';

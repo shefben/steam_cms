@@ -131,8 +131,8 @@ elseif ( $user->bAuthenticated )
 	$DISPLAY['content'] = file_get_contents('includes/cafe/addip.html');
 	$DISPLAY['title'] = "Add PC BY IP ADDRESS - Valve Cyber Caf&eacute; Program";
 
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 
 	
 	// add machine errors
@@ -168,7 +168,7 @@ elseif ( $user->bAuthenticated )
 		}
 	}
 
-	if ( empty( $name ) ) { $name = ""; } $DISPLAY[ 'content' ] = preg_replace( "/%sname%/", $name, $DISPLAY[ 'content' ] );
+	if ( empty( $name ) ) { $name = ""; } $DISPLAY[ 'content' ] = str_replace( "%sname%", htmlspecialchars( (string)$name, ENT_QUOTES ), $DISPLAY[ 'content' ] );
 	if ( empty( $show_add_error_single ) ) { $show_add_error_single = ""; } $DISPLAY[ 'content' ] = preg_replace( "/%show_add_error_single%/", $show_add_error_single, $DISPLAY[ 'content' ] );
 	if ( empty( $single_error_icon ) ) { $single_error_icon = ""; } $DISPLAY[ 'content' ] = preg_replace( "/%single_error_icon%/", $single_error_icon, $DISPLAY[ 'content' ] );
 	if ( empty( $single_error_message ) ) { $single_error_message = ""; } $DISPLAY[ 'content' ] = preg_replace( "/%single_error_message%/", $single_error_message, $DISPLAY[ 'content' ] );
@@ -223,7 +223,7 @@ elseif ( $user->bAuthenticated )
 		else
 			$is_selected = "";
 
-		$locations .= '<option value="'.$AccountLocation->locationID.'"'.$is_selected.'>'.$AccountLocation->locationName.$default_note.'</option>'."\n";
+		$locations .= '<option value="'.$AccountLocation->locationID.'"'.$is_selected.'>'.cafe_html($AccountLocation->locationName).$default_note.'</option>'."\n";
 	}
 	}
 
@@ -313,6 +313,7 @@ elseif ( $user->bAuthenticated )
                    $ip = $_SERVER['REMOTE_ADDR'];
 
              }
+	$ip = htmlspecialchars( (string)$ip, ENT_QUOTES ); // may come from a request header
              
 	if ($multiple == "no" || !$multiple){
 		$DISPLAY[ 'content' ] = preg_replace( "/%display_add%/", "inline-block", $DISPLAY[ 'content' ] );

@@ -3,7 +3,8 @@
   Content Server Statistics (?area=content_stats).
   Three archived layouts, picked by era:
     2006_v1 - 2007_v2 (stats_era < 20080): steampowered.com/v/index.php?area=content_stats, Nov 2006
-        (archived_steampowered/status_pages/2007_survey_stats/content_stats.html)
+        (archived_steampowered/status_pages/2007_survey_stats/content_stats.html);
+        its content is the theme's contentserver_block.php
     2008 - 2009 (20080 - 20099): store.steampowered.com/stats/content/, Jul 2009
         (archived_steampowered/status_pages/2009_contentserver_stats/)
     2010+ (>= 20100): store v5 stats/content, Jul 2010
@@ -351,92 +352,8 @@ addEvent(window, "load", checkToggleState, false);
 <div class="headerBG_4">
 <!-- Main Content -->
 <div class="leftCol_4">
-<p>&nbsp;</p>
-      <h1>CONTENT SERVER STATS</h1>
-      <p><img src="{{ stats_images }}/content/hr_stats_clr.gif" width="636" height="10"/></p>
-
-<div class="statsTop">
-	<table border="0" cellspacing="0" cellpadding="0" width="638">
-	<tr>
-		<td colspan="4" align="center"><span class="statsTopSmall">Updated: {{ updated }}</span></td>
-	</tr>
-	</table>
-</div>
-
-	  <p><span class="copyHead">Content Server Bandwidth </span>(most recent 48 hours)</p>
-
-	  <table width="680" border="0" cellspacing="0" cellpadding="0">
-        <tr>
-          <td>
-		<!-- graph (steam_graph.php), originally swf/graph.swf?dataURL=stats/cs_bandwidth.xml -->
-		{{ stats_graph(graphs.bandwidth, 'stats', 670, 310) }}
-			</td>
-          </tr>
-      </table>
-
-<div class="statsTop">
-	<table border="0" cellspacing="0" cellpadding="0" width="612">
-	<tr>
-		<td width="100%" align="left"><table border="0" cellspacing="0" cellpadding="5">
-		<tr>
-			<td align="left">&nbsp;</td>
-			<td align="right" width="85">current</td>
-			<td align="right" width="85">peak</td>
-			<td>&nbsp;</td>
-		</tr>
-		<tr>
-			<td align="left">Used Bandwidth:</td>
-			<td align="right"><span class="statsTopHi">{{ used_current|number_format }}</span></td>
-			<td align="right"><span class="statsTopHi">{{ used_peak|number_format }}</span></td>
-			<td align="left">&nbsp;&nbsp;&nbsp;Mbit</td>
-		</tr>
-		<tr>
-			<td align="left">Available Bandwidth:</td>
-			<td align="right"><span class="statsTopHi">{{ available_current|number_format }}</span></td>
-			<td align="right"><span class="statsTopHi">{{ available_peak|number_format }}</span></td>
-			<td align="left">&nbsp;&nbsp;&nbsp;Mbit</td>
-		</tr>
-		</table></td>
-	</tr>
-	</table>
-</div>
-
-		<p align="center" style="width:auto; text-align:center;"><a id="detailLink" href="javascript:void(0)" onmouseover="window.status='Show Detailed Statistics';return true" onmouseout="window.status='';return true" onclick="toggleDetailStats()">View individual server statistics</a></p>
-		<div id="detailStats" style="display:none; width:630px; margin-left:40px;">
-{% for region, list in regions %}
-		<div class="capsule" name="{{ region }}">
-<table border="0" align="center" class="capsule_table" width="630" cellspacing="0" cellpadding="5">
-<tr><td colspan="2" align="center"><span class="capsuleRegionName">{{ region }}</span></td></tr>
-{% for s in list %}{{ cs.server_row(s, filtered_url, 210, 420, 405, true) }}{% endfor %}
-</table>
-</div>
-{% endfor %}
-		</div>
-
-	<p><img src="{{ stats_images }}/content/hr_stats.gif" width="636" height="10"/></p>
-
-      <div class="statsOverview">
-    <table width="638" border="0" cellspacing="0" cellpadding="2">
-      <tr>
-        <td width="302"><img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('home') }}">Player and Server Statistics</a></td>
-        <td width="328"><img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="http://www.dayofdefeat.com/stats/">Day of Defeat Gameplay Stats </a></td>
-        </tr>
-      <tr>
-        <td><img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('survey') }}">Steam Hardware Survey</a></td>
-        <td>{% if stats_url('ep1') %}<img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('ep1') }}">Half-Life 2: Episode One Gameplay Stats </a>{% else %}&nbsp;{% endif %}</td>
-        </tr>
-      <tr>
-        <td>{% if stats_url('csmarket') %}<img src="{{ stats_images }}/content/ico_arrow_blue.gif"/>&nbsp;<a href="{{ stats_url('csmarket') }}">Counter-Strike Weapons Market</a>{% else %}&nbsp;{% endif %}</td>
-        <td>&nbsp;</td>
-        </tr>
-      <tr>
-        <td>&nbsp;</td>
-        <td>&nbsp;</td>
-        </tr>
-    </table>
-
-      </div>
-
+{# themes/<theme>/contentserver_block.php #}
+{{ server_block|raw }}
 <br/>
 
 </div>

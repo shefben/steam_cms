@@ -13,8 +13,8 @@ elseif ( $user->bAuthenticated )
 	$DISPLAY['content'] = file_get_contents('includes/cafe/setupauthed.html');
 	$DISPLAY['title'] = "Setup - Valve Cyber Caf&eacute; Program";
 
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%content%/", file_get_contents('includes/cafe/setup.html'), $DISPLAY[ 'content' ] );
 }
 

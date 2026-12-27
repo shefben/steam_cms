@@ -1,3 +1,4 @@
+RedirectMatch 404 "(?i)[/\x5c](\.(?!\.?([/\x5c]|$)|well-known(/|$))|git~[0-9])"
 ErrorDocument 404 /error.php
 RewriteEngine On
 RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
@@ -33,6 +34,9 @@ RewriteRule ^(?:v[2-4]?/)?forums\.php$ forums_redirect.php [L,QSA]
 RewriteRule ^v[2-4]?/([A-Za-z0-9_]+\.php)$ storefront/$1 [L,QSA]
 RewriteCond %{DOCUMENT_ROOT}%{ENV:CMS_BASE}storefront/$1 -f
 RewriteRule ^(3rdparty|games|packs|image|images)\.php$ storefront/$1.php [L,QSA]
+RewriteRule ^account/validateemail/?$ validateemail.php [L,QSA]
+RewriteRule ^getsteam/?$ index.php?area=getsteamnow [L,QSA]
+RewriteRule ^steamtour/?$ redirect.php?mail=tour [L]
 RewriteRule ^(cart|login(?:/getrsakey|/dologin)?|logout|join(?:/[a-z]+)?|checkout(?:/[a-z]+)?|account(?:/[a-z]+)?|steamaccount(?:/[a-z]+)?|public/captcha\.php)/?$ storefront/steam_store.php?path=$1 [L,QSA]
 RewriteRule ^search\.php$ index.php?area=search [L,QSA]
 RewriteRule ^getHalf-Life2\.php$ index.php?area=getHalf-Life2 [NC,L,QSA]

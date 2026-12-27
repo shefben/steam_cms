@@ -1,5 +1,8 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_check_size();
 require_once 'admin_header.php';
+require_once __DIR__ . '/../admin_files.php';
 cms_require_permission('manage_store');
 $db = cms_get_db();
 
@@ -33,20 +36,18 @@ if (isset($_GET['load'])) {
 if (isset($_GET['ajax']) && $_GET['ajax'] === 'upload' && isset($_FILES['file'])) {
     $sub = (int)($_POST['subid'] ?? 0);
     $type = $_POST['type'] ?? 'thumb';
-    $dir = CMS_ROOT . '/storefront/images';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0777, true);
+    $base = $type === 'screen' ? 'p2_' . ($sub ?: uniqid()) : 'p' . $sub;
+    header('Content-Type: text/plain');
+    try {
+        echo '/storefront/images/' . cms_admin_store_picture($_FILES['file'], CMS_ROOT . '/storefront/images', $base);
+    } catch (DomainException $e) {
+        http_response_code(400);
+        exit($e->getMessage());
+    } catch (RuntimeException $e) {
+        cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+        http_response_code(500);
+        exit('The picture could not be stored.');
     }
-    $ext = pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
-    $uid = $sub ?: uniqid();
-    if ($type === 'screen') {
-        $fname = "p2_{$uid}.{$ext}";
-    } else {
-        $fname = "p{$sub}.{$ext}";
-    }
-    $dest = "$dir/$fname";
-    move_uploaded_file($_FILES['file']['tmp_name'], $dest);
-    echo '/storefront/images/' . $fname;
     exit;
 }
 
@@ -155,6 +156,9 @@ $(function () {
                     $('#current_screen').val(p);
                     $('#removeShot').prop('disabled', false);
                 }
+            },
+            error: function (xhr) {
+                alert((xhr.responseJSON && xhr.responseJSON.error) || xhr.responseText || 'The picture could not be uploaded.');
             }
         });
     }

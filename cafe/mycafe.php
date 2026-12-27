@@ -16,75 +16,75 @@ elseif ( $user->bAuthenticated )
 	$DISPLAY['content'] = file_get_contents('includes/cafe/mycafe.html');
 	$DISPLAY['title'] = "My Cafe - Valve Cyber Caf&eacute; Program";
 
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_owner%/", ucwords( strtolower( $user->sCafeOwner ) ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%CAFE_NAME%/", strtoupper( $user->sCafeName ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%email_address%/", $user->sEmail, $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_owner%/", cafe_html( ucwords( strtolower( $user->sCafeOwner ) ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%CAFE_NAME%/", cafe_html( strtoupper( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%email_address%/", cafe_html( $user->sEmail ), $DISPLAY[ 'content' ] );
 	//display information in template, pull from user class */ Jerold Billings 5/16/2006 /*
-	$DISPLAY[ 'content' ] = preg_replace( "/%bAdministrator%/", $user->bAdministrator, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%bAuthenticated%/", $user->bAuthenticated, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%dblRecurringAmount%/", $user->dblRecurringAmount, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%dPasswordLastChanged%/", $user->dPasswordLastChanged, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nAccountId%/", $user->nAccountId, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nBetaSeats%/", $user->nBetaSeats, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nBillType%/", $user->nBillType, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nConcurrentSteamConnections%/", $user->nConcurrentSteamConnections, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nDirectory%/", $user->nDirectory, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nEnabled%/", $user->nEnabled, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nRemainingTime%/", $user->nRemainingTime, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nVttId%/", $user->nVttId, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sAccountExpiration%/", substr($user->sAccountExpiration, 0, 10), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sAddress1%/", $user->sAddress1, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sAddress2%/", $user->sAddress2, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sAttention%/", $user->sAttention, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillAddress1%/", $user->sBillAddress1, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillAddress2%/", $user->sBillAddress2, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillCity%/", $user->sBillCity, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillCountry%/", $user->sBillCountry, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillingFax%/", $user->sBillingFax, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillPostalCode%/", $user->sBillPostalCode, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillState%/", $user->sBillState, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sCafeAccountId%/", $user->sCafeAccountId, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sCafeName%/", $user->sCafeName, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sCafeOwner%/", $user->sCafeOwner, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sCardExpiration%/", $user->sCardExpiration, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sCardNumber%/", $user->sCardNumber, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sCardType%/", $user->sCardType, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sCity%/", $user->sCity, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sContactAltPhone%/", $user->sContactAltPhone, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sContactEmail%/", $user->sContactEmail, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sContactFax%/", $user->sContactFax, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sContactPhone%/", $user->sContactPhone, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sCountry%/", $user->sCountry, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sDateClosed%/", $user->sDateClosed, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sEmail%/", $user->sEmail, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sLicenseVersion%/", $user->sLicenseVersion, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sNameOnCard%/", $user->sNameOnCard, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sOther%/", $user->sOther, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sOwnerAccountID%/", $user->sOwnerAccountID, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sPayPal%/", $user->sPayPal, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sPhone%/", $user->sPhone, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sPostalCode%/", $user->sPostalCode, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sPromoExpiration%/", $user->sPromoExpiration, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sPublicEmail%/", $user->sPublicEmail, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sRecurringFrequency%/", $user->sRecurringFrequency, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sRecurringProfileID%/", $user->sRecurringProfileID, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sRepAccountID%/", $user->sRepAccountID, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sStartDate%/", $user->sStartDate, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sState%/", $user->sState, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sStatus%/", $user->sStatus, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactAltPhone%/", $user->sTechContactAltPhone, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactEmail%/", $user->sTechContactEmail, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactFax%/", $user->sTechContactFax, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactName%/", $user->sTechContactName, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactPhone%/", $user->sTechContactPhone, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sTerms%/", $user->sTerms, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sType%/", $user->sType, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sURL%/", $user->sURL, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sWireTransfer%/", $user->sWireTransfer, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillName%/", $user->sBillName, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sBillPhone%/", $user->sBillPhone, $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%bAdministrator%/", cafe_html( $user->bAdministrator ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%bAuthenticated%/", cafe_html( $user->bAuthenticated ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%dblRecurringAmount%/", cafe_html( $user->dblRecurringAmount ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%dPasswordLastChanged%/", cafe_html( $user->dPasswordLastChanged ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nAccountId%/", cafe_html( $user->nAccountId ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nBetaSeats%/", cafe_html( $user->nBetaSeats ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nBillType%/", cafe_html( $user->nBillType ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nConcurrentSteamConnections%/", cafe_html( $user->nConcurrentSteamConnections ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nDirectory%/", cafe_html( $user->nDirectory ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nEnabled%/", cafe_html( $user->nEnabled ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nRemainingTime%/", cafe_html( $user->nRemainingTime ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nVttId%/", cafe_html( $user->nVttId ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sAccountExpiration%/", cafe_html( substr($user->sAccountExpiration, 0, 10) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sAddress1%/", cafe_html( $user->sAddress1 ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sAddress2%/", cafe_html( $user->sAddress2 ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sAttention%/", cafe_html( $user->sAttention ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillAddress1%/", cafe_html( $user->sBillAddress1 ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillAddress2%/", cafe_html( $user->sBillAddress2 ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillCity%/", cafe_html( $user->sBillCity ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillCountry%/", cafe_html( $user->sBillCountry ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillingFax%/", cafe_html( $user->sBillingFax ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillPostalCode%/", cafe_html( $user->sBillPostalCode ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillState%/", cafe_html( $user->sBillState ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sCafeAccountId%/", cafe_html( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sCafeName%/", cafe_html( $user->sCafeName ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sCafeOwner%/", cafe_html( $user->sCafeOwner ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sCardExpiration%/", cafe_html( $user->sCardExpiration ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sCardNumber%/", cafe_html( $user->sCardNumber ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sCardType%/", cafe_html( $user->sCardType ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sCity%/", cafe_html( $user->sCity ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sContactAltPhone%/", cafe_html( $user->sContactAltPhone ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sContactEmail%/", cafe_html( $user->sContactEmail ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sContactFax%/", cafe_html( $user->sContactFax ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sContactPhone%/", cafe_html( $user->sContactPhone ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sCountry%/", cafe_html( $user->sCountry ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sDateClosed%/", cafe_html( $user->sDateClosed ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sEmail%/", cafe_html( $user->sEmail ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sLicenseVersion%/", cafe_html( $user->sLicenseVersion ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sNameOnCard%/", cafe_html( $user->sNameOnCard ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sOther%/", cafe_html( $user->sOther ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sOwnerAccountID%/", cafe_html( $user->sOwnerAccountID ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sPayPal%/", cafe_html( $user->sPayPal ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sPhone%/", cafe_html( $user->sPhone ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sPostalCode%/", cafe_html( $user->sPostalCode ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sPromoExpiration%/", cafe_html( $user->sPromoExpiration ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sPublicEmail%/", cafe_html( $user->sPublicEmail ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sRecurringFrequency%/", cafe_html( $user->sRecurringFrequency ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sRecurringProfileID%/", cafe_html( $user->sRecurringProfileID ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sRepAccountID%/", cafe_html( $user->sRepAccountID ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sStartDate%/", cafe_html( $user->sStartDate ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sState%/", cafe_html( $user->sState ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sStatus%/", cafe_html( $user->sStatus ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactAltPhone%/", cafe_html( $user->sTechContactAltPhone ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactEmail%/", cafe_html( $user->sTechContactEmail ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactFax%/", cafe_html( $user->sTechContactFax ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactName%/", cafe_html( $user->sTechContactName ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sTechContactPhone%/", cafe_html( $user->sTechContactPhone ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sTerms%/", cafe_html( $user->sTerms ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sType%/", cafe_html( $user->sType ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sURL%/", cafe_html( cafe_link( $user->sURL ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sWireTransfer%/", cafe_html( $user->sWireTransfer ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillName%/", cafe_html( $user->sBillName ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sBillPhone%/", cafe_html( $user->sBillPhone ), $DISPLAY[ 'content' ] );
 	// * end additions by Jerold Billings /*
 
 	if(!empty($user->sRepAccountID))
@@ -271,11 +271,11 @@ elseif ( $user->bAuthenticated )
 
 	//$DISPLAY[ 'content' ] = preg_replace( "/%subscription_type%/", $subscription_type, $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%subscription_information%/", $subscription_information, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%nConcurrentSteamConnections%/", $user->nConcurrentSteamConnections, $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%nConcurrentSteamConnections%/", cafe_html( $user->nConcurrentSteamConnections ), $DISPLAY[ 'content' ] );
 
-	$DISPLAY[ 'content' ] = preg_replace( "/%CardType%/", $user->sCardType, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%CardNumber%/", $user->sCardNumber, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%CardHolder%/", $user->sNameOnCard, $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%CardType%/", cafe_html( $user->sCardType ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%CardNumber%/", cafe_html( $user->sCardNumber ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%CardHolder%/", cafe_html( $user->sNameOnCard ), $DISPLAY[ 'content' ] );
 
 	$cc_month = substr($user->sCardExpiration, 0, 2);
 	$cc_year = '20'.substr($user->sCardExpiration, 2, 4);
@@ -346,7 +346,7 @@ elseif ( $user->bAuthenticated )
 			$bgcolor = "";
 		if ($x <= 4){
 		$locations .= '<tr bgcolor="'.$bgcolor.'">'."\n";
-		$locations .= '	<td height="20" align="left"><span class="textTight"><a href="index.php?area=cafe/locationDetails&loc='.$AccountLocation->cafeAccountID.'&nid='.$AccountLocation->locationID.'" class="textTight_NoMargin">'.shortenstr(30, $AccountLocation->locationName).'</a>&nbsp;'.$primary_text.'</span></td><td align="right"><font class="textTight_NoMargin"><a href="index.php?area=cafe/manage&loc='.$AccountLocation->locationID.'&nid='.$AccountLocation->locationID.'" class="tableButtonText">manage PCs</a></font></td>'."\n";
+		$locations .= '	<td height="20" align="left"><span class="textTight"><a href="index.php?area=cafe/locationDetails&loc='.$AccountLocation->cafeAccountID.'&nid='.$AccountLocation->locationID.'" class="textTight_NoMargin">'.cafe_html(shortenstr(30, $AccountLocation->locationName)).'</a>&nbsp;'.$primary_text.'</span></td><td align="right"><font class="textTight_NoMargin"><a href="index.php?area=cafe/manage&loc='.$AccountLocation->locationID.'&nid='.$AccountLocation->locationID.'" class="tableButtonText">manage PCs</a></font></td>'."\n";
 							
 		//<span class="textTight">(<a href="">manage PCs</a>)</span>
 		$locations .= '</tr>'."\n";
@@ -384,7 +384,7 @@ elseif ( $user->bAuthenticated )
 		$killIt .= 'document.getElementById(\'cc_info\').style.display=\'none\';';
 		$killIt .= 'document.getElementById(\'cc_titles\').style.display=\'none\';';
 	}
-	$DISPLAY[ 'content' ] = str_replace('%sPrimaryLocName%', $sPrimaryLocName, $DISPLAY['content']);
+	$DISPLAY[ 'content' ] = str_replace('%sPrimaryLocName%', cafe_html($sPrimaryLocName), $DISPLAY['content']);
 	$DISPLAY[ 'content' ] = preg_replace( "/%killIt%/", $killIt, $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%locations%/", $locations, $DISPLAY[ 'content' ] );
 }

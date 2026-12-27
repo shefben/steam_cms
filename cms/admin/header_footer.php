@@ -1,8 +1,9 @@
 <?php
+require_once __DIR__ . '/../admin_files.php';
+cms_admin_guard(['manage_settings']);
 $ajax = isset($_GET['ajax_form']);
 if($ajax){ ob_start(); }
 require_once 'admin_header.php';
-cms_require_permission('manage_settings');
 if($ajax){ ob_clean(); }
 
 $base = cms_base_url();
@@ -11,21 +12,37 @@ $default_theme = cms_get_setting('theme', $theme_list[0] ?? '');
 if (!in_array($default_theme, $theme_list, true)) {
     $default_theme = $theme_list[0] ?? '';
 }
-$theme = $_GET['theme'] ?? ($_POST['theme'] ?? $default_theme);
-$page = $_GET['page'] ?? ($_POST['page'] ?? '');
+// The form first: it may have been loaded for another theme than the address says.
+$theme = $_POST['theme'] ?? $_GET['theme'] ?? $default_theme;
+$page = $_POST['page'] ?? $_GET['page'] ?? '';
+if (!is_string($page)) $page = '';
+// Part of a path below, so only a theme that exists.
+if (!in_array($theme, $theme_list, true)) $theme = $default_theme;
 $data = cms_get_theme_header_data($theme, $page);
 $show_bold = in_array($theme, ['2002_v2','2003_v1']);
 $image_dir = dirname(__DIR__,2)."/themes/$theme/images";
 $logo_files = glob($image_dir.'/*logo*.{gif,png,jpg,jpeg}', GLOB_BRACE);
-$logo_files = array_map(function($f) use($theme){ return '/'.basename($f); }, $logo_files);
-if (empty($data['logo']) && !empty($logo_files)) {
-    $data['logo'] = $logo_files[0];
-}
+// As an upload stores them. What is stored now is offered as it is, wherever it lies.
+$logo_files = array_map(fn($f)=>"/themes/$theme/images/".basename($f), $logo_files ?: []);
 $spacer = $data['spacer'] ?? '';
 $footer_html = cms_get_theme_footer($theme);
 $css_path = cms_get_theme_css($theme);
 
 ob_start();
+
+/** Stores an uploaded picture. Its name on the server, or null after showing why not. */
+$store_picture = function (array $upload, string $folder, string $base): ?string {
+    try {
+        return cms_admin_store_picture($upload, $folder, $base);
+    } catch (DomainException $e) {
+        $error = $e->getMessage();
+    } catch (RuntimeException $e) {
+        cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+        $error = 'The picture could not be stored.';
+    }
+    echo '<p role="alert" style="color:#b00;">' . htmlspecialchars($error) . '</p>';
+    return null;
+};
 
 if(isset($_POST['reorder']) && isset($_POST['order'])){
     $indices = array_map('intval', explode(',', $_POST['order']));
@@ -39,7 +56,7 @@ if(isset($_POST['reorder']) && isset($_POST['order'])){
     $db->prepare('DELETE FROM theme_headers WHERE theme=? AND page=?')->execute([$theme, $page]);
     $ins = $db->prepare('INSERT INTO theme_headers(theme,page,ord,logo,text,img,hover,depressed,url,visible,bold,spacer) VALUES(?,?,?,?,?,?,?,?,?,1,?,?)');
     foreach($reordered as $ord=>$b){
-        $ins->execute([$theme,$page,$ord,$data['logo'],$b['text'],$b['img'],$b['hover'],$b['alt'],$b['url'],$b['bold']?1:0,$spacer]);
+        $ins->execute([$theme,$page,$ord,$data['logo'],$b['text'],$b['img'],$b['hover'],$b['depressed'] ?? '',$b['url'],$b['bold']?1:0,$spacer]);
     }
     if(isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
         echo 'ok';
@@ -52,35 +69,28 @@ $header_bar_pages = cms_get_setting('header_bar_pages','');
 $no_footer_pages = cms_get_setting('no_footer_pages','');
 $logo_overrides = cms_get_setting('page_logo_overrides','');
 
-if(isset($_POST['upload_logo']) && isset($_FILES['new_logo']) && is_uploaded_file($_FILES['new_logo']['tmp_name'])){
-    $fname = preg_replace('/[^a-zA-Z0-9._-]/','',$_FILES['new_logo']['name']);
-    if($fname==='') $fname = 'logo_'.time().'.gif';
-    $dest = $image_dir.'/'.$fname;
-    $n = 1;
-    while(file_exists($dest)){
-        $dest = $image_dir.'/'.pathinfo($fname,PATHINFO_FILENAME).'_'.$n.'.'.pathinfo($fname,PATHINFO_EXTENSION);
-        $n++;
+if(isset($_POST['upload_logo']) && is_array($_FILES['new_logo'] ?? null) && $theme !== ''){
+    $fname = $store_picture($_FILES['new_logo'], $image_dir, pathinfo((string)$_FILES['new_logo']['name'], PATHINFO_FILENAME));
+    if($fname !== null){
+        $rel = '/themes/'.$theme.'/images/'.$fname;
+        $data['logo'] = $rel;
+        $logo_files[] = $rel;
+        $db = cms_get_db();
+        $count = $db->prepare('SELECT COUNT(*) FROM theme_headers WHERE theme=? AND page=?');
+        $count->execute([$theme,$page]);
+        if($count->fetchColumn()>0){
+            $db->prepare('UPDATE theme_headers SET logo=? WHERE theme=? AND page=?')->execute([$rel,$theme,$page]);
+        }else{
+            $db->prepare('INSERT INTO theme_headers(theme,page,ord,logo,text,img,hover,depressed,url,visible,bold,spacer) VALUES(?,?,?,?,?,?,?,?,?,1,0,"")')->execute([$theme,$page,0,$rel,'','','','','']);
+        }
+        echo '<p>Logo uploaded.</p>';
     }
-    if(!is_dir($image_dir)) mkdir($image_dir,0755,true);
-    move_uploaded_file($_FILES['new_logo']['tmp_name'],$dest);
-    $rel = '/themes/'.$theme.'/images/'.basename($dest);
-    $data['logo'] = $rel;
-    $logo_files[] = $rel;
-    $db = cms_get_db();
-    $count = $db->prepare('SELECT COUNT(*) FROM theme_headers WHERE theme=? AND page=?');
-    $count->execute([$theme,$page]);
-    if($count->fetchColumn()>0){
-        $db->prepare('UPDATE theme_headers SET logo=? WHERE theme=? AND page=?')->execute([$rel,$theme,$page]);
-    }else{
-        $db->prepare('INSERT INTO theme_headers(theme,page,ord,logo,text,img,hover,depressed,url,visible,bold,spacer) VALUES(?,?,?,?,?,?,?,?,?,1,0,"")')->execute([$theme,$page,0,$rel,'','','','','']);
-    }
-    echo '<p>Logo uploaded.</p>';
 }
 
 if(isset($_POST['save'])){
-    $theme = $_POST['theme'];
     $logo = isset($_POST['logo_choice']) ? trim($_POST['logo_choice']) : trim($_POST['logo']);
-    if($logo!=='' && !preg_match('#^https?://#i',$logo) && (!isset($logo[0]) || $logo[0] !== '/')){
+    // A bare name means the pictures of the theme. Paths like images/x.gif stay as they are.
+    if($logo!=='' && !str_contains($logo,'/')){
         $logo = '/themes/'.$theme.'/images/'.ltrim($logo,'/');
     }
     $css_path = trim($_POST['css_path']);
@@ -91,17 +101,14 @@ if(isset($_POST['save'])){
         if(trim($b['url'])=='' && trim(($b['img']??''))=='' && trim(($b['text']??''))=='') continue;
         $img = trim($b['img']);
         $hover = trim($b['hover']);
-        if(isset($_FILES['img_file']['name'][$i]) && is_uploaded_file($_FILES['img_file']['tmp_name'][$i])){
-            $ext = pathinfo($_FILES['img_file']['name'][$i], PATHINFO_EXTENSION);
-            $fname = 'btn_'.$i.'_'.time().'.'.$ext;
-            move_uploaded_file($_FILES['img_file']['tmp_name'][$i], __DIR__.'/../content/'.$fname);
-            $img = '/cms/content/'.$fname;
-        }
-        if(isset($_FILES['hover_file']['name'][$i]) && is_uploaded_file($_FILES['hover_file']['tmp_name'][$i])){
-            $ext = pathinfo($_FILES['hover_file']['name'][$i], PATHINFO_EXTENSION);
-            $fname = 'btn_'.$i.'_hover_'.time().'.'.$ext;
-            move_uploaded_file($_FILES['hover_file']['tmp_name'][$i], __DIR__.'/../content/'.$fname);
-            $hover = '/cms/content/'.$fname;
+        foreach(['img_file'=>'', 'hover_file'=>'hover_'] as $field=>$part){
+            $upload = [];
+            foreach(['name','tmp_name','error','size'] as $k) $upload[$k] = $_FILES[$field][$k][$i] ?? null;
+            if(($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
+            // Without a stored picture the button keeps the one it had.
+            $fname = $store_picture($upload, CMS_ROOT.'/cms/content', 'btn_'.(int)$i.'_'.$part.time());
+            if($fname === null) continue;
+            if($field === 'img_file') $img = '/cms/content/'.$fname; else $hover = '/cms/content/'.$fname;
         }
         $out[] = [
             'url'=>trim($b['url']),
@@ -131,6 +138,8 @@ if(isset($_POST['save'])){
     $no_footer_pages = trim($_POST['no_footer_pages']);
     $footer_html = $_POST['footer_html'];
     $logo_overrides = trim($_POST['logo_overrides']);
+    // Read again: the page would show the buttons from before, and the next save would store those.
+    $GLOBALS['cms_theme_header_cache'] = [];
     $data = cms_get_theme_header_data($theme, $page);
     $spacer = $data['spacer'] ?? '';
     echo '<p>Settings saved.</p>';
@@ -155,6 +164,7 @@ if(isset($_POST['add'])){
 </label>
 <div id="hf-form-wrapper">
 <form method="post" enctype="multipart/form-data" id="hf-form">
+<?php echo cms_admin_token_field(); ?>
 <input type="hidden" name="theme" value="<?php echo htmlspecialchars($theme); ?>">
 <input type="hidden" name="page" value="<?php echo htmlspecialchars($page); ?>">
 Stylesheet path: <input type="text" name="css_path" value="<?php echo htmlspecialchars($css_path); ?>" style="width:300px" title="Theme CSS file"><br>
@@ -171,8 +181,13 @@ if($logo && !preg_match('#^https?://#i',$logo)){
 ?>
 <img src="<?php echo htmlspecialchars($logo); ?>" id="logo-preview" alt="logo" style="max-height:40px"><br>
 <select name="logo_choice" id="logo-choice">
-  <?php foreach($logo_files as $p): ?>
-  <option value="<?php echo $p; ?>" data-img="<?php echo $base.$p; ?>" style="background:url('<?php echo $base.$p; ?>') no-repeat left center;padding-left:50px;min-height:20px;" <?php if($data['logo']===$p) echo 'selected'; ?>><?php echo basename($p); ?></option>
+  <?php
+  $current = (string)$data['logo'];
+  $same = fn($p)=>ltrim($p,'/') === ltrim($current,'/');
+  $choices = array_merge([$current], array_values(array_filter(array_unique($logo_files), fn($p)=>!$same($p))));
+  foreach($choices as $p):
+    $src = $p === '' || preg_match('#^https?://#i',$p) ? $p : $base.'/'.ltrim(str_ireplace('{BASE}','',$p),'/'); ?>
+  <option value="<?php echo htmlspecialchars($p); ?>" data-img="<?php echo htmlspecialchars($src); ?>" style="background:url('<?php echo htmlspecialchars($src); ?>') no-repeat left center;padding-left:50px;min-height:20px;" <?php if($p === $current) echo 'selected'; ?>><?php echo $p === '' ? '(default logo)' : htmlspecialchars(basename($p)); ?></option>
   <?php endforeach; ?>
 </select>
 <input type="file" name="new_logo" id="new-logo" style="display:inline">
@@ -190,7 +205,7 @@ if($logo && !preg_match('#^https?://#i',$logo)){
 <td><input type="checkbox" name="buttons[<?php echo $i; ?>][delete]"></td>
 <input type="hidden" name="buttons[<?php echo $i; ?>][img]" value="<?php echo htmlspecialchars($b['img'] ?? ''); ?>">
 <input type="hidden" name="buttons[<?php echo $i; ?>][hover]" value="<?php echo htmlspecialchars($b['hover'] ?? ''); ?>">
-<input type="hidden" name="buttons[<?php echo $i; ?>][alt]" value="<?php echo htmlspecialchars($b['alt'] ?? ''); ?>">
+<input type="hidden" name="buttons[<?php echo $i; ?>][alt]" value="<?php echo htmlspecialchars($b['depressed'] ?? ''); ?>">
 </tr>
 <?php endforeach; ?>
 </tbody>
@@ -222,6 +237,7 @@ document.addEventListener('DOMContentLoaded', function(){
         tbody.querySelectorAll('tr').forEach(function(tr){ids.push(tr.dataset.index);});
         var data=new URLSearchParams();
         data.set('reorder','1');
+        data.set('csrf_token',<?php echo json_encode(cms_get_csrf_token()); ?>);
         data.set('order',ids.join(','));
         var theme=document.getElementById('theme-select').value;
         var page=document.getElementById('page-input').value;

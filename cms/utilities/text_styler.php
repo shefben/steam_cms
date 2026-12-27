@@ -129,6 +129,7 @@ function render2002Title(array $lines): string
  *
  *  • If the phrase has ONE word, the first half of its characters are white.
  *  • If it has TWO+ words, the first ⌊word-count ÷ 2⌋ words are white.
+ *  • TROUBLESHOOTING is split as on the original image: TROUBLE/SHOOTING.
  *
  * @param string $text
  * @return string
@@ -144,11 +145,11 @@ function render0203CatagoryBar(string $text): string
 
     if ($wc === 1) {                       // single word → split by characters
         $word = $words[0];
-        $half = (int) ceil(strlen($word) / 2);
-        $strong = htmlspecialchars(substr($word, 0, $half), ENT_QUOTES, 'UTF-8');
-        $light  = htmlspecialchars(substr($word, $half),   ENT_QUOTES, 'UTF-8');
+        $half = strcasecmp($word, 'TROUBLESHOOTING') === 0 ? 7 : (int) ceil(mb_strlen($word, 'UTF-8') / 2);
+        $strong = htmlspecialchars(mb_substr($word, 0, $half, 'UTF-8'), ENT_QUOTES, 'UTF-8');
+        $light  = htmlspecialchars(mb_substr($word, $half, null, 'UTF-8'), ENT_QUOTES, 'UTF-8');
     } else {                               // multi-word → split by words
-        $break = floor($wc / 2);
+        $break = (int) floor($wc / 2);
         $strong = htmlspecialchars(implode(' ', array_slice($words, 0, $break)) . ' ', ENT_QUOTES, 'UTF-8');
         $light  = htmlspecialchars(implode(' ', array_slice($words, $break)),          ENT_QUOTES, 'UTF-8');
     }
@@ -163,14 +164,25 @@ $fontUrl = htmlspecialchars($rootUrl . '/includes/font/DINMittelschriftStd.otf',
     src: url("' . $fontUrl . '") format("opentype");
 }
 </style>
-<div style="width:531px;height:36px;background:#626d5c;
+<div style="width:524px;height:36px;background:#626d5c;text-align:left;
             font:16px/36px \'DINMittelschriftStd\', sans-serif; color:#f0f0f0;
             letter-spacing:.0px;padding-left:7px;position:relative;
             white-space:nowrap;overflow:hidden;">
-    <span style="">' . $strong . '</span>
-    <span style="color:#a6aca1;">'   . $light  . '</span>
+    <span>' . $strong . '</span><span style="color:#a6aca1;">' . $light . '</span>
     <div style="position:absolute;left:7px;bottom:4px;width:34px;height:5px;background:#000;"></div>
 </div>';
+}
+
+/**
+ * Replaces {{ category_bar("TEXT") }} in the text of a page by the bar with that text.
+ */
+function cms_category_bars(string $html): string
+{
+    return preg_replace_callback(
+        '/\{\{\s*category_bar\(\s*(?:"|&quot;)(.*?)(?:"|&quot;)\s*\)\s*\}\}/su',
+        fn(array $m): string => render0203CatagoryBar(html_entity_decode($m[1], ENT_QUOTES, 'UTF-8')),
+        $html
+    ) ?? $html;
 }
 
 /**

@@ -10,7 +10,7 @@
 // Determine the text to print.  Fallback to the original label if none supplied.
 $inputText = isset($_GET['text']) ? trim($_GET['text']) : '';
 if ($inputText === '') {
-    $inputText = '  CLICK HERE TO DOWNLOAD THE STEAM INSTALLER ( < 1MB )';
+    $inputText = 'CLICK HERE TO DOWNLOAD THE STEAM INSTALLER ( < 1MB )';
 }
 // Limit length to prevent excessive memory usage
 $inputText = function_exists('mb_substr') ? mb_substr($inputText, 0, 100, 'UTF-8') : substr($inputText, 0, 100);
@@ -24,7 +24,7 @@ if (function_exists('mb_strtoupper')) {
 // Load the original template GIF.  We draw the text on top of this so that the button
 // retains its original colours, border, and rounded corners.  The GIF is shipped in the
 // same directory as this script.  If the file cannot be read, we bail out early.
-$templatePath = '../../images/getSteamNowButton_template.gif';
+$templatePath = __DIR__ . '/../../images/getSteamNowButton_template.gif';
 if (!file_exists($templatePath)) {
     // Fail gracefully if the template is missing.
     header('Content-Type: text/plain');
@@ -73,6 +73,9 @@ function imagettftext_spaced($im, $size, $angle, $x, $y, $color, $font, $text, $
         // Render at the nearest pixel
         imagettftext($im, $size, $angle, (int)round($cursor), $y, $color, $font, $ch);
 
+        // The original lettering is bold: once more, a pixel to the right
+        imagettftext($im, $size, $angle, (int)round($cursor) + 1, $y, $color, $font, $ch);
+
         // Advance cursor by glyph width + fractional spacing
         $cursor += $glyphW + $spacing;
     }
@@ -97,7 +100,8 @@ function spaced_text_width($size, $angle, $font, $text, $spacing = 1.5)
 // distributions.  If it cannot be found, you can change the path below to a font of
 // your liking.  The path is relative to common font directories on Linux.
 $fontPathCandidates = [
-  '../../includes/font/DejaVuSans-Bold.ttf' // fallback if a copy is shipped alongside
+  __DIR__ . '/../../includes/font/DINMittelschriftStd.otf', // the lettering of the original button
+  __DIR__ . '/../../includes/font/DejaVuSans-Bold.ttf'
 ];
 $fontPath = null;
 foreach ($fontPathCandidates as $path) {
@@ -121,7 +125,7 @@ $maxFontSize = 16;
 $paddingLeftRight = 12; // horizontal padding from the border before text begins
 $paddingTop       = 1;  // vertical offset; adjust to match original placement
 $fontSize = $maxFontSize;
-$spacingPx = 1.5;
+$spacingPx = 1;
 
 do {
     $textWidth = spaced_text_width($fontSize, 0, $fontPath, $text, $spacingPx);
@@ -131,7 +135,7 @@ do {
         break;
     }
     $fontSize -= 0.5;
-} while ($fontSize > 8);
+} while ($fontSize > 5);
 
 $x = ($width  - $textWidth)  / 2;
 $y = ($height + $textHeight) / 2 - $paddingTop;

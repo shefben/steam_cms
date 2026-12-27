@@ -389,21 +389,7 @@ $statusLabels = [
             <div class="table-meta">
                 Showing <?php echo min($total, ($page - 1) * $perPage + 1); ?>–<?php echo min($total, $page * $perPage); ?> of <?php echo $total; ?> submissions
             </div>
-            <?php if ($pages > 1): ?>
-                <div class="pagination">
-                    <?php for ($i = 1; $i <= $pages; $i++): ?>
-                        <?php if ($i === $page): ?>
-                            <span class="current"><?php echo $i; ?></span>
-                        <?php else: ?>
-                            <?php
-                            $query = array_merge($redirectBase, ['page' => $i]);
-                            $url = 'tournaments.php?' . http_build_query(array_filter($query, static fn($value) => $value !== null && $value !== ''));
-                            ?>
-                            <a href="<?php echo htmlspecialchars($url); ?>"><?php echo $i; ?></a>
-                        <?php endif; ?>
-                    <?php endfor; ?>
-                </div>
-            <?php endif; ?>
+            <?php echo cms_admin_pagination((int)$page, (int)$pages, array_filter(array_diff_key($redirectBase, ['page' => 1]), static fn($value) => $value !== null && $value !== '')); ?>
         </div>
     </div>
 
@@ -460,7 +446,7 @@ $statusLabels = [
                                     ?>
                                 </div>
                             <?php endif; ?>
-                            <?php if (!empty($selectedTournament['event_website'])): ?>
+                            <?php if (TournamentsService::webAddress($selectedTournament['event_website'] ?? '') !== ''): ?>
                                 <div class="table-meta">Website: <a href="<?php echo htmlspecialchars($selectedTournament['event_website']); ?>" target="_blank" rel="noopener">Visit</a></div>
                             <?php endif; ?>
                         </div>

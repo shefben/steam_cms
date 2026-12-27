@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_check_size();
 $isAjax = isset($_GET['ajax']) || isset($_POST['ajax']);
 if(!$isAjax){
     require_once 'admin_header.php';
@@ -12,25 +14,34 @@ if(!$isAjax){
     require_once __DIR__ . '/../template_engine.php';
     
     // Handle admin session validation for AJAX requests (copied from admin_header.php)
-    if (!cms_current_admin()) {
-        if (isset($_COOKIE['cms_admin_token'])) {
-            $uid = cms_validate_admin_token($_COOKIE['cms_admin_token']);
-            if ($uid) {
-                session_regenerate_id(true);
-                $_SESSION['admin_id'] = $uid;
+    try {
+        if (!cms_current_admin()) {
+            if (isset($_COOKIE['cms_admin_token'])) {
+                $uid = cms_validate_admin_token($_COOKIE['cms_admin_token']);
+                if ($uid) {
+                    session_regenerate_id(true);
+                    $_SESSION['admin_id'] = $uid;
+                }
+            }
+            if (!cms_current_admin()) {
+                if($isAjax){ echo '<div class="modal-content"><p>Session expired. Please refresh and log in again.</p></div>'; exit; }
+                $ret = urlencode($_SERVER['REQUEST_URI']);
+                header('Location: ../login.php?return=' . $ret);
+                exit;
             }
         }
-        if (!cms_current_admin()) {
-            if($isAjax){ echo '<div class="modal-content"><p>Session expired. Please refresh and log in again.</p></div>'; exit; }
-            $ret = urlencode($_SERVER['REQUEST_URI']);
-            header('Location: ../login.php?return=' . $ret);
-            exit;
-        }
+        cms_require_permission('manage_store');
+    } catch (PDOException $e) {
+        // The pop-up shows the answer as it is.
+        http_response_code(503);
+        echo '<div class="modal-content"><p>The database cannot be reached at the moment. Please try again later.</p></div>';
+        exit;
     }
 }
 cms_require_permission('manage_store');
+require_once __DIR__ . '/../admin_files.php';
 $db = cms_get_db();
-$appid = (int)($_GET['id'] ?? 0);
+$appid = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $isNew = $appid === 0;
 $imgDir = $isNew ? '' : cms_app_screenshot_fs_dir($appid);
 $publicImg = $isNew ? '' : rtrim(cms_base_url(), '/') . '/storefront/images/apps/' . $appid . '/screenshots/';
@@ -41,6 +52,11 @@ if(!$isNew){
     $stmt->execute([$appid]);
     $app = $stmt->fetch(PDO::FETCH_ASSOC);
     if(!$app){
+        if($isAjax && isset($_POST['save'])){
+            http_response_code(400);
+            header('Content-Type: application/json');
+            exit(json_encode(['success'=>false, 'error'=>'This product no longer exists. Nothing was saved.']));
+        }
         if($isAjax){ echo '<div class="modal-content"><p>Unknown app.</p></div>'; exit; }
         echo '<p>Unknown app.</p>';
         include 'admin_footer.php';
@@ -63,13 +79,38 @@ if(isset($_GET['list']) && !$isNew){
     exit;
 }
 
+// Tables with rows of a product, whether or not the database links them. Older
+// installs have developer_apps; since then store_apps.developer holds the name.
+$product_tables = function() use ($db): array {
+    $tables = ['subscription_apps.appid', 'app_categories.appid', 'store_capsules.appid', 'store_screenshots.appid'];
+    if($db->query("SHOW TABLES LIKE 'developer_apps'")->fetchColumn() !== false) $tables[] = 'developer_apps.appid';
+    $linked = $db->query("SELECT CONCAT(TABLE_NAME, '.', COLUMN_NAME) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE()
+        AND REFERENCED_TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = 'store_apps' AND REFERENCED_COLUMN_NAME = 'appid'")->fetchAll(PDO::FETCH_COLUMN);
+    return array_map(fn(string $t): array => explode('.', $t), array_unique(array_merge($tables, $linked)));
+};
+// Holds a product until the transaction ends, so that nobody changes or deletes it meanwhile.
+$lock_product = function(int $id) use ($db): void {
+    $stmt = $db->prepare('SELECT 1 FROM store_apps WHERE appid=? FOR UPDATE');
+    $stmt->execute([$id]);
+    if(!$stmt->fetchColumn()) throw new DomainException('This product no longer exists.');
+};
 if(isset($_POST['delete_app'])){
     $id = (int)$_POST['delete_app'];
-    $db->prepare('DELETE FROM store_apps WHERE appid=?')->execute([$id]);
-    $db->prepare('DELETE FROM subscription_apps WHERE appid=?')->execute([$id]);
-    $db->prepare('DELETE FROM developer_apps WHERE appid=?')->execute([$id]);
-    $db->prepare('DELETE FROM app_categories WHERE appid=?')->execute([$id]);
-    $db->prepare('DELETE FROM store_capsules WHERE appid=?')->execute([$id]);
+    $tables = array_intersect(['subscription_apps', 'app_categories', 'store_capsules', 'store_screenshots', 'developer_apps'], array_column($product_tables(), 0));
+    $db->beginTransaction();
+    try {
+        $lock_product($id);
+        foreach($tables as $table) $db->prepare("DELETE FROM `$table` WHERE appid=?")->execute([$id]);
+        $db->prepare('DELETE FROM store_apps WHERE appid=?')->execute([$id]);
+        $db->commit();
+    } catch (Throwable $e) {
+        if($db->inTransaction()) $db->rollBack();
+        $known = $e instanceof DomainException;
+        if(!$known) cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+        http_response_code($known ? 400 : 500);
+        header('Content-Type: application/json');
+        exit(json_encode(['success'=>false, 'error'=>$known ? $e->getMessage() : 'The product could not be deleted. Nothing was changed.']));
+    }
     if($isAjax){ echo json_encode(['success'=>true]); exit; }
 }
 
@@ -132,78 +173,132 @@ if(isset($_POST['save'])){
     $pre_end   = $_POST['preload_end'] ?: null;
 
     $main_image = $_POST['main_image_existing'] ?? ($app['main_image'] ?? '');
-    if(!empty($_FILES['main_image']['tmp_name'])){
-        if(!is_dir($headerDir)){
-            mkdir($headerDir, 0755, true);
-        }
-        $fname = basename($_FILES['main_image']['name']);
-        if(move_uploaded_file($_FILES['main_image']['tmp_name'], $headerDir.$fname)){
-            $main_image = $fname;
+    // All pictures are checked before anything is stored or saved.
+    $sent = fn(array $upload): bool => $upload['error'] !== UPLOAD_ERR_NO_FILE;
+    $pictures = [];
+    if(is_array($_FILES['screenshots']['name'] ?? null)){
+        foreach($_FILES['screenshots']['name'] as $i=>$n){
+            $pictures[] = ['name'=>$n, 'tmp_name'=>$_FILES['screenshots']['tmp_name'][$i], 'error'=>$_FILES['screenshots']['error'][$i], 'size'=>$_FILES['screenshots']['size'][$i]];
         }
     }
-    $uploaded = [];
-    if(!empty($_FILES['screenshots']['name'][0])){
-        if(!is_dir($imgDir)){
-            mkdir($imgDir, 0755, true);
+    $pictures = array_filter($pictures, $sent);
+    $header = isset($_FILES['main_image']) && $sent($_FILES['main_image']) ? $_FILES['main_image'] : null;
+    // The product, its rows and its pictures: all of it or nothing.
+    $save_error = '';
+    $stored = [];
+    try {
+        if($new_id <= 0) throw new DomainException('Please enter an App ID.');
+        $taken = $db->prepare('SELECT 1 FROM store_apps WHERE appid=?');
+        $taken->execute([$new_id]);
+        if($new_id !== $appid && $taken->fetchColumn()) throw new DomainException('There is already a product with this App ID.');
+        array_map('cms_admin_picture_type', array_merge($pictures, $header ? [$header] : []));
+
+        $db->beginTransaction();
+        if(!$isNew){
+            $lock_product($appid);
+            $screens = cms_get_app_screenshots($appid);
         }
-        foreach($_FILES['screenshots']['tmp_name'] as $i=>$tmp){
-            if(!$tmp) continue;
-            $name = basename($_FILES['screenshots']['name'][$i]);
-            if(move_uploaded_file($tmp, $imgDir.$name)){
-                $uploaded[] = $name;
+        if($isNew){
+            // First, as the rows of the screenshots need it. The rest follows below.
+            $db->prepare('INSERT INTO store_apps(appid) VALUES(?)')->execute([$new_id]);
+        }elseif($new_id !== $appid){
+            // The database does not let a number change that other rows refer to:
+            // copy the product, move those rows, then delete the old one.
+            $columns = array_diff($db->query('SHOW COLUMNS FROM store_apps')->fetchAll(PDO::FETCH_COLUMN), ['appid']);
+            $columns = '`' . implode('`, `', $columns) . '`';
+            $db->prepare("INSERT INTO store_apps(appid, $columns) SELECT ?, $columns FROM store_apps WHERE appid=?")->execute([$new_id, $appid]);
+            foreach($product_tables() as [$table, $column]){
+                $db->prepare("UPDATE `$table` SET `$column`=? WHERE `$column`=?")->execute([$new_id, $appid]);
+            }
+            $db->prepare('UPDATE store_apps SET parent_appid=? WHERE parent_appid=?')->execute([$new_id, $appid]);
+            // Tables of the store without a link in the database. The imported catalogue
+            // (games and what belongs to it) keeps its numbers.
+            $there = fn(string $table): bool => $db->query("SHOW TABLES LIKE '$table'")->fetchColumn() !== false;
+            if($there('storefront_home_items')){
+                $db->prepare('UPDATE storefront_home_items SET appid=? WHERE appid=?')->execute([$new_id, $appid]);
+            }
+            if($there('store_free_items')){
+                // One entry of each kind for a number.
+                $both = $db->prepare('SELECT 1 FROM store_free_items a JOIN store_free_items b ON b.content_type = a.content_type WHERE a.appid=? AND b.appid=? LIMIT 1');
+                $both->execute([$appid, $new_id]);
+                if($both->fetchColumn()) throw new DomainException("The free items already have another entry for App ID $new_id.");
+                $db->prepare('UPDATE store_free_items SET appid=? WHERE appid=?')->execute([$new_id, $appid]);
+            }
+            if($there('app_links')){
+                // A link that the new number has already is the same link: the older one goes.
+                foreach(['appid', 'linked_appid'] as $column){
+                    $db->prepare("UPDATE IGNORE app_links SET $column=? WHERE $column=?")->execute([$new_id, $appid]);
+                    $db->prepare("DELETE FROM app_links WHERE $column=?")->execute([$appid]);
+                }
+                $db->prepare('DELETE FROM app_links WHERE appid=? AND linked_appid=?')->execute([$new_id, $new_id]);
+            }
+            $db->prepare('DELETE FROM store_apps WHERE appid=?')->execute([$appid]);
+            // The pictures lie in folders named after the number.
+            $take = function(string $from, string $to, string $file) use (&$stored): string {
+                if($file !== basename($file) || !is_file($from.$file)) return $file;
+                if(!is_dir($to) && !@mkdir($to, 0755, true) && !is_dir($to)) throw new RuntimeException("Could not create the folder $to");
+                if(is_file($to.$file) && md5_file($to.$file) === md5_file($from.$file)) return $file;
+                $name = file_exists($to.$file) ? cms_admin_take_name(rtrim($to, '/'), pathinfo($file, PATHINFO_FILENAME), pathinfo($file, PATHINFO_EXTENSION)) : $file;
+                $stored[] = $to.$name;
+                if(!copy($from.$file, $to.$name)) throw new RuntimeException("Could not copy $from$file");
+                return $name;
+            };
+            $main_image = $take(cms_app_header_fs_dir($appid), $headerDir, (string)$main_image);
+            foreach(cms_get_app_screenshots($new_id) as $s){
+                $db->prepare('UPDATE store_screenshots SET filename=? WHERE id=?')->execute([$take(cms_app_screenshot_fs_dir($appid), $imgDir, (string)$s['filename']), $s['id']]);
             }
         }
-    }
-    $max_ord = 0;
-    foreach ($screens as $s) { if($s['ord']>$max_ord) $max_ord=$s['ord']; }
-    if($uploaded){
-        foreach($uploaded as $f){
-            $max_ord++;
-            cms_set_app_screenshot($appid,$f,false,$max_ord);
-            $screens[]=['id'=>null,'filename'=>$f,'hidden'=>0,'ord'=>$max_ord];
+
+        $base = fn(array $upload): string => pathinfo($upload['name'], PATHINFO_FILENAME);
+        if($header){
+            $main_image = cms_admin_store_picture($header, rtrim($headerDir, '/'), $base($header));
+            $stored[] = $headerDir.$main_image;
         }
-    }
-
-    foreach($_POST['hide'] ?? [] as $id=>$val){
-        $db->prepare('UPDATE store_screenshots SET hidden=? WHERE id=?')->execute([1,$id]);
-    }
-    foreach($screens as $s){
-        if(empty($_POST['hide'][$s['id']??0])){
-            $db->prepare('UPDATE store_screenshots SET hidden=0 WHERE id=?')->execute([$s['id']]);
+        $max_ord = max([0, ...array_column($screens, 'ord')]);
+        foreach($screens as $s){
+            $db->prepare('UPDATE store_screenshots SET hidden=? WHERE id=? AND appid=?')->execute([empty($_POST['hide'][$s['id']]) ? 0 : 1, $s['id'], $new_id]);
         }
-    }
-    foreach($_POST['delete'] ?? [] as $id=>$val){
-        $db->prepare('DELETE FROM store_screenshots WHERE id=?')->execute([$id]);
-    }
+        foreach($pictures as $picture){
+            $file = cms_admin_store_picture($picture, rtrim($imgDir, '/'), $base($picture));
+            $stored[] = $imgDir.$file;
+            cms_set_app_screenshot($new_id, $file, false, ++$max_ord);
+        }
+        foreach($_POST['delete'] ?? [] as $id=>$val){
+            $db->prepare('DELETE FROM store_screenshots WHERE id=? AND appid=?')->execute([$id, $new_id]);
+        }
+        $images = array_column(cms_get_app_screenshots($new_id), 'filename');
 
-    $images = array_column(cms_get_app_screenshots($appid), 'filename');
-
-    $db->beginTransaction();
-    if(!$isNew && $new_id && $new_id !== $appid){
-        $db->prepare('UPDATE store_apps SET appid=? WHERE appid=?')->execute([$new_id,$appid]);
-        $db->prepare('UPDATE subscription_apps SET appid=? WHERE appid=?')->execute([$new_id,$appid]);
-        $db->prepare('UPDATE developer_apps SET appid=? WHERE appid=?')->execute([$new_id,$appid]);
-        $db->prepare('UPDATE app_categories SET appid=? WHERE appid=?')->execute([$new_id,$appid]);
-        $db->prepare('UPDATE store_capsules SET appid=? WHERE appid=?')->execute([$new_id,$appid]);
-        $appid = $new_id;
-    }
-    if($isNew){
-        $ins = $db->prepare('INSERT INTO store_apps(appid,name,price,description,developer,availability,show_metascore,metacritic,metacritic_url,sysreq_min,sysreq_rec,trailer_url,hide_trailer,is_preload,preload_start,preload_end,images,main_image) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
-        $ins->execute([$new_id,$name,$price,$desc,$dev_name,$avail,$show_ms,$meta,$meta_url,$min_req,$rec_req,$trailer,$hide_trailer,$is_preload,$pre_start,$pre_end,json_encode($images),$main_image]);
-        $appid = $new_id;
-    } else {
         $upd = $db->prepare('UPDATE store_apps SET name=?,price=?,description=?,developer=?,availability=?,show_metascore=?,metacritic=?,metacritic_url=?,sysreq_min=?,sysreq_rec=?,trailer_url=?,hide_trailer=?,is_preload=?,preload_start=?,preload_end=?,images=?,main_image=? WHERE appid=?');
-        $upd->execute([$name,$price,$desc,$dev_name,$avail,$show_ms,$meta,$meta_url,$min_req,$rec_req,$trailer,$hide_trailer,$is_preload,$pre_start,$pre_end,json_encode($images),$main_image,$appid]);
+        $upd->execute([$name,$price,$desc,$dev_name,$avail,$show_ms,$meta,$meta_url,$min_req,$rec_req,$trailer,$hide_trailer,$is_preload,$pre_start,$pre_end,json_encode($images),$main_image,$new_id]);
+        $db->prepare('DELETE FROM subscription_apps WHERE appid=?')->execute([$new_id]);
+        foreach($_POST['packages'] ?? [] as $sub){
+            $db->prepare('INSERT INTO subscription_apps(subid,appid) VALUES(?,?)')->execute([(int)$sub,$new_id]);
+        }
+        $db->prepare('DELETE FROM app_categories WHERE appid=?')->execute([$new_id]);
+        foreach($_POST['categories'] ?? [] as $cat){
+            $db->prepare('INSERT INTO app_categories(appid,category_id) VALUES(?,?)')->execute([$new_id,(int)$cat]);
+        }
+        $db->commit();
+    } catch (DomainException $e) {
+        $save_error = $e->getMessage() . ' The product was not saved.';
+        http_response_code(400);
+    } catch (Throwable $e) {
+        cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+        $save_error = ($e instanceof RuntimeException && !$e instanceof PDOException ? 'A picture could not be stored. ' : '') . 'The product was not saved.';
+        http_response_code(500);
     }
-    $db->prepare('DELETE FROM subscription_apps WHERE appid=?')->execute([$appid]);
-    foreach($_POST['packages'] ?? [] as $sub){
-        $db->prepare('INSERT INTO subscription_apps(subid,appid) VALUES(?,?)')->execute([(int)$sub,$appid]);
+    if($save_error !== ''){
+        if($db->inTransaction()) $db->rollBack();
+        // They belong to nothing now.
+        foreach($stored as $file) @unlink($file);
+        if($isAjax){
+            header('Content-Type: application/json');
+            exit(json_encode(['success'=>false, 'error'=>$save_error]));
+        }
+        echo '<p role="alert" style="color:#b00;">'.htmlspecialchars($save_error).'</p><p><a href="storefront_product.php?id='.$appid.'">Back</a></p>';
+        include 'admin_footer.php';
+        exit;
     }
-    $db->prepare('DELETE FROM app_categories WHERE appid=?')->execute([$appid]);
-    foreach($_POST['categories'] ?? [] as $cat){
-        $db->prepare('INSERT INTO app_categories(appid,category_id) VALUES(?,?)')->execute([$appid,(int)$cat]);
-    }
-    $db->commit();
     if($isAjax){
         echo json_encode(['success'=>true]);
     }else{
@@ -231,6 +326,7 @@ ob_start();
 <p class="page-description" style="color:#666;margin-bottom:15px;">Add or edit a single storefront product/game entry.</p>
 <form id="product-form" method="post" enctype="multipart/form-data">
 <label>App ID <input type="text" name="appid" value="<?php echo $app['appid']?>"></label><br>
+<?php if(!$isNew): ?><small style="color:#666">A new App ID takes the store's entries along. The imported game catalogue (games, their media and details) keeps the old number.</small><br><?php endif; ?>
 <label>Name <input type="text" name="name" value="<?php echo htmlspecialchars($app['name'])?>"></label><br>
 <label>Price <input type="text" name="price" value="<?php echo $app['price']?>"></label><br>
 <label>Developer <select name="developer">
@@ -296,7 +392,7 @@ ob_start();
   <div class="modal-content">
     <button type="button" id="upload-new" class="btn btn-secondary">Upload Image</button>
     <button type="button" id="choose-existing" class="btn btn-secondary">Choose Existing Image</button>
-    <input type="file" id="hidden-upload" name="main_image" style="display:none">
+    <input type="file" id="hidden-upload" name="main_image" form="product-form" style="display:none">
   </div>
 </div>
 <div id="existing-images-modal" class="modal" style="display:none">

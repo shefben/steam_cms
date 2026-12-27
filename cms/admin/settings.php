@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_check_size();
 // Buffer output so we can safely redirect after saving settings
 ob_start();
 require_once 'admin_header.php';
@@ -15,6 +17,7 @@ if ($cdr_theme !== null && !is_dir(dirname(__DIR__,2) . '/themes/' . $cdr_theme)
     $cdr_theme = null;
 }
 $support_email = cms_get_setting('supportemail','');
+$site_address = cms_get_setting('site_address','');
 $smtp_host = cms_get_setting('smtp_host','');
 $smtp_port = cms_get_setting('smtp_port','');
 $smtp_user = cms_get_setting('smtp_user','');
@@ -28,6 +31,11 @@ $favicon = cms_get_setting('favicon','/favicon.ico');
 $themes = [];
 foreach(glob(dirname(__DIR__,2).'/themes/*_admin',GLOB_ONLYDIR) as $dir){
     $themes[] = basename($dir,'_admin');
+}
+if($_SERVER['REQUEST_METHOD'] === 'POST' && !cms_verify_csrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '')){
+    ob_end_clean();
+    http_response_code(403);
+    exit('This page is out of date, so nothing was saved. Please go back and reload it.');
 }
 if(isset($_POST['reorder']) && isset($_POST['items'])){
     $items = json_decode($_POST['items'], true) ?: [];
@@ -53,6 +61,7 @@ if(isset($_POST['save'])){
     cms_set_setting('site_title',trim($_POST['site_title']));
     cms_set_setting('news_cdr_date_limit', $_POST['news_cdr_date_limit']);
     cms_set_setting('supportemail',trim($_POST['supportemail']));
+    if(isset($_POST['site_address'])) cms_set_setting('site_address',rtrim(trim($_POST['site_address']),'/'));
     cms_set_setting('smtp_host',trim($_POST['smtp_host']));
     cms_set_setting('smtp_port',trim($_POST['smtp_port']));
     cms_set_setting('smtp_user',trim($_POST['smtp_user']));
@@ -92,24 +101,38 @@ if(isset($_POST['save'])){
         cms_set_setting('nav_items', json_encode($items));
     }
     // header and footer settings moved to header_footer.php
-    if(isset($_FILES['favicon']) && is_uploaded_file($_FILES['favicon']['tmp_name'])){
-        $path = __DIR__.'/../content/favicon.ico';
-        move_uploaded_file($_FILES['favicon']['tmp_name'],$path);
-        cms_set_setting('favicon','/cms/content/favicon.ico');
+    $favicon_error = '';
+    if(($_FILES['favicon']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE){
+        require_once __DIR__ . '/../admin_files.php';
+        $upload = $_FILES['favicon'];
+        try {
+            // An icon file, or one of the pictures that the panel takes elsewhere.
+            $is_icon = $upload['error'] === UPLOAD_ERR_OK && is_string($upload['name']) && strtolower(pathinfo($upload['name'], PATHINFO_EXTENSION)) === 'ico'
+                && (@getimagesize($upload['tmp_name'])[2] ?? 0) === IMAGETYPE_ICO && $upload['size'] <= CMS_ADMIN_UPLOAD_BYTES;
+            $extension = $is_icon ? 'ico' : cms_admin_picture_type($upload);
+            cms_set_setting('favicon', '/cms/content/' . cms_admin_store_upload($upload, CMS_ROOT . '/cms/content', 'favicon', $extension));
+        } catch (DomainException $e) {
+            $favicon_error = '&favicon=refused';
+        } catch (RuntimeException $e) {
+            cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+            $favicon_error = '&favicon=failed';
+        }
     }
     // header navigation settings moved to header_footer.php
     cms_admin_log('Updated site settings');
     // redirect to avoid mixed-theme output
     ob_end_clean();
-    header('Location: settings.php?saved=1' . $auto_error);
+    header('Location: settings.php?saved=1' . $auto_error . $favicon_error);
     exit;
 }
 ?>
 <?php if(isset($_GET['saved'])) echo '<p>Settings saved.</p>'; ?>
+<?php if(isset($_GET['favicon'])) echo '<p role="alert" style="color:#b00">The favicon was not changed: ' . ($_GET['favicon'] === 'refused' ? 'please choose an .ico, .png, .jpg, .gif or .webp picture of at most 10 MB.' : 'the file could not be stored.') . '</p>'; ?>
 <?php if(isset($_GET['blob'])) echo '<p style="color:#b00">STMServer has not written a usable blob date (CDRDATE) yet, so the theme and storefront stay on manual. Start STMServer with the CMS enabled first.</p>'; ?>
 <h2>Site Settings <?php echo cms_help_icon('settings','site'); ?></h2>
 <p class="page-description" style="color:#666;margin-bottom:15px;">Configure general CMS settings.</p>
 <form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(cms_get_csrf_token()); ?>">
 Site Title: <input type="text" name="site_title" value="<?php echo htmlspecialchars($site_title); ?>" title="Displayed in browser titles"><br><br>
 Use STMServer CDR Date to limit displayed news:
 <select name="news_cdr_date_limit" title="When enabled, only news articles up to and including the CDRDATE will be displayed">
@@ -136,12 +159,13 @@ Only display news for specific year of theme:
     <option value="0" <?php echo $news_year_only==='0'?'selected':''; ?>>No</option>
 </select><br><br>
 Support Email Address: <input type="text" name="supportemail" value="<?php echo htmlspecialchars($support_email); ?>" title="Email address for user support"><br><br>
+Site Address: <input type="text" name="site_address" value="<?php echo htmlspecialchars($site_address); ?>" placeholder="http://www.example.com" title="Address of this website for links in mails, like the one for a forgotten admin password. Empty: the address of the server"><br><br>
 SMTP Host: <input type="text" name="smtp_host" value="<?php echo htmlspecialchars($smtp_host); ?>" title="Mail server host"><br>
 SMTP Port: <input type="text" name="smtp_port" value="<?php echo htmlspecialchars($smtp_port); ?>" title="Mail server port"><br>
 SMTP User: <input type="text" name="smtp_user" value="<?php echo htmlspecialchars($smtp_user); ?>" title="Username for the mail server"><br>
 SMTP Password: <input type="password" name="smtp_pass" value="<?php echo htmlspecialchars($smtp_pass); ?>" title="Password for the mail server"><br><br>
 Root Path: <input type="text" name="root_path" value="<?php echo htmlspecialchars($root_path); ?>" title="Prefix for all local links"><br><br>
-Favicon: <img src="<?php echo htmlspecialchars($favicon); ?>" alt="favicon"> <input type="file" name="favicon" accept="image/x-icon" title="Upload a custom site favicon"><br><br>
+Favicon: <img src="<?php echo htmlspecialchars($favicon); ?>" alt="favicon"> <input type="file" name="favicon" accept=".ico,image/x-icon,image/png,image/jpeg,image/gif,image/webp" title="Upload a custom site favicon"><br><br>
 <h3>Sidebar Navigation <?php echo cms_help_icon('settings','sidebar'); ?></h3>
 <?php $file_options = array_unique(array_column($nav_items,'file')); ?>
 <datalist id="nav-files">
@@ -200,8 +224,10 @@ document.addEventListener('DOMContentLoaded',function(){
     function sendOrder(){
         var data=new URLSearchParams();
         data.set('reorder','1');
+        data.set('csrf_token',<?php echo json_encode(cms_get_csrf_token()); ?>);
         data.set('items',JSON.stringify(collect()));
-        fetch('settings.php',{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest'}});
+        fetch('settings.php',{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest'}})
+            .then(function(res){ if(!res.ok) return res.text().then(function(text){ alert(text); }); });
     }
     new Sortable(tbody,{handle:'.handle',animation:150,onEnd:function(){renumber();sendOrder();}});
     document.getElementById('add-nav-item').addEventListener('click',function(){

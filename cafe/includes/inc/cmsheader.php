@@ -165,6 +165,29 @@ function cafe_fallback_header_html()
 }
 
 /**
+ * Text of a visitor or a cafe for HTML, attributes and the pages' %placeholders%.
+ *
+ * All characters are written as numbers: the pages change the case of names, which
+ * would spoil &quot;, and preg_replace() gives $ and \\ in a replacement a meaning.
+ */
+function cafe_html( $text )
+{
+	return is_scalar( $text ) ? strtr( (string)$text, array( '&' => '&#38;', '<' => '&#60;', '>' => '&#62;',
+		'"' => '&#34;', "'" => '&#39;', '$' => '&#36;', '\\' => '&#92;', '%' => '&#37;' ) ) : '';
+}
+
+/** A cafe's own address for a link: web addresses only, no javascript: and the like. */
+function cafe_link( $url )
+{
+	$url = is_string( $url ) ? trim( $url ) : '';
+	if ( preg_match( '~^[a-z0-9-]+(?:\.[a-z0-9-]+)*:\d{1,5}(?:[/?#]|$)~i', $url ) )
+	{
+		return 'http://' . $url;	// example.com:8080 has no scheme but a port
+	}
+	return preg_match( '~^(?:https?://|[^:]*$)~i', $url ) ? $url : '';
+}
+
+/**
  * Header markup for the active theme. Computed once per request.
  */
 function cafe_cms_header_html()

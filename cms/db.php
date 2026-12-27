@@ -19,6 +19,7 @@ $cms_prepared_statements = [];
 
 // Load lightweight runtime cache helpers
 require_once __DIR__ . '/cache.php';
+require_once __DIR__ . '/community_pages.php';
 
 /**
  * Normalize a configured database host.
@@ -373,8 +374,10 @@ function cms_get_download_page(string $theme): ?array
 
         $categories = [];
         try {
-            $catStmt = $db->query('SELECT id,name,file_size FROM download_categories ORDER BY id');
-            $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
+            $catStmt = $db->query('SELECT * FROM download_categories ORDER BY id');
+            // themes: the themes that show the category; empty for all.
+            $categories = array_values(array_filter($catStmt->fetchAll(PDO::FETCH_ASSOC), static fn(array $c): bool => ($c['themes'] ?? '') === ''
+                || in_array($theme, explode(',', $c['themes']), true)));
         } catch (PDOException $e) {
             if ($e->getCode() !== '42S02') {
                 throw $e;
@@ -387,7 +390,8 @@ function cms_get_download_page(string $theme): ?array
         $sr = '';
         try {
             $srStmt = $db->prepare('SELECT content FROM download_system_requirements WHERE theme=? AND version=?');
-            $srStmt->execute([$theme,$verNum]);
+            // A theme without download pages of its own shows those of another, with their requirements.
+            $srStmt->execute([$ctx['config_theme'],$verNum]);
             $val = $srStmt->fetchColumn();
             if ($val !== false) {
                 $sr = $val;
@@ -716,8 +720,10 @@ function cms_render_download_file(array $file, string $theme = '2004'): string
         case 'single_button':
             $url = $mainUrl ?: ($mirrors[0]['url'] ?? '');
             if ($url) {
-                $buttonText = $file['buttonText'] ?? $title;
-                $html = '<a href="' . $url . '">' . renderGetSteamNowButton($buttonText) . '</a>';
+                // No text of its own: the script writes the original one.
+                $buttonText = trim((string)($file['buttonText'] ?? ''));
+                $button = cms_root_path() . '/cms/utilities/steam_button.php' . ($buttonText !== '' ? '?text=' . rawurlencode($buttonText) : '');
+                $html = '<a href="' . $url . '"><img src="' . htmlspecialchars($button) . '" border="0" alt="' . ($buttonText !== '' ? htmlspecialchars($buttonText) : 'Download the Steam installer') . '"></a>';
             } else {
                 $html = '';
             }
@@ -852,8 +858,8 @@ function cms_get_featured_capsules(?string $theme = null): array
 
     $capsules = [];
 
-    // Use legacy four-position layout for 2005_v2 and 2006_v1 themes
-    if (in_array($theme, ['2005_v2', '2006_v1'], true)) {
+    // The four positions of store_capsules (admin: Main Page) for the 2005 and 2006_v1 themes
+    if (in_array($theme, ['2005_v1', '2005_v2', '2006_v1'], true)) {
         try {
             $res = $db->query('SELECT position, appid, image FROM store_capsules');
             foreach ($res as $row) {
@@ -1063,8 +1069,49 @@ function cms_clear_admin_token($token){
     $stmt->execute([$hash]);
 }
 
+/** Ends an admin request while the database fails. Nobody is logged out for it: the session stays. */
+function cms_database_unavailable(bool $script): never
+{
+    $message = 'The database cannot be reached at the moment. Please try again later.';
+    http_response_code(503);
+    if ($script) {
+        header('Content-Type: application/json');
+        exit(json_encode(['ok' => false, 'success' => false, 'message' => $message, 'error' => $message]));
+    }
+    exit($message);
+}
+
+/** Kept in the session of an administrator: a new password ends the logins made with the old one. */
+function cms_admin_login_mark(?string $passwordHash): string
+{
+    return hash('sha256', 'admin login ' . $passwordHash);
+}
+
+/**
+ * Id of the logged-in administrator, or null. Asks the database once per request
+ * whether the account still exists and has the password of this login; if not, the
+ * login ends. When the database fails it throws and the session stays as it is.
+ */
 function cms_current_admin(){
-    return $_SESSION['admin_id'] ?? null;
+    static $checked = null;
+    $id = $_SESSION['admin_id'] ?? null;
+    if (!$id || $checked === (int)$id) {
+        return $id ?: null;
+    }
+    $stmt = cms_get_db()->prepare('SELECT password FROM admin_users WHERE id=?');
+    $stmt->execute([$id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    // Logins from before there was a mark, and those by cookie, get theirs here.
+    if ($row) {
+        $mark = cms_admin_login_mark($row['password']);
+        $_SESSION['admin_login_mark'] ??= $mark;
+    }
+    if (!$row || !hash_equals($mark, $_SESSION['admin_login_mark'])) {
+        unset($_SESSION['admin_id'], $_SESSION['admin_login_mark'], $_SESSION['admin_logged_in'], $_SESSION['admin_lang']);
+        return null;
+    }
+    $checked = (int)$id;
+    return $id;
 }
 
 function cms_all_permissions(){
@@ -1086,33 +1133,46 @@ function cms_all_permissions(){
         'faqcat_add'       => 'Add FAQ Category',
         'faqcat_edit'      => 'Edit FAQ Category',
         'faqcat_delete'    => 'Delete FAQ Category'
-    ];
+    ] + CMS_COMMUNITY_PERMISSIONS;
+}
+
+/**
+ * An administrator's permissions as stored: 'all' or a comma list. Those of the
+ * role go before their own. Null when there is no such administrator.
+ */
+function cms_admin_permissions(int $id): ?string
+{
+    static $cache = [];
+    if (!isset($cache[$id])) {
+        $db = cms_get_db();
+        $row = $db->prepare('SELECT role_id, permissions FROM admin_users WHERE id=?');
+        $row->execute([$id]);
+        $info = $row->fetch(PDO::FETCH_ASSOC);
+        if (!$info) {
+            return null;
+        }
+        $perms = $info['permissions'];
+        if ($info['role_id']) {
+            $stmt = $db->prepare('SELECT permissions FROM admin_roles WHERE id=?');
+            $stmt->execute([$info['role_id']]);
+            $perms = $stmt->fetchColumn();
+        }
+        $cache[$id] = (string)$perms;
+    }
+    return $cache[$id];
 }
 
 function cms_has_permission($perm){
     $id = cms_current_admin();
     if(!$id) return false;
 
-    static $cache = [];
-    if(isset($cache[$id])) {
-        $perms = $cache[$id];
-    } else {
-        $db = cms_get_db();
-        $row = $db->prepare('SELECT role_id, permissions FROM admin_users WHERE id=?');
-        $row->execute([$id]);
-        $info = $row->fetch(PDO::FETCH_ASSOC);
-        if(!$info) return false;
+    return cms_permissions_include((string)cms_admin_permissions((int)$id), $perm);
+}
 
-        $perms = $info['permissions'];
-        if($info['role_id']){
-            $stmt = $db->prepare('SELECT permissions FROM admin_roles WHERE id=?');
-            $stmt->execute([$info['role_id']]);
-            $perms = $stmt->fetchColumn();
-        }
-        $cache[$id] = $perms;
-    }
-
-    if($perms===false || $perms==='' || $perms===null) return false;
+/** Whether stored permissions ('all' or a comma list) cover one. */
+function cms_permissions_include(string $perms, string $perm): bool
+{
+    if($perms==='') return false;
     if($perms==='all') return true;
     $list = array_map('trim', explode(',', $perms));
     if(in_array($perm,$list)) return true;
@@ -1145,17 +1205,37 @@ function cms_check_permission($perm){
     return cms_has_permission($perm);
 }
 
+/**
+ * Runs $do as soon as a permission check of this request has passed, or at once if
+ * one has. $passed: a check has just passed.
+ */
+function cms_after_permission(?callable $do = null, bool $passed = false): void
+{
+    static $allowed = false, $waiting = [];
+    $allowed = $allowed || $passed;
+    if ($do) {
+        $waiting[] = $do;
+    }
+    while ($allowed && $waiting) {
+        array_shift($waiting)();
+    }
+}
+
 function cms_require_permission($perm){
     if(!cms_has_permission($perm)){
         echo '<p>Access denied.</p>';
         include __DIR__.'/admin/admin_footer.php';
         exit;
     }
+    cms_after_permission(null, true);
 }
 
 function cms_require_any_permission($perms){
     foreach($perms as $p){
-        if(cms_has_permission($p)) return;
+        if(cms_has_permission($p)){
+            cms_after_permission(null, true);
+            return;
+        }
     }
     echo '<p>Access denied.</p>';
     include __DIR__.'/admin/admin_footer.php';
@@ -1275,6 +1355,22 @@ function cms_theme_era_rank(string $theme): ?int {
         return null;
     }
     return (int)$m[1] * 10 + (isset($m[2]) ? (int)$m[2] : 0);
+}
+
+/**
+ * "Select your preferred language" above the header, from archived_steampowered/2007/v2/index.html.
+ * Only for show: the site has no translations yet, so choosing a language changes nothing.
+ */
+function cms_language_bar(string $map): string
+{
+    $options = '';
+    foreach (['Danish', 'Dutch', 'English', 'Finnish', 'French', 'German', 'Italian', 'Japanese', 'Korean', 'Norwegian', 'Polish', 'Portuguese', 'Russian', 'Simplified Chinese', 'Traditional Chinese', 'Spanish', 'Swedish', 'Thai'] as $language) {
+        $options .= '<option>' . $language . '</option>';
+    }
+    return '<div id="language_select" style="width: 100%; height: 55px; background-color: #c26413;"><table cellpadding="0" cellspacing="0" width="100%"><tr height="55">'
+        . '<td width="119"><img src="' . htmlspecialchars($map) . '" align="left" alt=""></td><td width="20"></td>'
+        . '<td align="left"><span style="font-family: Verdana; color: #222222; font-size: 10px;">Select your preferred language.</span><br>'
+        . '<select style="margin-top: 3px;" onchange="this.selectedIndex = 0;"><option>- choose language -</option>' . $options . '</select></td></tr></table></div>';
 }
 
 /** Human-readable era for a theme, e.g. "2006 (version 2)". */
@@ -1835,8 +1931,11 @@ function cms_render_header(string $theme, bool $with_buttons = true): string {
         $navbar_css = $includes_navbar_css;
     }
     $out  = '<link href="' . $navbar_css . '" rel="stylesheet" type="text/css" id="navbar-css">';
+    if ($theme === '2007_v1' || $theme === '2007_v2') {
+        $out .= cms_language_bar($base_path . "/themes/$theme/images/main/worldMap_languageSel.gif");
+    }
     $out .= '<div style="min-width:850px;">';
-    $logo_dimensions = $theme === '2006_v2'
+    $logo_dimensions = in_array($theme, ['2006_v2', '2007_v1', '2007_v2'], true)
         ? ' height="38" width="165" style="height:38px;width:165px;"'
         : ' height="54" width="152"';
     $out .= '<div class="globalHeadBar_logo"><a href="'.$base.'/index.php"><img border="0" src="'.htmlspecialchars($logo).'" alt="[Valve]"'.$logo_dimensions.'></a></div>';
@@ -2526,7 +2625,15 @@ function cms_get_sidebar_sections_html(string $theme, bool $for_admin = false): 
             }
             $out .= '</div>';
         } else {
-            if ($hasTitle) {
+            if ($hasTitle && in_array($theme, ['2007_v1', '2007_v2'], true)) {
+                // The grey bars of the 2007 pages. A collapsible section remembers its state in a
+                // cookie (js/collapse.js); at first only the catalog is open, as archived.
+                $fold = !empty($section['is_collapsible']) && preg_match('/^\w+$/', (string)$section['collapsible_id']) ? $section['collapsible_id'] : '';
+                $out .= '<div class="usr_edit_right_header"' . ($fold ? ' onclick="toggle_section(\'' . $fold . '\');" style="cursor: pointer;"' : '') . '><div style="float:left;">' . $titleEsc . '</div>'
+                    . ($fold ? '<div class="usr_edit_right_control"><img id="' . $fold . '_header" src="ico/ico_arrow_dn.gif" width="14" height="14" border="0" alt=""></div>' : '') . '</div>'
+                    . ($fold ? '<div id="' . $fold . '_content">' . $html . '<br clear="all"></div><script type="text/javascript">check_section(\'' . $fold . '\', \'' . ($fold === 'browseCatalog' ? 'open' : 'closed') . '\');</script>'
+                        : $html . '<br clear="left"><div class="rightColHr"></div>');
+            } elseif ($hasTitle) {
                 $out .= '<h1>' . $icon . $titleEsc . '</h1>' . $html . '<div class="rightColHr"></div>';
             } else {
                 $out .= $html;

@@ -2,7 +2,11 @@
 require_once 'admin_header.php';
 cms_require_any_permission(['manage_content', 'admin']);
 $db = cms_get_db();
-$mmTable = cms_table_name($db, 'MarketingMessages');
+// The emulator sends the messages of its own database to the clients. Only without
+// that database is there a table of the CMS.
+$stmt = $db->prepare('SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND LOWER(TABLE_NAME) = "marketingmessages"');
+$stmt->execute([CMS_COMMUNITY_DATABASE]);
+$mmTable = cms_table_name($db, 'MarketingMessages', $stmt->fetchColumn() ? CMS_COMMUNITY_DATABASE : '');
 $csrfToken = cms_get_csrf_token();
 $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
@@ -83,7 +87,7 @@ if (isset($_GET['fetch']) && isset($_GET['gid'])) {
     if ($row) {
         echo json_encode([
             'status' => 'ok',
-            'gid' => $row['GID'],
+            'gid' => (string)$row['GID'],   // too large for a number in JavaScript
             'datetime' => $row['DATETIME'],
             'html' => $row['HTML']
         ]);
@@ -150,9 +154,9 @@ $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // Build table body HTML
 $tbodyHtml = '';
 foreach ($rows as $row) {
-    $gid = htmlspecialchars($row['GID']);
+    $gid = htmlspecialchars((string)$row['GID']);
     $datetime = htmlspecialchars($row['DATETIME']);
-    $snippet = htmlspecialchars(strip_tags($row['html_snippet']));
+    $snippet = htmlspecialchars(strip_tags((string)$row['html_snippet']));
     if (strlen($snippet) >= 256) {
         $snippet .= '...';
     }
@@ -166,32 +170,7 @@ foreach ($rows as $row) {
     $tbodyHtml .= '</td></tr>';
 }
 
-// Build pagination HTML
-ob_start();
-?>
-<div class="pagination">
-<?php if ($page > 1): ?>
-    <a href="?page=<?php echo $page - 1; ?>&amp;gid=<?php echo urlencode($gidFilter); ?>" class="page-nav" data-page="<?php echo $page - 1; ?>">&laquo; Prev</a>
-<?php endif; ?>
-<?php
-$firstEnd = min(5, $pages);
-for ($i = 1; $i <= $firstEnd; $i++): ?>
-    <a href="?page=<?php echo $i; ?>&amp;gid=<?php echo urlencode($gidFilter); ?>" data-page="<?php echo $i; ?>"<?php if ($i == $page) echo ' class="current"'; ?>><?php echo $i; ?></a>
-<?php endfor; ?>
-<?php
-$lastStart = max($pages - 4, $firstEnd + 1);
-if ($lastStart > $firstEnd + 1): ?>
-    <span class="ellipsis">...</span>
-<?php endif; ?>
-<?php for ($i = $lastStart; $i <= $pages; $i++): ?>
-    <a href="?page=<?php echo $i; ?>&amp;gid=<?php echo urlencode($gidFilter); ?>" data-page="<?php echo $i; ?>"<?php if ($i == $page) echo ' class="current"'; ?>><?php echo $i; ?></a>
-<?php endfor; ?>
-<?php if ($page < $pages): ?>
-    <a href="?page=<?php echo $page + 1; ?>&amp;gid=<?php echo urlencode($gidFilter); ?>" class="page-nav" data-page="<?php echo $page + 1; ?>">Next &raquo;</a>
-<?php endif; ?>
-</div>
-<?php
-$paginationHtml = ob_get_clean();
+$paginationHtml = cms_admin_pagination((int)$page, (int)$pages, $gidFilter !== '' ? ['gid' => $gidFilter] : []);
 
 // AJAX response for table refresh
 if (isset($_GET['ajax'])) {
@@ -379,13 +358,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Edit button
     $('#messages-body').on('click', '.edit-btn', function() {
-        var gid = $(this).data('gid');
+        var gid = $(this).attr('data-gid');
         openModal(gid);
     });
 
     // Delete button
     $('#messages-body').on('click', '.delete-btn', function() {
-        var gid = $(this).data('gid');
+        var gid = $(this).attr('data-gid');
         if (confirm('Are you sure you want to delete message GID: ' + gid + '?')) {
             $.post('marketing_messages.php', {delete: gid, csrf_token: csrfToken}, function(res) {
                 if (res.status === 'ok') {

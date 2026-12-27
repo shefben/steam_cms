@@ -1,4 +1,4 @@
-{% set items = nav|replace({'<ul class="nav-menu">':'', '</ul>':'', 'sub-menu':'dropdown'}) %}
+{# No submenu starts open: here they lie over the page. #}
 <nav>
-{{ items|raw }}
+{{ nav|replace({'class="sub-menu"':'class="sub-menu dropdown"', ' style="display:none"':'', ' style="display:block"':'', 'aria-expanded="true"':'aria-expanded="false"'})|raw }}
 </nav>

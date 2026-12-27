@@ -13,6 +13,11 @@
  *   cafe_sessions  café-site logins. The browser holds a random token, never
  *                  the password; only its SHA-256 is stored.
  *   cafe_usage     minutes played per location per hour, for the usage pages.
+ *   cafe_discounts the promotion codes of the café site's signup.
+ *
+ * Cafés and locations that want to be listed are also in cafe_directory, the one
+ * list both sites show (cafe_directory_sync()). Admin > Cafe Management works on
+ * all of these tables.
  *
  * Both signup forms -- the café site's own and the CMS cafe_signup.php -- file
  * the request in ccafe_registration (Admin > Cafe Signup Requests) and open an
@@ -30,6 +35,15 @@ const CAFE_PASSWORD_UNSET = '1900-01-01T00:00:00.0000000-08:00';
 const CAFE_SESSION_TTL = 900;
 
 /**
+ * Wrong passwords within CAFE_LOGIN_MINUTES after which no more are looked at: from one
+ * address, or for one café. Strangers can use up a café's number, so an address with
+ * fewer than CAFE_LOGIN_OWN wrong ones of its own is still heard: the café gets in.
+ */
+const CAFE_LOGIN_FAILURES = 20;
+const CAFE_LOGIN_MINUTES = 15;
+const CAFE_LOGIN_OWN = 3;
+
+/**
  * Create the tables once. A marker under cms/cache/schema/ keeps the DDL off
  * every request, the same way cms_ensure_table() does for the CMS.
  */
@@ -39,13 +53,21 @@ function cafe_accounts_ensure_schema(PDO $db): void
     if ($done) {
         return;
     }
-    $marker = __DIR__ . '/cache/schema/cafe_accounts_v1.ok';
+    $marker = __DIR__ . '/cache/schema/cafe_accounts_v2.ok';
     if (is_file($marker)) {
         $done = true;
         return;
     }
     foreach (cafe_accounts_schema_sql() as $sql) {
         $db->exec($sql);
+    }
+    // The installer makes the directory with this column.
+    $column = $db->query("SELECT COUNT(*), COALESCE(SUM(COLUMN_NAME = 'account_id'), 0) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cafe_directory'")->fetch(PDO::FETCH_NUM);
+    if ((int)$column[0] && !(int)$column[1]) {
+        $db->exec('ALTER TABLE cafe_directory ADD COLUMN account_id INT NULL UNIQUE');
+    }
+    foreach ($db->query('SELECT id FROM cafe_accounts WHERE parent_id IS NULL')->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        cafe_directory_sync($db, (int)$id);
     }
     if (!is_dir(dirname($marker))) {
         @mkdir(dirname($marker), 0777, true);
@@ -132,6 +154,17 @@ function cafe_accounts_schema_sql(): array
             minutes INT NOT NULL DEFAULT 0,
             PRIMARY KEY (location_id, hour_start)
         )",
+        "CREATE TABLE IF NOT EXISTS cafe_discounts (
+            code VARCHAR(64) PRIMARY KEY,
+            percent TINYINT UNSIGNED NOT NULL,
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            created DATETIME NOT NULL
+        )",
+        // The codes the café site came with, only into a new table.
+        "INSERT INTO cafe_discounts (code, percent, active, created)
+            SELECT * FROM (SELECT 'igames' AS code, 10 AS percent, 1 AS active, NOW() AS created UNION ALL SELECT 'iguk', 10, 1, NOW()
+                UNION ALL SELECT 'nel', 10, 1, NOW() UNION ALL SELECT 'max25', 25, 1, NOW()) AS codes
+            WHERE NOT EXISTS (SELECT 1 FROM cafe_discounts)",
     ];
 }
 
@@ -281,6 +314,7 @@ function cafe_account_insert(PDO $db, array $fields, ?int $parent_id = null,
     $id = (int)$db->lastInsertId();
     $cafe_id = $country . str_pad((string)$id, 6, '0', STR_PAD_LEFT);
     $db->prepare('UPDATE cafe_accounts SET cafe_account_id = ? WHERE id = ?')->execute([$cafe_id, $id]);
+    cafe_directory_sync($db, $id);
     return $id;
 }
 
@@ -395,14 +429,147 @@ function cafe_account_set_status(PDO $db, int $account_id, string $status): void
     if ($closed) {
         $db->prepare('DELETE FROM cafe_sessions WHERE account_id = ?')->execute([$account_id]);
     }
+    cafe_directory_sync($db, $account_id);
+}
+
+/**
+ * Puts a café and its locations into the café directory, or takes them out: listed is
+ * what is active and wants to be (directory = 1). Entries without an account_id were
+ * made by hand or come from Valve's list, and are not touched.
+ */
+function cafe_directory_sync(PDO $db, int $account_id): void
+{
+    $stmt = $db->prepare('SELECT * FROM cafe_accounts WHERE id = ? OR parent_id = ?');
+    $stmt->execute([$account_id, $account_id]);
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        if (!$row['directory'] || $row['status'] !== 'Active' || $row['name'] === '' || $row['country'] === '') {
+            $db->prepare('DELETE FROM cafe_directory WHERE account_id = ?')->execute([$row['id']]);
+            continue;
+        }
+        // The directory of 2004 calls the United Kingdom UK.
+        $row['country'] = $row['country'] === 'GB' ? 'UK' : $row['country'];
+        // The directory has pages for the states of some countries, by code; signups may send the name.
+        $names = $db->prepare("SELECT state_code FROM cafe_directory_names WHERE country_code = ? AND type = 'state' AND (state_code = ? OR name = ?) LIMIT 1");
+        $names->execute([$row['country'], $row['state'], $row['state']]);
+        $state = $names->fetchColumn() ?: null;
+        $country = $db->prepare("SELECT 1 FROM cafe_directory_names WHERE country_code = ? AND type = 'country'");
+        $country->execute([$row['country']]);
+        if (!$country->fetchColumn()) {
+            $db->prepare("INSERT INTO cafe_directory_names (country_code, state_code, name, type) VALUES (?, NULL, ?, 'country')")
+                ->execute([$row['country'], cafe_country_list($db)[$row['country'] === 'UK' ? 'GB' : $row['country']] ?? $row['country']]);
+        }
+        $entry = [$row['url'], $row['name'], $row['phone'], implode(' - ', array_filter([$row['address1'], $row['address2']], 'strlen')),
+            implode(', ', array_filter([$row['city'], $state ?? $row['state']], 'strlen')), $row['postal_code'], $row['country'], $state];
+        $found = $db->prepare('SELECT id FROM cafe_directory WHERE account_id = ?');
+        $found->execute([$row['id']]);
+        if ($id = $found->fetchColumn()) {
+            $db->prepare('UPDATE cafe_directory SET url = ?, name = ?, phone = ?, address = ?, city_state = ?, zip = ?, country = ?, state = ? WHERE id = ?')->execute([...$entry, $id]);
+        } else {
+            $last = $db->prepare('SELECT COALESCE(MAX(ord), 0) + 1 FROM cafe_directory WHERE country = ? AND state <=> ?');
+            $last->execute([$row['country'], $state]);
+            $db->prepare('INSERT INTO cafe_directory (url, name, phone, address, city_state, zip, country, state, ord, account_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([...$entry, (int)$last->fetchColumn(), $row['id']]);
+        }
+    }
+}
+
+/** Changes columns of an account or a location, for the café site and the admin panel. */
+function cafe_account_update(PDO $db, int $account_id, array $fields): void
+{
+    $fields = array_intersect_key($fields, array_flip(cafe_account_columns()));
+    if (!$fields) {
+        return;
+    }
+    if (isset($fields['country'])) {
+        $fields['country'] = cafe_country_code($db, (string)$fields['country']);
+    }
+    $db->prepare('UPDATE cafe_accounts SET ' . implode(' = ?, ', array_keys($fields)) . ' = ? WHERE id = ?')->execute([...array_values($fields), $account_id]);
+    cafe_directory_sync($db, $account_id);
+}
+
+/** Deletes a location, or a café with its locations, PCs, usage and logins. The signup request stays. */
+function cafe_account_delete(PDO $db, int $account_id): void
+{
+    $stmt = $db->prepare('SELECT id FROM cafe_accounts WHERE id = ? OR parent_id = ?');
+    $stmt->execute([$account_id, $account_id]);
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        foreach (['cafe_pcs' => 'location_id', 'cafe_usage' => 'location_id', 'cafe_sessions' => 'account_id', 'cafe_directory' => 'account_id', 'cafe_accounts' => 'id'] as $table => $column) {
+            $db->prepare("DELETE FROM $table WHERE $column = ?")->execute([$id]);
+        }
+    }
+}
+
+/** The percentage of a promotion code, or null when there is no such code or it is switched off. */
+function cafe_discount(PDO $db, string $code): ?int
+{
+    cafe_accounts_ensure_schema($db);
+    $stmt = $db->prepare('SELECT percent FROM cafe_discounts WHERE code = ? AND active = 1');
+    $stmt->execute([mb_strtolower(trim($code))]);
+    $percent = $stmt->fetchColumn();
+    return $percent === false ? null : (int)$percent;
 }
 
 /** True for the right password of an account still waiting for approval. */
 function cafe_account_is_pending(PDO $db, string $cafe_account_id, string $password): bool
 {
     $acct = cafe_account_by_login($db, $cafe_account_id);
-    return $acct && $acct['status'] === 'Pending' && $acct['password_hash'] !== null
-        && password_verify($password, $acct['password_hash']);
+    return $acct && $acct['status'] === 'Pending' && cafe_password_ok($db, $cafe_account_id, $acct, $password);
+}
+
+/**
+ * Whether $password is the café's, counting wrong ones in store_login_failures (the
+ * table of the store's login) under names of our own. False also when too many were
+ * wrong; the caller cannot tell, nor whether there is such a café ($acct null).
+ */
+function cafe_password_ok(PDO $db, string $cafe_account_id, ?array $acct, string $password): bool
+{
+    static $known = [];     // one login asks more than once
+    // Under the account's own ID: the database also finds it by other spellings (an accent,
+    // a full-width digit, an invisible character), which must not get numbers of their own.
+    $id = strtoupper(trim((string)($acct['cafe_account_id'] ?? $cafe_account_id)));
+    $memo = hash('sha256', $id . "\0" . $password);
+    if (isset($known[$memo])) {
+        return $known[$memo];
+    }
+    $address = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $bytes = (string)@inet_pton($address);
+    if (strlen($bytes) === 16 && !str_starts_with($bytes, str_repeat("\0", 10) . "\xff\xff")) {
+        $address = bin2hex(substr($bytes, 0, 8));   // one IPv6 visitor has a whole /64
+    }
+    $cafe = hash('sha256', 'cafe login for ' . $id);
+    $from = hash('sha256', 'cafe login from ' . $address);
+
+    $db->exec("CREATE TABLE IF NOT EXISTS store_login_failures (id INT AUTO_INCREMENT PRIMARY KEY, visitor CHAR(64) NOT NULL,
+        failed DATETIME NOT NULL, KEY idx_visitor (visitor, failed))");
+    // Counted as wrong before looking, so that many at once cannot slip through.
+    // One lock for each database; without it nothing is looked at.
+    if ((int)$db->query("SELECT GET_LOCK(LEFT(CONCAT('cafe_login ', DATABASE()), 64), 5)")->fetchColumn() !== 1) {
+        return $known[$memo] = false;
+    }
+    try {
+        $db->exec('DELETE FROM store_login_failures WHERE failed < NOW() - INTERVAL 1 DAY');
+        $count = $db->prepare('SELECT COUNT(*) FROM store_login_failures WHERE visitor = ? AND failed > NOW() - INTERVAL ' . CAFE_LOGIN_MINUTES . ' MINUTE');
+        $count->execute([$cafe]);
+        $forCafe = (int)$count->fetchColumn();
+        $count->execute([$from]);
+        $own = (int)$count->fetchColumn();
+        if ($own >= CAFE_LOGIN_FAILURES || ($forCafe >= CAFE_LOGIN_FAILURES && $own >= CAFE_LOGIN_OWN)) {
+            return $known[$memo] = false;       // not counted: waiting always helps
+        }
+        $add = $db->prepare('INSERT INTO store_login_failures (visitor, failed) VALUES (?, NOW())');
+        $add->execute([$cafe]);
+        $add->execute([$from]);
+        $mine = (int)$db->lastInsertId();
+    } finally {
+        $db->query("SELECT RELEASE_LOCK(LEFT(CONCAT('cafe_login ', DATABASE()), 64))")->fetchAll();
+    }
+    // The same work for a café that does not exist.
+    $hash = $acct['password_hash'] ?? null;
+    $ok = password_verify($password, $hash ?? '$2y$10$vJpk2N/Eyo9YQBQeXiNvx.jombDQgTgIJES2l7P16KBtbdFFrmfgO') && $hash !== null;
+    if ($ok) {
+        $db->prepare('DELETE FROM store_login_failures WHERE visitor = ? OR id = ?')->execute([$cafe, $mine]);
+    }
+    return $known[$memo] = $ok;
 }
 
 /** A café (top-level) account by its login ID, or null. */
@@ -451,7 +618,13 @@ function cafe_account_authenticate(PDO $db, string $cafe_account_id, string $sec
         return null;
     }
     $acct = cafe_account_by_login($db, $cafe_account_id);
-    if (!$acct || in_array(strtolower($acct['status']), ['closed', 'pending'], true)) {
+    $open = $acct && !in_array(strtolower($acct['status']), ['closed', 'pending'], true);
+    // What a login cookie holds is no guess at a password: it may only have run out.
+    $isToken = (bool)preg_match('/^[0-9a-f]{48}$/D', $secret);
+    if (!$isToken && (!cafe_password_ok($db, $cafe_account_id, $acct, $secret) || !$open)) {
+        return null;
+    }
+    if (!$open) {
         return null;
     }
     $hash = hash('sha256', $secret);
@@ -463,7 +636,7 @@ function cafe_account_authenticate(PDO $db, string $cafe_account_id, string $sec
            ->execute([CAFE_SESSION_TTL, $hash]);
         return [$acct, $secret];
     }
-    if ($acct['password_hash'] === null || !password_verify($secret, $acct['password_hash'])) {
+    if ($isToken) {
         return null;
     }
     $token = bin2hex(random_bytes(24));

@@ -191,7 +191,7 @@ $entryCount = count($entries);
         <span class="handle">&#9776;</span>
         <button type="button" class="delete-btn" data-id="<?= $entry['id'] ?>">&times;</button>
         <?php if ($entry['image_path']): ?>
-        <img src="../storefront/images/capsules/<?= htmlspecialchars($entry['image_path']) ?>" alt="" class="entry-image">
+        <img src="capsule_picture.php?path=<?= htmlspecialchars($entry['image_path']) ?>" alt="" class="entry-image">
         <?php else: ?>
         <div class="no-image">No Image</div>
         <?php endif; ?>
@@ -515,7 +515,7 @@ $(function(){
         }
 
         if (entry.image_path) {
-            $('#entry-image-preview').attr('src', '../storefront/images/capsules/' + entry.image_path).show();
+            $('#entry-image-preview').attr('src', 'capsule_picture.php?path=' + entry.image_path).show();
         } else {
             $('#entry-image-preview').hide();
         }

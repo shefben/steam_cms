@@ -12,8 +12,8 @@ if ( $user->bAuthenticated && $user->dPasswordLastChanged == "1900-01-01T00:00:0
 {
 	$DISPLAY[ 'reload' ] = "index.php?area=cafe/passwordChange";
 } elseif ( $user->bAuthenticated ) {
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 }
 	$DISPLAY['content'] = file_get_contents('includes/cafe/directory.html');
 	$DISPLAY['title'] = "Caf&eacute; Directory - Valve Cyber Caf&eacute; Program";
@@ -494,7 +494,7 @@ $c3 = new C3_Wrapper();
 		} else {
 		$state_name = strtoupper($state);
 		}
-		$state_name_display = ":: ".$state_name;
+		$state_name_display = ":: ".cafe_html($state_name);
 		}
 	$DISPLAY[ 'content' ] = preg_replace( "/%directory_country_listing%/", (string)$directory_country_listing, $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%directory_listings_states%/", (string)$directory_listings_states, $DISPLAY[ 'content' ] );

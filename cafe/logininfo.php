@@ -37,7 +37,7 @@ if ( !$user->bAuthenticated && $_event == "passwordReset" )
 	} elseif ( $result == PWD_RESET_INVALID ) {
 		$result_message = "The Cafe Id or email address you entered could not be found in our records.";
 	} else {
-		$result_message = urldecode((string)$result);
+		$result_message = htmlspecialchars(urldecode((string)$result), ENT_QUOTES);
 		// if there is a message, wrap in box
 		if ( $result_message != "" && $result != PWD_RESET_SUCCESS ){
 		$result_message = '<p style="color: Red;"><b>'.$result_message.'</b></p>';

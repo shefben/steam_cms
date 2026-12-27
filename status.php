@@ -10,9 +10,18 @@ $theme = cms_get_setting('theme', '2004');
 // the 2004/2005 capsule-style network status page.
 $eraRank = cms_theme_era_rank($theme);
 $useOldStatusPage = $eraRank !== null && $eraRank < 20062;
+// Until 2003 status.html was the list of content servers; the graphs came in 2004.
+if ($eraRank !== null && $eraRank < 20040) {
+    require __DIR__ . '/content_servers.php';
+    return;
+}
 if (!$useOldStatusPage) {
     // Load game stats from database
     $gameStatsData = load_game_stats_data();
+    // The same kind of graph as on the content server page.
+    require_once __DIR__ . '/cms/stats/graph_lib.php';
+    $numbers = array_map(fn($text): int => (int)preg_replace('/\D/', '', (string)$text), $gameStatsData['summary']);
+    $gameStatsData['player_graph'] = cms_stats_graph_players($numbers['current_players'], $numbers['peak_players'], $numbers['current_servers'], $numbers['peak_servers']);
 
     $tpl = cms_theme_layout('status.twig', $theme);
     cms_render_template($tpl, $gameStatsData);
@@ -94,7 +103,6 @@ ob_start();
 		}
 
 </style>
-<div class="content">
                 <h1>NETWORK STATUS</H1>
 <span style="float:right;">
   Updated <?= $tsNow->format('g:ia T'); ?> (<?= $tsGmt->format('H:i'); ?> GMT),
@@ -153,7 +161,6 @@ ob_start();
 </table></div>
 <div class="capbot"><div></div></div>
                 </div>
-        </div>
 <?php
 $content = ob_get_clean();
 $tpl = cms_theme_layout('default.twig', $theme);

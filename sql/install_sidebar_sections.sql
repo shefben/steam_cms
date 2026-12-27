@@ -67,24 +67,25 @@ INSERT INTO sidebar_sections (section_id, title, sidebar_name) VALUES
 (6, 'Latest News', 'latest_news'),
 (7, 'Publisher Catalogs', 'publisher_catalogs'),
 (8, 'Browse The Catalog', 'browse_catalog'),
-(9, 'Coming Soon To Steam', 'coming_soon');
+(9, 'Coming Soon To Steam', 'coming_soon'),
+(10, 'Find More...', 'find_more');
 
 INSERT INTO sidebar_section_variants (variant_id, section_id, theme_list, html_content, sort_order, is_collapsible, collapsible_id, icon_path, has_icicles) VALUES
 (1, 1, '2007_v1,2007_v2', '{{ sidebar_section("search")|raw }}', 1, 0, NULL, NULL, 0),
 (2, 2, '2006_v1,2006_v2', '{{ sidebar_section("get_steam_now")|raw }}', 2, 0, NULL, NULL, 0),
 (3, 3, '2006_v1', '{{ sidebar_section("new_on_steam")|raw }}', 3, 0, NULL, 'ico/ico_new_16.gif', 0),
 (4, 3, '2006_v2', '{{ sidebar_section("new_on_steam")|raw }}', 3, 0, NULL, 'ico/ico_new_16.gif', 0),
-(5, 3, '2007_v1,2007_v2', '{{ sidebar_section("new_on_steam")|raw }}', 3, 0, NULL, NULL, 0),
+(5, 3, '2007_v1,2007_v2', '{{ sidebar_section("new_on_steam")|raw }}', 9, 1, 'new_on_steam', NULL, 0),
 (6, 4, '2006_v1', '{{ sidebar_section("find")|raw }}', 4, 0, NULL, 'ico/ico_srch_16.gif', 0),
 (7, 4, '2006_v2', '{{ sidebar_section("find")|raw }}', 4, 0, NULL, 'ico/ico_srch_16.gif', 0),
-(8, 4, '2007_v1,2007_v2', '{{ sidebar_section("find_more", {"rows":1})|raw }}', 4, 0, NULL, NULL, 0),
-(9, 5, '2007_v1,2007_v2', '{{ sidebar_section("spotlight")|raw }}', 5, 0, NULL, NULL, 0),
+(8, 10, '2007_v1,2007_v2', '{{ sidebar_section("find_more", {"rows":1})|raw }}', 4, 0, NULL, NULL, 0),
+(9, 5, '2007_v2', '{{ sidebar_section("spotlight")|raw }}', 5, 0, NULL, NULL, 0),
 (10, 6, '2006_v1', '{{ sidebar_section("latest_news")|raw }}', 6, 0, NULL, 'ico/ico_docs_16.gif', 1),
 (11, 6, '2006_v2', '{{ sidebar_section("latest_news")|raw }}', 6, 0, NULL, 'ico/ico_docs_16.gif', 1),
-(12, 6, '2007_v1,2007_v2', '{{ sidebar_section("latest_news")|raw }}', 6, 0, NULL, NULL, 1),
+(12, 6, '2007_v1,2007_v2', '{{ sidebar_section("latest_news")|raw }}', 6, 0, NULL, NULL, 0),
 (13, 7, '2007_v1,2007_v2', '{{ sidebar_section("publisher_catalogs", {"rows":3})|raw }}', 7, 0, NULL, NULL, 0),
-(14, 8, '2007_v1,2007_v2', '{{ sidebar_section("browse_catalog", {"rows":2})|raw }}', 8, 0, NULL, NULL, 0),
-(15, 9, '2007_v1,2007_v2', '{{ sidebar_section("coming_soon")|raw }}', 9, 0, NULL, NULL, 0);
+(14, 8, '2007_v1,2007_v2', '{{ sidebar_section("browse_catalog", {"rows":2})|raw }}', 8, 1, 'browseCatalog', NULL, 0),
+(15, 9, '2007_v1,2007_v2', '{{ sidebar_section("coming_soon")|raw }}', 10, 1, 'soon_on_steam', NULL, 0);
 
 INSERT INTO sidebar_section_entries (parent_variant_id, entry_order, theme_list, entry_content) VALUES
 (3,1,'2006_v1','<a class="rightLink" href="index.php?area=game&AppId=3000"><img align="absmiddle" border="0" src="img/icons/ico_mouse_13.gif"> GTI Racing <span class="rightLink_newDate_gr"> (Aug 24, 2006)</span></a>'),

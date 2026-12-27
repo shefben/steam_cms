@@ -54,16 +54,7 @@ $rows=$db->query("SELECT r.id,r.company,r.firstname,r.lastname,r.state,r.email,r
     FROM ccafe_registration r LEFT JOIN cafe_accounts a ON a.registration_id=r.id AND a.parent_id IS NULL
     ORDER BY (a.status <=> 'Pending') DESC, r.created DESC LIMIT $limit OFFSET $offset")->fetchAll(PDO::FETCH_ASSOC);
 
-ob_start();
-echo '<div class="pagination" style="margin-top:15px; margin-bottom:15px;">';
-if ($page > 1) echo '<a href="?page='.($page-1).'">&laquo; Prev</a> ';
-for($i=max(1, $page-3); $i<=min($pages, $page+3); $i++) {
-    if ($i == $page) echo '<strong>'.$i.'</strong> ';
-    else echo '<a href="?page='.$i.'">'.$i.'</a> ';
-}
-if ($page < $pages) echo '<a href="?page='.($page+1).'">Next &raquo;</a>';
-echo '</div>';
-$paginationHtml = ob_get_clean();
+$paginationHtml = cms_admin_pagination((int)$page, (int)$pages);
 $waitingCount = (int)$db->query("SELECT COUNT(*) FROM cafe_accounts WHERE status = 'Pending' AND parent_id IS NULL")->fetchColumn();
 $auto = cafe_auto_approve($db);
 ?>

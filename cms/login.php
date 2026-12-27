@@ -38,14 +38,15 @@ if ($err === '' && $_SERVER['REQUEST_METHOD']==='POST'){
     } else {
         $db=cms_get_db();
         $user=trim($_POST['username']);
-        $pass=$_POST['password'];
+        $pass=$_POST['password'] ?? '';
         $stay=isset($_POST['stay']);
         $stmt=$db->prepare('SELECT id,password,language FROM admin_users WHERE username=?');
         $stmt->execute([$user]);
         $row=$stmt->fetch(PDO::FETCH_ASSOC);
-        if($row && password_verify($pass,$row['password'])){
+        if($row && is_string($pass) && $pass !== '' && password_verify($pass,(string)$row['password'])){
             session_regenerate_id(true);
             $_SESSION['admin_id']=$row['id'];
+            $_SESSION['admin_login_mark']=cms_admin_login_mark($row['password']);
             $_SESSION['admin_lang']=$row['language'] ?: 'en';
             $_SESSION['admin_logged_in'] = true;
             cms_admin_log('login success');

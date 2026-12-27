@@ -101,7 +101,7 @@ if ($theme === '2003_v1' && cms_get_setting('support2003_show', '1') === '1') {
     $content = $notice . $content;
 }
 
-$layout = cms_theme_layout($theme === '2006_v2' ? 'getsteamnow.twig' : null, $theme);
+$layout = cms_theme_layout(is_file(__DIR__ . "/themes/$theme/layouts/getsteamnow.twig") ? 'getsteamnow.twig' : null, $theme);
 
 // The sidebar lives in the layout, not in the page template, so the files the
 // admin panel assigned to the second region have to be handed to it as well -

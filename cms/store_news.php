@@ -58,6 +58,7 @@ function cms_store_news_page(array $get, int $perPage = 10): array
     $month = preg_match('/^(\d{4})-(\d{2})$/', (string)($get['month'] ?? ''), $mm) ? $mm[0] : '';
     $yearFilter = preg_match('/^\d{4}$/', (string)($get['year'] ?? '')) ? (int)$get['year'] : 0;
     $page = max(1, (int)($get['p'] ?? 1));
+    $product = is_string($get['AppId'] ?? null) ? (int)$get['AppId'] : 0;
 
     $row = static function (array $r) use ($feeds): array {
         $feedClass = 'steam_announce';
@@ -95,6 +96,10 @@ function cms_store_news_page(array $get, int $perPage = 10): array
         'articles' => [],
     ];
 
+    // "Filter by product" of the 2008 and 2009 pages.
+    $vars['products'] = cms_news_products(['status IN ("published","final")', 'publish_at <= ' . (int)$end]);
+    $vars['product'] = $product = isset($vars['products'][$product]) ? $product : 0;
+
     // Archive months of the era year, newest first.
     $year = (int)substr($endDate, 0, 4);
     $months = [];
@@ -119,6 +124,9 @@ function cms_store_news_page(array $get, int $perPage = 10): array
 
     $where = ['status IN ("published","final")', 'publish_at <= ?'];
     $params = [$end];
+    if ($product) {
+        $where[] = "FIND_IN_SET($product, associated_appids)";
+    }
     if ($filter !== '') {
         $where[] = 'category = ?';
         $params[] = $feeds[$filter][3];
@@ -151,7 +159,7 @@ function cms_store_news_page(array $get, int $perPage = 10): array
     $vars['pages'] = (int)ceil($total / $perPage);
 
     // Links that keep the current filter when paging.
-    $keep = array_filter(['filter' => $filter, 'term' => $term, 'month' => $month, 'year' => $yearFilter ?: null, 'headlines' => $vars['headlines'] ? 1 : null]);
+    $keep = array_filter(['AppId' => $product ?: null, 'filter' => $filter, 'term' => $term, 'month' => $month, 'year' => $yearFilter ?: null, 'headlines' => $vars['headlines'] ? 1 : null]);
     $base = 'index.php?' . http_build_query(['area' => 'news'] + $keep);
     $vars['newer_url'] = $page > 1 ? $base . '&p=' . ($page - 1) : '';
     $vars['older_url'] = $page < $vars['pages'] ? $base . '&p=' . ($page + 1) : '';

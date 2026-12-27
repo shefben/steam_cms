@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // fills the live tables with invented numbers
 // --- Configuration – adjust if you can handle it ---
   static $db;
     if ($db) return $db;

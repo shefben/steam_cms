@@ -148,7 +148,7 @@ document.getElementById('restoreDraft').addEventListener('click',function(){
 });
 document.getElementById('previewBtn').addEventListener('click',function(){
     autoSave().then(function(){
-        window.open('preview.php?type=news&id=<?php echo $id; ?>&theme=<?php echo $theme; ?>','_blank');
+        window.open('../../preview.php?type=news&id=<?php echo $id; ?>&theme=<?php echo $theme; ?>','_blank');
     });
 });
 </script>

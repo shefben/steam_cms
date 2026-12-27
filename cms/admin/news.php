@@ -14,8 +14,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !cms_verify_csrf($_POST['csrf_token
 // save new order
 if(isset($_POST['reorder']) && isset($_POST['order'])){
     cms_require_permission('news_edit');
-    $ids = array_map('intval', explode(',', $_POST['order']));
-    cms_set_setting('news_order', json_encode($ids));
+    $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', $_POST['order'])))));
+    // The page sends the rows it shows: they change places among themselves, all others stay.
+    $all = json_decode((string)cms_get_setting('news_order', '[]'), true) ?: [];
+    $all = array_values(array_unique(array_merge(array_map('intval', $all), array_map('intval', $db->query('SELECT id FROM news ORDER BY publish_at DESC')->fetchAll(PDO::FETCH_COLUMN)))));
+    $places = array_keys(array_intersect($all, $ids));
+    foreach (array_values(array_intersect($ids, $all)) as $i => $moved) {
+        $all[$places[$i]] = $moved;
+    }
+    // Up to the last article that was moved; all others follow by date anyway.
+    $order = json_encode(array_slice($all, 0, $places ? max($places) + 1 : 0));
+    if (strlen($order) > 65000) {
+        http_response_code(400);
+        exit('Articles this far back in the list cannot be moved.');
+    }
+    cms_set_setting('news_order', $order);
     cms_admin_log('Reordered news articles');
     if($isAjax){
         echo 'ok';
@@ -106,7 +119,11 @@ if ($authorFilter !== '') {
     $sql .= ' AND author LIKE ?';
     $params[] = '%' . $authorFilter . '%';
 }
-$sql .= ' ORDER BY publish_at DESC';
+// A click on a heading sorts all articles, not only the page that is shown.
+$sortColumns = ['title', 'author', 'category', 'publish_date', 'status', 'views', 'associated_appids'];
+$sort = in_array($_GET['sort'] ?? '', $sortColumns, true) ? $_GET['sort'] : '';
+$descending = ($_GET['dir'] ?? '') === 'desc';
+$sql .= $sort !== '' ? " ORDER BY $sort" . ($descending ? ' DESC' : '') . ', id' : ' ORDER BY publish_at DESC';
 $stmt = $db->prepare($sql);
 $stmt->execute($params);
 
@@ -146,20 +163,21 @@ $order = cms_get_setting('news_order', null);
 $order = $order ? json_decode($order, true) : [];
 // Create order lookup map for O(1) access instead of O(n) array_search
 $orderMap = array_flip($order);
-usort($rows, function($a,$b) use($orderMap){
-    $ia = $orderMap[$a['id']] ?? PHP_INT_MAX;
-    $ib = $orderMap[$b['id']] ?? PHP_INT_MAX;
-    return $ia <=> $ib;
-});
+if ($sort === '') {
+    usort($rows, function($a,$b) use($orderMap){
+        $ia = $orderMap[$a['id']] ?? PHP_INT_MAX;
+        $ib = $orderMap[$b['id']] ?? PHP_INT_MAX;
+        return $ia <=> $ib;
+    });
+}
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 15;
 $total = count($rows);
 $pages = max(1, (int)ceil($total/$perPage));
+$page = min($page, $pages);
 $tbodyHtml = '';
-foreach ($rows as $i => $row) {
-    $p = floor($i / $perPage) + 1;
-    $style = $p != $page ? ' style="display:none"' : '';
-    $tbodyHtml .= "<tr data-id='{$row['id']}' data-page='{$p}'{$style}>";
+foreach (array_slice($rows, ($page - 1) * $perPage, $perPage) as $row) {
+    $tbodyHtml .= "<tr data-id='{$row['id']}'>";
     $tbodyHtml .= '<td class="handle">☰</td>';
     $tbodyHtml .= '<td>' . htmlspecialchars($row['title'] ?? '') . '</td>';
     $tbodyHtml .= '<td>' . htmlspecialchars($row['author'] ?? '') . '</td>';
@@ -182,35 +200,11 @@ foreach ($rows as $i => $row) {
     $tbodyHtml .= '</td></tr>';
 }
 
-ob_start();
-?>
-<div class="pagination">
-<?php if ($page>1): ?>
-    <button type="button" class="page-nav" data-page="<?php echo $page-1; ?>">&laquo; Back</button>
-<?php endif; ?>
-<?php
-$firstEnd = min(5, $pages);
-for ($i = 1; $i <= $firstEnd; $i++): ?>
-    <a href="?page=<?php echo $i; ?>&title=<?php echo urlencode($titleFilter); ?>&author=<?php echo urlencode($authorFilter); ?>" data-page="<?php echo $i; ?>"<?php if($i==$page) echo ' class="current"'; ?>><?php echo $i; ?></a>
-<?php endfor; ?>
-<?php
-$lastStart = max($pages - 4, $firstEnd + 1);
-if ($lastStart > $firstEnd + 1): ?>
-    <span class="ellipsis">...</span>
-<?php endif; ?>
-<?php for ($i = $lastStart; $i <= $pages; $i++): ?>
-    <a href="?page=<?php echo $i; ?>&title=<?php echo urlencode($titleFilter); ?>&author=<?php echo urlencode($authorFilter); ?>" data-page="<?php echo $i; ?>"<?php if($i==$page) echo ' class="current"'; ?>><?php echo $i; ?></a>
-<?php endfor; ?>
-<?php if ($page<$pages): ?>
-    <button type="button" class="page-nav" data-page="<?php echo $page+1; ?>">Next &raquo;</button>
-<?php endif; ?>
-</div>
-<?php
-$paginationHtml = ob_get_clean();
+$paginationHtml = cms_admin_pagination((int)$page, (int)$pages, array_filter(['title' => $titleFilter, 'author' => $authorFilter, 'sort' => $sort, 'dir' => $sort !== '' && $descending ? 'desc' : ''], 'strlen'));
 
 if (isset($_GET['ajax'])) {
     header('Content-Type: application/json');
-    echo json_encode(['tbody' => $tbodyHtml, 'pagination' => $paginationHtml]);
+    echo json_encode(['tbody' => $tbodyHtml, 'pagination' => $paginationHtml, 'page' => $page], JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 ?>
@@ -239,14 +233,16 @@ if (isset($_GET['ajax'])) {
     <?php endif; ?>
 </p>
 <div id="filter-bar" style="margin-bottom:10px;">
+    <button type="button" id="apply-filter" class="btn btn-primary" aria-expanded="false" aria-controls="filter-fields">Filter</button>
+    <span id="filter-fields"<?php if ($titleFilter === '' && $authorFilter === '') echo ' style="display:none"'; ?>>
     <label>Title: <input type="text" id="filter-title" value="<?php echo htmlspecialchars($titleFilter); ?>"></label>
     <label>Author: <input type="text" id="filter-author" value="<?php echo htmlspecialchars($authorFilter); ?>"></label>
-    <button type="button" id="apply-filter" class="btn btn-primary">Filter</button>
+    </span>
 </div>
 <form id="orderForm" method="post">
 <input type="hidden" name="order" id="order-input">
 <table id="news-table" class="data-table">
-<thead><tr><th></th><th class="sortable">Title</th><th class="sortable">Author</th><th class="sortable">Category</th><th class="sortable">Date</th><th class="sortable">Status</th><th class="sortable">Views</th><th class="sortable">App IDs</th><th colspan="2">Actions</th></tr></thead>
+<thead><tr><th></th><th class="sortable" data-sort="title" style="cursor:pointer">Title</th><th class="sortable" data-sort="author" style="cursor:pointer">Author</th><th class="sortable" data-sort="category" style="cursor:pointer">Category</th><th class="sortable" data-sort="publish_date" style="cursor:pointer">Date</th><th class="sortable" data-sort="status" style="cursor:pointer">Status</th><th class="sortable" data-sort="views" style="cursor:pointer">Views</th><th class="sortable" data-sort="associated_appids" style="cursor:pointer">App IDs</th><th colspan="2">Actions</th></tr></thead>
 <tbody id="news-body">
 <?php echo $tbodyHtml; ?>
 </tbody>
@@ -299,22 +295,16 @@ document.addEventListener('DOMContentLoaded',function(){
     var currentPage=<?php echo $page; ?>;
     var sortable;
     var formHasChanges = false;
-    function showPage(p){
-        body.querySelectorAll('tr').forEach(function(tr){
-            tr.style.display=(p==='all' || tr.dataset.page==p)?'' : 'none';
-        });
-        currentPage=p==='all'?currentPage:p;
-    }
     function sendOrder(){
         var ids=[];
         body.querySelectorAll('tr').forEach(function(tr){ids.push(tr.dataset.id);});
         $.post('news.php',{reorder:1,order:ids.join(','),csrf_token:csrfToken}).fail(function(xhr){
-            console.error('news.php: reorder save failed', xhr.status, xhr.responseText);
+            alert(xhr.status === 400 ? xhr.responseText : 'The order could not be saved. Please reload the page.');
         });
     }
     function initSortable(){
         if(sortable){sortable.destroy();}
-        sortable=new Sortable(body,{handle:'.handle',onStart:function(){showPage('all');},onEnd:function(){sendOrder();showPage(currentPage);}});
+        sortable=new Sortable(body,{handle:'.handle',onEnd:sendOrder});
     }
     
     // Memory management for CKEditor instances
@@ -328,28 +318,24 @@ document.addEventListener('DOMContentLoaded',function(){
     window.addEventListener('beforeunload', function() {
         destroyAllEditors();
     });
-    function bindPagination(){
-        document.querySelectorAll('.pagination [data-page]').forEach(function(el){
-            el.addEventListener('click',function(e){
-                e.preventDefault();
-                var p=parseInt(this.getAttribute('data-page'));
-                showPage(p);
-                history.replaceState(null,'','?page='+p);
-            });
-        });
-    }
+    var filterRequest = null, sort = { by: <?php echo json_encode($sort); ?>, dir: <?php echo json_encode($descending ? 'desc' : ''); ?> };
+    // One page of rows, for the filter, the sorting and the page that are chosen.
     function refreshList(){
-        var title=$('#filter-title').val();
-        var author=$('#filter-author').val();
-        $.get('news.php',{ajax:1,title:title,author:author},function(res){
+        if (filterRequest) filterRequest.abort();   // only the latest typing counts
+        var wanted = { page: currentPage, title: $('#filter-title').val(), author: $('#filter-author').val(), sort: sort.by, dir: sort.dir };
+        $.each(wanted, function (name, value) { if (value === '') delete wanted[name]; });
+        filterRequest = $.getJSON('news.php', $.extend({ ajax: 1 }, wanted), function(res){
             $('#news-body').html(res.tbody);
             $('.pagination').replaceWith(res.pagination);
-            body=document.getElementById('news-body');
-            bindPagination();
-            initSortable();
-            showPage(currentPage);
-        },'json');
+            currentPage = wanted.page = res.page;
+            history.replaceState(null, '', '?' + $.param(wanted));
+        });
     }
+    $(document).on('click', '.pagination [data-page]', function(e){
+        e.preventDefault();
+        currentPage = Number($(this).data('page'));
+        refreshList();
+    });
     function openModal(id){
         $('#newsForm')[0].reset();
         $('#newsId').val('');
@@ -399,16 +385,10 @@ document.addEventListener('DOMContentLoaded',function(){
         }
     }
     $('#news-table th.sortable').on('click',function(){
-        var idx=$(this).index();
-        var asc=$(this).data('asc')||0;
-        var rows=$('#news-body tr').get();
-        rows.sort(function(a,b){
-            var ta=$(a).children('td').eq(idx-1).text().toLowerCase();
-            var tb=$(b).children('td').eq(idx-1).text().toLowerCase();
-            return asc?ta.localeCompare(tb):tb.localeCompare(ta);
-        });
-        $.each(rows,function(i,r){$('#news-body').append(r);});
-        $(this).data('asc',asc?0:1);
+        var by = $(this).data('sort');
+        sort = { by: by, dir: sort.by === by && sort.dir === '' ? 'desc' : '' };
+        currentPage = 1;
+        refreshList();
     });
     // Track form changes for unsaved changes warning
     $('#newsForm input, #newsForm textarea').on('change keyup',function(){ formHasChanges = true; });
@@ -420,7 +400,19 @@ document.addEventListener('DOMContentLoaded',function(){
         }
     });
 
-    $('#apply-filter').on('click',function(){ refreshList(); });
+    // The button shows the fields; the list follows while typing. Hiding them ends the filter.
+    var filterTimer = null;
+    $('#apply-filter').on('click',function(){
+        var show = !$('#filter-fields').is(':visible');
+        $('#filter-fields').toggle(show);
+        $(this).attr('aria-expanded', show);
+        if (show) $('#filter-title').trigger('focus');
+        else if ($('#filter-title').val() || $('#filter-author').val()) { $('#filter-fields input').val(''); currentPage = 1; refreshList(); }
+    });
+    $('#filter-fields input').on('input',function(){
+        clearTimeout(filterTimer);
+        filterTimer = setTimeout(function(){ currentPage = 1; refreshList(); }, 250);
+    });
     $('#add-news').on('click',function(){ openModal(); });
     $('#news-body').on('click','.edit-btn',function(){ openModal($(this).data('id')); });
     $('#newsCancel').on('click',function(){ closeModal(); });
@@ -451,9 +443,7 @@ document.addEventListener('DOMContentLoaded',function(){
             });
         }
     });
-    bindPagination();
     initSortable();
-    showPage(currentPage);
     document.getElementById('save-order').addEventListener('click',function(e){
         e.preventDefault();
         sendOrder();

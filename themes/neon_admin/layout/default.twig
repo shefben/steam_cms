@@ -1,6 +1,6 @@
 <!-- Theme-specific CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="{{ theme_url }}/style.css">
+<link rel="stylesheet" href="{{ theme_url }}/style.css?v={{ style_version|default(1) }}">
 <link rel="stylesheet" href="{{ theme_url }}/cropper.min.css">
 </head>
 <body class="admin-{{ page_id }}">&nbsp
@@ -66,7 +66,7 @@ $(function(){
         var $li = $(this).closest('li');
         var $dropdown = $('#notification-dropdown');
         
-        $.post('notifications.php', {id:id}).done(function(){
+        $.post('notifications.php', {id:id, csrf_token:window.CMS_CSRF_TOKEN}).done(function(){
             $li.fadeOut(150, function(){ 
                 $(this).remove(); 
                 

@@ -5,7 +5,7 @@ function toggle_section( section )
 	section_cookie = section+'_cookie';
 
 	img_src = document.getElementById( section_header ).src;
-	if ( img_src.indexOf( 'http://www.steampowered.com/v/up.gif' ) != -1 )
+	if ( img_src.indexOf( 'ico_arrow_up.gif' ) != -1 )
 	{
 		document.getElementById( section_header ).src = document.getElementById( section_header ).src.replace( /[^\/]*$/, 'ico_arrow_dn.gif' );
 		document.getElementById( section_content ).style.display = 'none';

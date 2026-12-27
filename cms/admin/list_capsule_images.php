@@ -1,24 +1,14 @@
 <?php
-require_once 'admin_header.php';
-cms_require_permission('manage_store');
-$theme = cms_get_setting('theme', '2004');
-$useAll = cms_get_setting('capsules_same_all', '1') === '1';
-$imgBase = dirname(__DIR__, 2) . '/storefront/images/capsules';
+/** Pictures to choose from for a capsule of the 2005 front page: ["folder/name.png", ...]. */
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_guard(['manage_store'], true);
+require_once __DIR__ . '/../store_capsules.php';
+
 $list = [];
-if ($useAll) {
-    foreach (glob($imgBase . '/*', GLOB_ONLYDIR) as $dir) {
-        foreach (glob($dir . '/*.png') as $file) {
-            $list[] = basename(dirname($file)) . '/' . basename($file);
-        }
-    }
-} else {
-    $dir = $imgBase . '/' . $theme;
-    if (is_dir($dir)) {
-        foreach (glob($dir . '/*.png') as $file) {
-            $list[] = $theme . '/' . basename($file);
-        }
+foreach (array_merge(array_keys(CMS_CAPSULE_POSITIONS), ['app_capsules']) as $folder) {
+    foreach (glob(CMS_CAPSULE_FOLDER . "/$folder/*.png") ?: [] as $file) {
+        $list[] = $folder . '/' . basename($file);
     }
 }
 header('Content-Type: application/json');
 echo json_encode($list);
-?>

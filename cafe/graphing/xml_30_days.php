@@ -170,6 +170,7 @@
 
 	if ( $test->bAuthenticated )
 	{
+		$sAccountIdIn = $test->sCafeAccountId;	// as stored, not as sent: it names a folder
 		$code = substr( $sAccountIdIn, 0, 2 );
 
 		$xml_file = "data/$code/$sAccountIdIn/30days.xml";

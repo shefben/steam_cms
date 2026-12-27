@@ -371,16 +371,7 @@ function hws_admin_page_links(int $page, int $pages): array
             <?php endif; ?>
             </tbody>
         </table>
-        <?php if ($pages > 1): ?>
-        <div class="pagination" style="margin-top:12px;">
-            <?php if ($page > 1): ?><a class="btn btn-small" href="<?php echo $h($url(['p' => $page - 1])); ?>">&laquo; Prev</a><?php endif; ?>
-            <?php foreach (hws_admin_page_links($page, $pages) as $l): ?>
-                <?php if ($l === '...'): ?><span>&hellip;</span>
-                <?php else: ?><a class="btn btn-small<?php echo $l === $page ? ' btn-primary current' : ''; ?>" href="<?php echo $h($url(['p' => $l])); ?>"><?php echo $l; ?></a><?php endif; ?>
-            <?php endforeach; ?>
-            <?php if ($page < $pages): ?><a class="btn btn-small" href="<?php echo $h($url(['p' => $page + 1])); ?>">Next &raquo;</a><?php endif; ?>
-        </div>
-        <?php endif; ?>
+        <?php parse_str((string)parse_url($url(['p' => 1]), PHP_URL_QUERY), $pageQuery); echo cms_admin_pagination((int)$page, (int)$pages, array_diff_key($pageQuery, ['p' => 1]), '', 'p'); ?>
     </div>
 </div>
 <?php endif; ?>

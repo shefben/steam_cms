@@ -29,12 +29,13 @@ if (in_array($theme, $sidebar_themes, true)) {
         if ($row) {
             $db->prepare('UPDATE news SET views=views+1 WHERE id=?')->execute([$id]);
             $title = htmlspecialchars($row['title']);
-            $date = htmlspecialchars($row['publish_date']);
+            $date = htmlspecialchars(is_numeric($row['publish_date']) ? date('F j, Y, g:i a', (int)$row['publish_date']) : (string)$row['publish_date']);
             $author = htmlspecialchars($row['author']);
             $self_link = cms_news_url($id, $is_archive);
-            $content .= "<h1 style='line-height: 15px;'><a href='$self_link' style='text-decoration: none;'>$title</a></h1>";
+            // The heading is inside the link, as archived: it keeps its own color once the link was visited.
+            $content .= "<a href='$self_link' style='text-decoration: none;'><h1 style='line-height: 15px;'>$title</h1></a>";
             $content .= "<h2>$date - $author</h2><hr>";
-            $content .= $row['content'];
+            $content .= '<p>' . cms_replace_base_urls((string)$row['content']) . '</p>';
             $content .= '<p><a href="index.php?area=news" style="text-decoration: none;"><i>return to news page</i></a></p>';
         } else {
             $content .= '<p>That news item could not be found in the database.</p>';
@@ -59,7 +60,7 @@ if (isset($_GET['news']) || isset($_GET['id'])) {
     if ($row) {
         $db->prepare('UPDATE news SET views=views+1 WHERE id=?')->execute([$id]);
         $title = htmlspecialchars($row['title']);
-        $date = htmlspecialchars($row['publish_date']);
+        $date = htmlspecialchars(is_numeric($row['publish_date']) ? date('F j, Y, g:i a', (int)$row['publish_date']) : (string)$row['publish_date']);
         $author = htmlspecialchars($row['author']);
         $self_link = cms_news_url($id, $is_archive);
         $content .= "<p><h3><a href='$self_link' style='text-decoration: none; color: #BFBA50;'>$title</a></h3>";
@@ -80,8 +81,8 @@ if (isset($_GET['news']) || isset($_GET['id'])) {
     $content .= '<p align="center"><a href="news_archive.php" style="text-decoration: none;"><i>view the news archives</i></a> &middot; <a href="rss.xml" style="text-decoration: none;"><i>rss news feed</i></a></p>';
     $content .= '</div>';
 }
-$layoutFile = ($theme === '2005_v2') ? 'news.twig' : 'default.twig';
-$tpl = cms_theme_layout($layoutFile, $theme);
+// The product banner layout (productpage.twig) belongs to productnews.php only.
+$tpl = cms_theme_layout('default.twig', $theme);
 cms_render_template($tpl, [
     'content'    => $content,
     'page_title' => $page_title,

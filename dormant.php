@@ -132,6 +132,7 @@ $rows<!-- feedback text entry -->
 HTML;
 }
 
+header('Cache-Control: no-store, private');     // about one account: not for any cache
 $account = dormant_find_account();
 
 if ($account === null) {
@@ -152,5 +153,6 @@ if ($account === null) {
 cms_render_template(cms_theme_layout('default.twig', cms_get_current_theme()), [
     'page_title' => 'Dormant User',
     'content'    => $content,
+    'content_is_html' => true,  // has the account's name in it
     'show_title' => false,
 ]);

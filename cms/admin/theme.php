@@ -1,8 +1,10 @@
 <?php
+require_once __DIR__ . '/../admin_guard.php';
+cms_admin_guard(['manage_settings']);
 $upload_msg = '';
+$existing_theme = '';
 require_once 'admin_header.php';
 require_once __DIR__ . '/../theme_config.php';
-cms_require_permission('manage_settings');
 $theme = cms_get_setting('theme','2004');
 $show = cms_get_setting('support2003_show','1');
 $html = cms_get_setting('support2003_html','<div class="notification"><b>:: REQUIRED UPDATE AVAILABLE</b></div>');
@@ -127,53 +129,21 @@ if(isset($_POST['ajax_save']) && isset($_SERVER['HTTP_X_REQUESTED_WITH'])){
     exit;
 }
 
-if(isset($_POST['upload']) && isset($_FILES['theme_zip']) && is_uploaded_file($_FILES['theme_zip']['tmp_name'])){
-    $file = $_FILES['theme_zip'];
-    if(strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== 'zip'){
-        $upload_msg = '<p class="error">Only .zip files are allowed.</p>';
-    }else{
-        $base = pathinfo($file['name'], PATHINFO_FILENAME);
-        $name = preg_replace('/[^a-zA-Z0-9_-]/','', $base);
-        if($name === ''){
-            $upload_msg = '<p class="error">Invalid file name.</p>';
-        }else{
-            $dest = dirname(__DIR__,2).'/themes/'.$name;
-            if(is_dir($dest)){
-                $upload_msg = '<p class="error">Theme already exists.</p>';
-            }else{
-                mkdir($dest, 0777, true);
-                $zip = new ZipArchive();
-                if($zip->open($file['tmp_name']) === true){
-                    $zip->extractTo($dest);
-                    $zip->close();
-                    $valid = false;
-                    foreach (['layouts', 'layout'] as $dir) {
-                        if (is_dir($dest.'/' . $dir) && glob($dest.'/' . $dir . '/*.twig')) {
-                            $valid = true;
-                            break;
-                        }
-                    }
-                    $valid = $valid && is_dir($dest.'/assets');
-                    if($valid){
-                        cms_install_theme_settings($name);
-                        cms_refresh_themes();
-                        $themes = cms_get_themes();
-                        $upload_msg = '<p>Theme uploaded successfully.</p>';
-                    }else{
-                        $iter = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dest, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
-                        foreach($iter as $f){
-                            if($f->isDir()) rmdir($f->getPathname());
-                            else unlink($f->getPathname());
-                        }
-                        rmdir($dest);
-                        $upload_msg = '<p class="error">Archive missing templates or assets.</p>';
-                    }
-                }else{
-                    rmdir($dest);
-                    $upload_msg = '<p class="error">Could not open archive.</p>';
-                }
-            }
-        }
+if(isset($_POST['upload'])){
+    require_once __DIR__ . '/../theme_archive.php';
+    try {
+        $name = cms_install_theme_archive($_FILES['theme_zip'] ?? null, is_string($_POST['replace'] ?? null) ? $_POST['replace'] : '');
+        $themes = cms_get_themes();
+        $upload_msg = '<p role="status">The theme "' . htmlspecialchars($name) . '" was installed.</p>';
+    } catch (CmsThemeExists $e) {
+        $existing_theme = $e->theme;
+        $upload_msg = '<p class="error" role="alert">' . htmlspecialchars($e->getMessage()) . ' To replace it, choose the archive again and tick the box below.</p>';
+    } catch (DomainException $e) {
+        $upload_msg = '<p class="error" role="alert">' . htmlspecialchars($e->getMessage()) . '</p>';
+    } catch (Throwable $e) {
+        // Also errors in the theme's own PHP and SQL.
+        cms_log_php_error('exception', $e->getMessage(), $e->getFile(), $e->getLine());
+        $upload_msg = '<p class="error" role="alert">The theme could not be installed, so nothing was changed. The error log says why.</p>';
     }
 }
 ?>
@@ -236,7 +206,12 @@ if(isset($_POST['upload']) && isset($_FILES['theme_zip']) && is_uploaded_file($_
 <?php echo $upload_msg; ?>
 
 <form method="post" enctype="multipart/form-data" style="margin-bottom: 30px;">
-    Upload theme (.zip): <input type="file" name="theme_zip" accept=".zip" required>
+    <?php echo cms_admin_token_field(); ?>
+
+    Upload theme (.zip, at most <?php echo htmlspecialchars(ini_get('upload_max_filesize')); ?>): <input type="file" name="theme_zip" accept=".zip" required>
+    <?php if($existing_theme !== ''): ?>
+    <br><label style="color:#b00;"><input type="checkbox" name="replace" value="<?php echo htmlspecialchars($existing_theme); ?>"> Replace the existing theme "<?php echo htmlspecialchars($existing_theme); ?>". All of its files are deleted first.</label><br>
+    <?php endif; ?>
     <input type="submit" name="upload" value="Upload">
 </form>
 
@@ -360,6 +335,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var formData = new FormData(form);
         syncAutoRows();
         formData.append('ajax_holiday', '1');
+        formData.append('csrf_token', <?php echo json_encode(cms_get_csrf_token()); ?>);
         if (!formData.has('holiday_snow')) { formData.append('holiday_snow', '0'); }
 
         fetch('theme.php', {
@@ -403,6 +379,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setThemeChoicesDisabled(this.checked);
         var formData = new FormData();
         formData.append('ajax_auto_theme', '1');
+        formData.append('csrf_token', <?php echo json_encode(cms_get_csrf_token()); ?>);
         formData.append('auto_theme', this.checked ? '1' : '0');
 
         fetch('theme.php', {
@@ -465,6 +442,7 @@ document.addEventListener('DOMContentLoaded', function() {
     saveBtn.addEventListener('click', function() {
         var formData = new FormData(form);
         formData.append('ajax_save', '1');
+        formData.append('csrf_token', <?php echo json_encode(cms_get_csrf_token()); ?>);
 
         // Handle unchecked checkbox
         var checkbox = form.querySelector('input[name="support2003_show"]');

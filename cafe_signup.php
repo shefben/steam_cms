@@ -39,6 +39,7 @@ function cafe_signup_complete(PDO $db, array $data): ?string
 
 $page_html = cms_get_cafe_signup_page($theme);
 $tpl       = cms_theme_layout('default.twig', $theme);
+$typed     = [];
 
 if ($theme === '2004' && $page_html) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -97,18 +98,20 @@ if ($theme === '2004' && $page_html) {
             cms_form_thanks_page($page_title, 'CYBER CAFE PROGRAM SIGN-UP', $thanks);
             return;
         }
-        // Show the form again with the reason and what was typed.
+        // Show the form again with the reason and what was typed. The stored form is a
+        // template, so the typed text goes in as variables and never becomes part of it.
         $list = '';
         foreach ($errors ?: ['Sorry, your signup could not be saved. Please try again later.'] as $e) {
             $list .= '<li>' . htmlspecialchars($e) . '</li>';
         }
-        $page_html = preg_replace_callback('/<input\b[^>]*\bname="(form_\w+)"[^>]*>/i', static function (array $m): string {
+        $page_html = preg_replace_callback('/<input\b[^>]*\bname="(form_\w+)"[^>]*>/i', static function (array $m) use (&$typed): string {
             $v = $_POST[$m[1]] ?? '';
             if (!is_string($v) || $v === '' || stripos($m[0], 'type="text"') === false) {
                 return $m[0];
             }
             $tag = preg_replace('/\s+value="[^"]*"/i', '', $m[0]);
-            return substr($tag, 0, 6) . ' value="' . htmlspecialchars($v, ENT_QUOTES) . '"' . substr($tag, 6);
+            $typed[$m[1]] = $v;
+            return substr($tag, 0, 6) . ' value="{{ typed.' . $m[1] . ' }}"' . substr($tag, 6);
         }, $page_html);
         $at = stripos($page_html, '<form');
         $page_html = substr_replace($page_html, '<ul style="color:#ff6600;">' . $list . '</ul>', $at === false ? 0 : $at, 0);
@@ -116,6 +119,7 @@ if ($theme === '2004' && $page_html) {
     cms_render_template($tpl, [
         'page_title' => $page_title,
         'content'    => $page_html,
+        'typed'      => $typed,
         'show_title' => false,
     ]);
     return;

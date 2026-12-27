@@ -1,3 +1,8 @@
+# Error logs, which includes/inc/c3_wrapper.php writes into errors/ beside the script
+# that runs. They hold visitors' addresses: nobody may open them, in any folder below
+# this one, whatever rule file it has of its own.
+RedirectMatch 403 "(?i)/errors[ .]*(/|$)"
+
 RewriteEngine On
 
 # The cafe pages and Valve's manual spell these folders and installers in more

@@ -89,8 +89,8 @@ function computer_output( $bgcolor, $vttPCID, $ipaddress, $macaddress, $cert, $d
 	$computer .= '			<td width="50" align="left">&nbsp;<input name="computerSelected[]" id="cb_'.$vttPCID.'" type="checkbox" class="checkBox" value="'.$vttPCID.'"></td>'."\n";
 	$computer .= '			<td width="100" align="left" class="textTight_NoMargin">'.$ipaddress.'</td>'."\n";
 	$computer .= '			<td width="140" class="textTight_NoMargin" align="left">'.$macaddress.'</td>'."\n";
-	$computer .= '			<td width="100" align="left" class="textTight_NoMargin">'.$deviceName.'</td>'."\n";
-	$computer .= '			<td width="120" align="left" class="textTight_NoMargin">'.$locationName.'</td>'."\n";
+	$computer .= '			<td width="100" align="left" class="textTight_NoMargin">'.cafe_html($deviceName).'</td>'."\n";
+	$computer .= '			<td width="120" align="left" class="textTight_NoMargin">'.cafe_html($locationName).'</td>'."\n";
 	$computer .= '			<td width="60" align="center" class="textTight_NoMargin" nowrap>'.$cert.'</td>'."\n";
 	$computer .= '			<td width="105" align="right" class="textTight_NoMargin" nowrap>'.$time.' (<a href="index.php?area=cafe/viewpcs&edit='.$vttPCID.'&page=0'.$loc.'" class="textTight_NoMargin">edit</a>)</td>'."\n";
 	//$computer .= '			<td align="right" class="textTight_NoMargin">(<a href="index.php?area=cafe/viewpcs&edit='.$vttPCID.$if_page.$loc.'">edit</a>)</td>'."\n";
@@ -116,9 +116,9 @@ function computer_output_edit( $bgcolor, $ipaddress, $macaddress, $cert, $edit, 
 	$computer .= '		<table width="730" border="0" cellpadding="0" cellspacing="0" bgcolor="#000000">'."\n";
 	$computer .= '		<tr>'."\n";
 	$computer .= '			<td width="42" align="left">&nbsp;</td>'."\n";
-	$computer .= '			<td width="112" align="left" class="textTight"><input name="sIPAddress" type="text" class="formTextInput_NoMargin" value="'.$ipaddress.'" size="19" maxlength="50"></td>'."\n";
-	$computer .= '			<td width="125" align="left" class="textTight"><input name="sMACAddress" type="hidden" class="formTextInput_NoMargin" value="'.$macaddress.'" size="21" maxlength="50">'.$macaddress.'</td>'."\n";
-	$computer .= '			<td width="165" align="left"><input type="hidden" name="nVTTID" value="'.$nVttID.'"><input type="hidden" name="sVttPcIdIn" value="'.$edit.'"><input name="deviceName" type="text" class="formTextInput_NoMargin" value="'.$deviceName.'" size="25" maxlength="50"></td>'."\n";
+	$computer .= '			<td width="112" align="left" class="textTight"><input name="sIPAddress" type="text" class="formTextInput_NoMargin" value="'.cafe_html($ipaddress).'" size="19" maxlength="50"></td>'."\n";
+	$computer .= '			<td width="125" align="left" class="textTight"><input name="sMACAddress" type="hidden" class="formTextInput_NoMargin" value="'.cafe_html($macaddress).'" size="21" maxlength="50">'.cafe_html($macaddress).'</td>'."\n";
+	$computer .= '			<td width="165" align="left"><input type="hidden" name="nVTTID" value="'.$nVttID.'"><input type="hidden" name="sVttPcIdIn" value="'.$edit.'"><input name="deviceName" type="text" class="formTextInput_NoMargin" value="'.cafe_html($deviceName).'" size="25" maxlength="50"></td>'."\n";
 	$computer .= '			<td width="180" align="left">'."\n";
 	$computer .= '				<select id="nLocationID" name="nLocationID" size="1" class="formTextInput_NoMargin" style="width: 155px;">'."\n";
 	$computer .=				$SelectLocations;
@@ -181,7 +181,7 @@ function computer_output_edit( $bgcolor, $ipaddress, $macaddress, $cert, $edit, 
 		else
 			$is_selected = "";
 
-		$locations .= '<option value="'.$AccountLocation->locationID.'"'.$is_selected.'>'.$AccountLocation->locationName.$default_note.'</option>'."\n";
+		$locations .= '<option value="'.$AccountLocation->locationID.'"'.$is_selected.'>'.cafe_html($AccountLocation->locationName).$default_note.'</option>'."\n";
 	}
 	}
 	// Allowed Computers sorting
@@ -236,7 +236,7 @@ function computer_output_edit( $bgcolor, $ipaddress, $macaddress, $cert, $edit, 
 		}
 		
 	$DISPLAY[ 'content' ] = preg_replace( "/%sort_dir%/", $sort_dir, $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%sort_by_".$sort."%/", $sort_icon, $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%sort_by_".preg_quote( (string)$sort, "/" )."%/", $sort_icon, $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%sort_by_ipaddress%/", '', $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%sort_by_macaddress%/", '', $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%sort_by_name%/", '', $DISPLAY[ 'content' ] );
@@ -258,8 +258,8 @@ function computer_output_edit( $bgcolor, $ipaddress, $macaddress, $cert, $edit, 
 	
 	foreach ( $AllPC as $PC ){
 	if ( $PC->locationID == $loc && $PC->Enabled == "True"){
-		$macaddress = $PC->MACAddress;
-		$ipaddress = $PC->IPAddress;
+		$macaddress = cafe_html($PC->MACAddress);
+		$ipaddress = cafe_html($PC->IPAddress);
 		$time = $PC->created;
 		$cert = $PC->publicKey;
 		$this_time = substr( $time, 0, 19 );
@@ -289,8 +289,8 @@ function computer_output_edit( $bgcolor, $ipaddress, $macaddress, $cert, $edit, 
 		$pc_list .= '			<td width="50" align="left">&nbsp;<input name="computerSelected[]" id="cb_'.$PC->vttPCID.'" type="checkbox" class="checkBox" value="'.$PC->vttPCID.'"></td>'."\n";
 		$pc_list .= '			<td width="100" align="left" class="textTight_NoMargin">'.$ipaddress.'</td>'."\n";
 		$pc_list .= '			<td width="140" class="textTight_NoMargin" align="left">'.$macaddress.'</td>'."\n";
-		$pc_list .= '			<td width="100" align="left" class="textTight_NoMargin">'.$PC->deviceName.'</td>'."\n";
-		$pc_list .= '			<td width="120" align="left" class="textTight_NoMargin">'.$PC->locationName.'</td>'."\n";
+		$pc_list .= '			<td width="100" align="left" class="textTight_NoMargin">'.cafe_html($PC->deviceName).'</td>'."\n";
+		$pc_list .= '			<td width="120" align="left" class="textTight_NoMargin">'.cafe_html($PC->locationName).'</td>'."\n";
 		$pc_list .= '			<td width="70" align="center" class="textTight_NoMargin" nowrap>'.$cert.'</td>'."\n";
 		$pc_list .= '			<td width="105" align="right" class="textTight_NoMargin" nowrap>'.$this_time.' (<a href="index.php?area=cafe/viewpcs&edit='.$PC->vttPCID.$if_page.$locd.'" class="textTight_NoMargin">edit</a>)</td>'."\n";
 		//$computer .= '			<td align="right" class="textTight_NoMargin">(<a href="index.php?area=cafe/viewpcs&edit='.$vttPCID.$if_page.$loc.'">edit</a>)</td>'."\n";
@@ -496,9 +496,9 @@ function computer_output_edit( $bgcolor, $ipaddress, $macaddress, $cert, $edit, 
 					$default_note = "";
 
 				if ( $AccountLocation->locationID == $computer['locationID'] )
-					$SelectLocations .= '<option value="'.$AccountLocation->locationID.'" SELECTED>'.$AccountLocation->locationName.$default_note.'</option>';
+					$SelectLocations .= '<option value="'.$AccountLocation->locationID.'" SELECTED>'.cafe_html($AccountLocation->locationName).$default_note.'</option>';
 				else
-					$SelectLocations .= '<option value="'.$AccountLocation->locationID.'">'.$AccountLocation->locationName.$default_note.'</option>';
+					$SelectLocations .= '<option value="'.$AccountLocation->locationID.'">'.cafe_html($AccountLocation->locationName).$default_note.'</option>';
 			}
 			}
 
@@ -571,8 +571,8 @@ function computer_output_edit( $bgcolor, $ipaddress, $macaddress, $cert, $edit, 
 
              }
              
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", strtoupper( $user->sCafeAccountId ), $DISPLAY[ 'content' ] );
-	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", ucwords( strtolower( $user->sCafeName ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_id%/", cafe_html( strtoupper( $user->sCafeAccountId ) ), $DISPLAY[ 'content' ] );
+	$DISPLAY[ 'content' ] = preg_replace( "/%cafe_name%/", cafe_html( ucwords( strtolower( $user->sCafeName ) ) ), $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%adds_locations%/", $locations, $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%pc_listing%/", $all_computers, $DISPLAY[ 'content' ] );
 	$DISPLAY[ 'content' ] = preg_replace( "/%loc_param%/", $loc_param, $DISPLAY[ 'content' ] );
