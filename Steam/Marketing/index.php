@@ -18,6 +18,18 @@ if ($page !== '') {
     $stmt->execute([$page]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 }
+if (!$row && $page !== '') {
+    // The preload and price-change messages (/marketing/<page>/) are asked for
+    // under this folder too; Marketing.php shows them.
+    $stmt = cms_get_db()->prepare('SELECT 1 FROM marketing WHERE msgtype = ? LIMIT 1');
+    $stmt->execute([$page]);
+    if ($stmt->fetchColumn()) {
+        $_GET['t'] = $page;
+        $marketingBase = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/Steam/Marketing/index.php', 3)), '/');
+        require __DIR__ . '/../../Marketing.php';
+        exit;
+    }
+}
 if (!$row) {
     // No page named (bare /Steam/Marketing/) or an unknown one: the CMS's
     // era-specific not-found page, with a 404 status.

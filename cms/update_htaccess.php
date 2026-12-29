@@ -71,8 +71,10 @@ function cms_update_htaccess(): void
         // asks for marketing/<type>/, marketing/<type>/message.php?l=<lang>
         // or marketing/<type>/<lang>.html; serve them all in place from
         // Marketing.php, which falls back to english for missing translations.
-        'RewriteRule ^marketing/([A-Za-z0-9_]+)/(message\.php)?$ Marketing.php?t=$1 [L,QSA]',
-        'RewriteRule ^marketing/([A-Za-z0-9_]+)/([A-Za-z_]+)\.html?$ Marketing.php?t=$1&l=$2 [L,QSA]',
+        // <type> may hold dots (April1.2005); letter case and the closing slash
+        // don't matter.
+        'RewriteRule ^marketing/([A-Za-z0-9_.]+)(?:/(?:message\.php)?)?$ Marketing.php?t=$1 [NC,L,QSA]',
+        'RewriteRule ^marketing/([A-Za-z0-9_.]+)/([A-Za-z_]+)\.html?$ Marketing.php?t=$1&l=$2 [NC,L,QSA]',
         // Steam3 client marketing messages (2009+) are served by message/index.php
         // (routed by message/.htaccess); their assets are named
         // /marketing/<GID>/assets|images/... and kept in message/<GID>/.

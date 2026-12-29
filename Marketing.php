@@ -8,6 +8,7 @@
  *   /marketing/<type>/message.php?l=X  -> language X
  *   /marketing/<type>/<language>.html  -> that language
  *   /Marketing.php?t=<type>&l=<language>
+ *   /Steam/Marketing/<type>/...        -> through Steam/Marketing/index.php
  *
  * A translation that doesn't exist falls back to english.
  */
@@ -39,7 +40,8 @@ if (!$html) {
 // Stored content links shared images as ./images/... (CMS root images
 // folder). The page can be shown from /marketing/<type>/..., so make those
 // paths absolute from the CMS mount point or they'd resolve under that path.
-$base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/Marketing.php')), '/');
+// Steam/Marketing/index.php, which includes this file, passes its own.
+$base = $marketingBase ?? rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/Marketing.php')), '/');
 $html = preg_replace('/^\xEF\xBB\xBF/', '', $html);
 // Valve's originals referenced a file on the author's desktop; drop that prefix.
 $html = preg_replace('#file:///[^"\')]*?/(?=\./images/)#i', '', $html);

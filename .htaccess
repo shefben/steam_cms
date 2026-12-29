@@ -22,8 +22,8 @@ RewriteCond %{REQUEST_URI} !/Steam/(Marketing|Messages)(/|$)
 RewriteRule ^steam/marketing(/.*)?$ Steam/Marketing$1 [NC,L,QSA]
 RewriteCond %{REQUEST_URI} !/Steam/(Marketing|Messages)(/|$)
 RewriteRule ^steam/messages(/.*)?$ Steam/Messages$1 [NC,L,QSA]
-RewriteRule ^marketing/([A-Za-z0-9_]+)/(message\.php)?$ Marketing.php?t=$1 [L,QSA]
-RewriteRule ^marketing/([A-Za-z0-9_]+)/([A-Za-z_]+)\.html?$ Marketing.php?t=$1&l=$2 [L,QSA]
+RewriteRule ^marketing/([A-Za-z0-9_.]+)(?:/(?:message\.php)?)?$ Marketing.php?t=$1 [NC,L,QSA]
+RewriteRule ^marketing/([A-Za-z0-9_.]+)/([A-Za-z_]+)\.html?$ Marketing.php?t=$1&l=$2 [NC,L,QSA]
 RewriteRule ^marketing/([0-9]+)/((?:assets|images)/.+)$ message/$1/$2 [L]
 RewriteRule ^forums(?:/(.*))?$ forums_redirect.php?__path=$1 [L,QSA]
 RewriteRule ^troubleshooter/live/([a-z]{2})/([A-Za-z0-9_-]+)\.php$ troubleshooter.php?lang=$1&page=$2 [L,QSA]
