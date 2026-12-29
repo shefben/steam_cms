@@ -1,9 +1,0 @@
-services:
-    steamcms.historical_filter.listener:
-        class: steamcms\historical_filter\event\main_listener
-        arguments:
-            - '@user'
-            - '@template'
-            - '@dbal.conn'
-        tags:
-            - { name: event.listener }

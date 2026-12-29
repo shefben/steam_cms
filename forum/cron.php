@@ -1,79 +1,99 @@
 <?php
-/**
-*
-* This file is part of the phpBB Forum Software package.
-*
-* @copyright (c) phpBB Limited <https://www.phpbb.com>
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-* For full copyright and license information, please see
-* the docs/CREDITS.txt file.
-*
-*/
+/*======================================================================*\
+|| #################################################################### ||
+|| # vBulletin 4.2.5
+|| # ---------------------------------------------------------------- # ||
+|| # Copyright ©2000-2017 vBulletin Solutions Inc. All Rights Reserved. ||
+|| # This file may not be redistributed in whole or significant part. # ||
+|| # ---------------- VBULLETIN IS NOT FREE SOFTWARE ---------------- # ||
+|| #        www.vbulletin.com | www.vbulletin.com/license.html        # ||
+|| #################################################################### ||
+\*======================================================================*/
 
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Exception\ExceptionInterface;
-use Symfony\Component\Routing\Exception\RouteNotFoundException;
+// ####################### SET PHP ENVIRONMENT ###########################
+error_reporting(E_ALL & ~E_NOTICE);
+ignore_user_abort(1);
+@set_time_limit(0);
 
-/**
-*/
-define('IN_PHPBB', true);
-$phpbb_root_path = (defined('PHPBB_ROOT_PATH')) ? PHPBB_ROOT_PATH : './';
-$phpEx = substr(strrchr(__FILE__, '.'), 1);
-include($phpbb_root_path . 'common.' . $phpEx);
+// #################### DEFINE IMPORTANT CONSTANTS #######################
+define('SKIP_SESSIONCREATE', 1);
+define('NOCOOKIES', 1);
+define('THIS_SCRIPT', 'cron');
+define('CSRF_PROTECTION', true);
 
-// Do not update users last page entry
-$user->session_begin(false);
-$auth->acl($user->data);
+// #################### PRE-CACHE TEMPLATES AND DATA ######################
+// get special phrase groups
+$phrasegroups = array();
 
-$cron_type = $request->variable('cron_type', '');
-
-$get_params_array = $request->get_super_global(\phpbb\request\request_interface::GET);
-
-/* @var $http_kernel \Symfony\Component\HttpKernel\HttpKernel */
-$http_kernel = $phpbb_container->get('http_kernel');
-
-/* @var $symfony_request \phpbb\symfony_request */
-$symfony_request = $phpbb_container->get('symfony_request');
-
-/** @var \phpbb\controller\helper $controller_helper */
-$controller_helper = $phpbb_container->get('controller.helper');
-$cron_route = 'phpbb_cron_run';
-
-try
-{
-	$response = new RedirectResponse(
-		$controller_helper->route($cron_route, $get_params_array, false),
-		Response::HTTP_MOVED_PERMANENTLY
-	);
-	$response->send();
-	$http_kernel->terminate($symfony_request, $response);
-	exit();
-}
-catch (RouteNotFoundException $exception)
-{
-	$error = 'ROUTE_NOT_FOUND';
-	$error_parameters = $cron_route;
-	$error_code = Response::HTTP_NOT_FOUND;
-}
-catch (ExceptionInterface $exception)
-{
-	$error = 'ROUTE_INVALID_MISSING_PARAMS';
-	$error_parameters = $cron_route;
-	$error_code = Response::HTTP_BAD_REQUEST;
-}
-catch (Throwable $exception)
-{
-	$error = $exception->getMessage();
-	$error_parameters = [];
-	$error_code = Response::HTTP_INTERNAL_SERVER_ERROR;
-}
-
-$language = $phpbb_container->get('language');
-$response = new Response(
-	$language->lang($error, $error_parameters),
-	$error_code
+// get special data templates from the datastore
+$specialtemplates = array(
+	'crondata',
+	'mailqueue',
 );
-$response->send();
-$http_kernel->terminate($symfony_request, $response);
+
+// pre-cache templates used by all actions
+$globaltemplates = array();
+
+// pre-cache templates used by specific actions
+$actiontemplates = array();
+
+// ######################### REQUIRE BACK-END ############################
+require_once('./global.php');
+require_once(DIR . '/includes/functions_cron.php');
+
+// #######################################################################
+// ######################## START MAIN SCRIPT ############################
+// #######################################################################
+$filedata = vb_base64_decode('R0lGODlhAQABAIAAAMDAwAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==');
+$filesize = strlen($filedata);
+
+// browser will think there is no more data if content-length is what is returned
+// regardless of how long the script continues to execute, apart from IIS + CGI
+
+header('Content-type: image/gif');
+
+if (!(strpos($_SERVER['SERVER_SOFTWARE'], 'Microsoft-IIS') !== false AND strpos(SAPI_NAME, 'cgi') !== false))
+{
+	header('Content-Length: ' . $filesize);
+	header('Connection: Close');
+}
+
+if (empty($vbulletin->options['crontab']))
+{
+	echo $filedata;
+	flush();
+}
+
+if ($hook = vBulletinHook::fetch_hook('cron_start')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook cron_start eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+if (!defined('NOSHUTDOWNFUNC') AND !$vbulletin->options['crontab'])
+{
+	vB_Shutdown::add('exec_cron');
+}
+else
+{
+	$cronid = NULL;
+	if (!empty($vbulletin->options['crontab']) AND SAPI_NAME == 'cli')
+	{
+		$cronid = intval($_SERVER['argv'][1]);
+		// if its a negative number or 0 set it to NULL so it just grabs the next task
+		if ($cronid < 1)
+		{
+			$cronid = NULL;
+		}
+	}
+
+	exec_cron($cronid);
+	if (defined('NOSHUTDOWNFUNC'))
+	{
+		$db->close();
+	}
+}
+
+/*======================================================================*\
+|| ####################################################################
+|| # $Revision: 92140 $
+|| # $Date: 2016-12-30 20:26:15 -0800 (Fri, 30 Dec 2016) $
+|| ####################################################################
+\*======================================================================*/
+?>

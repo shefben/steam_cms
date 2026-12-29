@@ -1,41 +1,215 @@
 <?php
-/**
-*
-* This file is part of the phpBB Forum Software package.
-*
-* @copyright (c) phpBB Limited <https://www.phpbb.com>
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-* For full copyright and license information, please see
-* the docs/CREDITS.txt file.
-*
-*/
+/*======================================================================*\
+|| #################################################################### ||
+|| # vBulletin 4.2.5
+|| # ---------------------------------------------------------------- # ||
+|| # Copyright ©2000-2017 vBulletin Solutions Inc. All Rights Reserved. ||
+|| # This file may not be redistributed in whole or significant part. # ||
+|| # ---------------- VBULLETIN IS NOT FREE SOFTWARE ---------------- # ||
+|| #        www.vbulletin.com | www.vbulletin.com/license.html        # ||
+|| #################################################################### ||
+\*======================================================================*/
 
-use Symfony\Component\HttpFoundation\RedirectResponse;
+// ####################### SET PHP ENVIRONMENT ###########################
+error_reporting(E_ALL & ~E_NOTICE);
 
-/**
-* @ignore
-*/
-define('IN_PHPBB', true);
-$phpbb_root_path = (defined('PHPBB_ROOT_PATH')) ? PHPBB_ROOT_PATH : './';
-$phpEx = substr(strrchr(__FILE__, '.'), 1);
-include($phpbb_root_path . 'common.' . $phpEx);
+// #################### DEFINE IMPORTANT CONSTANTS #######################
+define('THIS_SCRIPT', 'report');
+define('CSRF_PROTECTION', true);
 
-// Start session management
-$user->session_begin();
-$auth->acl($user->data);
+// ################### PRE-CACHE TEMPLATES AND DATA ######################
+// get special phrase groups
+$phrasegroups = array('messaging');
 
-$post_id		= $request->variable('p', 0);
-$pm_id			= $request->variable('pm', 0);
+// get special data templates from the datastore
+$specialtemplates = array();
 
-$redirect_route_name = ($pm_id === 0) ? 'phpbb_report_post_controller' : 'phpbb_report_pm_controller';
-
-/** @var \phpbb\controller\helper $controller_helper */
-$controller_helper = $phpbb_container->get('controller.helper');
-$response = new RedirectResponse(
-	$controller_helper->route($redirect_route_name, array(
-		'id'	=> ($pm_id === 0) ? $post_id : $pm_id,
-	), false),
-	301
+// pre-cache templates used by all actions
+$globaltemplates = array(
+	'newpost_usernamecode',
+	'reportitem'
 );
-$response->send();
+
+// pre-cache templates used by specific actions
+$actiontemplates = array();
+
+// ######################### REQUIRE BACK-END ############################
+require_once('./global.php');
+require_once(DIR . '/includes/functions_misc.php'); // for fetch_phrase
+require_once(DIR . '/includes/class_reportitem.php');
+
+// #######################################################################
+// ######################## START MAIN SCRIPT ############################
+// #######################################################################
+
+//check usergroup of user to see if they can use this
+if (!$vbulletin->userinfo['userid'])
+{
+	print_no_permission();
+}
+
+$reportthread = ($rpforumid = $vbulletin->options['rpforumid'] AND $rpforuminfo = fetch_foruminfo($rpforumid));
+$reportemail = ($vbulletin->options['enableemail'] AND $vbulletin->options['rpemail']);
+
+if (!$reportthread AND !$reportemail)
+{
+	eval(standard_error(fetch_error('emaildisabled')));
+}
+
+$vbulletin->input->clean_array_gpc('r', array(
+	'return_node' => TYPE_UINT,
+));
+
+if ($vbulletin->GPC['return_node'])
+{
+	$report_type = 'article_comment';
+	$content = new vBCms_Item_Content_Article($vbulletin->GPC['return_node']);
+
+	$reportobj = new vB_ReportItem_ArticleComment($vbulletin);
+	$reportobj->set_extrainfo('node', $vbulletin->GPC['return_node']);
+	$reportobj->set_extrainfo('forum', $foruminfo);
+	$reportobj->set_extrainfo('thread', $threadinfo);
+
+	// check cms permissions on the article
+	if (!$content->canView())
+	{
+		print_no_permission();
+	}
+
+	define('CMS_SCRIPT', true);
+	vB_View::registerTemplater(vB_View::OT_XHTML, new vB_Templater_vB());
+	vBCms_NavBar::prepareNavBar($content);
+}
+else
+{
+	$report_type = 'post';
+	$reportobj = new vB_ReportItem_Post($vbulletin);
+	$reportobj->set_extrainfo('forum', $foruminfo);
+	$reportobj->set_extrainfo('thread', $threadinfo);
+
+	$forumperms = fetch_permissions($threadinfo['forumid']);
+	if (
+		!($forumperms & $vbulletin->bf_ugp_forumpermissions['canview'])
+			OR
+		!($forumperms & $vbulletin->bf_ugp_forumpermissions['canviewthreads'])
+			OR
+		(($threadinfo['postuserid'] != $vbulletin->userinfo['userid']) AND !($forumperms & $vbulletin->bf_ugp_forumpermissions['canviewothers']))
+	)
+	{
+		print_no_permission();
+	}
+
+	// check if there is a forum password and if so, ensure the user has it set
+	verify_forum_password($foruminfo['forumid'], $foruminfo['password']);
+}
+
+$perform_floodcheck = $reportobj->need_floodcheck();
+if ($perform_floodcheck)
+{
+	$reportobj->perform_floodcheck_precommit();
+}
+
+if (empty($_REQUEST['do']))
+{
+	$_REQUEST['do'] = 'report';
+}
+
+if (!$postinfo['postid'])
+{
+	eval(standard_error(fetch_error('invalidid', $vbphrase['post'], $vbulletin->options['contactuslink'])));
+}
+
+if ((!$postinfo['visible'] OR $postinfo ['isdeleted']) AND !can_moderate($threadinfo['forumid']))
+{
+	eval(standard_error(fetch_error('invalidid', $vbphrase['post'], $vbulletin->options['contactuslink'])));
+}
+
+if ((!$threadinfo['visible'] OR $threadinfo['isdeleted']) AND !can_moderate($threadinfo['forumid']))
+{
+	eval(standard_error(fetch_error('invalidid', $vbphrase['thread'], $vbulletin->options['contactuslink'])));
+}
+
+if ($hook = vBulletinHook::fetch_hook('report_start')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook report_start eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+if ($_REQUEST['do'] == 'report')
+{
+	// draw breadcrumbs depending on type
+	$navbits = array();
+	if ($report_type == 'article_comment')
+	{
+		vB::$vbulletin->options['selectednavtab'] = 'vbcms';
+
+		$home_url = vB::$vbulletin->options['site_tab_url']
+			. (stripos('?',  vB::$vbulletin->options['site_tab_url']) === false ? '?' : '&')
+			. "s=" . vB::$vbulletin->session->vars['sessionhash'];
+
+		$navbits[$home_url] = $vbphrase['vbcms_title'];
+		$breadcrumbs = $content->getBreadcrumbInfo();
+		foreach ($breadcrumbs AS $breadcrumb)
+		{
+			$navbits[$breadcrumb['link']] = $breadcrumb['title'];
+		}
+		$url = vBCms_Route_Content::getURL(array('node' => $vbulletin->GPC['return_node'] . '-' . $content->getUrl()));
+		$navbits[$url] = $content->getTitle();
+		$navbits[''] = $vbphrase['report_bad_articlecomment'];
+	}
+	else
+	{
+		$navbits[fetch_seo_url('forumhome', array())] = $vbphrase['forum'];
+		$parentlist = array_reverse(explode(',', $foruminfo['parentlist']));
+		foreach ($parentlist AS $forumID)
+		{
+			$forumTitle = $vbulletin->forumcache["$forumID"]['title'];
+			$navbits[fetch_seo_url('forum', array('forumid' => $forumID, 'title' => $forumTitle))] = $forumTitle;
+		}
+		$navbits[fetch_seo_url('thread', $threadinfo, array('p' => $postid)) . "#post$postid"] = $threadinfo['prefix_plain_html'] . ' ' . $threadinfo['title'];
+
+		$url = fetch_seo_url('thread', $threadinfo, array('p' => $postid)) . "#post$postid";
+		$navbits[''] = $vbphrase['report_bad_post'];
+	}
+	$navbits = construct_navbits($navbits);
+
+	$usernamecode = vB_Template::create('newpost_usernamecode')->render();
+
+	$navbar = render_navbar_template($navbits);
+
+	if ($hook = vBulletinHook::fetch_hook('report_form_start')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook report_form_start eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	$forminfo = $reportobj->set_forminfo($postinfo);
+	$templater = vB_Template::create('reportitem');
+		$templater->register_page_templates();
+		$templater->register('forminfo', $forminfo);
+		$templater->register('navbar', $navbar);
+		$templater->register('url', $url);
+		$templater->register('usernamecode', $usernamecode);
+	print_output($templater->render());
+}
+
+if ($_POST['do'] == 'sendemail')
+{
+	$vbulletin->input->clean_array_gpc('p', array(
+		'reason' => TYPE_STR,
+	));
+
+	if ($vbulletin->GPC['reason'] == '')
+	{
+		eval(standard_error(fetch_error('noreason')));
+	}
+
+	if ($perform_floodcheck)
+	{
+		$reportobj->perform_floodcheck_commit();
+	}
+
+	$reportobj->do_report($vbulletin->GPC['reason'], $postinfo);
+
+	print_standard_redirect('redirect_reportthanks');  
+}
+
+/*======================================================================*\
+|| ####################################################################
+|| # $Revision: 92140 $
+|| # $Date: 2016-12-30 20:26:15 -0800 (Fri, 30 Dec 2016) $
+|| ####################################################################
+\*======================================================================*/
+?>

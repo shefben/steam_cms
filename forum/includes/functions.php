@@ -1,4471 +1,8424 @@
 <?php
-/**
-*
-* This file is part of the phpBB Forum Software package.
-*
-* @copyright (c) phpBB Limited <https://www.phpbb.com>
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-* For full copyright and license information, please see
-* the docs/CREDITS.txt file.
-*
-*/
+/*======================================================================*\
+|| #################################################################### ||
+|| # vBulletin 4.2.5
+|| # ---------------------------------------------------------------- # ||
+|| # Copyright �2000-2017 vBulletin Solutions Inc. All Rights Reserved. ||
+|| # This file may not be redistributed in whole or significant part. # ||
+|| # ---------------- VBULLETIN IS NOT FREE SOFTWARE ---------------- # ||
+|| #        www.vbulletin.com | www.vbulletin.com/license.html        # ||
+|| #################################################################### ||
+\*======================================================================*/
+
+// defines for the datamanagers
+define('ERRTYPE_ARRAY',    0);
+define('ERRTYPE_STANDARD', 1);
+define('ERRTYPE_CP',       2);
+define('ERRTYPE_SILENT',   3);
+
+define('VF_TYPE',       0);
+define('VF_REQ',        1);
+define('VF_CODE',       2);
+define('VF_METHODNAME', 3);
+
+define('VF_METHOD', '_-_mEtHoD_-_');
+
+define('REQ_NO',   0);
+define('REQ_YES',  1);
+define('REQ_AUTO', 2);
+define('REQ_INCR', 3);
 
 /**
 * @ignore
 */
-if (!defined('IN_PHPBB'))
+define('COOKIE_SALT', 'rYbYSzcIO74AtEaQxgIT0eMhTihNdM3uC4');
+define('EDITOR_INDENT', 40);
+
+/* Navbar stuff, Dont use 
+'DIR' here unless its defined */
+$dir = defined('DIR') ? DIR : '.';
+require_once($dir . '/includes/functions_navigation.php');
+
+// #############################################################################
+
+if (!empty($vbulletin->config['Misc']['Functions']))
 {
-	exit;
+	include_once(DIR . '/includes/functions_'.$vbulletin->config['Misc']['Functions'].'.php');
 }
 
-// Common global functions
+// #############################################################################
 /**
-* Generates an alphanumeric random string of given length
+* Essentially a wrapper for the ternary operator.
 *
-* @param int $num_chars Length of random string, defaults to 8.
-* This number should be less or equal than 64.
+* @deprecated	Deprecated as of 3.5. Use the ternary operator.
 *
-* @return string
+* @param	string	Expression to be evaluated
+* @param	mixed	Return this if the expression evaluates to true
+* @param	mixed	Return this if the expression evaluates to false
+*
+* @return	mixed	Either the second or third parameter of this function
 */
-function gen_rand_string($num_chars = 8)
+function iif($expression, $returntrue, $returnfalse = '')
 {
-	$range = array_merge(range('A', 'Z'), range(0, 9));
-	$size = count($range);
+	return ($expression ? $returntrue : $returnfalse);
+}
 
-	$output = '';
-	for ($i = 0; $i < $num_chars; $i++)
+/**
+* Mark content as read.
+*
+* @param	string	Content type, used if contenttypeid is 0
+* @param	int	The content id (such as threadid)
+* @param	string	Read type, read, view, other etc.
+* @param	int	The content type id, overrides Content type if given
+* @param	int	timestamp, 0 = use TIMENOW (via DM).
+* @param	int	user id, if 0 the logged in user is used
+*
+* @return	int	id of the read record, or 0 if none created
+*/
+function mark_content_read($contenttype, $contentid, $type = 'read', $contenttypeid = 0, $time = 0, $userid = 0)
+{
+	global $vbulletin;
+
+	if (!$userid)
 	{
-		$rand = random_int(0, $size-1);
-		$output .= $range[$rand];
+		$userid = $vbulletin->userinfo['userid'];
 	}
 
-	return $output;
-}
-
-/**
-* Generates a user-friendly alphanumeric random string of given length
-* We remove 0 and O so users cannot confuse those in passwords etc.
-*
-* @param int $num_chars Length of random string, defaults to 8.
-* This number should be less or equal than 64.
-*
-* @return string
-*/
-function gen_rand_string_friendly($num_chars = 8)
-{
-	$range = array_merge(range('A', 'N'), range('P', 'Z'), range(1, 9));
-	$size = count($range);
-
-	$output = '';
-	for ($i = 0; $i < $num_chars; $i++)
+	if (!$contenttypeid)
 	{
-		$rand = random_int(0, $size-1);
-		$output .= $range[$rand];
+		$contenttypeid = vB_Types::instance()->getContentTypeID($contenttype);
 	}
 
-	return $output;
-}
-
-/**
-* Return unique id
-*/
-function unique_id()
-{
-	return strtolower(gen_rand_string(16));
-}
-
-/**
-* Wrapper for mt_rand() which allows swapping $min and $max parameters.
-*
-* PHP does not allow us to swap the order of the arguments for mt_rand() anymore.
-* (since PHP 5.3.4, see http://bugs.php.net/46587)
-*
-* @param int $min		Lowest value to be returned
-* @param int $max		Highest value to be returned
-*
-* @return int			Random integer between $min and $max (or $max and $min)
-*/
-function phpbb_mt_rand($min, $max)
-{
-	return ($min > $max) ? mt_rand($max, $min) : mt_rand($min, $max);
-}
-
-/**
-* Wrapper for getdate() which returns the equivalent array for UTC timestamps.
-*
-* @param int $time		Unix timestamp (optional)
-*
-* @return array			Returns an associative array of information related to the timestamp.
-*						See http://www.php.net/manual/en/function.getdate.php
-*/
-function phpbb_gmgetdate($time = false)
-{
-	if ($time === false)
+	if (!$userid OR !$contenttypeid OR !$contentid)
 	{
-		$time = time();
+		return 0;
 	}
 
-	// getdate() interprets timestamps in local time.
-	// So use UTC timezone temporarily to get UTC date info array.
-	$current_timezone = date_default_timezone_get();
+	$ipman = datamanager_init('IPData', $vbulletin, ERRTYPE_STANDARD);
+	$crman = datamanager_init('ContentRead', $vbulletin, ERRTYPE_STANDARD);
 
-	// Set UTC timezone and get respective date info
-	date_default_timezone_set('UTC');
-	$date_info = getdate($time);
+	if ($time)
+	{
+		$ipman->set('dateline', $time);
+	}
+	$ipman->set('rectype', $type);
+	$ipman->set('userid', $userid);
+	$ipman->set('contentid', $contentid);
+	$ipman->set('contenttypeid', $contenttypeid);
+	$ipman->save();
 
-	// Restore timezone back
-	date_default_timezone_set($current_timezone);
+	$crman->set_from_dataman($ipman);
+	$retval = $crman->save();
 
-	return $date_info;
+	if ($hook = vBulletinHook::fetch_hook('mark_content_read')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook mark_content_read eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	unset($crman, $ipman);
+
+	return $retval;
+}
+
+// #############################################################################
+/**
+* Converts shorthand string version of a size to bytes, 8M = 8388608
+*
+* @param	string			The value from ini_get that needs converted to bytes
+*
+* @return	integer			Value expanded to bytes
+*/
+function ini_size_to_bytes($value)
+{
+	$value = trim($value);
+	$retval = intval($value);
+
+	switch(strtolower($value[strlen($value) - 1]))
+	{
+		case 'g':
+			$retval *= 1024;
+			/* break missing intentionally */
+		case 'm':
+			$retval *= 1024;
+			/* break missing intentionally */
+		case 'k':
+			$retval *= 1024;
+			break;
+	}
+
+	return $retval;
+}
+
+// #############################################################################
+/**
+* Class factory. This is used for instantiating the extended classes.
+*
+* @param	string			The type of the class to be called (user, forum etc.)
+* @param	vB_Registry		An instance of the vB_Registry object.
+* @param	integer			One of the ERRTYPE_x constants
+* @param	string			Option to force loading a class from a specific file; no extension
+*
+* @return	vB_DataManager	An instance of the desired class
+*/
+function datamanager_init($classtype, &$registry, $errtype = ERRTYPE_STANDARD, $forcefile = '')
+{
+	static $called;
+
+	if (empty($called))
+	{
+		// include the abstract base class
+		require_once(DIR . '/includes/class_dm.php');
+		$called = true;
+	}
+
+	if (preg_match('#^\w+$#', $classtype))
+	{
+		$classtype = strtolower($classtype);
+		if ($forcefile)
+		{
+			$classfile = preg_replace('#[^a-z0-9_]#i', '', $forcefile);
+		}
+		else
+		{
+			$classfile = str_replace('_multiple', '', $classtype);
+		}
+		require_once(DIR . '/includes/class_dm_' . $classfile . '.php');
+
+		switch($classtype)
+		{
+			case 'userpic_avatar':
+			case 'userpic_profilepic':
+			case 'userpic_sigpic':
+				$object = vB_DataManager_Userpic::fetch_library($registry, $errtype, $classtype);
+				break;
+			case('socialgroupicon'):
+				$object = vB_DataManager_SocialGroupIcon::fetch_library($registry, $errtype, $classtype);
+				break;
+			default:
+				$classname = 'vB_DataManager_' . $classtype;
+				$object = new $classname($registry, $errtype);
+		}
+
+		return $object;
+	}
+}
+
+// #############################################################################
+/**
+* Converts A-Z to a-z, doesn't change any other characters
+*
+* @param	string	String to convert to lowercase
+*
+* @return	string	Lowercase string
+*/
+function vbstrtolower($string)
+{
+	if (function_exists('mb_strtolower') AND $newstring = @mb_strtolower($string, vB_Template_Runtime::fetchStyleVar('charset')))
+	{
+		return $newstring;
+	}
+	else
+	{
+		return strtr($string,
+			'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+			'abcdefghijklmnopqrstuvwxyz'
+		);
+	}
+}
+
+// #############################################################################
+/**
+* Splits a string into individual words for use in the search index
+*
+* @param	string	String to be seperated into individual words
+*
+* @return	array	Array of words based on the input string
+*/
+function split_string($string)
+{
+	switch (vB_Template_Runtime::fetchStyleVar('charset'))
+	{
+		case 'big5':
+			preg_match_all('#((?:[A-Za-z]+)|(?:[\xa1-\xfe][\x40-\x7e]|[\xa1-\xfe]))#xs', $string, $matches);
+			if (!$matches)
+			{
+				return array();
+			}
+			return $matches[0];
+		break;
+		default:
+			return explode(' ', $string);
+	}
+}
+
+// #############################################################################
+/**
+* Attempts to do a character-based strlen on data that might contain HTML entities.
+* By default, it only converts numeric entities but can optional convert &quot;,
+* &lt;, etc. Uses a multi-byte aware function to do the counting if available.
+*
+* @param	string	String to be measured
+* @param	boolean	If true, run unhtmlspecialchars on string to count &quot; as one, etc.
+*
+* @return	integer	Length of string
+*/
+function vbstrlen($string, $unhtmlspecialchars = false)
+{
+	$string = preg_replace('#&\#([0-9]+);#', '_', $string);
+	if ($unhtmlspecialchars)
+	{
+		// don't try to translate unicode entities ever, as we want them to count as 1 (above)
+		$string = unhtmlspecialchars($string, false);
+	}
+
+	if (function_exists('mb_strlen') AND $length = @mb_strlen($string, vB_Template_Runtime::fetchStyleVar('charset')))
+	{
+		return $length;
+	}
+	else
+	{
+		return strlen($string);
+	}
 }
 
 /**
-* Return formatted string for filesizes
+* Chops off a string at a specific length, counting entities as once character
+* and using multibyte-safe functions if available.
 *
-* @param mixed	$value			filesize in bytes
-*								(non-negative number; int, float or string)
-* @param bool	$string_only	true if language string should be returned
-* @param array	$allowed_units	only allow these units (data array indexes)
+* @param	string	String to chop
+* @param	integer	Number of characters to chop at
 *
-* @return mixed					data array if $string_only is false
+* @return	string	Chopped string
 */
-function get_formatted_filesize($value, $string_only = true, $allowed_units = false)
+function vbchop($string, $length)
 {
-	global $user;
+	$length = intval($length);
+	if ($length <= 0)
+	{
+		return $string;
+	}
 
-	$available_units = array(
-		'tb' => array(
-			'min' 		=> 1099511627776, // pow(2, 40)
-			'index'		=> 4,
-			'si_unit'	=> 'TB',
-			'iec_unit'	=> 'TIB',
-		),
-		'gb' => array(
-			'min' 		=> 1073741824, // pow(2, 30)
-			'index'		=> 3,
-			'si_unit'	=> 'GB',
-			'iec_unit'	=> 'GIB',
-		),
-		'mb' => array(
-			'min'		=> 1048576, // pow(2, 20)
-			'index'		=> 2,
-			'si_unit'	=> 'MB',
-			'iec_unit'	=> 'MIB',
-		),
-		'kb' => array(
-			'min'		=> 1024, // pow(2, 10)
-			'index'		=> 1,
-			'si_unit'	=> 'KB',
-			'iec_unit'	=> 'KIB',
-		),
-		'b' => array(
-			'min'		=> 0,
-			'index'		=> 0,
-			'si_unit'	=> 'BYTES', // Language index
-			'iec_unit'	=> 'BYTES',  // Language index
-		),
+	// Pretruncate the string to something shorter, so we don't run into memory problems with
+	// very very very long strings at the regular expression down below.
+	//
+	// UTF-32 allows 0x7FFFFFFF code space, meaning possibility of code point: &#2147483647;
+	// If we assume entire string we want to keep is in this butchered form, we need to keep
+	// 13 bytes per character we want to output. Strings actually encoded in UTF-32 takes 4
+	// bytes per character, so 13 is large enough to cover that without problem, too.
+	//
+	// ((Unlike the regex below, no memory problems here with very very very long comments.))
+	$pretruncate = 13 * $length;
+	$string = substr($string, 0, $pretruncate);
+
+	if (preg_match_all('/&(#[0-9]+|lt|gt|quot|amp);/', $string, $matches, PREG_OFFSET_CAPTURE))
+	{
+		// find all entities because we need to count them as 1 character
+		foreach ($matches[0] AS $match)
+		{
+			$entity_length = strlen($match[0]);
+			$offset = $match[1];
+
+			// < since length starts at 1 but offset starts at 0
+			if ($offset < $length)
+			{
+				// this entity happens in the chop area, so extend the length to include this
+				// -1 since the entity should still count as 1 character
+				$length += strlen($match[0])  - 1;
+			}
+			else
+			{
+				break;
+			}
+		}
+	}
+
+	if (function_exists('mb_substr'))
+	{
+		$charset = vB_Template_Runtime::fetchStyleVar('charset');
+		$substr = $charset ? @mb_substr($string, 0, $length, $charset) : @mb_substr($string, 0, $length);
+	}
+
+	if ($substr != '' )
+	{
+		return $substr;
+	}
+	else
+	{
+		return substr($string, 0, $length);
+	}
+}
+
+// #############################################################################
+/**
+ * Transliterates non ASCII chars to ASCII.
+ * This is an approximation.
+ *
+ * Note: Performance and accuracy is gained if the pecl translit extension is available.
+ * @see http://pecl.php.net/package/translit
+ *
+ * @param	string String to transliterate
+ * @return	string
+ */
+function to_ascii($str)
+{
+	if (!$str)
+    {
+    	return;
+    }
+
+    if (function_exists('transliterate'))
+    {
+    	return transliterate($str, array('normalize_ligature'), 'ISO-8859-1', 'ISO-8859-1');
+    }
+
+	static $lookup = array(
+		'&Agrave;' => 'A',
+		'&Aacute;' => 'A',
+		'&Acirc;' => 'A',
+		'&Atilde;' => 'A',
+		'&Auml;' => 'AE',
+		'&Aring;' => 'A',
+		'&AElig;' => 'AE',
+		'&Ccedil;' => 'C',
+		'&Egrave;' => 'E',
+		'&Eacute;' => 'E',
+		'&Ecirc;' => 'E',
+		'&Euml;' => 'E',
+		'&Igrave;' => 'I',
+		'&Iacute;' => 'I',
+		'&Icirc;' => 'I',
+		'&Iuml;' => 'I',
+		'&ETH;' => 'Dj',
+		'&Ntilde;' => 'N',
+		'&Ograve;' => 'O',
+		'&Oacute;' => 'O',
+		'&Ocirc;' => 'O',
+		'&Otilde;' => 'O',
+		'&Ouml;' => 'OE',
+		'&Oslash;' => 'U',
+		'&Ugrave;' => 'U',
+		'&Uacute;' => 'U',
+		'&Ucirc;' => 'U',
+		'&Uuml;' => 'UE',
+		'&Yacute;' => 'Y',
+		'&THORN;' => 'Th',
+		'&szlig;' => 'ss',
+		'&agrave;' => 'a',
+		'&aacute;' => 'a',
+		'&acirc;' => 'a',
+		'&atilde;' => 'a',
+		'&auml;' => 'ae',
+		'&aring;' => 'a',
+		'&aelig;' => 'ae',
+		'&ccedil;' => 'c',
+		'&egrave;' => 'e',
+		'&eacute;' => 'e',
+		'&ecirc;' => 'e',
+		'&euml;' => 'e',
+		'&igrave;' => 'i',
+		'&iacute;' => 'i',
+		'&icirc;' => 'i',
+		'&iuml;' => 'i',
+		'&eth;' => 'dj',
+		'&ntilde;' => 'n',
+		'&ograve;' => 'o',
+		'&oacute;' => 'o',
+		'&ocirc;' => 'o',
+		'&otilde;' => 'o',
+		'&ouml;' => 'oe',
+		'&oslash;' => 'o',
+		'&ugrave;' => 'u',
+		'&uacute;' => 'u',
+		'&ucirc;' => 'u',
+		'&uuml;' => 'ue',
+		'&yacute;' => 'y',
+		'&thorn;' => 'th',
+		'&yuml;' => 'y'
 	);
 
-	foreach ($available_units as $si_identifier => $unit_info)
+    $str = htmlentities($str);
+    $str = str_replace(array_keys($lookup), array_values($lookup), $str);
+    $str = html_entity_decode($str);
+    $str = preg_replace('#[^a-z0-9]+#i', '-', $str);
+
+    return $str;
+}
+
+// #############################################################################
+/**
+* Generates a random password that is much stronger than what we currently use.
+*
+* @param	integer	Length of desired password
+*/
+function fetch_random_password($length = 8)
+{
+	$password_characters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
+	$total_password_characters = strlen($password_characters) - 1;
+
+	$digit = vbrand(0, $length - 1);
+
+	$newpassword = '';
+	for ($i = 0; $i < $length; $i++)
 	{
-		if (!empty($allowed_units) && $si_identifier != 'b' && !in_array($si_identifier, $allowed_units))
+		if ($i == $digit)
 		{
+			$newpassword .= chr(vbrand(48, 57));
 			continue;
 		}
 
-		if ($value >= $unit_info['min'])
-		{
-			$unit_info['si_identifier'] = $si_identifier;
-
-			break;
-		}
+		$newpassword .= $password_characters[vbrand(0, $total_password_characters)];
 	}
-	unset($available_units);
-
-	for ($i = 0; $i < $unit_info['index']; $i++)
-	{
-		$value /= 1024;
-	}
-	$value = round($value, 2);
-
-	// Lookup units in language dictionary
-	$unit_info['si_unit'] = (isset($user->lang[$unit_info['si_unit']])) ? $user->lang[$unit_info['si_unit']] : $unit_info['si_unit'];
-	$unit_info['iec_unit'] = (isset($user->lang[$unit_info['iec_unit']])) ? $user->lang[$unit_info['iec_unit']] : $unit_info['iec_unit'];
-
-	// Default to IEC
-	$unit_info['unit'] = $unit_info['iec_unit'];
-
-	if (!$string_only)
-	{
-		$unit_info['value'] = $value;
-
-		return $unit_info;
-	}
-
-	return $value  . ' ' . $unit_info['unit'];
+	return $newpassword;
 }
 
+// #############################################################################
 /**
-* Determine whether we are approaching the maximum execution time. Should be called once
-* at the beginning of the script in which it's used.
-* @return	bool	Either true if the maximum execution time is nearly reached, or false
-*					if some time is still left.
+* vBulletin's hash fetcher, note this may change from a-f0-9 to a-z0-9 in future.
+*
+* @param	integer	Length of desired hash, limited to 40 characters at most
 */
-function still_on_time($extra_time = 15)
+function fetch_random_string($length = 32)
 {
-	static $max_execution_time, $start_time;
+	$hash = sha1(TIMENOW . SESSION_HOST . microtime() . uniqid(mt_rand(), true) . @implode('', @fstat(@fopen( __FILE__, 'r'))));
 
-	$current_time = microtime(true);
-
-	if (empty($max_execution_time))
-	{
-		$max_execution_time = (function_exists('ini_get')) ? (int) @ini_get('max_execution_time') : (int) @get_cfg_var('max_execution_time');
-
-		// If zero, then set to something higher to not let the user catch the ten seconds barrier.
-		if ($max_execution_time === 0)
-		{
-			$max_execution_time = 50 + $extra_time;
-		}
-
-		$max_execution_time = min(max(10, ($max_execution_time - $extra_time)), 50);
-
-		// For debugging purposes
-		// $max_execution_time = 10;
-
-		global $starttime;
-		$start_time = (empty($starttime)) ? $current_time : $starttime;
-	}
-
-	return (ceil($current_time - $start_time) < $max_execution_time) ? true : false;
+	return substr($hash, 0, $length);
 }
 
+// #############################################################################
 /**
-* Wrapper for version_compare() that allows using uppercase A and B
-* for alpha and beta releases.
+* vBulletin's own random number generator
 *
-* See http://www.php.net/manual/en/function.version-compare.php
-*
-* @param string $version1		First version number
-* @param string $version2		Second version number
-* @param string $operator		Comparison operator (optional)
-*
-* @return mixed					Boolean (true, false) if comparison operator is specified.
-*								Integer (-1, 0, 1) otherwise.
+* @param	integer	Minimum desired value
+* @param	integer	Maximum desired value
+* @param	mixed	Seed for the number generator (if not specified, a new seed will be generated)
 */
-function phpbb_version_compare($version1, $version2, $operator = null)
+function vbrand($min = 0, $max = 0, $seed = -1)
 {
-	$version1 = strtolower($version1);
-	$version2 = strtolower($version2);
+	mt_srand(crc32(microtime()));
 
-	if (is_null($operator))
+	if ($max AND $max <= mt_getrandmax())
 	{
-		return version_compare($version1, $version2);
+		$number = mt_rand($min, $max);
 	}
 	else
 	{
-		return version_compare($version1, $version2, $operator);
+		$number = mt_rand();
 	}
+	// reseed so any calls outside this function don't get the second number
+	mt_srand();
+
+	return $number;
 }
 
-// functions used for building option fields
-
+// #############################################################################
 /**
- * Pick a language, any language ...
- *
- * @param string $default	Language ISO code to be selected by default in the dropdown list
- * @param array $langdata	Language data in format of array(array('lang_iso' => string, lang_local_name => string), ...)
- *
- * @return string			HTML options for language selection dropdown list.
- */
-function language_select($default = '', array $langdata = [])
-{
-	global $db;
-
-	if (empty($langdata))
-	{
-		$sql = 'SELECT lang_iso, lang_local_name
-			FROM ' . LANG_TABLE . '
-			ORDER BY lang_english_name';
-		$result = $db->sql_query($sql);
-		$langdata = (array) $db->sql_fetchrowset($result);
-		$db->sql_freeresult($result);
-	}
-
-	$lang_options = '';
-	foreach ($langdata as $row)
-	{
-		$selected = ($row['lang_iso'] == $default) ? ' selected="selected"' : '';
-		$lang_options .= '<option value="' . $row['lang_iso'] . '"' . $selected . '>' . $row['lang_local_name'] . '</option>';
-	}
-
-	return $lang_options;
-}
-
-/**
- * Pick a template/theme combo
- *
- * @param string $default	Style ID to be selected by default in the dropdown list
- * @param bool $all			Flag indicating if all styles data including inactive ones should be fetched
- * @param array $styledata	Style data in format of array(array('style_id' => int, style_name => string), ...)
- *
- * @return string			HTML options for style selection dropdown list.
- */
-function style_select($default = '', $all = false, array $styledata = [])
-{
-	global $db;
-
-	if (empty($styledata))
-	{
-		$sql_where = (!$all) ? 'WHERE style_active = 1 ' : '';
-		$sql = 'SELECT style_id, style_name
-			FROM ' . STYLES_TABLE . "
-			$sql_where
-			ORDER BY style_name";
-		$result = $db->sql_query($sql);
-		$styledata = (array) $db->sql_fetchrowset($result);
-		$db->sql_freeresult($result);
-	}
-
-	$style_options = '';
-	foreach ($styledata as $row)
-	{
-		$selected = ($row['style_id'] == $default) ? ' selected="selected"' : '';
-		$style_options .= '<option value="' . $row['style_id'] . '"' . $selected . '>' . $row['style_name'] . '</option>';
-	}
-
-	return $style_options;
-}
-
-/**
-* Format the timezone offset with hours and minutes
+* Returns an array of usergroupids from all the usergroups to which a user belongs
 *
-* @param	int		$tz_offset	Timezone offset in seconds
-* @param	bool	$show_null	Whether null offsets should be shown
-* @return	string		Normalized offset string:	-7200 => -02:00
-*													16200 => +04:30
+* @param	array	User info array - must contain usergroupid and membergroupid fields
+* @param	boolean	Whether or not to fetch the user's primary group as part of the returned array
+*
+* @return	array	Usergroup IDs to which the user belongs
 */
-function phpbb_format_timezone_offset($tz_offset, $show_null = false)
+function fetch_membergroupids_array($user, $getprimary = true)
 {
-	$sign = ($tz_offset < 0) ? '-' : '+';
-	$time_offset = abs($tz_offset);
-
-	if ($time_offset == 0 && $show_null == false)
+	if (!empty($user['membergroupids']))
 	{
-		return '';
-	}
-
-	$offset_seconds	= $time_offset % 3600;
-	$offset_minutes	= $offset_seconds / 60;
-	$offset_hours	= ($time_offset - $offset_seconds) / 3600;
-
-	$offset_string	= sprintf("%s%02d:%02d", $sign, $offset_hours, $offset_minutes);
-	return $offset_string;
-}
-
-/**
-* Compares two time zone labels.
-* Arranges them in increasing order by timezone offset.
-* Places UTC before other timezones in the same offset.
-*/
-function phpbb_tz_select_compare($a, $b)
-{
-	$a_sign = $a[3];
-	$b_sign = $b[3];
-	if ($a_sign != $b_sign)
-	{
-		return $a_sign == '-' ? -1 : 1;
-	}
-
-	$a_offset = substr($a, 4, 5);
-	$b_offset = substr($b, 4, 5);
-	if ($a_offset == $b_offset)
-	{
-		$a_name = substr($a, 12);
-		$b_name = substr($b, 12);
-		if ($a_name == $b_name)
-		{
-			return 0;
-		}
-		else if ($a_name == 'UTC')
-		{
-			return -1;
-		}
-		else if ($b_name == 'UTC')
-		{
-			return 1;
-		}
-		else
-		{
-			return $a_name < $b_name ? -1 : 1;
-		}
+		$membergroups = explode(',', str_replace(' ', '', $user['membergroupids']));
 	}
 	else
 	{
-		if ($a_sign == '-')
-		{
-			return $a_offset > $b_offset ? -1 : 1;
-		}
-		else
-		{
-			return $a_offset < $b_offset ? -1 : 1;
-		}
-	}
-}
-
-/**
-* Return list of timezone identifiers
-* We also add the selected timezone if we can create an object with it.
-* DateTimeZone::listIdentifiers seems to not add all identifiers to the list,
-* because some are only kept for backward compatible reasons. If the user has
-* a deprecated value, we add it here, so it can still be kept. Once the user
-* changed his value, there is no way back to deprecated values.
-*
-* @param	string		$selected_timezone		Additional timezone that shall
-*												be added to the list of identiers
-* @return		array		DateTimeZone::listIdentifiers and additional
-*							selected_timezone if it is a valid timezone.
-*/
-function phpbb_get_timezone_identifiers($selected_timezone)
-{
-	$timezones = DateTimeZone::listIdentifiers();
-
-	if (!in_array($selected_timezone, $timezones))
-	{
-		try
-		{
-			// Add valid timezones that are currently selected but not returned
-			// by DateTimeZone::listIdentifiers
-			$validate_timezone = new DateTimeZone($selected_timezone);
-			$timezones[] = $selected_timezone;
-		}
-		catch (\Exception $e)
-		{
-		}
+		$membergroups = array();
 	}
 
-	return $timezones;
+	if ($getprimary)
+	{
+		$membergroups[] = $user['usergroupid'];
+	}
+
+	return array_unique($membergroups);
 }
 
+// #############################################################################
 /**
-* Options to pick a timezone and date/time
+* Works out if a user is a member of the specified usergroup(s)
 *
-* @param	\phpbb\template\template $template	phpBB template object
-* @param	\phpbb\user	$user				Object of the current user
-* @param	string		$default			A timezone to select
-* @param	boolean		$truncate			Shall we truncate the options text
+* This function can be overloaded to test multiple usergroups: is_member_of($user, 1, 3, 4, 6...)
 *
-* @return		array		Returns an array containing the options for the time selector.
+* @param	array	User info array - must contain userid, usergroupid and membergroupids fields
+* @param	integer	Usergroup ID to test
+* @param	boolean	Pull result from cache
+*
+* @return	boolean
 */
-function phpbb_timezone_select($template, $user, $default = '', $truncate = false)
+function is_member_of($userinfo, $usergroupid, $cache = true)
 {
-	static $timezones;
+	static $user_memberships;
 
-	$default_offset = '';
-	if (!isset($timezones))
+	switch (func_num_args())
 	{
-		$unsorted_timezones = phpbb_get_timezone_identifiers($default);
+		// 1 can't happen
 
-		$timezones = array();
-		foreach ($unsorted_timezones as $timezone)
-		{
-			$tz = new DateTimeZone($timezone);
-			$dt = $user->create_datetime('now', $tz);
-			$offset = $dt->getOffset();
-			$current_time = $dt->format($user->lang['DATETIME_FORMAT'], true);
-			$offset_string = phpbb_format_timezone_offset($offset, true);
-			$timezones['UTC' . $offset_string . ' - ' . $timezone] = array(
-				'tz'		=> $timezone,
-				'offset'	=> $offset_string,
-				'current'	=> $current_time,
-			);
-			if ($timezone === $default)
+		case 2: // note: func_num_args doesn't count args with default values unless they're overridden
+			$groups = is_array($usergroupid) ? $usergroupid : array($usergroupid);
+		break;
+
+		case 3:
+			if (is_array($usergroupid))
 			{
-				$default_offset = 'UTC' . $offset_string;
+				$groups = $usergroupid;
+				$cache = (bool)$cache;
+			}
+			else if (is_bool($cache))
+			{
+				// passed in 1 group and a cache state
+				$groups = array($usergroupid);
+			}
+			else
+			{
+				// passed in 2 groups
+				$groups = array($usergroupid, $cache);
+				$cache = true;
+			}
+		break;
+
+		default:
+			// passed in 4+ args, which means it has to be in the 1,2,3 method
+			$groups = func_get_args();
+			unset($groups[0]);
+
+			$cache = true;
+	}
+
+	if (!is_array($user_memberships["$userinfo[userid]"]) OR !$cache)
+	{
+		// fetch membergroup ids for this user
+		$user_memberships["$userinfo[userid]"] = fetch_membergroupids_array($userinfo);
+	}
+
+	foreach ($groups AS $usergroupid)
+	{
+		// is current group user's primary usergroup, or one of their membergroups?
+		if ($userinfo['usergroupid'] == $usergroupid OR in_array($usergroupid, $user_memberships["$userinfo[userid]"]))
+		{
+			// yes - return true
+			return true;
+		}
+	}
+
+	// if we get here then the user doesn't belong to any of the groups.
+	return false;
+}
+
+// #############################################################################
+/**
+* Works out if the specified user is 'in Coventry'
+*
+* @param	integer	User ID
+* @param	boolean	Whether or not to confirm that the visiting user is himself in Coventry or not
+*
+* @return	boolean
+*/
+function in_coventry($userid, $includeself = false)
+{
+	global $vbulletin;
+	static $Coventry;
+
+	// if user is guest, or user is bbuser, user is NOT in Coventry.
+	if ($userid == 0 OR ($userid == $vbulletin->userinfo['userid'] AND $includeself == false))
+	{
+		return false;
+	}
+
+	if (!is_array($Coventry))
+	{
+		if (trim($vbulletin->options['globalignore']) != '')
+		{
+			$Coventry = preg_split('#\s+#s', $vbulletin->options['globalignore'], -1, PREG_SPLIT_NO_EMPTY);
+		}
+		else
+		{
+			$Coventry = array();
+		}
+	}
+
+	// if Coventry is empty, user is not in Coventry
+	if (empty($Coventry))
+	{
+		return false;
+	}
+
+	// return whether or not user's id is in Coventry
+	return in_array($userid, $Coventry);
+}
+
+
+// #############################################################################
+/**
+* Replaces any non-printing ASCII characters with the specified string.
+* This also supports removing Unicode characters automatically when
+* the entered value is >255 or starts with a 'u'.
+*
+* @param	string	Text to be processed
+* @param	string	String with which to replace non-printing characters
+*
+* @return	string
+*/
+function strip_blank_ascii($text, $replace)
+{
+	global $vbulletin;
+	static $blanks = null;
+
+	if ($blanks === null AND trim($vbulletin->options['blankasciistrip']) != '')
+	{
+		$blanks = array();
+
+		if (!($charset = vB_Template_Runtime::fetchStyleVar('charset')))
+		{
+			$charset = $vbulletin->userinfo['lang_charset'];
+		}
+
+		$charset_unicode = (strtolower($charset) == 'utf-8');
+
+		$raw_blanks = preg_split('#\s+#', $vbulletin->options['blankasciistrip'], -1, PREG_SPLIT_NO_EMPTY);
+		foreach ($raw_blanks AS $code_point)
+		{
+			if ($code_point[0] == 'u')
+			{
+				// this is a unicode character to remove
+				$code_point = intval(substr($code_point, 1));
+				$force_unicode = true;
+			}
+			else
+			{
+				$code_point = intval($code_point);
+				$force_unicode = false;
+			}
+
+			if ($code_point > 255 OR $force_unicode OR $charset_unicode)
+			{
+				// outside ASCII range or forced Unicode, so the chr function wouldn't work anyway
+				$blanks[] = '&#' . $code_point . ';';
+				$blanks[] = convert_int_to_utf8($code_point);
+			}
+			else
+			{
+				$blanks[] = chr($code_point);
 			}
 		}
-		unset($unsorted_timezones);
-
-		uksort($timezones, 'phpbb_tz_select_compare');
 	}
 
-	$tz_select = $opt_group = '';
-
-	foreach ($timezones as $key => $timezone)
+	if ($blanks)
 	{
-		if ($opt_group != $timezone['offset'])
-		{
-			// Generate tz_select for backwards compatibility
-			$tz_select .= ($opt_group) ? '</optgroup>' : '';
-			$tz_select .= '<optgroup label="' . $user->lang(array('timezones', 'UTC_OFFSET_CURRENT'), $timezone['offset'], $timezone['current']) . '">';
-			$opt_group = $timezone['offset'];
-			$template->assign_block_vars('timezone_select', array(
-				'LABEL'		=> $user->lang(array('timezones', 'UTC_OFFSET_CURRENT'), $timezone['offset'], $timezone['current']),
-				'VALUE'		=> $key . ' - ' . $timezone['current'],
-			));
-
-			$selected = (!empty($default_offset) && strpos($key, $default_offset) !== false) ? ' selected="selected"' : '';
-			$template->assign_block_vars('timezone_date', array(
-				'VALUE'		=> $key . ' - ' . $timezone['current'],
-				'SELECTED'	=> !empty($selected),
-				'TITLE'		=> $user->lang(array('timezones', 'UTC_OFFSET_CURRENT'), $timezone['offset'], $timezone['current']),
-			));
-		}
-
-		$label = $timezone['tz'];
-		if (isset($user->lang['timezones'][$label]))
-		{
-			$label = $user->lang['timezones'][$label];
-		}
-		$title = $user->lang(array('timezones', 'UTC_OFFSET_CURRENT'), $timezone['offset'], $label);
-
-		if ($truncate)
-		{
-			$label = truncate_string($label, 50, 255, false, '...');
-		}
-
-		// Also generate timezone_select for backwards compatibility
-		$selected = ($timezone['tz'] === $default) ? ' selected="selected"' : '';
-		$tz_select .= '<option title="' . $title . '" value="' . $timezone['tz'] . '"' . $selected . '>' . $label . '</option>';
-		$template->assign_block_vars('timezone_select.timezone_options', array(
-			'TITLE'			=> $title,
-			'VALUE'			=> $timezone['tz'],
-			'SELECTED'		=> !empty($selected),
-			'LABEL'			=> $label,
-		));
+		$text = str_replace($blanks, $replace, $text);
 	}
-	$tz_select .= '</optgroup>';
 
-	return $tz_select;
+	return $text;
 }
 
-// Functions handling topic/post tracking/marking
-
+// #############################################################################
 /**
-* Marks a topic/forum as read
-* Marks a topic as posted to
+* Replaces any instances of words censored in $vbulletin->options['censorwords'] with $vbulletin->options['censorchar']
 *
-* @param string $mode (all, topics, topic, post)
-* @param int|bool $forum_id Used in all, topics, and topic mode
-* @param int|bool $topic_id Used in topic and post mode
-* @param int $post_time 0 means current time(), otherwise to set a specific mark time
-* @param int $user_id can only be used with $mode == 'post'
+* @param	string	Text to be censored
+*
+* @return	string
 */
-function markread($mode, $forum_id = false, $topic_id = false, $post_time = 0, $user_id = 0)
+function fetch_censored_text($text)
 {
-	global $db, $user, $config;
-	global $request, $phpbb_container, $phpbb_dispatcher;
+	global $vbulletin;
+	static $censorwords;
 
-	$post_time = ($post_time === 0 || $post_time > time()) ? time() : (int) $post_time;
+	// We need to replace unicode no-break space
+	if (mb_detect_encoding($text) == 'UTF-8')
+	{
+		$text = str_replace(array("\xC2\xA0","\xc2\xa0"), " ", $text);
+	}
+	else
+	{
+		$text = str_replace(array("\xA0","\xa0"), " ", $text);
+	}
 
-	$should_markread = true;
+	if (!$text)
+	{
+		// return $text rather than nothing, since this could be '' or 0
+		return $text;
+	}
 
-	/**
-	 * This event is used for performing actions directly before marking forums,
-	 * topics or posts as read.
-	 *
-	 * It is also possible to prevent the marking. For that, the $should_markread parameter
-	 * should be set to FALSE.
-	 *
-	 * @event core.markread_before
-	 * @var	string	mode				Variable containing marking mode value
-	 * @var	mixed	forum_id			Variable containing forum id, or false
-	 * @var	mixed	topic_id			Variable containing topic id, or false
-	 * @var	int		post_time			Variable containing post time
-	 * @var	int		user_id				Variable containing the user id
-	 * @var	bool	should_markread		Flag indicating if the markread should be done or not.
-	 * @since 3.1.4-RC1
-	 */
-	$vars = array(
-		'mode',
-		'forum_id',
-		'topic_id',
-		'post_time',
-		'user_id',
-		'should_markread',
-	);
-	extract($phpbb_dispatcher->trigger_event('core.markread_before', compact($vars)));
+	if ($vbulletin->options['enablecensor'] AND !empty($vbulletin->options['censorwords']))
+	{
+		if (empty($censorwords))
+		{
+			$vbulletin->options['censorwords'] = preg_quote($vbulletin->options['censorwords'], '#');
+			$censorwords = preg_split('#[ \r\n\t]+#', $vbulletin->options['censorwords'], -1, PREG_SPLIT_NO_EMPTY);
+		}
 
-	if (!$should_markread)
+		foreach ($censorwords AS $censorword)
+		{
+			if (substr($censorword, 0, 2) == '\\{')
+			{
+				if (substr($censorword, -2, 2) == '\\}')
+				{
+					// prevents errors from the replace if the { and } are mismatched
+					$censorword = substr($censorword, 2, -2);
+				}
+
+				// ASCII character search 0-47, 58-64, 91-96, 123-127
+				$nonword_chars = '\x00-\x2f\x3a-\x40\x5b-\x60\x7b-\x7f';
+
+				// words are delimited by ASCII characters outside of A-Z, a-z and 0-9
+				$text = preg_replace(
+					'#(?<=[' . $nonword_chars . ']|^)' . $censorword . '(?=[' . $nonword_chars . ']|$)#si',
+					str_repeat($vbulletin->options['censorchar'], vbstrlen($censorword)),
+					$text
+				);
+			}
+			else
+			{
+				$text = preg_replace("#$censorword#si", str_repeat($vbulletin->options['censorchar'], vbstrlen($censorword)), $text);
+			}
+		}
+	}
+
+	// strip any admin-specified blank ascii chars
+	$text = strip_blank_ascii($text, $vbulletin->options['censorchar']);
+
+	return $text;
+}
+
+// #############################################################################
+/**
+* Attempts to intelligently wrap excessively long strings onto multiple lines
+*
+* @param	string	Text to be wrapped
+* @param	integer	If specified, max word wrap length
+* @param	string	Text to insert at the wrap point
+*
+* @return	string
+*/
+function fetch_word_wrapped_string($text, $limit = false, $wraptext = ' ')
+{
+	global $vbulletin;
+
+	if ($limit === false)
+	{
+		$limit = $vbulletin->options['wordwrap'];
+	}
+
+	$limit = intval($limit);
+
+	if ($limit > 0 AND !empty($text))
+	{
+		return preg_replace('
+			#((?>[^\s&/<>"\\-\[\]]|&[\#a-z0-9]{1,7};){' . $limit . '})(?=[^\s&/<>"\\-\[\]]|&[\#a-z0-9]{1,7};)#i',
+			'$0' . $wraptext,
+			$text
+		);
+	}
+	else
+	{
+		return $text;
+	}
+}
+
+// #############################################################################
+/**
+* Trims a string to the specified length while keeping whole words
+*
+* @param	string	String to be trimmed
+* @param	integer	Number of characters to aim for in the trimmed string
+* @param  boolean Append "..." to shortened text
+*
+* @return	string
+*/
+function fetch_trimmed_title($title, $chars = -1, $append = true)
+{
+	global $vbulletin;
+
+	if ($chars == -1)
+	{
+		$chars = $vbulletin->options['lastthreadchars'];
+	}
+
+	if ($chars)
+	{
+		// limit to 10 lines (\n{240}1234567890 does weird things to the thread preview)
+		$titlearr = preg_split('#(\r\n|\n|\r)#', $title);
+		$title = '';
+		$i = 0;
+		foreach ($titlearr AS $key)
+		{
+			$title .= "$key \n";
+			$i++;
+			if ($i >= 10)
+			{
+				break;
+			}
+		}
+		$title = trim($title);
+		unset($titlearr);
+
+		if (vbstrlen($title) > $chars)
+		{
+			$title = vbchop($title, $chars);
+			if (($pos = strrpos($title, ' ')) !== false)
+			{
+				$title = substr($title, 0, $pos);
+			}
+			if ($append)
+			{
+				$title .= '...';
+			}
+		}
+
+		//$title = fetch_soft_break_string($title);
+	}
+
+	return $title;
+}
+
+// #############################################################################
+/**
+* Breaks up strings (typically URLs) semi-invisibly to avoid word-wrapping issues
+*
+* @param	string	Text to be broken
+*
+* @return	string
+*/
+function fetch_soft_break_string($string)
+{
+	// replace forward slashes and question marks not followed by digits or slashes with soft hyphens (&shy;)
+	return preg_replace('#(/|\?)([^/\d])#s', '\1&shy;\2', $string);
+}
+
+// #############################################################################
+/**
+* Checks to see if the IP address of the visiting user is banned from visiting
+*
+* This function will show an error and halt execution if the IP is banned.
+*/
+function verify_ip_ban()
+{
+	// make sure we can contact the admin
+	if (THIS_SCRIPT == 'sendmessage' AND (empty($_REQUEST['do']) OR $_REQUEST['do'] == 'contactus' OR $_REQUEST['do'] == 'docontactus'))
 	{
 		return;
 	}
 
-	if ($mode == 'all')
+	global $vbulletin;
+
+	$user_ipaddress = IPADDRESS . '.';
+	$user_alt_ipaddress = ALT_IP . '.';
+
+	if ($vbulletin->options['enablebanning'] == 1 AND $vbulletin->options['banip'] = trim($vbulletin->options['banip']))
 	{
-		if (empty($forum_id))
+		$addresses = preg_split('#\s+#', $vbulletin->options['banip'], -1, PREG_SPLIT_NO_EMPTY);
+		foreach ($addresses AS $banned_ip)
 		{
-			// Mark all forums read (index page)
-			/* @var $phpbb_notifications \phpbb\notification\manager */
-			$phpbb_notifications = $phpbb_container->get('notification_manager');
-
-			// Mark all topic notifications read for this user
-			$phpbb_notifications->mark_notifications(array(
-				'notification.type.topic',
-				'notification.type.quote',
-				'notification.type.bookmark',
-				'notification.type.post',
-				'notification.type.approve_topic',
-				'notification.type.approve_post',
-				'notification.type.forum',
-			), false, $user->data['user_id'], $post_time);
-
-			if ($config['load_db_lastread'] && $user->data['is_registered'])
+			if (strpos($banned_ip, '*') === false AND $banned_ip[strlen($banned_ip) - 1] != '.')
 			{
-				// Mark all forums read (index page)
-				$tables = array(TOPICS_TRACK_TABLE, FORUMS_TRACK_TABLE);
-				foreach ($tables as $table)
-				{
-					$sql = 'DELETE FROM ' . $table . "
-						WHERE user_id = {$user->data['user_id']}
-							AND mark_time < $post_time";
-					$db->sql_query($sql);
-				}
-
-				$sql = 'UPDATE ' . USERS_TABLE . "
-					SET user_lastmark = $post_time
-					WHERE user_id = {$user->data['user_id']}
-						AND user_lastmark < $post_time";
-				$db->sql_query($sql);
+				$banned_ip .= '.';
 			}
-			else if ($config['load_anon_lastread'] || $user->data['is_registered'])
+
+			$banned_ip_regex = str_replace('\*', '(.*)', preg_quote($banned_ip, '#'));
+
+			// Check both IP addresses, it doesnt really matter if they are the same.
+			if (preg_match('#^' . $banned_ip_regex . '#U', $user_ipaddress) OR preg_match('#^' . $banned_ip_regex . '#U', $user_alt_ipaddress))
 			{
-				$tracking_topics = $request->variable($config['cookie_name'] . '_track', '', true, \phpbb\request\request_interface::COOKIE);
-				$tracking_topics = ($tracking_topics) ? tracking_unserialize($tracking_topics) : array();
-
-				unset($tracking_topics['tf']);
-				unset($tracking_topics['t']);
-				unset($tracking_topics['f']);
-				$tracking_topics['l'] = base_convert($post_time - $config['board_startdate'], 10, 36);
-
-				$user->set_cookie('track', tracking_serialize($tracking_topics), $post_time + 31536000);
-				$request->overwrite($config['cookie_name'] . '_track', tracking_serialize($tracking_topics), \phpbb\request\request_interface::COOKIE);
-
-				unset($tracking_topics);
-
-				if ($user->data['is_registered'])
-				{
-					$sql = 'UPDATE ' . USERS_TABLE . "
-						SET user_lastmark = $post_time
-						WHERE user_id = {$user->data['user_id']}
-							AND user_lastmark < $post_time";
-					$db->sql_query($sql);
-				}
+				eval(standard_error(fetch_error('banip', $vbulletin->options['contactuslink'])));
 			}
 		}
 	}
-	else if ($mode == 'topics')
-	{
-		// Mark all topics in forums read
-		if (!is_array($forum_id))
-		{
-			$forum_id = array($forum_id);
-		}
-		else
-		{
-			$forum_id = array_unique($forum_id);
-		}
-
-		/* @var $phpbb_notifications \phpbb\notification\manager */
-		$phpbb_notifications = $phpbb_container->get('notification_manager');
-
-		$phpbb_notifications->mark_notifications_by_parent(array(
-			'notification.type.topic',
-			'notification.type.approve_topic',
-		), $forum_id, $user->data['user_id'], $post_time);
-
-		// Mark all post/quote notifications read for this user in this forum
-		$topic_ids = array();
-		$sql = 'SELECT topic_id
-			FROM ' . TOPICS_TABLE . '
-			WHERE ' . $db->sql_in_set('forum_id', $forum_id);
-		$result = $db->sql_query($sql);
-		while ($row = $db->sql_fetchrow($result))
-		{
-			$topic_ids[] = $row['topic_id'];
-		}
-		$db->sql_freeresult($result);
-
-		$phpbb_notifications->mark_notifications_by_parent(array(
-			'notification.type.quote',
-			'notification.type.bookmark',
-			'notification.type.post',
-			'notification.type.approve_post',
-			'notification.type.forum',
-		), $topic_ids, $user->data['user_id'], $post_time);
-
-		// Add 0 to forums array to mark global announcements correctly
-		// $forum_id[] = 0;
-
-		if ($config['load_db_lastread'] && $user->data['is_registered'])
-		{
-			$sql = 'DELETE FROM ' . TOPICS_TRACK_TABLE . "
-				WHERE user_id = {$user->data['user_id']}
-					AND mark_time < $post_time
-					AND " . $db->sql_in_set('forum_id', $forum_id);
-			$db->sql_query($sql);
-
-			$sql = 'SELECT forum_id
-				FROM ' . FORUMS_TRACK_TABLE . "
-				WHERE user_id = {$user->data['user_id']}
-					AND " . $db->sql_in_set('forum_id', $forum_id);
-			$result = $db->sql_query($sql);
-
-			$sql_update = array();
-			while ($row = $db->sql_fetchrow($result))
-			{
-				$sql_update[] = (int) $row['forum_id'];
-			}
-			$db->sql_freeresult($result);
-
-			if (count($sql_update))
-			{
-				$sql = 'UPDATE ' . FORUMS_TRACK_TABLE . "
-					SET mark_time = $post_time
-					WHERE user_id = {$user->data['user_id']}
-						AND mark_time < $post_time
-						AND " . $db->sql_in_set('forum_id', $sql_update);
-				$db->sql_query($sql);
-			}
-
-			if ($sql_insert = array_diff($forum_id, $sql_update))
-			{
-				$sql_ary = array();
-				foreach ($sql_insert as $f_id)
-				{
-					$sql_ary[] = array(
-						'user_id'	=> (int) $user->data['user_id'],
-						'forum_id'	=> (int) $f_id,
-						'mark_time'	=> $post_time,
-					);
-				}
-
-				$db->sql_multi_insert(FORUMS_TRACK_TABLE, $sql_ary);
-			}
-		}
-		else if ($config['load_anon_lastread'] || $user->data['is_registered'])
-		{
-			$tracking = $request->variable($config['cookie_name'] . '_track', '', true, \phpbb\request\request_interface::COOKIE);
-			$tracking = ($tracking) ? tracking_unserialize($tracking) : array();
-
-			foreach ($forum_id as $f_id)
-			{
-				$topic_ids36 = (isset($tracking['tf'][$f_id])) ? $tracking['tf'][$f_id] : array();
-
-				if (isset($tracking['tf'][$f_id]))
-				{
-					unset($tracking['tf'][$f_id]);
-				}
-
-				foreach ($topic_ids36 as $topic_id36)
-				{
-					unset($tracking['t'][$topic_id36]);
-				}
-
-				if (isset($tracking['f'][$f_id]))
-				{
-					unset($tracking['f'][$f_id]);
-				}
-
-				$tracking['f'][$f_id] = base_convert($post_time - $config['board_startdate'], 10, 36);
-			}
-
-			if (isset($tracking['tf']) && empty($tracking['tf']))
-			{
-				unset($tracking['tf']);
-			}
-
-			$user->set_cookie('track', tracking_serialize($tracking), $post_time + 31536000);
-			$request->overwrite($config['cookie_name'] . '_track', tracking_serialize($tracking), \phpbb\request\request_interface::COOKIE);
-
-			unset($tracking);
-		}
-	}
-	else if ($mode == 'topic')
-	{
-		if ($topic_id === false || $forum_id === false)
-		{
-			return;
-		}
-
-		/* @var $phpbb_notifications \phpbb\notification\manager */
-		$phpbb_notifications = $phpbb_container->get('notification_manager');
-
-		// Mark post notifications read for this user in this topic
-		$phpbb_notifications->mark_notifications(array(
-			'notification.type.topic',
-			'notification.type.approve_topic',
-		), $topic_id, $user->data['user_id'], $post_time);
-
-		$phpbb_notifications->mark_notifications_by_parent(array(
-			'notification.type.quote',
-			'notification.type.bookmark',
-			'notification.type.post',
-			'notification.type.approve_post',
-			'notification.type.forum',
-		), $topic_id, $user->data['user_id'], $post_time);
-
-		if ($config['load_db_lastread'] && $user->data['is_registered'])
-		{
-			$sql = 'UPDATE ' . TOPICS_TRACK_TABLE . "
-				SET mark_time = $post_time
-				WHERE user_id = {$user->data['user_id']}
-					AND mark_time < $post_time
-					AND topic_id = $topic_id";
-			$db->sql_query($sql);
-
-			// insert row
-			if (!$db->sql_affectedrows())
-			{
-				$db->sql_return_on_error(true);
-
-				$sql_ary = array(
-					'user_id'		=> (int) $user->data['user_id'],
-					'topic_id'		=> (int) $topic_id,
-					'forum_id'		=> (int) $forum_id,
-					'mark_time'		=> $post_time,
-				);
-
-				$db->sql_query('INSERT INTO ' . TOPICS_TRACK_TABLE . ' ' . $db->sql_build_array('INSERT', $sql_ary));
-
-				$db->sql_return_on_error(false);
-			}
-		}
-		else if ($config['load_anon_lastread'] || $user->data['is_registered'])
-		{
-			$tracking = $request->variable($config['cookie_name'] . '_track', '', true, \phpbb\request\request_interface::COOKIE);
-			$tracking = ($tracking) ? tracking_unserialize($tracking) : array();
-
-			$topic_id36 = base_convert($topic_id, 10, 36);
-
-			if (!isset($tracking['t'][$topic_id36]))
-			{
-				$tracking['tf'][$forum_id][$topic_id36] = true;
-			}
-
-			$tracking['t'][$topic_id36] = base_convert($post_time - (int) $config['board_startdate'], 10, 36);
-
-			// If the cookie grows larger than 10000 characters we will remove the smallest value
-			// This can result in old topics being unread - but most of the time it should be accurate...
-			if (strlen($request->variable($config['cookie_name'] . '_track', '', true, \phpbb\request\request_interface::COOKIE)) > 10000)
-			{
-				//echo 'Cookie grown too large' . print_r($tracking, true);
-
-				// We get the ten most minimum stored time offsets and its associated topic ids
-				$time_keys = array();
-				for ($i = 0; $i < 10 && count($tracking['t']); $i++)
-				{
-					$min_value = min($tracking['t']);
-					$m_tkey = array_search($min_value, $tracking['t']);
-					unset($tracking['t'][$m_tkey]);
-
-					$time_keys[$m_tkey] = $min_value;
-				}
-
-				// Now remove the topic ids from the array...
-				foreach ($tracking['tf'] as $f_id => $topic_id_ary)
-				{
-					foreach ($time_keys as $m_tkey => $min_value)
-					{
-						if (isset($topic_id_ary[$m_tkey]))
-						{
-							$tracking['f'][$f_id] = $min_value;
-							unset($tracking['tf'][$f_id][$m_tkey]);
-						}
-					}
-				}
-
-				if ($user->data['is_registered'])
-				{
-					$user->data['user_lastmark'] = intval(base_convert(max($time_keys) + $config['board_startdate'], 36, 10));
-
-					$sql = 'UPDATE ' . USERS_TABLE . "
-						SET user_lastmark = $post_time
-						WHERE user_id = {$user->data['user_id']}
-							AND mark_time < $post_time";
-					$db->sql_query($sql);
-				}
-				else
-				{
-					$tracking['l'] = max($time_keys);
-				}
-			}
-
-			$user->set_cookie('track', tracking_serialize($tracking), $post_time + 31536000);
-			$request->overwrite($config['cookie_name'] . '_track', tracking_serialize($tracking), \phpbb\request\request_interface::COOKIE);
-		}
-	}
-	else if ($mode == 'post')
-	{
-		if ($topic_id === false)
-		{
-			return;
-		}
-
-		$use_user_id = (!$user_id) ? $user->data['user_id'] : $user_id;
-
-		if ($config['load_db_track'] && $use_user_id != ANONYMOUS)
-		{
-			$db->sql_return_on_error(true);
-
-			$sql_ary = array(
-				'user_id'		=> (int) $use_user_id,
-				'topic_id'		=> (int) $topic_id,
-				'topic_posted'	=> 1,
-			);
-
-			$db->sql_query('INSERT INTO ' . TOPICS_POSTED_TABLE . ' ' . $db->sql_build_array('INSERT', $sql_ary));
-
-			$db->sql_return_on_error(false);
-		}
-	}
-
-	/**
-	 * This event is used for performing actions directly after forums,
-	 * topics or posts have been marked as read.
-	 *
-	 * @event core.markread_after
-	 * @var	string		mode				Variable containing marking mode value
-	 * @var	mixed		forum_id			Variable containing forum id, or false
-	 * @var	mixed		topic_id			Variable containing topic id, or false
-	 * @var	int			post_time			Variable containing post time
-	 * @var	int			user_id				Variable containing the user id
-	 * @since 3.2.6-RC1
-	 */
-	$vars = array(
-		'mode',
-		'forum_id',
-		'topic_id',
-		'post_time',
-		'user_id',
-	);
-	extract($phpbb_dispatcher->trigger_event('core.markread_after', compact($vars)));
 }
 
+// #############################################################################
 /**
-* Get topic tracking info by using already fetched info
+* Fetches the remaining characters in a filename after the final dot
+*
+* @param	string	The filename to test
+*
+* @return	string	The extension of the provided file
 */
-function get_topic_tracking($forum_id, $topic_ids, &$rowset, $forum_mark_time, $global_announce_list = false)
+function file_extension($filename)
 {
-	global $user;
-
-	$last_read = array();
-
-	if (!is_array($topic_ids))
-	{
-		$topic_ids = array($topic_ids);
-	}
-
-	foreach ($topic_ids as $topic_id)
-	{
-		if (!empty($rowset[$topic_id]['mark_time']))
-		{
-			$last_read[$topic_id] = $rowset[$topic_id]['mark_time'];
-		}
-	}
-
-	$topic_ids = array_diff($topic_ids, array_keys($last_read));
-
-	if (count($topic_ids))
-	{
-		$mark_time = array();
-
-		if (!empty($forum_mark_time[$forum_id]) && $forum_mark_time[$forum_id] !== false)
-		{
-			$mark_time[$forum_id] = $forum_mark_time[$forum_id];
-		}
-
-		$user_lastmark = (isset($mark_time[$forum_id])) ? $mark_time[$forum_id] : $user->data['user_lastmark'];
-
-		foreach ($topic_ids as $topic_id)
-		{
-			$last_read[$topic_id] = $user_lastmark;
-		}
-	}
-
-	return $last_read;
+	return substr(strrchr($filename, '.'), 1);
 }
 
+// #############################################################################
 /**
-* Get topic tracking info from db (for cookie based tracking only this function is used)
+* Tests a string to see if it's a valid email address
+*
+* @param	string	Email address
+*
+* @return	boolean
 */
-function get_complete_topic_tracking($forum_id, $topic_ids, $global_announce_list = false)
+function is_valid_email($email)
 {
-	global $config, $user, $request;
-
-	$last_read = array();
-
-	if (!is_array($topic_ids))
-	{
-		$topic_ids = array($topic_ids);
-	}
-
-	if ($config['load_db_lastread'] && $user->data['is_registered'])
-	{
-		global $db;
-
-		$sql = 'SELECT topic_id, mark_time
-			FROM ' . TOPICS_TRACK_TABLE . "
-			WHERE user_id = {$user->data['user_id']}
-				AND " . $db->sql_in_set('topic_id', $topic_ids);
-		$result = $db->sql_query($sql);
-
-		while ($row = $db->sql_fetchrow($result))
-		{
-			$last_read[$row['topic_id']] = $row['mark_time'];
-		}
-		$db->sql_freeresult($result);
-
-		$topic_ids = array_diff($topic_ids, array_keys($last_read));
-
-		if (count($topic_ids))
-		{
-			$sql = 'SELECT forum_id, mark_time
-				FROM ' . FORUMS_TRACK_TABLE . "
-				WHERE user_id = {$user->data['user_id']}
-					AND forum_id = $forum_id";
-			$result = $db->sql_query($sql);
-
-			$mark_time = array();
-			while ($row = $db->sql_fetchrow($result))
-			{
-				$mark_time[$row['forum_id']] = $row['mark_time'];
-			}
-			$db->sql_freeresult($result);
-
-			$user_lastmark = (isset($mark_time[$forum_id])) ? $mark_time[$forum_id] : $user->data['user_lastmark'];
-
-			foreach ($topic_ids as $topic_id)
-			{
-				$last_read[$topic_id] = $user_lastmark;
-			}
-		}
-	}
-	else if ($config['load_anon_lastread'] || $user->data['is_registered'])
-	{
-		global $tracking_topics;
-
-		if (!isset($tracking_topics) || !count($tracking_topics))
-		{
-			$tracking_topics = $request->variable($config['cookie_name'] . '_track', '', true, \phpbb\request\request_interface::COOKIE);
-			$tracking_topics = ($tracking_topics) ? tracking_unserialize($tracking_topics) : array();
-		}
-
-		if (!$user->data['is_registered'])
-		{
-			$user_lastmark = (isset($tracking_topics['l'])) ? base_convert($tracking_topics['l'], 36, 10) + $config['board_startdate'] : 0;
-		}
-		else
-		{
-			$user_lastmark = $user->data['user_lastmark'];
-		}
-
-		foreach ($topic_ids as $topic_id)
-		{
-			$topic_id36 = base_convert($topic_id, 10, 36);
-
-			if (isset($tracking_topics['t'][$topic_id36]))
-			{
-				$last_read[$topic_id] = base_convert($tracking_topics['t'][$topic_id36], 36, 10) + $config['board_startdate'];
-			}
-		}
-
-		$topic_ids = array_diff($topic_ids, array_keys($last_read));
-
-		if (count($topic_ids))
-		{
-			$mark_time = array();
-
-			if (isset($tracking_topics['f'][$forum_id]))
-			{
-				$mark_time[$forum_id] = base_convert($tracking_topics['f'][$forum_id], 36, 10) + $config['board_startdate'];
-			}
-
-			$user_lastmark = (isset($mark_time[$forum_id])) ? $mark_time[$forum_id] : $user_lastmark;
-
-			foreach ($topic_ids as $topic_id)
-			{
-				$last_read[$topic_id] = $user_lastmark;
-			}
-		}
-	}
-
-	return $last_read;
+	// checks for a valid email format
+	return preg_match('#^[a-z0-9.!\#$%&\'*+\-/=?^_`{|}~]+@([0-9.]+|([^\s\'"<>@,;]+\.+[a-z]{2,24}))$#si', $email);
 }
 
+// #############################################################################
 /**
-* Get list of unread topics
-*
-* @param int $user_id			User ID (or false for current user)
-* @param string $sql_extra		Extra WHERE SQL statement
-* @param string $sql_sort		ORDER BY SQL sorting statement
-* @param string $sql_limit		Limits the size of unread topics list, 0 for unlimited query
-* @param string $sql_limit_offset  Sets the offset of the first row to search, 0 to search from the start
-*
-* @return int[]		Topic ids as keys, mark_time of topic as value
+* Reads the email message queue and delivers a number of pending emails to the message sender
 */
-function get_unread_topics($user_id = false, $sql_extra = '', $sql_sort = '', $sql_limit = 1001, $sql_limit_offset = 0)
+function exec_mail_queue()
 {
-	global $config, $db, $user, $request;
-	global $phpbb_dispatcher;
+	global $vbulletin;
 
-	$user_id = ($user_id === false) ? (int) $user->data['user_id'] : (int) $user_id;
-
-	// Data array we're going to return
-	$unread_topics = array();
-
-	if (empty($sql_sort))
+	if ($vbulletin->mailqueue !== null AND $vbulletin->mailqueue > 0 AND $vbulletin->options['usemailqueue'])
 	{
-		$sql_sort = 'ORDER BY t.topic_last_post_time DESC, t.topic_last_post_id DESC';
+		// mailqueue template holds number of emails awaiting sending
+		if (!class_exists('vB_Mail', false))
+		{
+			require_once(DIR . '/includes/class_mail.php');
+		}
+
+		$mail = vB_QueueMail::fetch_instance();
+		$mail->exec_queue();
 	}
-
-	if ($config['load_db_lastread'] && $user->data['is_registered'])
-	{
-		// Get list of the unread topics
-		$last_mark = (int) $user->data['user_lastmark'];
-
-		$sql_array = array(
-			'SELECT'		=> 't.topic_id, t.topic_last_post_time, tt.mark_time as topic_mark_time, ft.mark_time as forum_mark_time',
-
-			'FROM'			=> array(TOPICS_TABLE => 't'),
-
-			'LEFT_JOIN'		=> array(
-				array(
-					'FROM'	=> array(TOPICS_TRACK_TABLE => 'tt'),
-					'ON'	=> "tt.user_id = $user_id AND t.topic_id = tt.topic_id",
-				),
-				array(
-					'FROM'	=> array(FORUMS_TRACK_TABLE => 'ft'),
-					'ON'	=> "ft.user_id = $user_id AND t.forum_id = ft.forum_id",
-				),
-			),
-
-			'WHERE'			=> "
-				 t.topic_last_post_time > $last_mark AND
-				(
-				(tt.mark_time IS NOT NULL AND t.topic_last_post_time > tt.mark_time) OR
-				(tt.mark_time IS NULL AND ft.mark_time IS NOT NULL AND t.topic_last_post_time > ft.mark_time) OR
-				(tt.mark_time IS NULL AND ft.mark_time IS NULL)
-				)
-				$sql_extra
-				$sql_sort",
-		);
-
-		/**
-		 * Change SQL query for fetching unread topics data
-		 *
-		 * @event core.get_unread_topics_modify_sql
-		 * @var array     sql_array    Fully assembled SQL query with keys SELECT, FROM, LEFT_JOIN, WHERE
-		 * @var int       last_mark    User's last_mark time
-		 * @var string    sql_extra    Extra WHERE SQL statement
-		 * @var string    sql_sort     ORDER BY SQL sorting statement
-		 * @since 3.1.4-RC1
-		 */
-		$vars = array(
-			'sql_array',
-			'last_mark',
-			'sql_extra',
-			'sql_sort',
-		);
-		extract($phpbb_dispatcher->trigger_event('core.get_unread_topics_modify_sql', compact($vars)));
-
-		$sql = $db->sql_build_query('SELECT', $sql_array);
-		$result = $db->sql_query_limit($sql, $sql_limit, $sql_limit_offset);
-
-		while ($row = $db->sql_fetchrow($result))
-		{
-			$topic_id = (int) $row['topic_id'];
-			$unread_topics[$topic_id] = ($row['topic_mark_time']) ? (int) $row['topic_mark_time'] : (($row['forum_mark_time']) ? (int) $row['forum_mark_time'] : $last_mark);
-		}
-		$db->sql_freeresult($result);
-	}
-	else if ($config['load_anon_lastread'] || $user->data['is_registered'])
-	{
-		global $tracking_topics;
-
-		if (empty($tracking_topics))
-		{
-			$tracking_topics = $request->variable($config['cookie_name'] . '_track', '', false, \phpbb\request\request_interface::COOKIE);
-			$tracking_topics = ($tracking_topics) ? tracking_unserialize($tracking_topics) : array();
-		}
-
-		if (!$user->data['is_registered'])
-		{
-			$user_lastmark = (isset($tracking_topics['l'])) ? base_convert($tracking_topics['l'], 36, 10) + $config['board_startdate'] : 0;
-		}
-		else
-		{
-			$user_lastmark = (int) $user->data['user_lastmark'];
-		}
-
-		$sql = 'SELECT t.topic_id, t.forum_id, t.topic_last_post_time
-			FROM ' . TOPICS_TABLE . ' t
-			WHERE t.topic_last_post_time > ' . $user_lastmark . "
-			$sql_extra
-			$sql_sort";
-		$result = $db->sql_query_limit($sql, $sql_limit, $sql_limit_offset);
-
-		while ($row = $db->sql_fetchrow($result))
-		{
-			$forum_id = (int) $row['forum_id'];
-			$topic_id = (int) $row['topic_id'];
-			$topic_id36 = base_convert($topic_id, 10, 36);
-
-			if (isset($tracking_topics['t'][$topic_id36]))
-			{
-				$last_read = base_convert($tracking_topics['t'][$topic_id36], 36, 10) + $config['board_startdate'];
-
-				if ($row['topic_last_post_time'] > $last_read)
-				{
-					$unread_topics[$topic_id] = $last_read;
-				}
-			}
-			else if (isset($tracking_topics['f'][$forum_id]))
-			{
-				$mark_time = base_convert($tracking_topics['f'][$forum_id], 36, 10) + $config['board_startdate'];
-
-				if ($row['topic_last_post_time'] > $mark_time)
-				{
-					$unread_topics[$topic_id] = $mark_time;
-				}
-			}
-			else
-			{
-				$unread_topics[$topic_id] = $user_lastmark;
-			}
-		}
-		$db->sql_freeresult($result);
-	}
-
-	return $unread_topics;
 }
 
+// #############################################################################
 /**
-* Check for read forums and update topic tracking info accordingly
-*
-* @param int $forum_id the forum id to check
-* @param int $forum_last_post_time the forums last post time
-* @param int $f_mark_time the forums last mark time if user is registered and load_db_lastread enabled
-* @param int $mark_time_forum false if the mark time needs to be obtained, else the last users forum mark time
-*
-* @return true if complete forum got marked read, else false.
+* Begin adding email to the mail queue
 */
-function update_forum_tracking_info($forum_id, $forum_last_post_time, $f_mark_time = false, $mark_time_forum = false)
+function vbmail_start()
 {
-	global $db, $tracking_topics, $user, $config, $request, $phpbb_container;
-
-	// Determine the users last forum mark time if not given.
-	if ($mark_time_forum === false)
+	if (!class_exists('vB_Mail', false))
 	{
-		if ($config['load_db_lastread'] && $user->data['is_registered'])
-		{
-			$mark_time_forum = (!empty($f_mark_time)) ? $f_mark_time : $user->data['user_lastmark'];
-		}
-		else if ($config['load_anon_lastread'] || $user->data['is_registered'])
-		{
-			$tracking_topics = $request->variable($config['cookie_name'] . '_track', '', true, \phpbb\request\request_interface::COOKIE);
-			$tracking_topics = ($tracking_topics) ? tracking_unserialize($tracking_topics) : array();
+		require_once(DIR . '/includes/class_mail.php');
+	}
+	$mail = vB_QueueMail::fetch_instance();
+	$mail->set_bulk(true);
+}
 
-			if (!$user->data['is_registered'])
-			{
-				$user->data['user_lastmark'] = (isset($tracking_topics['l'])) ? (int) (base_convert($tracking_topics['l'], 36, 10) + $config['board_startdate']) : 0;
-			}
-
-			$mark_time_forum = (isset($tracking_topics['f'][$forum_id])) ? (int) (base_convert($tracking_topics['f'][$forum_id], 36, 10) + $config['board_startdate']) : $user->data['user_lastmark'];
-		}
+// #############################################################################
+/**
+* Starts the process of sending an email - either immediately or by adding it to the mail queue.
+*
+* @param	string	Destination email address
+* @param	string	Email message subject
+* @param	string	Email message body
+* @param	boolean	If true, do not use the mail queue and send immediately
+* @param	string	Optional name/email to use in 'From' header
+* @param	string	Additional headers
+* @param	string	Username of person sending the email
+*/
+function vbmail($toemail, $subject, $message, $sendnow = false, $from = '', $uheaders = '', $username = '')
+{
+	if (empty($toemail))
+	{
+		return false;
 	}
 
-	// Handle update of unapproved topics info.
-	// Only update for moderators having m_approve permission for the forum.
-	/* @var $phpbb_content_visibility \phpbb\content_visibility */
-	$phpbb_content_visibility = $phpbb_container->get('content.visibility');
+	global $vbulletin;
 
-	// Check the forum for any left unread topics.
-	// If there are none, we mark the forum as read.
-	if ($config['load_db_lastread'] && $user->data['is_registered'])
+	if (!class_exists('vB_Mail', false))
 	{
-		if ($mark_time_forum >= $forum_last_post_time)
-		{
-			// We do not need to mark read, this happened before. Therefore setting this to true
-			$row = true;
-		}
-		else
-		{
-			$sql = 'SELECT t.forum_id
-				FROM ' . TOPICS_TABLE . ' t
-				LEFT JOIN ' . TOPICS_TRACK_TABLE . ' tt
-					ON (tt.topic_id = t.topic_id
-						AND tt.user_id = ' . $user->data['user_id'] . ')
-				WHERE t.forum_id = ' . $forum_id . '
-					AND t.topic_last_post_time > ' . $mark_time_forum . '
-					AND t.topic_moved_id = 0
-					AND ' . $phpbb_content_visibility->get_visibility_sql('topic', $forum_id, 't.') . '
-					AND (tt.topic_id IS NULL
-						OR tt.mark_time < t.topic_last_post_time)';
-			$result = $db->sql_query_limit($sql, 1);
-			$row = $db->sql_fetchrow($result);
-			$db->sql_freeresult($result);
-		}
+		require_once(DIR . '/includes/class_mail.php');
 	}
-	else if ($config['load_anon_lastread'] || $user->data['is_registered'])
+
+	if (!($mail = vB_Mail::fetchLibrary($vbulletin, !$sendnow AND $vbulletin->options['usemailqueue'])))
 	{
-		// Get information from cookie
-		if (!isset($tracking_topics['tf'][$forum_id]))
-		{
-			// We do not need to mark read, this happened before. Therefore setting this to true
-			$row = true;
-		}
-		else
-		{
-			$sql = 'SELECT t.topic_id
-				FROM ' . TOPICS_TABLE . ' t
-				WHERE t.forum_id = ' . $forum_id . '
-					AND t.topic_last_post_time > ' . $mark_time_forum . '
-					AND t.topic_moved_id = 0
-					AND ' . $phpbb_content_visibility->get_visibility_sql('topic', $forum_id, 't.');
-			$result = $db->sql_query($sql);
+		return false;
+	}
 
-			$check_forum = $tracking_topics['tf'][$forum_id];
-			$unread = false;
+	if (!$mail->start($toemail, $subject, $message, $from, $uheaders, $username))
+	{
+		return false;
+	}
 
-			while ($row = $db->sql_fetchrow($result))
-			{
-				if (!isset($check_forum[base_convert($row['topic_id'], 10, 36)]))
-				{
-					$unread = true;
-					break;
-				}
-			}
-			$db->sql_freeresult($result);
+	return $mail->send();
+}
 
-			$row = $unread;
-		}
+// #############################################################################
+/**
+* Stop adding mail to the mail queue and insert the mailqueue data for sending later
+*/
+function vbmail_end()
+{
+	if (!class_exists('vB_Mail', false))
+	{
+		require_once(DIR . '/includes/class_mail.php');
+	}
+	$mail = vB_QueueMail::fetch_instance();
+	$mail->set_bulk(false);
+}
+
+// #############################################################################
+/**
+* Returns a portion of an SQL query to select language fields from the database
+*
+* @param	boolean	If true, select 'language.fieldname' otherwise 'fieldname'
+*
+* @return	string
+*/
+function fetch_language_fields_sql($addtable = true)
+{
+	global $phrasegroups, $vbulletin;
+
+	if (!is_array($phrasegroups))
+	{
+		$phrasegroups = array();
+	}
+
+	if (!defined('NOGLOBALPHRASE'))
+	{
+		array_unshift($phrasegroups, 'global');
+	}
+
+	if ($addtable)
+	{
+		$prefix = 'language.';
 	}
 	else
 	{
-		$row = true;
+		$prefix = '';
 	}
 
-	if (!$row)
+	$sql = '';
+
+	foreach ($phrasegroups AS $group)
 	{
-		markread('topics', $forum_id);
+		$group = preg_replace('#[^a-z0-9_]#i', '', $group); // just to be safe...
+		if ($group == 'reputationlevel' AND !$vbulletin->options['reputationenable'] AND VB_AREA == 'Forum')
+		{	// Don't load reputation phrases if reputation is disabled
+			continue;
+		}
+		$sql .= ",
+			{$prefix}phrasegroup_$group AS phrasegroup_$group";
+	}
+
+	$sql .= ",
+			{$prefix}phrasegroupinfo AS lang_phrasegroupinfo,
+			{$prefix}options AS lang_options,
+			{$prefix}languagecode AS lang_code,
+			{$prefix}charset AS lang_charset,
+			{$prefix}locale AS lang_locale,
+			{$prefix}imagesoverride AS lang_imagesoverride,
+			{$prefix}dateoverride AS lang_dateoverride,
+			{$prefix}timeoverride AS lang_timeoverride,
+			{$prefix}registereddateoverride AS lang_registereddateoverride,
+			{$prefix}calformat1override AS lang_calformat1override,
+			{$prefix}calformat2override AS lang_calformat2override,
+			{$prefix}logdateoverride AS lang_logdateoverride,
+			{$prefix}decimalsep AS lang_decimalsep,
+			{$prefix}thousandsep AS lang_thousandsep";
+
+	return $sql;
+}
+
+// #############################################################################
+/**
+* Returns an UPDATE or INSERT query string for use in big queries with loads of fields...
+*
+* @param	array	Array of fieldname = value pairs - array('userid' => 21, 'username' => 'John Doe')
+* @param	string	Name of the table into which the data should be saved
+* @param	string	SQL condition to add to the query string
+* @param	array	Array of field names that should be ignored from the $queryvalues array
+*
+* @return	string
+*/
+function fetch_query_sql($queryvalues, $table, $condition = '', $exclusions = '')
+{
+	global $vbulletin;
+
+	if (empty($exclusions))
+	{
+		$exclusions = array();
+	}
+
+	$numfields = sizeof($queryvalues);
+	$i = 1;
+
+	if (!empty($condition))
+	{
+		$querystring = "\n### UPDATE QUERY GENERATED BY fetch_query_sql() ###\n";
+		foreach($queryvalues AS $fieldname => $value)
+		{
+			if (!preg_match('#^\w+$#', $fieldname))
+			{
+				continue;
+			}
+			$querystring .= "\t`$fieldname` = " . iif(is_numeric($value) OR in_array($fieldname, $exclusions), "'$value'", "'" . $vbulletin->db->escape_string($value) . "'") . iif($i++ == $numfields, "\n", ",\n");
+		}
+		return "UPDATE " . TABLE_PREFIX . "$table SET\n$querystring$condition";
+	}
+	else
+	{
+		#$fieldlist = $table . 'id, ';
+		#$valuelist = 'NULL, ';
+		$fieldlist = '';
+		$valuelist = '';
+		foreach($queryvalues AS $fieldname => $value)
+		{
+			if (!preg_match('#^\w+$#', $fieldname))
+			{
+				continue;
+			}
+			$endbit = iif($i++ == $numfields, '', ', ');
+			$fieldlist .= "`" . $fieldname . "`" . $endbit;
+			$valuelist .= iif(is_numeric($value) OR in_array($fieldname, $exclusions), "'$value'", "'" . $vbulletin->db->escape_string($value) . "'") . $endbit;
+		}
+		return "\n### INSERT QUERY GENERATED BY fetch_query_sql() ###\nINSERT INTO " . TABLE_PREFIX . "$table\n\t($fieldlist)\nVALUES\n\t($valuelist)";
+	}
+}
+
+// #############################################################################
+/**
+* fetches the proper username markup and title
+*
+* @param	array	(ref) User info array
+* @param	string	Name of the field representing displaygroupid in the User info array
+* @param	string	Name of the field representing username in the User info array
+*
+* @return	string
+*/
+function fetch_musername(&$user, $displaygroupfield = 'displaygroupid', $usernamefield = 'username')
+{
+	global $vbulletin;
+
+	if (!empty($user['musername']))
+	{
+		// function already been called
+		return $user['musername'];
+	}
+
+	$username = $user["$usernamefield"];
+
+	if (!empty($user['infractiongroupid']) AND $vbulletin->usergroupcache["$user[usergroupid]"]['genericoptions'] & $vbulletin->bf_ugp_genericoptions['isnotbannedgroup'])
+	{
+		$displaygroupfield = 'infractiongroupid';
+	}
+
+	if (isset($user["$displaygroupfield"], $vbulletin->usergroupcache["$user[$displaygroupfield]"]) AND $user["$displaygroupfield"] > 0)
+	{
+		// use $displaygroupid
+		$displaygroupid = $user["$displaygroupfield"];
+	}
+	else if (isset($vbulletin->usergroupcache["$user[usergroupid]"]) AND $user['usergroupid'] > 0)
+	{
+		// use primary usergroupid
+		$displaygroupid = $user['usergroupid'];
+	}
+	else
+	{
+		// use guest usergroup
+		$displaygroupid = 1;
+	}
+
+	$user['musername'] = $vbulletin->usergroupcache["$displaygroupid"]['opentag'] . $username . $vbulletin->usergroupcache["$displaygroupid"]['closetag'];
+	$user['displaygrouptitle'] = $vbulletin->usergroupcache["$displaygroupid"]['title'];
+	$user['displayusertitle'] = $vbulletin->usergroupcache["$displaygroupid"]['usertitle'];
+
+	if ($displaygroupfield == 'infractiongroupid' AND $usertitle = $vbulletin->usergroupcache["$user[$displaygroupfield]"]['usertitle'])
+	{
+		$user['usertitle'] = $usertitle;
+	}
+	else if (isset($user['customtitle']) AND ($user['customtitle'] == 2))
+	{
+		$user['usertitle'] = htmlspecialchars_uni($user['usertitle']);
+	}
+
+	static $hook_code = false;
+	if ($hook_code === false)
+	{
+		$hook_code = vBulletinHook::fetch_hook('fetch_musername');
+	}
+	if ($hook_code)
+	{
+		eval($hook_code);
+	}
+
+	return $user['musername'];
+}
+
+// #############################################################################
+/**
+* Returns an array containing info for the specified forum, or false if forum is not found
+*
+* @param	integer	(ref) Forum ID
+* @param	boolean	Whether or not to return the result from the forumcache if it exists
+*
+* @return	mixed
+*/
+function fetch_foruminfo(&$forumid, $usecache = true)
+{
+	global $vbulletin;
+
+	$forumid = intval($forumid);
+	if (!$usecache OR !isset($vbulletin->forumcache["$forumid"]))
+	{
+		if (isset($vbulletin->forumcache["$forumid"]['permissions']))
+		{
+			$perms = $vbulletin->forumcache["$forumid"]['permissions'];
+		}
+
+		$vbulletin->forumcache["$forumid"] = $vbulletin->db->query_first_slave("
+			SELECT forum.*, NOT ISNULL(podcast.forumid) AS podcast
+			FROM " . TABLE_PREFIX . "forum AS forum
+			LEFT JOIN " . TABLE_PREFIX . "podcast AS podcast ON (forum.forumid = podcast.forumid AND podcast.enabled = 1)
+			WHERE forum.forumid = $forumid LIMIT 1
+		");
+	}
+
+	if (!$vbulletin->forumcache["$forumid"])
+	{
+		return false;
+	}
+
+	if (isset($perms))
+	{
+		$vbulletin->forumcache["$forumid"]['permissions'] = $perms;
+	}
+
+	// decipher 'options' bitfield
+	$vbulletin->forumcache["$forumid"]['options'] = intval($vbulletin->forumcache["$forumid"]['options']);
+	foreach($vbulletin->bf_misc_forumoptions AS $optionname => $optionval)
+	{
+		$vbulletin->forumcache["$forumid"]["$optionname"] = (($vbulletin->forumcache["$forumid"]['options'] & $optionval) ? 1 : 0);
+	}
+
+	// depth == num of forums in parent list - 2 (itself, -1) == commas - 1
+	$vbulletin->forumcache["$forumid"]['depth'] = substr_count($vbulletin->forumcache["$forumid"]['parentlist'], ',') - 1;
+
+	if ($hook = vBulletinHook::fetch_hook('fetch_foruminfo')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook fetch_foruminfo eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	return $vbulletin->forumcache["$forumid"];
+}
+
+// #############################################################################
+/**
+* Returns an array containing info for the speficied thread, or false if thread is not found
+*
+* @param	integer	(ref) Thread ID
+*
+* @return	mixed
+*/
+function fetch_threadinfo(&$threadid, $usecache = true)
+{
+	global $vbulletin, $threadcache, $vbphrase;
+
+	if ($vbulletin->userinfo['userid'] AND in_coventry($vbulletin->userinfo['userid'], true))
+	{
+		$tachyjoin = "
+			LEFT JOIN " . TABLE_PREFIX . "tachythreadcounter AS tachythreadcounter ON
+				(tachythreadcounter.threadid = thread.threadid AND tachythreadcounter.userid = " . $vbulletin->userinfo['userid'] . ")
+			LEFT JOIN " . TABLE_PREFIX . "tachythreadpost AS tachythreadpost ON
+				(tachythreadpost.threadid = thread.threadid AND tachythreadpost.userid = " . $vbulletin->userinfo['userid'] . ')
+		';
+
+		$tachyselect = "
+			,IF(tachythreadpost.userid IS NULL, thread.lastpost, tachythreadpost.lastpost) AS lastpost,
+			IF(tachythreadpost.userid IS NULL, thread.lastposter, tachythreadpost.lastposter) AS lastposter,
+			IF(tachythreadpost.userid IS NULL, thread.lastposterid, tachythreadpost.lastposterid) AS lastposterid,
+			IF(tachythreadpost.userid IS NULL, thread.lastpostid, tachythreadpost.lastpostid) AS lastpostid,
+			IF(tachythreadcounter.userid IS NULL, thread.replycount, thread.replycount + tachythreadcounter.replycount) AS replycount
+		";
+	}
+	else
+	{
+		$tachyjoin = '';
+		$tachyselect = '';
+	}
+
+	$threadid = intval($threadid);
+	if (!isset($threadcache["$threadid"]) OR !$usecache)
+	{
+		$hook_query_fields = $hook_query_joins = '';
+		if ($hook = vBulletinHook::fetch_hook('fetch_threadinfo_query')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook fetch_threadinfo_query eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+		$marking = ($vbulletin->userinfo['userid']);
+		$threadcache["$threadid"] = $vbulletin->db->query_first("
+			SELECT IF(thread.visible = 2, 1, 0) AS isdeleted,
+			" . (THIS_SCRIPT == 'postings' ? " deletionlog.userid AS del_userid,
+			deletionlog.username AS del_username, deletionlog.reason AS del_reason, deletionlog.dateline AS del_dateline," : "") . "
+
+			" . iif($vbulletin->userinfo['userid'] AND ($vbulletin->options['threadsubscribed'] AND THIS_SCRIPT == 'showthread') OR THIS_SCRIPT == 'editpost' OR THIS_SCRIPT == 'newreply' OR THIS_SCRIPT == 'postings', 'NOT ISNULL(subscribethread.subscribethreadid) AS issubscribed, emailupdate, folderid,')
+			  . iif($vbulletin->options['threadvoted'] AND $vbulletin->userinfo['userid'], 'threadrate.vote,')
+			  . iif($marking, 'threadread.readtime AS threadread, forumread.readtime AS forumread,') . "
+			post.pagetext AS description,
+			thread.*
+			$tachyselect
+			$hook_query_fields
+			FROM " . TABLE_PREFIX . "thread AS thread
+			" . (THIS_SCRIPT == 'postings' ? "LEFT JOIN " . TABLE_PREFIX . "deletionlog AS deletionlog ON (deletionlog.primaryid = thread.threadid AND deletionlog.type = 'thread')" : "") . "
+			" . iif($vbulletin->userinfo['userid'] AND ($vbulletin->options['threadsubscribed'] AND THIS_SCRIPT == 'showthread') OR THIS_SCRIPT == 'editpost' OR THIS_SCRIPT == 'newreply' OR THIS_SCRIPT == 'postings', "LEFT JOIN " . TABLE_PREFIX . "subscribethread AS subscribethread ON (subscribethread.threadid = thread.threadid AND subscribethread.userid = " . $vbulletin->userinfo['userid'] . "  AND subscribethread.canview = 1)") . "
+			" . iif($vbulletin->options['threadvoted'] AND $vbulletin->userinfo['userid'], "LEFT JOIN " . TABLE_PREFIX . "threadrate AS threadrate ON (threadrate.threadid = thread.threadid AND threadrate.userid = " . $vbulletin->userinfo['userid'] . ")") . "
+			" . iif($marking, "
+				LEFT JOIN " . TABLE_PREFIX . "threadread AS threadread ON (threadread.threadid = thread.threadid AND threadread.userid = " . $vbulletin->userinfo['userid'] . ")
+				LEFT JOIN " . TABLE_PREFIX . "forumread AS forumread ON (forumread.forumid = thread.forumid AND forumread.userid = " . $vbulletin->userinfo['userid'] . ")
+			") . "
+			LEFT JOIN " . TABLE_PREFIX . "post AS post ON(post.postid = thread.firstpostid)
+			$tachyjoin
+			$hook_query_joins
+			WHERE thread.threadid = $threadid LIMIT 1
+		");
+
+		$thread =& $threadcache["$threadid"];
+		if ($thread['prefixid'])
+		{
+			$thread['prefix_plain_html'] = htmlspecialchars_uni($vbphrase["prefix_$thread[prefixid]_title_plain"]);
+			$thread['prefix_rich'] = $vbphrase["prefix_$thread[prefixid]_title_rich"];
+		}
+	}
+
+	if ($hook = vBulletinHook::fetch_hook('fetch_threadinfo')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook fetch_threadinfo eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	return $threadcache["$threadid"];
+}
+
+// #############################################################################
+/**
+* Returns an array contining info for the specified post, or false if post is not found
+*
+* @param	integer	(ref) Post ID
+*
+* @return	mixed
+*/
+function fetch_postinfo(&$postid)
+{
+	global $vbulletin;
+	global $postcache;
+
+	$postid = intval($postid);
+	if (!isset($postcache["$postid"]))
+	{
+		$hook_query_fields = $hook_query_joins = '';
+		if ($hook = vBulletinHook::fetch_hook('fetch_postinfo_query')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook fetch_postinfo_query eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+		$postcache["$postid"] = $vbulletin->db->query_first("
+			SELECT post.*,
+			IF(post.visible = 2, 1, 0) AS isdeleted,
+			" . (THIS_SCRIPT == 'postings' ? " deletionlog.userid AS del_userid,
+			deletionlog.username AS del_username, deletionlog.reason AS del_reason, deletionlog.dateline AS del_dateline," : "") . "
+
+			editlog.userid AS edit_userid, editlog.dateline AS edit_dateline, editlog.reason AS edit_reason, editlog.hashistory
+			$hook_query_fields
+			FROM " . TABLE_PREFIX . "post AS post
+			" . (THIS_SCRIPT == 'postings' ? "LEFT JOIN " . TABLE_PREFIX . "deletionlog AS deletionlog ON (deletionlog.primaryid = post.postid AND deletionlog.type = 'post')" : "") . "
+			LEFT JOIN " . TABLE_PREFIX . "editlog AS editlog ON (editlog.postid = post.postid)
+			$hook_query_joins
+			WHERE post.postid = $postid LIMIT 1
+		");
+	}
+
+	if ($hook = vBulletinHook::fetch_hook('fetch_postinfo')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook fetch_postinfo eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	return $postcache["$postid"];
+}
+
+// #############################################################################
+define('FETCH_USERINFO_AVATAR',     0x02);
+define('FETCH_USERINFO_LOCATION',   0x04);
+define('FETCH_USERINFO_PROFILEPIC', 0x08);
+define('FETCH_USERINFO_ADMIN',      0x10);
+define('FETCH_USERINFO_SIGPIC',     0x20);
+define('FETCH_USERINFO_USERCSS',    0x40);
+define('FETCH_USERINFO_ISFRIEND',   0x80);
+
+/**
+* Fetches an array containing info for the specified user, or false if user is not found
+*
+* Values for Option parameter:
+* 1 - Nothing ...
+* 2 - Get avatar
+* 4 - Process user's online location
+* 8 - Join the customprofilpic table to get the userid just to check if we have a picture
+* 16 - Join the administrator table to get various admin options
+* 32 - Join the sigpic table to get the userid just to check if we have a picture
+* 64 - Get user's custom CSS
+* 128 - Is the logged in User a friend of this person?
+* Therefore: Option = 6 means 'Get avatar' and 'Process online location'
+* See fetch_userinfo() in the do=getinfo section of member.php if you are still confused
+*
+* @param	integer	User ID
+* @param	integer	Bitfield Option (see description)
+*
+* @return	array	The information for the requested user
+*/
+function fetch_userinfo($userid, $option = 0, $languageid = 0, $nocache = 0, $querymaster = false)
+{
+	global $vbulletin, $usercache, $vbphrase;
+
+	$userid = intval($userid);
+
+	if ((($userid == $vbulletin->userinfo['userid'] AND $option != 0) OR $nocache) AND isset($usercache["$userid"]))
+	{
+		// clear the cache if we are looking at ourself and need to add one of the JOINS to our information.
+		unset($usercache["$userid"]);
+	}
+
+	// Exit if a guest, otherwise we waste time running the query.
+	if (!$userid)
+	{
+		return false;
+	}
+
+	// return the cached result if it exists
+	if (isset($usercache["$userid"]))
+	{
+		return $usercache["$userid"];
+	}
+
+	$hook_query_fields = $hook_query_joins = '';
+	if ($hook = vBulletinHook::fetch_hook('fetch_userinfo_query')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook fetch_userinfo_query eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	// no cache available - query the user, run query on master or slave.
+	if ($querymaster)
+	{
+		$queryname = 'query_first';
+	}
+	else
+	{
+		$queryname = 'query_first_slave';
+	}
+
+	$user = $vbulletin->db->$queryname("
+		SELECT " .
+			iif(($option & FETCH_USERINFO_ADMIN), ' administrator.*, ') . "
+			userfield.*, usertextfield.*, user.*, UNIX_TIMESTAMP(passworddate) AS passworddate, user.languageid AS saved_languageid,
+			IF(displaygroupid=0, user.usergroupid, displaygroupid) AS displaygroupid" .
+			iif(($option & FETCH_USERINFO_AVATAR) AND $vbulletin->options['avatarenabled'], ', avatar.avatarpath, NOT ISNULL(customavatar.userid) AS hascustomavatar, customavatar.dateline AS avatardateline, customavatar.width AS avwidth, customavatar.height AS avheight, customavatar.height_thumb AS avheight_thumb, customavatar.width_thumb AS avwidth_thumb, customavatar.filedata_thumb').
+			iif(($option & FETCH_USERINFO_PROFILEPIC), ', customprofilepic.userid AS profilepic, customprofilepic.dateline AS profilepicdateline, customprofilepic.width AS ppwidth, customprofilepic.height AS ppheight') .
+			iif(($option & FETCH_USERINFO_SIGPIC), ', sigpic.userid AS sigpic, sigpic.dateline AS sigpicdateline, sigpic.width AS sigpicwidth, sigpic.height AS sigpicheight') .
+			(($option & FETCH_USERINFO_USERCSS) ? ', usercsscache.cachedcss, IF(usercsscache.cachedcss IS NULL, 0, 1) AS hascachedcss, usercsscache.buildpermissions AS cssbuildpermissions' : '') .
+			(isset($vbphrase) ? '' : fetch_language_fields_sql()) .
+			(($vbulletin->userinfo['userid'] AND ($option & FETCH_USERINFO_ISFRIEND)) ?
+				", IF(userlist1.friend = 'yes', 1, 0) AS isfriend, IF (userlist1.friend = 'pending' OR userlist1.friend = 'denied', 1, 0) AS ispendingfriend" .
+				", IF(userlist1.userid IS NOT NULL, 1, 0) AS u_iscontact_of_bbuser, IF (userlist2.friend = 'pending', 1, 0) AS requestedfriend" .
+				", IF(userlist2.userid IS NOT NULL, 1, 0) AS bbuser_iscontact_of_user" : "") . "
+			$hook_query_fields
+		FROM " . TABLE_PREFIX . "user AS user
+		LEFT JOIN " . TABLE_PREFIX . "userfield AS userfield ON (user.userid = userfield.userid)
+		LEFT JOIN " . TABLE_PREFIX . "usertextfield AS usertextfield ON (usertextfield.userid = user.userid) " .
+		iif(($option & FETCH_USERINFO_AVATAR) AND $vbulletin->options['avatarenabled'], "LEFT JOIN " . TABLE_PREFIX . "avatar AS avatar ON (avatar.avatarid = user.avatarid) LEFT JOIN " . TABLE_PREFIX . "customavatar AS customavatar ON (customavatar.userid = user.userid) ") .
+		iif(($option & FETCH_USERINFO_PROFILEPIC), "LEFT JOIN " . TABLE_PREFIX . "customprofilepic AS customprofilepic ON (user.userid = customprofilepic.userid) ") .
+		iif(($option & FETCH_USERINFO_ADMIN), "LEFT JOIN " . TABLE_PREFIX . "administrator AS administrator ON (administrator.userid = user.userid) ") .
+		iif(($option & FETCH_USERINFO_SIGPIC), "LEFT JOIN " . TABLE_PREFIX . "sigpic AS sigpic ON (user.userid = sigpic.userid) ") .
+		(($option & FETCH_USERINFO_USERCSS) ? 'LEFT JOIN ' . TABLE_PREFIX . 'usercsscache AS usercsscache ON (user.userid = usercsscache.userid)' : '') .
+		iif(!isset($vbphrase), "LEFT JOIN " . TABLE_PREFIX . "language AS language ON (language.languageid = " . (!empty($languageid) ? $languageid : "IF(user.languageid = 0, " . intval($vbulletin->options['languageid']) . ", user.languageid)") . ") ") .
+		(($vbulletin->userinfo['userid'] AND ($option & FETCH_USERINFO_ISFRIEND)) ?
+			"LEFT JOIN " . TABLE_PREFIX . "userlist AS userlist1 ON (userlist1.relationid = user.userid AND userlist1.type = 'buddy' AND userlist1.userid = " . $vbulletin->userinfo['userid'] . ")" .
+			"LEFT JOIN " . TABLE_PREFIX . "userlist AS userlist2 ON (userlist2.userid = user.userid AND userlist2.type = 'buddy' AND userlist2.relationid = " . $vbulletin->userinfo['userid'] . ")" : "") . "
+		$hook_query_joins
+		WHERE user.userid = $userid LIMIT 1
+	");
+
+	if (!$user)
+	{
+		return false;
+	}
+
+	if (!isset($vbphrase) AND $user['lang_options'] === null)
+	{
+		trigger_error('The requested language does not exist, reset via tools.php.', E_USER_ERROR);
+	}
+
+	$user['languageid'] = (!empty($languageid) ? $languageid : $user['languageid']);
+
+	// decipher 'options' bitfield
+	$user['options'] = intval($user['options']);
+
+	foreach ($vbulletin->bf_misc_useroptions AS $optionname => $optionval)
+	{
+		$user["$optionname"] = ($user['options'] & $optionval ? 1 : 0);
+		//DEVDEBUG("$optionname = $user[$optionname]");
+	}
+
+	foreach($vbulletin->bf_misc_adminoptions AS $optionname => $optionval)
+	{
+		$user["$optionname"] = ($user['adminoptions'] & $optionval ? 1 : 0);
+	}
+
+	// make a username variable that is safe to pass through URL links
+	$user['urlusername'] = urlencode(unhtmlspecialchars($user['username']));
+
+	fetch_musername($user);
+
+	// get the user's real styleid (not the cookie value)
+	$user['realstyleid'] = $user['styleid'];
+
+	$user['securitytoken_raw'] = sha1($user['userid'] . sha1($user['salt']) . sha1(COOKIE_SALT));
+	$user['securitytoken'] = TIMENOW . '-' . sha1(TIMENOW . $user['securitytoken_raw']);
+
+	$user['logouthash'] =& $user['securitytoken'];
+
+	if ($option & FETCH_USERINFO_LOCATION)
+	{ // Process Location info for this user
+		require_once(DIR . '/includes/functions_online.php');
+		$user = fetch_user_location_array($user);
+	}
+
+	if ($hook = vBulletinHook::fetch_hook('fetch_userinfo')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook fetch_userinfo eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	$usercache["$userid"] = $user;
+	return $usercache["$userid"];
+}
+
+// #############################################################################
+/**
+* Converts the database value of a profilefield and prepares the displayable value as $profilefield['value']
+*
+* @param	array	Profilefield data (SELECT * FROM profilefield WHERE profilefieldid = $profilefieldid)
+* @param	string	Database value of profilefield
+*
+* @return	array	Profilefield data including 'value' key
+*/
+function fetch_profilefield_display(&$profilefield, $profilefield_value)
+{
+	global $vbphrase;
+
+	$profilefield['title'] = $vbphrase["field$profilefield[profilefieldid]_title"];
+
+	if ($profilefield['type'] == 'checkbox' OR $profilefield['type'] == 'select_multiple')
+	{
+		$data = vb_unserialize($profilefield['data']);
+		foreach ($data AS $key => $val)
+		{
+			if (intval($profilefield_value) & (2**$key))
+			{
+				$profilefield['value'] .= iif($profilefield['value'], ', ') . $val;
+			}
+		}
+	}
+	else if ($profilefield['type'] == 'textarea')
+	{
+		// Convert newlines to <br /> and replace 3+ <br /> with two <br />
+		$profilefield['value'] = preg_replace('#(<br />){3,}#', '<br /><br />', nl2br(trim($profilefield_value)));
+	}
+	else
+	{
+		$profilefield['value'] = $profilefield_value;
+	}
+
+	if ($hook = vBulletinHook::fetch_hook('member_customfields')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook member_customfields eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	return $profilefield;
+}
+
+// #############################################################################
+/**
+* Returns the parentlist of the specified forum
+*
+* @param	integer	Forum ID
+*
+* @return	string	Comma separated list of parent forum IDs
+*/
+function fetch_forum_parent_list($forumid)
+{
+	global $vbulletin;
+	static $forumarraycache;
+
+	$forumid = intval($forumid);
+
+	if (isset($vbulletin->forumcache["$forumid"]['parentlist']))
+	{
+		DEVDEBUG("CACHE parentlist from forum $forumid");
+		return $vbulletin->forumcache["$forumid"]['parentlist'];
+	}
+	else
+	{
+		if (isset($forumarraycache["$forumid"]))
+		{
+			return $forumarraycache["$forumid"];
+		}
+		else
+		{
+			DEVDEBUG("QUERY parentlist from forum $forumid");
+			$foruminfo = $vbulletin->db->query_first_slave("
+				SELECT parentlist
+				FROM " . TABLE_PREFIX . "forum
+				WHERE forumid = $forumid LIMIT 1
+			");
+			$forumarraycache["$forumid"] = $foruminfo['parentlist'];
+			return $foruminfo['parentlist'];
+		}
+	}
+}
+
+// #############################################################################
+/**
+* Returns an SQL condition like (forumid = 1 OR forumid = 2 OR forumid = 3) for each of a forum's parents
+*
+* @param	integer	Forum ID
+* @param	string	The name of the field to be used in the clause
+* @param	string	The 'joiner' word - could be 'OR' or 'AND' etc.
+* @param	string	The parentlist of the specified forum (comma separated string)
+*
+* @return	string
+*/
+function fetch_forum_clause_sql($forumid, $field = 'forumid', $joiner = 'OR', $parentlist = '')
+{
+	global $vbulletin;
+
+	if (empty($parentlist))
+	{
+		$parentlist = fetch_forum_parent_list($forumid);
+	}
+
+	if (empty($parentlist))
+	{
+		// prevents an error, and is at least somewhat correct
+		$parentlist = '-1,' . intval($forumid);
+	}
+
+	if (strtoupper($joiner) == 'OR')
+	{
+		return "$field IN ($parentlist)";
+	}
+	else
+	{
+		return "($field = '" . implode(explode(',', $parentlist), "' $joiner $field = '") . '\')';
+	}
+
+}
+
+// #############################################################################
+/**
+* Multi-purpose function to verify that an item exists and fetch data at the same time
+*
+* This function works with threads, forums, posts, users and other tables that obey the {item}id, title convention.
+* If the data is not found and execution is not halted, a false value will be returned
+*
+* @param	string	Name of the ID field to be fetched (forumid, threadid etc.)
+* @param	integer	(ref) ID of the item to be fetched
+* @param	boolean	If true, halt and show error when data is not found
+* @param	boolean	If true, 'SELECT *' instead of selecting just the ID field
+* @param	integer	Bitfield options to be passed to fetch_userinfo()
+*
+* @return	mixed
+*/
+function verify_id($idname, &$id, $alert = true, $selall = false, $options = 0)
+{
+	// verifies an id number and returns a correct one if it can be found
+	// returns 0 if none found
+	global $vbulletin, $vbphrase;
+
+	if (empty($vbphrase["$idname"]))
+	{
+		$vbphrase["$idname"] = $idname;
+	}
+	$id = intval($id);
+	if (empty($id))
+	{
+		if ($alert)
+		{
+			eval(standard_error(fetch_error('noid', $vbphrase["$idname"], $vbulletin->options['contactuslink'])));
+		}
+		else
+		{
+			return 0;
+		}
+	}
+
+	$selid = ($selall ? '*' : $idname . 'id');
+
+	switch ($idname)
+	{
+		case 'thread':
+		case 'forum':
+		case 'post':
+			$function = 'fetch_' . $idname . 'info';
+			$tempcache = $function($id);
+			if (!$tempcache AND $alert)
+			{
+				eval(standard_error(fetch_error('invalidid', $vbphrase["$idname"], $vbulletin->options['contactuslink'])));
+			}
+			return ($selall ? $tempcache : $tempcache[$idname . 'id']);
+
+		case 'user':
+			$tempcache = fetch_userinfo($id, $options);
+			if (!$tempcache AND $alert)
+			{
+				eval(standard_error(fetch_error('invalidid', $vbphrase["$idname"], $vbulletin->options['contactuslink'])));
+			}
+			return ($selall ? $tempcache : $tempcache[$idname . 'id']);
+
+		case 'poll':
+			if ($selall)
+			{
+				$check = $vbulletin->db->query_first("
+					SELECT poll.*, thread.threadid
+					FROM " . TABLE_PREFIX . "poll AS poll
+					INNER JOIN " . TABLE_PREFIX . "thread AS thread ON (thread.pollid = poll.pollid AND thread.open <> 10)
+					WHERE poll.pollid = $id
+				");
+			}
+			else
+			{
+				$check = $vbulletin->db->query_first("
+					SELECT poll.pollid
+					FROM " . TABLE_PREFIX . "poll AS poll
+					WHERE poll.pollid = $id
+				");
+			}
+			if ($alert AND !$check)
+			{
+				eval(standard_error(fetch_error('invalidid', $vbphrase["$idname"], $vbulletin->options['contactuslink'])));
+			}
+			else
+			{
+				return ($selall ? $check : $check['pollid']);
+			}
+			break;
+
+		default:
+			if (!$check = $vbulletin->db->query_first("SELECT $selid FROM " . TABLE_PREFIX . "$idname WHERE $idname" . "id = $id"))
+			{
+				if ($alert)
+				{
+					eval(standard_error(fetch_error('invalidid', $vbphrase["$idname"], $vbulletin->options['contactuslink'])));
+				}
+
+				return ($selall ? array() : 0);
+			}
+			else
+			{
+				return ($selall ? $check : $check["$selid"]);
+			}
+	}
+}
+
+// #############################################################################
+/**
+* Strips away [quote] tags and their contents from the specified string
+*
+* @param	string	Text to be stripped of quote tags
+*
+* @return	string
+*/
+function strip_quotes($text)
+{
+	$lowertext = strtolower($text);
+
+	// find all [quote tags
+	$start_pos = array();
+	$curpos = 0;
+	do
+	{
+		$pos = strpos($lowertext, '[quote', $curpos);
+		if ($pos !== false AND ($lowertext[$pos + 6] == '=' OR $lowertext[$pos + 6] == ']'))
+		{
+			$start_pos["$pos"] = 'start';
+		}
+
+		$curpos = $pos + 6;
+	}
+	while ($pos !== false);
+
+	if (sizeof($start_pos) == 0)
+	{
+		return $text;
+	}
+
+	// find all [/quote] tags
+	$end_pos = array();
+	$curpos = 0;
+	do
+	{
+		$pos = strpos($lowertext, '[/quote]', $curpos);
+		if ($pos !== false)
+		{
+			$end_pos["$pos"] = 'end';
+			$curpos = $pos + 8;
+		}
+	}
+	while ($pos !== false);
+
+	if (sizeof($end_pos) == 0)
+	{
+		return $text;
+	}
+
+	// merge them together and sort based on position in string
+	$pos_list = $start_pos + $end_pos;
+	ksort($pos_list);
+
+	do
+	{
+		// build a stack that represents when a quote tag is opened
+		// and add non-quote text to the new string
+		$stack = array();
+		$newtext = '';
+		$substr_pos = 0;
+		foreach ($pos_list AS $pos => $type)
+		{
+			$stacksize = sizeof($stack);
+			if ($type == 'start')
+			{
+				// empty stack, so add from the last close tag or the beginning of the string
+				if ($stacksize == 0)
+				{
+					$newtext .= substr($text, $substr_pos, $pos - $substr_pos);
+				}
+				array_push($stack, $pos);
+			}
+			else
+			{
+				// pop off the latest opened tag
+				if ($stacksize)
+				{
+					array_pop($stack);
+					$substr_pos = $pos + 8;
+				}
+			}
+		}
+
+		// add any trailing text
+		$newtext .= substr($text, $substr_pos);
+
+		// check to see if there's a stack remaining, remove those points
+		// as key points, and repeat. Allows emulation of a non-greedy-type
+		// recursion.
+		if ($stack)
+		{
+			foreach ($stack AS $pos)
+			{
+				unset($pos_list["$pos"]);
+			}
+		}
+	}
+	while ($stack);
+
+	return $newtext;
+}
+
+// #############################################################################
+/**
+* Strips away bbcode from a given string, leaving plain text
+*
+* @param	string	Text to be stripped of bbcode tags
+* @param	boolean	If true, strip away quote tags AND their contents
+* @param	boolean	If true, use the fast-and-dirty method rather than the shiny and nice method
+* @param	boolean	If true, display the url of the link in parenthesis after the link text
+* @param	boolean	If true, strip away img/video tags and their contents
+* @param	boolean	If true, keep [quote] tags. Useful for API.
+*
+* @return	string
+*/
+function strip_bbcode($message, $stripquotes = false, $fast_and_dirty = false, $showlinks = true, $stripimg = false, $keepquotetags = false)
+{
+	$find = array();
+	$replace = array();
+	$block_elements = array(
+		'code',
+		'php',
+		'html',
+		'quote',
+		'indent',
+		'center',
+		'left',
+		'right',
+		'video',
+	);
+
+	if ($hook = vBulletinHook::fetch_hook('strip_bbcode')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook strip_bbcode eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	if ($stripquotes)
+	{
+		// [quote=username] and [quote]
+		$message = strip_quotes($message);
+	}
+
+	if ($stripimg)
+	{
+		$find[] = '#\[(attach|img|video).*\].+\[\/\\1\]#siU';
+		$replace[] = '';
+	}
+
+	// a really quick and rather nasty way of removing vbcode
+	if ($fast_and_dirty)
+	{
+
+		// any old thing in square brackets
+		$find[] = '#\[.*/?\]#siU';
+		$replace[] = '';
+
+		$message = preg_replace($find, $replace, $message);
+	}
+	// the preferable way to remove vbcode
+	else
+	{
+
+		// simple links
+		$find[] = '#\[(email|url)=("??)(.+)\\2\]\\3\[/\\1\]#siU';
+		$replace[] = '\3';
+
+		// named links
+		$find[] = '#\[(email|url)=("??)(.+)\\2\](.+)\[/\\1\]#siU';
+		$replace[] = ($showlinks ? '\4 (\3)' : '\4');
+
+		// replace links (and quotes if specified) from message
+		$message = preg_replace($find, $replace, $message);
+
+		if ($keepquotetags)
+		{
+			$regex = '#\[(?!quote)(\w+?)(?>[^\]]*?)\](.*)(\[/\1\])#siU';
+		}
+		else
+		{
+			$regex = '#\[(\w+?)(?>[^\]]*?)\](.*)(\[/\1\])#siU';
+		}
+
+		// strip out all other instances of [x]...[/x]
+		while(preg_match_all($regex, $message, $regs))
+		{
+			foreach($regs[0] AS $key => $val)
+			{
+				$message  = str_replace($val, (in_array(strtolower($regs[1]["$key"]), $block_elements) ? "\n" : '') . $regs[2]["$key"], $message);
+			}
+		}
+		$message = str_replace('[*]', ' ', $message);
+	}
+
+	return trim($message);
+}
+
+// #############################################################################
+/**
+* Returns a gzip-compressed version of the specified string
+*
+* @param	string	Text to be gzipped
+* @param	integer	Level of Gzip compression (1-10)
+*
+* @return	string
+*/
+function fetch_gzipped_text($text, $level = 1)
+{
+	global $vbulletin;
+
+	$returntext = $text;
+
+	if (function_exists('crc32') AND function_exists('gzcompress') AND !$vbulletin->nozip)
+	{
+		if (strpos(' ' . $_SERVER['HTTP_ACCEPT_ENCODING'], 'x-gzip') !== false)
+		{
+			$encoding = 'x-gzip';
+		}
+		if (strpos(' ' . $_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip') !== false)
+		{
+			$encoding = 'gzip';
+		}
+
+		if ($encoding)
+		{
+			$vbulletin->donegzip = true;
+			header('Content-Encoding: ' . $encoding);
+
+			if (false AND function_exists('gzencode'))
+			{
+				$returntext = gzencode($text, $level);
+			}
+			else
+			{
+				$size = strlen($text);
+				$crc = crc32($text);
+
+				$returntext = "\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff";
+				$returntext .= substr(gzcompress($text, $level), 2, -4);
+				$returntext .= pack('V', $crc);
+				$returntext .= pack('V', $size);
+			}
+		}
+	}
+	return $returntext;
+}
+
+// #############################################################################
+/**
+* Checks whether or not any headers have been sent to the browser yet
+*
+* @param	string	(ref) File name (> PHP 4.3.x)
+* @param	integer	(ref) Line number (> PHP 4.3.x)
+*
+* @return	boolean	True if headers have been sent
+*/
+function vbheaders_sent(&$filename, &$linenum)
+{
+	return headers_sent($filename, $linenum);
+}
+
+// #############################################################################
+/**
+* Sets a cookie based on vBulletin environmental settings
+*
+* @param	string	Cookie name
+* @param	mixed	Value to store in the cookie
+* @param	boolean	If true, do not set an expiry date for the cookie
+* @param	boolean	Allow secure cookies (SSL)
+* @param	boolean	Set 'httponly' for cookies in supported browsers
+*/
+function vbsetcookie($name, $value = '', $permanent = true, $allowsecure = true, $httponly = false, $expire = 0)
+{
+	if (defined('NOCOOKIES'))
+	{
+		return;
+	}
+
+	global $vbulletin;
+
+	if ($permanent)
+	{
+		$expire = TIMENOW + 60 * 60 * 24 * 365;
+	}
+	else if ($expire)
+	{
+		$expire = TIMENOW + 60 * 60 * 24 * $expire;
+	}
+
+	// IE for Mac doesn't support httponly
+	$httponly = (($httponly AND (is_browser('ie') AND is_browser('mac'))) ? false : $httponly);
+
+	// check for SSL
+	$secure = ((REQ_PROTOCOL === 'https' AND $allowsecure) ? true : false);
+
+	$name = COOKIE_PREFIX . $name;
+
+	$filename = 'N/A';
+	$linenum = 0;
+
+	if (!headers_sent($filename, $linenum))
+	{ // consider showing an error message if they're not sent using above variables?
+
+		if ($value === '' OR $value === false)
+		{
+			// this will attempt to unset the cookie at each directory up the path.
+			// ie, path to file = /test/vb3/. These will be unset: /, /test, /test/, /test/vb3, /test/vb3/
+			// This should hopefully prevent cookie conflicts when the cookie path is changed.
+
+			if ($_SERVER['PATH_INFO'] OR $_ENV['PATH_INFO'])
+			{
+				$scriptpath = $_SERVER['PATH_INFO'] ? $_SERVER['PATH_INFO'] : $_ENV['PATH_INFO'];
+			}
+			else if ($_SERVER['REDIRECT_URL'] OR $_ENV['REDIRECT_URL'])
+			{
+				$scriptpath = $_SERVER['REDIRECT_URL'] ? $_SERVER['REDIRECT_URL'] : $_ENV['REDIRECT_URL'];
+			}
+			else
+			{
+				$scriptpath = $_SERVER['PHP_SELF'] ? $_SERVER['PHP_SELF'] : $_ENV['PHP_SELF'];
+			}
+
+			$scriptpath = preg_replace(
+				array(
+					'#/[^/]+\.php$#i',
+					'#/(' . preg_quote($vbulletin->config['Misc']['admincpdir'], '#') . '|' . preg_quote($vbulletin->config['Misc']['modcpdir'], '#') . ')(/|$)#i'
+				),
+				'',
+				$scriptpath
+			);
+
+			$dirarray = explode('/', preg_replace('#/+$#', '', $scriptpath));
+
+			$alldirs = '';
+			$havepath = false;
+			if (!defined('SKIP_AGGRESSIVE_LOGOUT'))
+			{
+				// sending this many headers has caused problems with a few
+				// servers, especially with IIS. Defining SKIP_AGGRESSIVE_LOGOUT
+				// reduces the number of cookie headers returned.
+				foreach ($dirarray AS $thisdir)
+				{
+					$alldirs .= "$thisdir";
+
+					if ($alldirs == $vbulletin->options['cookiepath'] OR "$alldirs/" == $vbulletin->options['cookiepath'])
+					{
+						$havepath = true;
+					}
+
+					if (!empty($thisdir))
+					{
+						// try unsetting without the / at the end
+						exec_vbsetcookie($name, $value, $expire, $alldirs, $vbulletin->options['cookiedomain'], $secure, $httponly);
+					}
+
+					$alldirs .= "/";
+					exec_vbsetcookie($name, $value, $expire, $alldirs, $vbulletin->options['cookiedomain'], $secure, $httponly);
+				}
+			}
+
+			if ($havepath == false)
+			{
+				exec_vbsetcookie($name, $value, $expire, $vbulletin->options['cookiepath'], $vbulletin->options['cookiedomain'], $secure, $httponly);
+			}
+		}
+		else
+		{
+			exec_vbsetcookie($name, $value, $expire, $vbulletin->options['cookiepath'], $vbulletin->options['cookiedomain'], $secure, $httponly);
+		}
+	}
+	else if (empty($vbulletin->db->explain) AND !VB_API)
+	{ // VBIV-12815 Pre-set error message for later
+		if (!defined('VB_ERROR_LITE'))
+		{
+			define('VB_ERROR_LITE', true);
+			define('VB_ERROR_LITE_ERROR', fetch_error('cant_set_cookies', $filename, $linenum));
+		}
+
+		// Avoid infinite loops, call fetch_error only once
+		$usedHooks = vBulletinHook::fetch_hookusage();
+
+		if (empty($usedHooks['error_fetch']))
+		{
+			eval(standard_error(fetch_error('cant_set_cookies', $filename, $linenum)));
+		}
+	}
+}
+
+// #############################################################################
+/**
+* Calls PHP's setcookie() or sends raw headers if 'httponly' is required.
+* Should really only be called through vbsetcookie()
+*
+* @param	string	Name
+* @param	string	Value
+* @param	int		Expire
+* @param	string	Path
+* @param	string	Domain
+* @param	boolean	Secure
+* @param	boolean	HTTP only - see http://msdn.microsoft.com/workshop/author/dhtml/httponly_cookies.asp
+*
+* @return	boolean	True on success
+*/
+function exec_vbsetcookie($name, $value, $expires, $path = '', $domain = '', $secure = false, $httponly = false)
+{
+	if ($httponly AND $value)
+	{
+		// cookie names and values may not contain any of the characters listed
+		foreach (array(",", ";", " ", "\t", "\r", "\n", "\013", "\014") AS $bad_char)
+		{
+			if (strpos($name, $bad_char) !== false OR strpos($value, $bad_char) !== false)
+			{
+				return false;
+			}
+		}
+
+		// name and value
+		$cookie = "Set-Cookie: $name=" . urlencode($value);
+
+		// expiry
+		$cookie .= ($expires > 0 ? '; expires=' . gmdate('D, d-M-Y H:i:s', $expires) . ' GMT' : '');
+
+		// path
+		$cookie .= ($path ? "; path=$path" : '');
+
+		// domain
+		$cookie .= ($domain ? "; domain=$domain" : '');
+
+		// secure
+		$cookie .= ($secure ? '; secure' : '');
+
+		// httponly
+		$cookie .= ($httponly ? '; HttpOnly' : '');
+
+		header($cookie, false);
 		return true;
+	}
+	else
+	{
+		return setcookie($name, $value, $expires, $path, $domain, $secure);
+	}
+}
+
+// #############################################################################
+/**
+* Returns the value for an array stored in a cookie
+*
+* @param	string	Name of the cookie
+* @param	mixed	ID of the data within the cookie
+*
+* @return	mixed
+*/
+function fetch_bbarray_cookie($cookiename, $id)
+{
+	global $vbulletin, $bb_cache_array;
+	$cookie =& $vbulletin->input->clean_gpc('c', COOKIE_PREFIX . $cookiename, TYPE_STR);
+
+	if (!empty($cookie) AND !isset( $bb_cache_array[$cookiename] ))
+	{
+		$bb_cache_array[$cookiename] = vb_unserialize(convert_bbarray_cookie($cookie));
+	}
+
+	return (isset($bb_cache_array[$cookiename][$id]) ? $bb_cache_array[$cookiename][$id] : null);
+}
+
+// #############################################################################
+/**
+* Sets the value for data stored in an array-cookie
+*
+* @param	string	Name of the cookie
+* @param	mixed	ID of the data within the cookie
+* @param	mixed	Value for the data
+* @param	boolean	If true, make this a permanent cookie
+*/
+function set_bbarray_cookie($cookiename, $id, $value, $permanent = false)
+{
+	global $vbulletin, $bb_cache_array;
+	$cookie = $vbulletin->input->clean_gpc('c', COOKIE_PREFIX . $cookiename, TYPE_STR);
+
+	if (!empty($cookie) AND !isset( $bb_cache_array[$cookiename] ))
+	{
+		$bb_cache_array[$cookiename] = vb_unserialize(convert_bbarray_cookie($cookie));
+	}
+
+	$bb_cache_array[$cookiename][$id] = $value;
+	vbsetcookie($cookiename, convert_bbarray_cookie(serialize($bb_cache_array[$cookiename]), 'set'), $permanent);
+}
+
+// #############################################################################
+/**
+* Replaces all those none safe characters so we dont waste space in array cookie values with URL entities
+*
+* @param	string	Cookie array
+* @param	string	Direction ('get' or 'set')
+*
+* @return	array
+*/
+function convert_bbarray_cookie($cookie, $dir = 'get')
+{
+	if ($dir == 'set')
+	{
+		$cookie = str_replace(array('"', ':', ';'), array('.', '-', '_'), $cookie);
+		// prefix cookie with 32 character hash
+		$cookie = sign_client_string($cookie);
+	}
+	else
+	{
+		if (($cookie = verify_client_string($cookie)) !== false)
+		{
+			$cookie = str_replace(array('.', '-', '_'), array('"', ':', ';'), $cookie);
+		}
+		else
+		{
+			$cookie = '';
+		}
+	}
+	return $cookie;
+}
+
+// #############################################################################
+/**
+* Signs a string we intend to pass to the client but don't want them to alter
+*
+* @param	string	String to be signed
+*
+* @return	string	MD5 hash followed immediately by the string
+*/
+function sign_client_string($string, $extra_entropy = '')
+{
+	if (preg_match('#[\x00-\x1F\x80-\xFF]#s', $string))
+	{
+		$string = vb_base64_encode($string);
+		$prefix = 'B64:';
+	}
+	else
+	{
+		$prefix = '';
+	}
+
+	return $prefix . sha1($string . sha1(COOKIE_SALT) . $extra_entropy) . $string;
+}
+
+// #############################################################################
+/**
+* Verifies a string return from a client that it has been unaltered
+*
+* @param	string	String from the client to be verified
+*
+* @return	string|boolean	String without the verification hash or false on failure
+*/
+function verify_client_string($string, $extra_entropy = '')
+{
+	if (substr($string, 0, 4) == 'B64:')
+	{
+		$firstpart = substr($string, 4, 40);
+		$return = substr($string, 44);
+		$decode = true;
+	}
+	else
+	{
+		$firstpart = substr($string, 0, 40);
+		$return = substr($string, 40);
+		$decode = false;
+	}
+
+	if (sha1($return . sha1(COOKIE_SALT) . $extra_entropy) === $firstpart)
+	{
+		return ($decode ? vb_base64_decode($return) : $return);
 	}
 
 	return false;
 }
 
+// #############################################################################
 /**
-* Transform an array into a serialized format
+* Verifies a security token is valid
+*
+* @param	string	Security token from the REQUEST data
+* @param	string	Security token used in the hash
+*
+* @return	boolean	True if the hash matches and is within the correct TTL
 */
-function tracking_serialize($input)
+function verify_security_token($request_token, $user_token)
 {
-	$out = '';
-	foreach ($input as $key => $value)
+	global $vbulletin;
+
+	// This is for backwards compatability before tokens had TIMENOW prefixed
+	if (strpos($request_token, '-') === false)
 	{
-		if (is_array($value))
+		return ($request_token === $user_token);
+	}
+
+	list($time, $token) = explode('-', $request_token);
+
+	if ($token !== sha1($time . $user_token))
+	{
+		return false;
+	}
+
+	// A token is only valid for 3 hours
+	if ($time <= TIMENOW - 10800)
+	{
+		$vbulletin->GPC['securitytoken'] = 'timeout';
+		return false;
+	}
+
+	return true;
+}
+
+// #############################################################################
+/**
+* Reads $bgclass and returns the alternate table class
+*
+* @param	integer	If > 0, allows us to have multiple classes on one page without them overwriting each other
+*
+* @return	string	CSS class name
+*/
+function exec_switch_bg($alternate = 0)
+{
+	global $bgclass, $altbgclass;
+	static $tempclass;
+
+	if ($tempclass != '')
+	{
+		$bgclass = $tempclass;
+		$tempclass = '';
+	}
+
+	if ($alternate > 0)
+	{
+		$varname = 'bgclass' . $alternate;
+
+		if ($GLOBALS[$varname] == 'alt1')
 		{
-			$out .= $key . ':(' . tracking_serialize($value) . ');';
+			$GLOBALS[$varname] = 'alt2';
+			$altbgclass = 'alt1';
 		}
 		else
 		{
-			$out .= $key . ':' . $value . ';';
+			$GLOBALS[$varname] = 'alt1';
+			$altbgclass = 'alt2';
+		}
+		$tempclass = $bgclass;
+		$bgclass = $GLOBALS[$varname];
+	}
+	else
+	{
+		if ($bgclass == 'alt1')
+		{
+			$bgclass = 'alt2';
+			$altbgclass = 'alt1';
+		}
+		else
+		{
+			$bgclass = 'alt1';
+			$altbgclass = 'alt2';
 		}
 	}
+
+	return $bgclass;
+}
+
+// #############################################################################
+/**
+* Ensures that the variables for a multi-page display are sane
+*
+* @return	integer	Maximum posts perpage that a user can see
+*/
+function sanitize_maxposts($perpage = 0)
+{
+	global $vbulletin;
+	$max = intval(max(explode(',', $vbulletin->options['usermaxposts'])));
+
+	if ($max AND $vbulletin->userinfo['maxposts'])
+	{
+		if (!$perpage)
+		{
+			return $vbulletin->userinfo['maxposts'] == -1 ? $vbulletin->options['maxposts'] : $vbulletin->userinfo['maxposts'];
+		}
+		else if ($perpage == -1)
+		{
+			return $max;
+		}
+		else
+		{
+			return ($perpage > $max ? $max : $perpage);
+		}
+	}
+	else if (!empty($vbulletin->options['maxposts']))
+	{
+		return $vbulletin->options['maxposts'];
+	}
+	else
+	{
+		return 10;
+	}
+}
+
+// #############################################################################
+/**
+* Ensures that the variables for a multi-page display are sane
+*
+* @param	integer	Total number of items to be displayed
+* @param	integer	(ref) Current page number
+* @param	integer	(ref) Desired number of results to show per-page
+* @param	integer	Maximum allowable results to show per-page
+* @param	integer	Default number of results to show per-page
+*/
+function sanitize_pageresults($numresults, &$page, &$perpage, $maxperpage = 20, $defaultperpage = 20)
+{
+	$perpage = fetch_perpage($perpage, $maxperpage, $defaultperpage);
+	$numpages = ceil($numresults / $perpage);
+	if ($numpages == 0)
+	{
+		$numpages = 1;
+	}
+
+	if ($page < 1)
+	{
+		$page = 1;
+	}
+	else if ($page > $numpages)
+	{
+		$page = $numpages;
+	}
+}
+
+/**
+* Returns the number of items to display on a page based on a desired value and
+* constraints.
+*
+* If the desired value is not given use the default.  Under no circumstances allow
+* a value greater than maxperpage.
+*
+* @param	integer	Desired number of results to show per-page
+* @param	integer	Maximum allowable results to show per-page
+* @param	integer	Default number of results to show per-page
+* @return actual per page results
+*/
+function fetch_perpage($perpage, $maxperpage = 20, $defaultperpage = 20)
+{
+	$perpage = intval($perpage);
+	if ($perpage < 1)
+	{
+		$perpage = $defaultperpage;
+	}
+
+	if ($perpage > $maxperpage)
+	{
+		$perpage = $maxperpage;
+	}
+	return $perpage;
+}
+
+// #############################################################################
+/**
+* Returns the HTML for multi-page navigation
+*
+* @param	integer	Page number being displayed
+* @param	integer	Number of items to be displayed per page
+* @param	integer	Total number of items found
+* @param	string	Base address for links eg: showthread.php?t=99{&page=4}
+* @param	string	Ending portion of address for links
+*
+* @return	string	Page navigation HTML
+*/
+function construct_page_nav($pagenumber, $perpage, $results, $address, $address2 = '', $anchor = '', $seolink = '', $objectinfo = array(), $pageinfo = array())
+{
+	global $vbulletin, $vbphrase, $show;
+
+	$curpage = 0;
+	$pagenavarr = array();
+	$firstlink = '';
+	$prevlink = '';
+	$lastlink = '';
+	$nextlink = '';
+
+	if ($results <= $perpage)
+	{
+		$show['pagenav'] = false;
+		return '';
+	}
+
+	$show['pagenav'] = true;
+
+	$total = vb_number_format($results);
+	$totalpages = ceil($results / $perpage);
+	$show['prev'] = false;
+	$show['next'] = false;
+	$show['first'] = false;
+	$show['last'] = false;
+
+	//this function has already been hacked beyond recognition to handle seo urls
+	//This change is intended to handle the case where friendly urls are set to
+	//"standard urls".  In this case we need to pick up some ids from the url, and
+	//pass them into the form (since the form is a get, it throws away anything
+	//on the action query string).  Currently this requires passing a value for
+	//address using the old style url in addition to the seo information.
+	//
+	//We don't want to directly use the $objectinfo because it's frequently a
+	//large array containing stuff not needed for the url.  This gets the minimum
+	//set of items.
+	if (!$address AND $seolink)
+	{
+		//the friendly url basic urls do not work as form values -- they have a segment
+		//of the query string that is not a name/value pair and the hidden variables force
+		//it into that mold -- which breaks the parsing when the page is reloaded.
+		//We fix this by forcing the url that we grab the hidden fields to be the basic
+		//non friendly version which will always work.  This is approximately the original
+		//behavior of the code, we just centralize it here rather than force the caller to
+		//deal with it.
+		require_once(DIR . '/includes/class_friendly_url.php');
+		$friendlyurl = vB_Friendly_Url::fetchLibrary($vbulletin, $seolink, $objectinfo);
+		$address = $friendlyurl->get_url(FRIENDLY_URL_OFF, $canonical);
+	}
+
+	$bits = $vbulletin->input->parse_url($address);
+	//jumpaddress isn't referenced anywhere.
+	//$jumpaddress = $bits['path'];
+	$querybits = explode('&amp;', $bits['query'] . $address2);
+	$hiddenfields = '';
+	if (!empty($querybits))
+	{
+		foreach ($querybits AS $bit)
+		{
+			if ($bit)
+			{
+				$bitinfo = explode('=', $bit);
+				if(!empty($bitinfo[1]))
+				{
+					$hiddenfields .= "<input type=\"hidden\" name=\"$bitinfo[0]\" value=\"$bitinfo[1]\" />";
+				}
+				else
+				{
+					$hiddenfields .= "<input type=\"hidden\" name=\"" . $vbulletin->options['route_requestvar'] . "\" value=\"$bitinfo[0]\" />";
+				}
+			}
+		}
+	}
+	if ($seolink)
+	{
+		$show['pagelinks'] = false;
+		// $jumpaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+		if (!empty($pageinfo))
+		{
+			foreach ($pageinfo AS $name => $value)
+			{
+				$hiddenfields .= "<input type=\"hidden\" name=\"$name\" value=\"$value\" />";
+			}
+		}
+		$use_qmark = 0;
+		$use_amp = 0;
+	}
+	else
+	{
+		$firstaddress = $prevaddress = $nextaddress = $lastaddress = $address;
+		$show['pagelinks'] = true;
+		$use_qmark =  strpos($address, '?') ? 0 : 1;
+		$use_amp = $bits['query'] AND !$use_qmark ? 1 : 0;
+	}
+
+	if ($pagenumber > 1)
+	{
+		$prevpage = $pagenumber - 1;
+		$prevnumbers = fetch_start_end_total_array($prevpage, $perpage, $results);
+		if ($seolink)
+		{
+			$pageinfo['page'] = $prevpage;
+			$prevaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+		}
+		$show['prev'] = true;
+	}
+	if ($pagenumber < $totalpages)
+	{
+		$nextpage = $pagenumber + 1;
+		if ($seolink)
+		{
+			$pageinfo['page'] = $nextpage;
+			$nextaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+		}
+		$nextnumbers = fetch_start_end_total_array($nextpage, $perpage, $results);
+		$show['next'] = true;
+	}
+
+	// create array of possible relative links that we might have (eg. +10, +20, +50, etc.)
+	if (!isset($vbulletin->options['pagenavsarr']))
+	{
+		$vbulletin->options['pagenavsarr'] = preg_split('#\s+#s', $vbulletin->options['pagenavs'], -1, PREG_SPLIT_NO_EMPTY);
+	}
+
+
+	$pages = array(1, $pagenumber, $totalpages);
+
+	if ($vbulletin->options['pagenavpages'] > 0)
+    {
+
+	    for ($i = 1; $i <= $vbulletin->options['pagenavpages']; $i++)
+	    {
+		    $pages[] = $pagenumber + $i;
+		    $pages[] = $pagenumber - $i;
+	    }
+
+	    foreach ($vbulletin->options['pagenavsarr'] AS $relpage)
+	    {
+		    $pages[] = $pagenumber + $relpage;
+		    $pages[] = $pagenumber - $relpage;
+	    }
+    }
+    else
+    {
+        for ($i = 2; $i < $totalpages; $i++)
+        {
+            $pages[] = $i;
+        }
+    }
+
+	$show_prior_elipsis = $show_after_elipsis = ($totalpages > $vbulletin->options['pagenavpages']) ? 1 : 0;
+
+	$pages = array_unique($pages);
+	sort($pages);
+
+	foreach ($pages AS $foo => $curpage)
+	{
+		if ($curpage < 1 OR $curpage > $totalpages)
+		{
+			continue;
+		}
+
+		if ($hook = vBulletinHook::fetch_hook('pagenav_page')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook pagenav_page eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+		if ($pagenumber != 1)
+		{
+			$firstnumbers = fetch_start_end_total_array(1, $perpage, $results);
+			if ($seolink)
+			{
+				unset($pageinfo['page']);
+				$firstaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+			}
+			$show['first'] = true;
+		}
+		if ($pagenumber != $totalpages)
+		{
+			$lastnumbers = fetch_start_end_total_array($totalpages, $perpage, $results);
+			if ($seolink)
+			{
+				$pageinfo['page'] = $totalpages;
+				$lastaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+			}
+			$show['last'] = true;
+		}
+
+		if (abs($curpage - $pagenumber) >= $vbulletin->options['pagenavpages'] AND $vbulletin->options['pagenavpages'] != 0)
+		{
+			// generate relative links (eg. +10,etc).
+			if (in_array(abs($curpage - $pagenumber), $vbulletin->options['pagenavsarr']) AND $curpage != 1 AND $curpage != $totalpages)
+			{
+				$pagenumbers = fetch_start_end_total_array($curpage, $perpage, $results);
+				$relpage = $curpage - $pagenumber;
+				if ($relpage > 0)
+				{
+					$relpage = '+' . $relpage;
+				}
+				if ($seolink)
+				{
+					$pageinfo['page'] = $curpage;
+					$address = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+					$show['curpage'] = false;
+				}
+				else
+				{
+					$show['curpage'] = ($curpage != 1);
+				}
+				$templater = vB_Template::create('pagenav_pagelinkrel');
+					$templater->register('address', $address);
+					$templater->register('address2', $address2);
+					$templater->register('anchor', $anchor);
+					$templater->register('curpage', $curpage);
+					$templater->register('pagenumbers', $pagenumbers);
+					$templater->register('relpage', $relpage);
+					$templater->register('total', $total);
+					$templater->register('use_qmark', $use_qmark);
+					$templater->register('use_amp', $use_amp);
+				$pagenavarr[] = $templater->render();
+			}
+		}
+		else
+		{
+			//if appropriate, hide the elipses
+			if ($curpage == 1)
+			{
+				$show_prior_elipsis = 0;
+			}
+			else if ($curpage == $totalpages)
+			{
+				$show_after_elipsis = 0;
+			}
+			if ($curpage == $pagenumber)
+			{
+				$numbers = fetch_start_end_total_array($curpage, $perpage, $results);
+				$templater = vB_Template::create('pagenav_curpage');
+					$templater->register('curpage', $curpage);
+					$templater->register('numbers', $numbers);
+					$templater->register('total', $total);
+					$templater->register('use_qmark', $use_qmark);
+					$templater->register('use_amp', $use_amp);
+				$pagenavarr[] = $templater->render();
+			}
+			else
+			{
+				if ($seolink)
+				{
+					$pageinfo['page'] = $curpage;
+					$address = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+					$show['curpage'] = false;
+				}
+				else
+				{
+					$show['curpage'] = ($curpage != 1);
+				}
+				$pagenumbers = fetch_start_end_total_array($curpage, $perpage, $results);
+				$templater = vB_Template::create('pagenav_pagelink');
+					$templater->register('address', $address);
+					$templater->register('address2', $address2);
+					$templater->register('anchor', $anchor);
+					$templater->register('curpage', $curpage);
+					$templater->register('pagenumbers', $pagenumbers);
+					$templater->register('total', $total);
+					$templater->register('use_qmark', $use_qmark);
+					$templater->register('use_amp', $use_amp);
+				$pagenavarr[] = $templater->render();
+			}
+		}
+	}
+
+	if (LANGUAGE_DIRECTION == 'rtl' AND (is_browser('ie') AND is_browser('ie') < 8))
+	{
+		$pagenavarr = array_reverse($pagenavarr);
+	}
+
+	$pagenav = implode('', $pagenavarr);
+
+	if ($hook = vBulletinHook::fetch_hook('pagenav_complete')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook pagenav_complete eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	$templater = vB_Template::create('pagenav');
+		$templater->register('address2', $address2);
+		$templater->register('address', $address);
+		$templater->register('anchor', $anchor);
+		$templater->register('firstaddress', $firstaddress);
+		$templater->register('firstnumbers', $firstnumbers);
+		$templater->register('jumpaddress', $address);
+		$templater->register('lastaddress', $lastaddress);
+		$templater->register('lastnumbers', $lastnumbers);
+		$templater->register('nextaddress', $nextaddress);
+		$templater->register('nextnumbers', $nextnumbers);
+		$templater->register('nextpage', $nextpage);
+		$templater->register('pagenav', $pagenav);
+		$templater->register('pagenumber', $pagenumber);
+		$templater->register('prevaddress', $prevaddress);
+		$templater->register('prevnumbers', $prevnumbers);
+		$templater->register('prevpage', $prevpage);
+		$templater->register('total', $total);
+		$templater->register('totalpages', $totalpages);
+		$templater->register('show_prior_elipsis', $show_prior_elipsis);
+		$templater->register('show_after_elipsis', $show_after_elipsis);
+		$templater->register('hiddenfields', $hiddenfields);
+		$templater->register('use_qmark', $use_qmark);
+		$templater->register('use_amp', $use_amp);
+	$pagenav = $templater->render();
+	return $pagenav;
+}
+
+/**
+* Returns the HTML for multi-page navigation without a fully know result set
+*
+* This handles multipage navigation when we don't have a count for the
+* resultset.  The follow things must be true for this logic to work correctly
+*
+* 1) $confirmedcount is less than or equal to the total number of results
+* 2) if $confirmedcount is not the total number of results, it must be at
+* 	least equal to the "count" of the last result displayed in the window.
+*
+* These assumptions allow us to display the window links knowing that they will
+* be valid without knowing the full extent of the result set.
+*
+* @see fetch_seo_url
+* @param	integer	Page number being displayed
+* @param	integer Number of pages to show before and after current page
+* @param	integer	Number of items to be displayed per page
+* @param 	integer	Number of items confirmed in the results
+* @param	string	Base address for links eg: showthread.php?t=99{&page=4}
+* @param	string	Ending portion of address for links
+* @param 	string 	The base link for seo urls (if this is used address will not be)
+* @param 	array 	Additonal object info for generating the seo urls
+* @param	array 	Additonal page info for generating the seo urls
+*
+* @todo is it correct to include the pagenav hooks here?  Do we need other hooks
+* 	to replace them?
+* @return	string	Page navigation HTML
+*/
+function construct_window_page_nav (
+	$pagenumber,
+	$window,
+	$perpage,
+	$confirmedcount,
+	$address,
+	$address2 = '',
+	$anchor = '',
+	$seolink = '',
+	$objectinfo = '',
+	$pageinfo = ''
+	)
+{
+	global $vbulletin, $vbphrase, $show;
+
+	$curpage = 0;
+	$pagenavarr = array();
+	$firstlink = '';
+	$prevlink = '';
+	$lastlink = '';
+	$nextlink = '';
+
+	if ($confirmedcount <= $perpage)
+	{
+		$show['pagenav'] = false;
+		return '';
+	}
+
+	$show['pagenav'] = true;
+
+	$confirmedpages = ceil($confirmedcount / $perpage);
+
+	//window style page navs don't permit "jump to end" logic
+	$show['jumppage'] = false;
+	$show['last'] = false;
+
+	$show['prev'] = false;
+	$show['next'] = false;
+	$show['first'] = false;
+
+	$bits = $vbulletin->input->parse_url($address);
+	$jumpaddress = $bits['path'];
+	$querybits = explode('&amp;', $bits['query'] . $address2);
+	$hiddenfields = '';
+	if (!empty($querybits))
+	{
+		foreach ($querybits AS $bit)
+		{
+			if ($bit)
+			{
+				$bitinfo = explode('=', $bit);
+				$hiddenfields .= "<input type=\"hidden\" name=\"$bitinfo[0]\" value=\"$bitinfo[1]\" />";
+			}
+		}
+	}
+	$hiddenfields .= "<input type=\"hidden\" name=\"s\" value=\"" . vB::$vbulletin->session->vars['sessionhash'] . "\" />
+			<input type=\"hidden\" name=\"securitytoken\" value=\"" . vB::$vbulletin->userinfo['securitytoken'] .
+		"\" />";
+
+	if ($seolink)
+	{
+		$show['pagelinks'] = false;
+		$use_qmark = 0;
+		$use_amp = 0;
+	}
+	else
+	{
+		$firstaddress = $prevaddress = $nextaddress = $lastaddress = $address;
+		$show['pagelinks'] = true;
+		$use_qmark =  strpos($address, '?') ? 0 : 1;
+		$use_amp = $bits['query'] AND !$use_qmark ? 1 : 0;
+	}
+
+	if ($pagenumber > 1)
+	{
+		$prevpage = $pagenumber - 1;
+		$prevnumbers = fetch_start_end_total_array($prevpage, $perpage, $confirmedcount);
+		if ($seolink)
+		{
+			$pageinfo['page'] = $prevpage;
+			$prevaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+		}
+		$show['prev'] = true;
+	}
+
+	if ($pagenumber < $confirmedpages)
+	{
+		$nextpage = $pagenumber + 1;
+		if ($seolink)
+		{
+			$pageinfo['page'] = $nextpage;
+			$nextaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+		}
+		$nextnumbers = fetch_start_end_total_array($nextpage, $perpage, $confirmedcount);
+		$show['next'] = true;
+	}
+
+	if (($pagenumber + $window) < $confirmedpages)
+	{
+		$lastnumbers = fetch_start_end_total_array($confirmedpages, $perpage, $confirmedcount);
+		if ($seolink)
+		{
+			$pageinfo['page'] = $confirmedpages;
+			$lastaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+		}
+		$show['last'] = true;
+	}
+
+	if (($pagenumber - $window) > 1)
+	{
+		$firstnumbers = fetch_start_end_total_array(1, $perpage, $confirmedcount);
+		if ($seolink)
+		{
+			unset($pageinfo['page']);
+			$firstaddress = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+		}
+		$show['first'] = true;
+	}
+
+
+	for ($curpage = ($pagenumber - $window); $curpage <= $pagenumber+$window AND $curpage <= $confirmedpages; $curpage++)
+	{
+		if ($curpage < 1)
+		{
+			continue;
+		}
+
+		else if ($curpage == $pagenumber)
+		{
+			$numbers = fetch_start_end_total_array($curpage, $perpage, $confirmedcount);
+
+			$templater = vB_Template::create('pagenav_curpage_window');
+			$templater->register('curpage', $curpage);
+			$templater->register('numbers', $numbers);
+			$templater->register('use_qmark', $use_qmark);
+			$templater->register('use_amp', $use_amp);
+			$templater->register('total', $total);
+			$pagenavarr[] = $templater->render();
+		}
+
+		else
+		{
+			if ($seolink)
+			{
+				$pageinfo['page'] = $curpage;
+				$address = fetch_seo_url($seolink, $objectinfo, $pageinfo);
+				$show['curpage'] = false;
+			}
+			else
+			{
+				$show['curpage'] = ($curpage != 1);
+			}
+			$pagenumbers = fetch_start_end_total_array($curpage, $perpage, $confirmedcount);
+
+			$templater = vB_Template::create('pagenav_pagelink_window');
+			$templater->register('address', $address);
+			$templater->register('address2', $address2);
+			$templater->register('anchor', $anchor);
+			$templater->register('curpage', $curpage);
+			$templater->register('pagenumbers', $pagenumbers);
+			$templater->register('total', $total);
+			$templater->register('use_qmark', $use_qmark);
+			$templater->register('use_amp', $use_amp);
+			$pagenavarr[] = $templater->render();
+		}
+	}
+
+	if (LANGUAGE_DIRECTION == 'rtl' AND (is_browser('ie') AND is_browser('ie') < 8))
+	{
+		$pagenavarr = array_reverse($pagenavarr);
+	}
+
+	$pagenav = implode('', $pagenavarr);
+
+	$templater = vB_Template::create('pagenav_window');
+	$templater->register('address2', $address2);
+	$templater->register('anchor', $anchor);
+	$templater->register('firstaddress', $firstaddress);
+	$templater->register('firstnumbers', $firstnumbers);
+	$templater->register('jumpaddress', $address);
+	$templater->register('lastaddress', $lastaddress);
+	$templater->register('lastnumbers', $lastnumbers);
+	$templater->register('nextaddress', $nextaddress);
+	$templater->register('nextnumbers', $nextnumbers);
+	$templater->register('nextpage', $nextpage);
+	$templater->register('pagenav', $pagenav);
+	$templater->register('pagenumber', $pagenumber);
+	$templater->register('prevaddress', $prevaddress);
+	$templater->register('prevnumbers', $prevnumbers);
+	$templater->register('prevpage', $prevpage);
+	$templater->register('total', $total);
+	$templater->register('totalpages', $confirmedpages);
+	$templater->register('use_qmark', $use_qmark);
+	$templater->register('use_amp', $use_amp);
+	$templater->register('hiddenfields', $hiddenfields);
+
+	$pagenav = $templater->render();
+	return $pagenav;
+}
+
+// #############################################################################
+/**
+* Returns an array so you can print 'Showing results $arr[first] to $arr[last] of $totalresults'
+*
+* @param	integer	Current page number
+* @param	integer	Results to show per-page
+* @param	integer	Total results found
+*
+* @return	array	In the format of - array('first' => x, 'last' => y)
+*/
+function fetch_start_end_total_array($pagenumber, $perpage, $total)
+{
+	$first = $perpage * ($pagenumber - 1);
+	$last = $first + $perpage;
+
+	if ($last > $total)
+	{
+		$last = $total;
+	}
+	$first++;
+
+	return array('first' => vb_number_format($first), 'last' => vb_number_format($last));
+}
+
+// #############################################################################
+/**
+* Returns the HTML for the navigation breadcrumb in the navbar
+*
+* This function will also set the GLOBAL $pagetitle to equal whatever is the last item in the navbits
+*
+* @param	array	Array of link => title pairs from which to build the link chain
+* @param 	boolean Whether to include the forum breadcrumb
+* @return	string
+*/
+function construct_navbits($nav_array)
+{
+	global $pagetitle, $vbulletin, $vbphrase, $show;
+
+	// VB API doesn't require rendering navbar.
+	if (defined('VB_API') AND VB_API === true)
+	{
+		return array();
+	}
+
+	$code = array(
+		'breadcrumb' => '',
+		'lastelement' => ''
+	);
+
+	$lastelement = sizeof($nav_array);
+	$counter = 0;
+
+	if (is_array($nav_array))
+	{
+		foreach($nav_array AS $nav_url => $nav_title)
+		{
+			$pagetitle = $nav_title;
+
+			$elementtype = (++$counter == $lastelement) ? 'lastelement' : 'breadcrumb';
+			$show['breadcrumb'] = ($elementtype == 'breadcrumb');
+
+			if (empty($nav_title))
+			{
+				continue;
+			}
+
+			$skip_nav_entry = false;
+			if ($hook = vBulletinHook::fetch_hook('navbits')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook navbits eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+			if ($skip_nav_entry)
+			{
+				continue;
+			}
+
+			$templater = vB_Template::create('navbar_link');
+				$templater->register('nav_title', $nav_title);
+				$templater->register('nav_url', $nav_url);
+			$code["$elementtype"] .= $templater->render();
+		}
+	}
+
+	if ($hook = vBulletinHook::fetch_hook('navbits_complete')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook navbits_complete eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	return $code;
+}
+
+/**
+* Renders the option template. Simply a helper method to shorten the length of code to do this.
+*
+* @param	string	Title of the option
+* @param	string	Value of the option (sent to the server on submission)
+* @param	string	If selected, should be string: selected="selected"
+* @param	string	A class to apply to the option
+*
+* @return	string	Option HTML
+*/
+function render_option_template($optiontitle, $optionvalue, $optionselected = '', $optionclass = '')
+{
+	$templater = vB_Template::create('option');
+
+	$templater->register('optionclass', $optionclass);
+	$templater->register('optionselected', $optionselected);
+	$templater->register('optiontitle', $optiontitle);
+	$templater->register('optionvalue', $optionvalue);
+
+	return $templater->render();
+}
+
+/**
+* Extracts member information for the action drop-down from the postinfo array
+*
+* @param	array	post information
+*
+* @return	array	member information
+*/
+function fetch_lastposter_userinfo($lastpostinfo)
+{
+	global $show, $vbulletin;
+
+	// use all the information thats already in lastpostinfo
+	$memberinfo = $lastpostinfo;
+
+	// calculate any pertinent missing info for member action drop-down
+	$memberinfo = array_merge($memberinfo , convert_bits_to_array($lastpostinfo['useroptions'], $vbulletin->bf_misc_useroptions));
+	$memberinfo['userid'] = $lastpostinfo['lastposterid'];
+	$memberinfo['username'] = $lastpostinfo['lastposter'];
+	$memberinfo['showemail'] = (isset($memberinfo['showemail']) ? $memberinfo['showemail'] : false);
+	$memberinfo['online'] = (isset($memberinfo['online']) ? $memberinfo['online'] : 'offline');
+
+	return $memberinfo;
+}
+
+/**
+* Returns the HTML for the member dwop-down pop-up menu
+*
+* @param	array	user information for the drop-down context
+* @param	array	template hook, if we dont want to use the global one (like in postbit)
+* @param	string	class name to apply to the div for context specific stylings
+*
+* @return	string	Member Drop-Down HTML
+*/
+function construct_memberaction_dropdown($memberinfo, $template_hook = array(), $page_class = null)
+{
+	global $show, $vbulletin;
+
+	$memberperm = cache_permissions($memberinfo, false);
+
+	// display the private messgage link?
+	$show['pmlink']=
+	(
+		$vbulletin->options['enablepms']
+			AND
+		$vbulletin->userinfo['permissions']['pmquota']
+			AND
+		(
+			$vbulletin->userinfo['permissions']['adminpermissions'] & $vbulletin->bf_ugp_adminpermissions['cancontrolpanel']
+				OR
+			($memberinfo['receivepm'] AND $memberperm['pmquota'])
+		)
+	);
+
+	// display the user's homepage link?
+	$show['homepage'] = ($memberinfo['homepage'] != '' AND $memberinfo['homepage'] != 'http://');
+
+	// display the add as friend link?
+	$show['addfriend']=
+	(
+		$vbulletin->options['socnet'] & $vbulletin->bf_misc_socnet['enable_friends']
+		AND $vbulletin->userinfo['userid']
+		AND $memberinfo['userid'] != $vbulletin->userinfo['userid']
+		AND $vbulletin->userinfo['permissions']['genericpermissions2'] & $vbulletin->bf_ugp_genericpermissions2['canusefriends']
+		AND $memberperm['genericpermissions2'] & $vbulletin->bf_ugp_genericpermissions2['canusefriends']
+		AND !$memberinfo['isfriend']
+	);
+
+	// Check if blog is installed, and show link if so
+	$show['viewblog'] = !empty($vbulletin->products['vbblog']);
+
+	// Check if CMS is installed, and show link if so
+	$show['viewarticles'] = !empty($vbulletin->products['vbcms']);
+
+	//MAPI fudge ...
+	$show['cmsattach'] = $show['viewarticles'] ? 1 : 0 ;
+
+	// display the email link?
+	$show['emaillink'] = (
+		$memberinfo['showemail'] AND $vbulletin->options['displayemails'] AND
+		(
+			!$vbulletin->options['secureemail']
+				OR
+			($vbulletin->options['secureemail'] AND $vbulletin->options['enableemail'])
+		)
+		AND $vbulletin->userinfo['permissions']['genericpermissions'] & $vbulletin->bf_ugp_genericpermissions['canemailmember']
+		AND $vbulletin->userinfo['userid']
+	);
+
+	if ($show['viewarticles'])
+	{
+		$memberinfo['author_list_url'] = vBCms_Route_List::getURL(array('type' =>'author', 'value' => $memberinfo['userid'] . '-' . $memberinfo['username']));
+	}
+
+	if (empty($memberinfo['onlinestatusphrase']))
+	{
+		require_once(DIR . '/includes/functions_bigthree.php');
+		fetch_online_status($memberinfo);
+	}
+
+	// execute memberaction hook
+	if ($hook = vBulletinHook::fetch_hook('memberaction_dropdown')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook memberaction_dropdown eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	$templater = vB_Template::create('memberaction_dropdown');
+	$templater->register('memberinfo', $memberinfo);
+	$templater->register('template_hook', $template_hook);
+	if (!empty($page_class))
+	{
+		$templater->register('page_class', $page_class);
+	}
+
+	return $templater->render();
+}
+
+// #############################################################################
+/**
+* Construct Phrase
+*
+* this function is actually just a wrapper for sprintf but makes identification of phrase code easier
+* and will not error if there are no additional arguments. The first parameter is the phrase text, and
+* the (unlimited number of) following parameters are the variables to be parsed into that phrase.
+*
+* @param	string	Text of the phrase
+* @param	mixed	First variable to be inserted
+* ..		..		..
+* @param	mixed	Nth variable to be inserted
+*
+* @return	string	The parsed phrase
+*/
+function construct_phrase()
+{
+	$args = func_get_args();
+	$numargs = sizeof($args);
+
+	// FAIL SAFE: check if only parameter is an array,
+	// if so we should have called construct_phrase_from_array instead
+	if ($numargs == 1 AND is_array($args[0]))
+	{
+		return construct_phrase_from_array($args[0]);
+	}
+
+	// if this function was called with the phrase as the first argument, and an array
+	// of paramters as the second, combine into single array for construct_phrase_from_array
+	else if ($numargs == 2 AND is_string($args[0]) AND is_array($args[1]))
+	{
+		array_unshift($args[1], $args[0]);
+		return construct_phrase_from_array($args[1]);
+	}
+
+	// otherwise just package arguments up as an array
+	// and call the array version of this func
+	else
+	{
+		return construct_phrase_from_array($args);
+	}
+}
+
+/**
+* Construct Phrase from Array
+*
+* this function is actually just a wrapper for sprintf but makes identification of phrase code easier
+* and will not error if there are no additional arguments. The first element of the array is the phrase text, and
+* the (unlimited number of) following elements are the variables to be parsed into that phrase.
+*
+* @param	array	array containing phrase and arguments
+*
+* @return	string	The parsed phrase
+*/
+function construct_phrase_from_array($phrase_array)
+{
+	$numargs = sizeof($phrase_array);
+
+	// if we have only one argument then its a phrase
+	// with no variables, so just return it
+	if ($numargs < 2)
+	{
+		return $phrase_array[0];
+	}
+
+	// call sprintf() on the first argument of this function
+	// PHP 8 throws a ValueError for "X arguments are required, Y given" so
+	// we catch it and treat the call as failed (matches the legacy @ semantics).
+	$phrase = false;
+	try {
+		$phrase = @call_user_func_array('sprintf', $phrase_array);
+	} catch (\Throwable $e) {
+		$phrase = false;
+	}
+	if ($phrase !== false)
+	{
+		return $phrase;
+	}
+	else
+	{
+		// if that failed, add some extra arguments for debugging
+		for ($i = $numargs; $i < 10; $i++)
+		{
+			$phrase_array["$i"] = "[ARG:$i UNDEFINED]";
+		}
+		try {
+			$phrase = @call_user_func_array('sprintf', $phrase_array);
+		} catch (\Throwable $e) {
+			$phrase = false;
+		}
+		if ($phrase !== false)
+		{
+			return $phrase;
+		}
+		// if it still doesn't work, just return the un-parsed text
+		else
+		{
+			return $phrase_array[0];
+		}
+	}
+}
+
+// #############################################################################
+/**
+* Returns 2 lines of eval()-able code -- one sets $message, the other $subject.
+*
+* @param	string	Name of email phrase to fetch
+* @param	integer	Language ID from which to pull the phrase (see fetch_phrase $languageid)
+* @param	string	If not empty, select the subject phrase with the given name
+* @param	string	Optional prefix  for $message/$subject variable names (eg: $varprefix = 'test' -> $testmessage, $testsubject)
+*
+* @return	string
+*/
+function fetch_email_phrases($email_phrase, $languageid = -1, $emailsub_phrase = '', $varprefix = '')
+{
+	if (empty($emailsub_phrase))
+	{
+		$emailsub_phrase = $email_phrase;
+	}
+
+	if (!function_exists('fetch_phrase'))
+	{
+		require_once(DIR . '/includes/functions_misc.php');
+	}
+
+	return
+		'$' . $varprefix . 'message = "' . fetch_phrase($email_phrase, 'emailbody', 'email_', true, iif($languageid >= 0, true, ''), $languageid, false) . '";' .
+		'$' . $varprefix . 'subject = "' . fetch_phrase($emailsub_phrase, 'emailsubject', 'emailsubject_', true, iif($languageid >= 0, true, ''), $languageid, false) . '";';
+}
+
+// #############################################################################
+/**
+* Converts an array of error values to error strings by calling the fetch_error
+* function.
+*
+* @param	Array(mixed) Errors to compile.  Values can either be a string, which is taken
+* 	be be the error varname or it can be an array in which case it is viewed as
+*		a list of parameters to pass to fetch_error
+*
+* @return	Array(string)	The array of compiled error messages.  Keys are preserved.
+*/
+function fetch_error_array($errors)
+{
+	$compiled_errors = array();
+	foreach ($errors as $key => $value)
+	{
+		if (is_string($value))
+		{
+			$compiled_errors[$key] = fetch_error($value);
+		}
+		else if (is_array($value))
+		{
+			$compiled_errors[$key] = call_user_func_array('fetch_error', $value);
+		}
+	}
+
+	return $compiled_errors;
+}
+
+// #############################################################################
+/**
+* Fetches an error phrase from the database and inserts values for its embedded variables
+*
+* @param	string	Varname of error phrase
+* @param	mixed	Value of 1st variable
+* @param	mixed	Value of 2nd variable
+* @param	mixed	Value of Nth variable
+*
+* @return	string	The parsed phrase text
+*/
+function fetch_error()
+{
+	global $vbulletin;
+
+	$args = func_get_args();
+
+	// Allow an array of phrase and variables to be passed in as arg0 (for some internal functions)
+	if (is_array($args[0]))
+	{
+		$args = $args[0];
+	}
+
+	if (class_exists('vBulletinHook', false))
+	{
+		if ($hook = vBulletinHook::fetch_hook('error_fetch')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook error_fetch eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+	}
+
+	if (!function_exists('fetch_phrase') AND !VB_API)
+	{
+		require_once(DIR . '/includes/functions_misc.php');
+	}
+
+	if ($vbulletin->GPC['ajax'])
+	{
+		switch ($args[0])
+		{
+			case 'invalidid':
+			case 'nopermission_loggedin':
+			case 'forumpasswordmissing':
+				$args[0] = $args[0] . '_ajax';
+		}
+	}
+
+	// API only needs error phrase name and args.
+	if (defined('VB_API') AND VB_API === true)
+	{
+		return $args;
+	}
+
+	$args[0] = fetch_phrase($args[0], 'error', '', false);
+	if (sizeof($args) > 1)
+	{
+		return call_user_func_array('construct_phrase', $args);
+	}
+	else
+	{
+		return $args[0];
+	}
+}
+
+// #############################################################################
+/**
+* Halts execution and shows an error message stating that the visitor does not have permission to view the page
+*/
+function print_no_permission()
+{
+	global $vbulletin, $vbphrase;
+
+	require_once(DIR . '/includes/functions_misc.php');
+
+	$vbulletin->userinfo['badlocation'] = 1; // Used by exec_shut_down();
+
+	if ($hook = vBulletinHook::fetch_hook('error_nopermission')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook error_nopermission eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	$usergroupid = $vbulletin->userinfo['usergroupid'];
+
+	if (!($vbulletin->usergroupcache["$usergroupid"]['genericoptions'] & $vbulletin->bf_ugp_genericoptions['isnotbannedgroup']))
+	{
+		$reason = $vbulletin->db->query_first_slave("
+			SELECT reason, liftdate
+			FROM " . TABLE_PREFIX . "userban
+			WHERE userid = " . $vbulletin->userinfo['userid']
+		);
+
+		// Check for a date or a perm ban
+		if ($reason['liftdate'])
+		{
+			$date = vbdate($vbulletin->options['dateformat'] . ', ' . $vbulletin->options['timeformat'], $reason['liftdate']);
+		}
+		else
+		{
+			$date = $vbphrase['never'];
+		}
+
+		if (!$reason['reason'])
+		{
+			$reason['reason'] = fetch_phrase('no_reason_specified', 'error');
+		}
+
+		eval(standard_error(fetch_error('nopermission_banned', $reason['reason'], $date)));
+	}
+	else if ($vbulletin->userinfo['userid'] AND !empty($vbulletin->userinfo['infractiongroupids']))
+	{
+		$date = $vbphrase['never'];
+
+		$infractiongroupids = explode(',', str_replace(' ', '', $vbulletin->userinfo['infractiongroupids']));
+		$bannedgroups = array();
+		foreach ($infractiongroupids AS $usergroupid)
+		{
+			if (!($vbulletin->usergroupcache["$usergroupid"]['genericoptions'] & $vbulletin->bf_ugp_genericoptions['isnotbannedgroup']))
+			{
+				$bannedgroups["$usergroupid"] = $usergroupid;
+			}
+		}
+
+		if (!empty($bannedgroups))
+		{
+			$points = $vbulletin->userinfo['ipoints'];
+			$infractions = $vbulletin->db->query_read("
+				SELECT points, expires
+				FROM " . TABLE_PREFIX . "infraction
+				WHERE userid = " . $vbulletin->userinfo['userid'] . "
+					AND action = 0
+					AND expires <> 0
+					AND points <> 0
+				ORDER BY expires ASC
+			");
+
+			if ($vbulletin->db->num_rows($infractions))
+			{
+				$infractiongroups = array();
+				$groups = $vbulletin->db->query_read("
+					SELECT orusergroupid, pointlevel
+					FROM " . TABLE_PREFIX . "infractiongroup
+					WHERE usergroupid IN (-1, " . $vbulletin->userinfo['usergroupid'] . ")
+						AND pointlevel <= " . $vbulletin->userinfo['ipoints'] . "
+					ORDER BY pointlevel
+				");
+				while ($group = $vbulletin->db->fetch_array($groups))
+				{
+					$infractiongroups[] = $group;
+				}
+
+				$foundbanned = true;
+				while ($foundbanned AND $infraction = $vbulletin->db->fetch_array($infractions))
+				{
+					// Decremement user points as they would be when this infraction expires
+					$foundbanned = false;
+					$points -= $infraction['points'];
+					foreach($infractiongroups AS $key => $group)
+					{
+						if ($points < $group['pointlevel'])
+						{
+							continue;
+						}
+						else if (!($vbulletin->usergroupcache["$group[orusergroupid]"]['genericoptions'] & $vbulletin->bf_ugp_genericoptions['isnotbannedgroup']))
+						{
+							$foundbanned = true;
+						}
+					}
+				}
+
+				if (!$foundbanned)
+				{	// This is when we will be "unbanned"
+					$date = vbdate($vbulletin->options['dateformat'] . ', ' . $vbulletin->options['timeformat'], $infraction['expires']);
+				}
+
+				eval(standard_error(fetch_error('nopermission_banned_infractions', $date)));
+			}
+		}
+	}
+
+	if ($vbulletin->userinfo['userid'])
+	{
+		eval(standard_error(fetch_error('nopermission_loggedin',
+			$vbulletin->userinfo['username'],
+			vB_Template_Runtime::fetchStyleVar('right'),
+			$vbulletin->session->vars['sessionurl'],
+			$vbulletin->userinfo['securitytoken'],
+			fetch_seo_url('forumhome', array())
+		)));
+	}
+	else
+	{
+		define('VB_ERROR_PERMISSION', true);
+		eval(standard_error(fetch_error('nopermission_loggedout')));
+	}
+}
+
+// #############################################################################
+/**
+* Halts execution and shows the specified error message
+*
+* @param	string	Error message
+* @param	string	Optional HTML code to insert in the <head> of the error page
+* @param	boolean	If true, set the visitor's status on WOL to error page
+* @param	string	Optional template to force the display to use. Ignored if showing a lite error
+*/
+function standard_error($error = '', $headinsert = '', $savebadlocation = true, $override_template = '')
+{
+	global $header, $footer, $headinclude, $forumjump, $timezone, $gobutton;
+	global $vbulletin, $vbphrase, $template_hook;
+	global $pmbox, $show, $ad_location, $notifications_menubits, $notifications_total;
+
+	$show['notices'] = false;
+
+	construct_quick_nav(array(), -1, true, true);
+
+	$title = $vbulletin->options['bbtitle'];
+	$pagetitle =& $title;
+	$errormessage = $error;
+
+	if (empty($vbulletin->userinfo['badlocation']) AND $savebadlocation)
+	{
+		$vbulletin->userinfo['badlocation'] = 3;
+	}
+	require_once(DIR . '/includes/functions_misc.php');
+	if ($_POST['securitytoken'] OR $vbulletin->GPC['postvars'])
+	{
+		$postvars = construct_post_vars_html();
+		if ($vbulletin->GPC['postvars'])
+		{
+			$_postvars = array();
+			$client_string = verify_client_string($vbulletin->GPC['postvars']); 
+			if ($client_string)
+			{
+				$_postvars = @json_decode($client_string, true);
+			}
+
+			if ($_postvars['securitytoken'] == 'guest')
+			{
+				unset($_postvars);
+			}
+		}
+		else if ($_POST['securitytoken'] == 'guest')
+		{
+			unset($postvars);
+		}
+	}
+	else
+	{
+		$postvars = '';
+	}
+
+	if (defined('VB_ERROR_PERMISSION') AND VB_ERROR_PERMISSION == true)
+	{
+		$show['permission_error'] = true;
+	}
+	else
+	{
+		$show['permission_error'] = false;
+	}
+
+	$show['search_noindex'] = (bool)($vbulletin->userinfo['permissions']['forumpermissions'] & $vbulletin->bf_ugp_forumpermissions['canview']);
+
+	$navbar = '';
+	$navbits = construct_navbits(array('' => $vbphrase['vbulletin_message']));
+
+	if (defined('VB_ERROR_LITE') AND VB_ERROR_LITE == true)
+	{
+		$templatename = 'STANDARD_ERROR_LITE';
+		define('NOPMPOPUP', 1); // No Footer here
+	}
+	else
+	{
+		$templatename = ($override_template ? preg_replace('#[^a-z0-9_]#i', '', $override_template) : 'STANDARD_ERROR');
+	}
+
+	$show['dst_correction'] = false;
+
+	if ($hook = vBulletinHook::fetch_hook('error_generic')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook error_generic eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	// VBIV-4792 always render navbar (also fixes VBIV-11560).
+	$navbar = render_navbar_template($navbits);
+
+	if ($vbulletin->GPC['ajax'])
+	{
+		require_once(DIR . '/includes/class_xml.php');
+		$xml = new vB_AJAX_XML_Builder($vbulletin, 'text/xml');
+		$xml->add_tag('error', $errormessage);
+		$xml->print_xml();
+		exit;
+	}
+	else
+	{
+		if ($vbulletin->noheader)
+		{
+			@header('Content-Type: text/html' . ($vbulletin->userinfo['lang_charset'] != '' ? '; charset=' . $vbulletin->userinfo['lang_charset'] : ''));
+		}
+
+		$redirpath = SCRIPTPATH;
+		$pathinfo = $vbulletin->input->parse_url($VB_URL);
+		$options = array(
+				$vbulletin->options['vbforum_url'],
+				$vbulletin->options['vbblog_url'],
+				$vbulletin->options['vbcms_url'],
+		);
+		foreach($options AS $value)
+		{
+			if ($value AND $info = $vbulletin->input->parse_url($value))
+			{
+				if ("{$info['scheme']}://{$info['host']}" == VB_URL_SCHEME . '://' . VB_URL_HOST)
+				{
+					$redirpath = $vbulletin->input->xss_clean(VB_URL);
+					break;
+				}
+			}
+		}
+
+		$templater = vB_Template::create($templatename);
+			$templater->register_page_templates();
+			$templater->register('errormessage', $errormessage);
+			$templater->register('forumjump', $forumjump);
+			$templater->register('headinsert', $headinsert);
+			$templater->register('navbar', $navbar);
+			$templater->register('pagetitle', $pagetitle);
+			$templater->register('postvars', $postvars);
+			$templater->register('scriptpath', $redirpath);
+			$templater->register('url', $vbulletin->url);
+		print_output($templater->render());
+	}
+}
+
+// #############################################################################
+/**
+* Returns eval()-able code to initiate a standard redirect
+*
+* The global variable $url should contain the URL target for the redirect
+*
+* @param	mixed	Name of redirect phrase, or array if constructing a phrase.
+* @param	boolean	If false, use the name of redirect phrase as the phrase text itself
+* @param	boolean	Whether or not to force a redirect message to be shown
+* @param	integer	Language ID to fetch the phrase from (-1 uses the page-wide default)
+* @param	bool	Force bypass of domain whitelist check
+*
+* @return	none (the session is re-directed).
+*/
+function print_standard_redirect($redir_phrase, $isphrase = true, $forceredirect = false, $languageid = -1, $bypasswhitelist = false)
+{
+	if (!VB_API)
+	{
+		if ($isphrase)
+		{
+			if (!function_exists('fetch_phrase'))
+			{
+				require_once(DIR . '/includes/functions_misc.php');
+			}
+
+			if (is_array($redir_phrase))
+			{
+				// array element 0 is the phrase name, convert it to the phrase, and then run it through construct.
+				$redir_phrase[0] = fetch_phrase($redir_phrase[0], 'frontredirect', 'redirect_', false, false, $languageid);
+				$phrase = construct_phrase($redir_phrase); // Build final output.
+			}
+			else
+			{
+				$phrase = fetch_phrase($redir_phrase, 'frontredirect', 'redirect_', true, false, $languageid, false);
+			}
+		}
+		else
+		{
+			$phrase = addslashes($redir_phrase);
+		}
+	}
+	else
+	{
+		$phrase = $redir_phrase;
+	}
+
+	return standard_redirect($phrase, $forceredirect, $bypasswhitelist);
+}
+
+// #############################################################################
+/**
+* Halts execution and redirects to the address specified
+*
+* If the 'useheaderredirect' option is on, the system will attempt to redirect invisibly using header('Location...
+* However, 'useheaderredirect' is overridden by setting $forceredirect to a true value.
+*
+* @param	string	Redirect message
+* @param	string	URL to which to redirect the browser
+* @param	bool	Force bypass of domain whitelist check
+*/
+function standard_redirect($message = '', $forceredirect = false, $bypasswhitelist = false)
+{
+	global $header, $footer, $headinclude, $headinclude_bottom, $forumjump;
+	global $timezone, $vbulletin, $vbphrase;
+
+	static
+		$str_find     = array('"',      '<',    '>'),
+		$str_replace  = array('&quot;', '&lt;', '&gt;');
+
+	if (!empty($vbulletin->db->explain))
+	{
+		$totaltime = microtime(true) - TIMESTART;
+
+		$vartext .= "<!-- Page generated in " . vb_number_format($totaltime, 5) . " seconds with " . $vbulletin->db->querycount . " queries -->";
+
+		$querytime = $vbulletin->db->time_total;
+		echo "\n<b>Page generated in $totaltime seconds with " . $vbulletin->db->querycount . " queries,\nspending $querytime doing MySQL queries and " . ($totaltime - $querytime) . " doing PHP things.\n\n<hr />Shutdown Queries:</b>" . (defined('NOSHUTDOWNFUNC') ? " <b>DISABLED</b>" : '') . "<hr />\n\n";
+		exit;
+	}
+
+	if ($vbulletin->url AND !$bypasswhitelist AND !$vbulletin->options['redirect_whitelist_disable'])
+	{
+		$foundurl = false;
+		if ($urlinfo = $vbulletin->input->parse_url($vbulletin->url))
+		{
+			if (empty($urlinfo['scheme']))
+			{	// url is made full in exec_header_redirect which stops a url from being redirected to, say "www.php.net" (no http://)
+				$foundurl = true;
+			}
+			else
+			{
+				$whitelist = array();
+				if ($vbulletin->options['redirect_whitelist'])
+				{
+					$whitelist = explode("\n", trim($vbulletin->options['redirect_whitelist']));
+				}
+				// Add $bburl to the whitelist
+				$bburlinfo = $vbulletin->input->parse_url($vbulletin->options['bburl']);
+				$bburl = "{$bburlinfo['scheme']}://{$bburlinfo['host']}";
+				array_unshift($whitelist, $bburl);
+
+				// if the "realurl" of this request does not equal $bburl, add it as well..
+				$realurl = VB_URL_SCHEME . '://' . VB_URL_HOST;
+				if (strtolower($bburl) != strtolower($realurl))
+				{
+					array_unshift($whitelist, $realurl);
+				}
+
+				foreach(array('vbblog', 'vbforum', 'vbcms') AS $value)
+				{
+					if ($vbulletin->options[$value . '_url'])
+					{
+						array_unshift($whitelist, $vbulletin->options[$value . '_url']);
+					}
+				}
+
+				$vburl = strtolower($vbulletin->url);
+				foreach ($whitelist AS $url)
+				{
+					$url = trim($url);
+					if ($vburl == strtolower($url) OR strpos($vburl, strtolower($url) . '/', 0) === 0)
+					{
+						$foundurl = true;
+						break;
+					}
+				}
+			}
+		}
+
+		if (!$foundurl)
+		{
+			eval(standard_error(fetch_error('invalid_redirect_url_x', $vbulletin->url)));
+		}
+	}
+
+	if ($vbulletin->options['useheaderredirect'] AND !$forceredirect AND !headers_sent() AND empty($vbulletin->GPC['postvars']) AND !VB_API)
+	{
+		exec_header_redirect(unhtmlspecialchars($vbulletin->url, true));
+	}
+
+	$title = $vbulletin->options['bbtitle'];
+
+	$pagetitle = $title;
+	$errormessage = $message;
+
+	$url = unhtmlspecialchars($vbulletin->url, true);
+	$url = str_replace(chr(0), '', $url);
+	$url = create_full_url($url);
+	$url = str_replace($str_find, $str_replace, $url);
+	$js_url = addslashes_js($url, '"'); // " has been replaced by &quot;
+
+	$url = preg_replace(
+		array('/&#0*59;?/', '/&#x0*3B;?/i', '#;#'),
+		'%3B',
+		$url
+	);
+	$url = preg_replace('#&amp%3B#i', '&amp;', $url);
+
+	define('NOPMPOPUP', 1); // No footer here
+
+	require_once(DIR . '/includes/functions_misc.php');
+	$postvars = construct_hidden_var_fields(verify_client_string($vbulletin->GPC['postvars']));
+	$formfile =& $url;
+
+	if ($hook = vBulletinHook::fetch_hook('redirect_generic')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook redirect_generic eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	$templater = vB_Template::create('STANDARD_REDIRECT');
+		$templater->register('errormessage', $errormessage);
+		$templater->register('formfile', $formfile);
+		$templater->register('headinclude', $headinclude);
+		$templater->register('headinclude_bottom', $headinclude_bottom);
+		$templater->register('header', $header);
+		$templater->register('footer', $footer);
+		$templater->register('js_url', $js_url);
+		$templater->register('pagetitle', $pagetitle);
+		$templater->register('postvars', $postvars);
+		$templater->register('url', $url);
+	print_output($templater->render());
+	exit;
+}
+
+// #############################################################################
+/**
+* Halts execution and redirects to the specified URL invisibly
+*
+* @param	string	Destination URL
+*/
+function exec_header_redirect($url, $redirectcode = 303)
+{
+	global $vbulletin;
+
+	// VB API modification
+	if (defined('VB_API') AND VB_API === true)
+	{
+		eval(print_standard_redirect('header_redirect', true, true));
+	}
+
+	$url = create_full_url($url);
+
+	if (class_exists('vBulletinHook', false))
+	{
+		// this can be called when we don't have the hook class
+		if ($hook = vBulletinHook::fetch_hook('header_redirect')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook header_redirect eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+	}
+
+	$url = str_replace('&amp;', '&', $url); // prevent possible oddity
+
+	if (strpos($url, "\r\n") !== false)
+	{
+		trigger_error("Header may not contain more than a single header, new line detected.", E_USER_ERROR);
+	}
+
+	if ($redirectcode == 303 AND $_SERVER['SERVER_PROTOCOL'] == 'HTTP/1.0')
+	{
+		$redirectcode = 302;
+	}
+	else if ($redirectcode === true)
+	{
+		$redirectcode = 301;
+	}
+
+	header("Location: $url", 0, $redirectcode);
+
+	if ($vbulletin->options['addheaders'] AND (SAPI_NAME == 'cgi' OR SAPI_NAME == 'cgi-fcgi'))
+	{
+		// see #24779
+		switch($redirectcode)
+		{
+			case 301:
+				header('Status: 301 Moved Permanently');
+			case 302:
+				header('Status: 302 Found');
+			case 303:
+				header('Status: 303 See Other');
+				break;
+		}
+	}
+
+	define('NOPMPOPUP', 1);
+
+	$vbulletin->shutdown->shutdown();
+	if (defined('NOSHUTDOWNFUNC'))
+	{
+		exec_shut_down();
+	}
+	exit;
+}
+
+// #############################################################################
+/**
+* Translates a relative URL to a fully-qualified URL. URLs not beginning with
+* a / are assumed to be within the main vB-directory
+*
+* @param	string	Relative URL
+* @param  string  Always use the bburl setting as the base path regardless of admin options.
+* 	(Unless already an absolute path).  Primarily used in the archives where its currently
+* 	hardcoded.
+*
+* @param	string	Fully-qualified URL
+*/
+function create_full_url($url = '', $force_bburl = false)
+{
+	global $vbulletin;
+
+	// enforces HTTP 1.1 compliance
+	if (!preg_match('#^[a-z]+(?<!about|javascript|vbscript|data)://#i', $url))
+	{
+		if ('/' == $url[0])
+		{
+			$vb_url_webroot = preg_replace('/^http:/si', 'https:', VB_URL_WEBROOT);
+			if (    stripos($vbulletin->options['bburl'], 'https', 0) === 0
+						AND
+					stripos(VB_URL_WEBROOT, 'https', 0) === false
+						AND
+					stripos($vbulletin->options['bburl'], $vb_url_webroot, 0) == 0
+			)
+			{
+				$url = $vb_url_webroot . $url;
+			}
+			else
+			{
+				$url = VB_URL_WEBROOT . $url;
+			}
+		}
+		else if (VB_URL_SCHEME)
+		{
+			$url = $vbulletin->input->fetch_relpath($url);
+
+			if ($force_bburl)
+			{
+				$base = $vbulletin->options['bburl'] . "/";
+			}
+			//these areas depend on the redirection being done against the VB_URL_BASE_PATH path explicitly.
+			else if (in_array(VB_AREA, array('Install', 'Upgrade', 'AdminCP', 'ModCP', 'Archive', 'tools')))
+			{
+				$base = VB_URL_BASE_PATH;
+			}
+			else
+			{
+				$base = $vbulletin->input->fetch_basepath();
+			}
+			$url = $base . ltrim($url, '/\\');
+		}
+	}
+	else
+	{
+		$url = $vbulletin->input->xss_clean_url($url);
+	}
+
+	// Collapse ../ and ./
+	$url = normalize_path($url);
+
+	return $url;
+}
+
+
+/**
+ * Adds a query string to a path, fixing the query characters.
+ *
+ * @param 	string		The path to add the query to
+ * @return	string		The resulting string
+ */
+function add_query($path, $query = false)
+{
+	if (false === $query)
+	{
+		$query = VB_URL_QUERY;
+	}
+
+	if (!$query OR !($query = trim($query, '?&')))
+	{
+		return $path;
+	}
+
+	return $path . '?' . $query;
+}
+
+
+/**
+ * Collapses ../ and ./ in a path.
+ *
+ * @param	string		The path to normalize
+ * @return	string		The nromalized path
+ */
+function normalize_path($path)
+{
+	// Collapse ../
+	$path = preg_replace('#\w+\/\.\.\/#', '', $path);
+
+	// Collapse ./
+	$path = preg_replace('#\/\.\/#', '/', $path);
+
+	return $path;
+}
+
+
+// #############################################################################
+/**
+* Fetches a number of templates from the database and puts them into the templatecache
+*
+* @param	array	List of template names to be fetched
+* @param	string	Serialized array of template name => template id pairs
+* @param	bool	Whether to skip adding the bbcode style refs
+*/
+function cache_templates($templates, $templateidlist, $skip_bbcode_style = false)
+{
+	global $vbulletin, $templateassoc;
+
+	$actioned = false;
+
+	if ($hook = vBulletinHook::fetch_hook('cache_templates_process')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook cache_templates_process eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	if ($actioned)
+	{
+		return;
+	}
+
+	$templates = array_unique($templates);
+
+	if (empty($templateassoc))
+	{
+		$templateassoc = vb_unserialize($templateidlist);
+	}
+
+	if ($vbulletin->options['legacypostbit'] AND in_array('postbit', $templates))
+	{
+		$templateassoc['postbit'] = $templateassoc['postbit_legacy'];
+	}
+
+	foreach ($templates AS $template)
+	{
+		$templateids[] = intval($templateassoc["$template"]);
+	}
+
+	if (!empty($templateids))
+	{
+		// run query
+		$temps = $vbulletin->db->query_read_slave("
+			SELECT title, template
+			FROM " . TABLE_PREFIX . "template
+			WHERE templateid IN (" . implode(',', $templateids) . ")
+		");
+
+		// cache templates
+		while ($temp = $vbulletin->db->fetch_array($temps))
+		{
+			if (empty($vbulletin->templatecache["$temp[title]"]))
+			{
+				$vbulletin->templatecache["$temp[title]"] = $temp['template'];
+			}
+		}
+		$vbulletin->db->free_result($temps);
+	}
+
+	if (!$skip_bbcode_style)
+	{
+		$vbulletin->bbcode_style = array(
+				'code'  => &$templateassoc['bbcode_code_styleid'],
+				'html'  => &$templateassoc['bbcode_html_styleid'],
+				'php'   => &$templateassoc['bbcode_php_styleid'],
+				'quote' => &$templateassoc['bbcode_quote_styleid']
+		);
+	}
+}
+
+// #############################################################################
+/**
+* Returns a single template from the templatecache or the database
+*
+* @param	string	Name of template to be fetched
+* @param	integer	Escape quotes in template? 1: escape template; -1: unescape template; 0: do nothing
+* @param	boolean	Wrap template in HTML comments showing the template name?
+*
+*	TODO Delete this function
+*
+* @return	string
+*/
+function fetch_template($templatename, $escape = 0, $gethtmlcomments = true)
+{
+	// gets a template from the db or from the local cache
+	global $vbulletin, $tempusagecache, $templateassoc;
+
+	trigger_error('fetch_template() calls should be replaced by the vB_Template class. Template name: ' . htmlspecialchars_uni($templatename), E_USER_WARNING);
+
+	// use legacy postbit if necessary
+	if ($vbulletin->options['legacypostbit'] AND $templatename == 'postbit')
+	{
+		$templatename = 'postbit_legacy';
+	}
+
+	global $bootstrap;
+	if (!empty($bootstrap) AND !$bootstrap->called('template'))
+	{
+		$bootstrap->process_templates();
+	}
+
+	if (isset($vbulletin->templatecache["$templatename"]))
+	{
+		$template = $vbulletin->templatecache["$templatename"];
+	}
+	else
+	{
+		vB_Template::$template_queries[$templatename] = true;
+
+		$fetch_tid = intval($templateassoc["$templatename"]);
+		if (!$fetch_tid)
+		{
+			$gettemp = array('template' => '');
+		}
+		else
+		{
+			$gettemp = $vbulletin->db->query_first_slave("
+				SELECT template
+				FROM " . TABLE_PREFIX . "template
+				WHERE templateid = $fetch_tid
+			");
+		}
+		$template = $gettemp['template'];
+		$vbulletin->templatecache["$templatename"] = $template;
+	}
+
+	switch($escape)
+	{
+		case 1:
+			// escape template
+			$template = addslashes($template);
+			$template = str_replace("\\'", "'", $template);
+			break;
+
+		case -1:
+			// unescape template
+			$template = stripslashes($template);
+			break;
+	}
+
+	if (!isset(vB_Template::$template_usage[$templatename]))
+	{
+		vB_Template::$template_usage[$templatename] = 1;
+	}
+	else
+	{
+		vB_Template::$template_usage[$templatename]++;
+	}
+
+	if ($vbulletin->options['addtemplatename'] AND $gethtmlcomments)
+	{
+		$templatename = preg_replace('#[^a-z0-9_]#i', '', $templatename);
+		return "<!-- BEGIN TEMPLATE: $templatename -->\n$template\n<!-- END TEMPLATE: $templatename -->";
+	}
+
+	return $template;
+}
+
+// #############################################################################
+/**
+* Gets counter information and makes sure the forums are in the proper order
+* for tree iteration. Changes will be made to the forum cache directly.
+*
+* @param	boolean	Whether or not to get the forum counter info
+* @param	boolean	Whether to include invisible forums in the liast
+* @param	integer	ID of the user that subscribed forums should be fetched for
+*/
+function cache_ordered_forums($getcounters = 0, $getinvisibles = 0, $userid = 0)
+{
+	global $vbulletin;
+
+	// query forum table to get latest lastpost/lastthread info and counters
+	if ($getcounters)
+	{
+		if ($vbulletin->userinfo['userid'] AND in_coventry($vbulletin->userinfo['userid'], true))
+		{
+			$tachyjoin = "
+				LEFT JOIN " . TABLE_PREFIX . "tachyforumpost AS tachyforumpost ON
+					(tachyforumpost.forumid = forum.forumid AND tachyforumpost.userid = " . $vbulletin->userinfo['userid'] . ")
+				LEFT JOIN " . TABLE_PREFIX . "tachyforumcounter AS tachyforumcounter ON
+					(tachyforumpost.forumid = forum.forumid AND tachyforumpost.userid = " . $vbulletin->userinfo['userid'] . ")
+			";
+
+			$counter_select = '
+				forum.forumid,
+				IF(tachyforumpost.userid IS NULL, forum.lastpost, tachyforumpost.lastpost) AS lastpost,
+				IF(tachyforumpost.userid IS NULL, forum.lastposter, tachyforumpost.lastposter) AS lastposter,
+				IF(tachyforumpost.userid IS NULL, forum.lastposterid, tachyforumpost.lastposterid) AS lastposterid,
+				IF(tachyforumpost.userid IS NULL, forum.lastthread, tachyforumpost.lastthread) AS lastthread,
+				IF(tachyforumpost.userid IS NULL, forum.lastthreadid, tachyforumpost.lastthreadid) AS lastthreadid,
+				IF(tachyforumpost.userid IS NULL, forum.lasticonid, tachyforumpost.lasticonid) AS lasticonid,
+				IF(tachyforumpost.userid IS NULL, forum.lastpostid, tachyforumpost.lastpostid) AS lastpostid,
+				IF(tachyforumpost.userid IS NULL, forum.lastprefixid, tachyforumpost.lastprefixid) AS lastprefixid,
+				IF(tachyforumcounter.userid IS NULL, forum.threadcount, forum.threadcount + tachyforumcounter.threadcount) AS threadcount,
+				IF(tachyforumcounter.userid IS NULL, forum.replycount, forum.replycount + tachyforumcounter.replycount) AS replycount
+			';
+		}
+		else
+		{
+			$tachyjoin = '';
+			$counter_select = 'forum.forumid, forum.lastpost, forum.lastposter, forum.lastposterid, forum.lastthread, forum.lastthreadid, forum.lasticonid, forum.threadcount, forum.replycount, forum.lastpostid, forum.lastprefixid';
+		}
+
+		if ($hook = vBulletinHook::fetch_hook('cache_ordered_forums')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook cache_ordered_forums eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+		// get subscribed forums too
+		if ($userid)
+		{
+			$query = "
+				SELECT subscribeforumid, $counter_select, user.usergroupid, user.homepage, user.options AS useroptions, IF(userlist.friend = 'yes', 1, 0) AS isfriend,
+					user.lastactivity, user.lastvisit, IF(user.options & " . $vbulletin->bf_misc_useroptions['invisible'] . ", 1, 0) AS invisible
+					". iif($vbulletin->userinfo['userid'], ', forumread.readtime AS forumread') . "
+				FROM " . TABLE_PREFIX . "forum AS forum
+				LEFT JOIN " . TABLE_PREFIX . "subscribeforum AS subscribeforum ON (subscribeforum.forumid = forum.forumid AND subscribeforum.userid = $userid)
+				" . iif($vbulletin->userinfo['userid'], " LEFT JOIN " . TABLE_PREFIX . "forumread AS forumread ON (forumread.forumid = forum.forumid AND forumread.userid = $userid)") . "
+				LEFT JOIN " . TABLE_PREFIX . "user AS user ON (user.userid = forum.lastposterid)
+				LEFT JOIN " . TABLE_PREFIX . "userlist AS userlist ON (userlist.relationid = user.userid AND userlist.type = 'buddy' AND userlist.userid = " . $vbulletin->userinfo['userid'] . ")
+				$tachyjoin
+			";
+		}
+		// just get counters
+		else
+		{
+			$query = "
+				SELECT $counter_select, user.usergroupid, user.homepage, user.options AS useroptions, IF(userlist.friend = 'yes', 1, 0) AS isfriend,
+					user.lastactivity, user.lastvisit, IF(user.options & " . $vbulletin->bf_misc_useroptions['invisible'] . ", 1, 0) AS invisible
+					". iif($vbulletin->userinfo['userid'], ', forumread.readtime AS forumread') . "
+				FROM " . TABLE_PREFIX . "forum AS forum
+				" . iif($vbulletin->userinfo['userid'], " LEFT JOIN " . TABLE_PREFIX . "forumread AS forumread ON (forumread.forumid = forum.forumid AND forumread.userid = " .  $vbulletin->userinfo['userid'] . ")") . "
+				LEFT JOIN " . TABLE_PREFIX . "user AS user ON (user.userid = forum.lastposterid)
+				LEFT JOIN " . TABLE_PREFIX . "userlist AS userlist ON (userlist.relationid = user.userid AND userlist.type = 'buddy' AND userlist.userid = " . $vbulletin->userinfo['userid'] . ")
+				$tachyjoin
+			";
+		}
+	}
+		// get subscribed forums
+	else if ($userid)
+	{
+		$query = "
+			SELECT subscribeforumid, forumid
+			FROM " . TABLE_PREFIX . "subscribeforum
+			WHERE userid = $userid
+		";
+	}
+	// don't bother to query forum table, just use the cache
+	else
+	{
+		$query = null;
+	}
+
+	if ($query !== null)
+	{
+		$db =& $vbulletin->db;
+
+		$getthings = $db->query_read_slave($query);
+		if ($db->num_rows($getthings))
+		{
+			while ($getthing = $db->fetch_array($getthings))
+			{
+				if (empty($vbulletin->forumcache["$getthing[forumid]"]))
+				{
+					$vbulletin->forumcache["$getthing[forumid]"] = $getthing;
+				}
+				else
+				{
+					// this adds the existing cache to $getthing without overwriting
+					// any of $getthing's keys
+					$vbulletin->forumcache["$getthing[forumid]"] = $getthing + $vbulletin->forumcache["$getthing[forumid]"];
+				}
+			}
+		}
+	}
+
+	$vbulletin->iforumcache = array();
+
+	foreach ($vbulletin->forumcache AS $forumid => $forum)
+	{
+		if ((!$forum['displayorder'] OR !($forum['options'] & $vbulletin->bf_misc_forumoptions['active'])) AND !$getinvisibles)
+		{
+			continue;
+		}
+		$forum['parentid'] = intval($forum['parentid']);
+		$vbulletin->iforumcache["$forum[parentid]"]["$forumid"] = $forumid;
+	}
+}
+
+// #############################################################################
+/**
+* Returns the HTML for the forum jump menu
+*
+* @param	array		Information about current page (id, title, and link)
+* @param	integer	ID of the parent forum for the group to be shown (-1 for all)
+* @param	boolean	If true, evaluate the forumjump template too
+* @param	boolean	Override $complete
+*/
+function construct_quick_nav($navpopup = array(), $parentid = -1, $addbox = true, $override = false)
+{
+	global $vbulletin, $daysprune, $vbphrase, $forumjump;
+	static $complete = false;
+
+	if ($override)
+	{
+		$complete = false;
+	}
+
+	if (!$navpopup['id'])
+	{
+		$navpopup['id'] = 'navpopup';
+	}
+
+	if ($complete OR !$vbulletin->options['useforumjump'] OR !($vbulletin->userinfo['permissions']['forumpermissions'] & $vbulletin->bf_ugp_forumpermissions['canview']))
+	{
+		return;
+	}
+
+	if (empty($vbulletin->iforumcache))
+	{
+		// get the vbulletin->iforumcache, as we use it all over the place, not just for forumjump
+		cache_ordered_forums(0, 1);
+	}
+
+	if (empty($vbulletin->iforumcache["$parentid"]) OR !is_array($vbulletin->iforumcache["$parentid"]))
+	{
+		return;
+	}
+
+	foreach($vbulletin->iforumcache["$parentid"] AS $forumid)
+	{
+		$forumperms = $vbulletin->userinfo['forumpermissions']["$forumid"];
+		if ((!($forumperms & $vbulletin->bf_ugp_forumpermissions['canview']) AND ($vbulletin->forumcache["$forumid"]['showprivate'] == 1 OR (!$vbulletin->forumcache["$forumid"]['showprivate'] AND !$vbulletin->options['showprivateforums']))) OR !($vbulletin->forumcache["$forumid"]['options'] & $vbulletin->bf_misc_forumoptions['showonforumjump']) OR !$vbulletin->forumcache["$forumid"]['displayorder'] OR !($vbulletin->forumcache["$forumid"]['options'] & $vbulletin->bf_misc_forumoptions['active']))
+		{
+			continue;
+		}
+		else
+		{
+			// set $forum from the $vbulletin->forumcache
+			$forum = $vbulletin->forumcache["$forumid"];
+
+			$children = explode(',', trim($forum['childlist']));
+			if (sizeof($children) <= 2)
+			{
+				$jumpforumbits[] = array('type' => 'link', 'forum' => $forum);
+			}
+			else
+			{
+				 if ($forumbits = construct_quick_nav($navpopup, $forumid, false))
+				 {
+				 	$forum['depth']++;
+				  	$jumpforumbits[] = array('type' => 'subforum_begin', 'forum' => $forum);
+				  	$jumpforumbits = array_merge($jumpforumbits, $forumbits);
+				  	$jumpforumbits[] = array('type' => 'subforum_end');
+				 }
+				 else
+				 {
+				  	$jumpforumbits[] = array('type' => 'link', 'forum' => $forum);
+				 }
+			}
+
+		} // if can view
+	} // end foreach ($vbulletin->iforumcache[$parentid] AS $forumid)
+
+	if ($addbox)
+	{
+		if ($hook = vBulletinHook::fetch_hook('forumjump')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook forumjump eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+		$templater = vB_Template::create('forumjump');
+			if ($daysprune)
+			{
+				$templater->register('daysprune', intval($daysprune));
+			}
+			$templater->register('jumpforumbits', $jumpforumbits);
+			$templater->register('navpopup', $navpopup);
+		$forumjump = $templater->render();
+
+		// prevent forumjump from being built more than once
+		$complete = true;
+	}
+	else
+	{
+		return $jumpforumbits;
+	}
+}
+
+// #############################################################################
+/**
+* Sets various time and date related variables according to visitor's preferences
+*
+* Sets $timediff, $datenow, $timenow, $copyrightyear
+*/
+function fetch_time_data()
+{
+	global $vbulletin, $timediff, $datenow, $timenow, $copyrightyear;
+
+	$tzos = intval($vbulletin->userinfo['timezoneoffset']);
+
+	if ($vbulletin->userinfo['dstonoff'])
+	{
+		$tzos += 1; // DST is on, add an hour
+	}
+
+	// Some stuff for the gmdate bug (does this still even exist ??)
+	$vbulletin->options['hourdiff'] = (intval(date('Z', TIMENOW)) / 3600 - $tzos) * 3600;
+
+	$tzosstr = ($tzos ? sprintf('%+d', $tzos) : '0');
+
+	if ($tzos)
+	{
+		$timediff = ' ' . $tzosstr . ((abs($tzos) == 1) ? ' hour' : ' hours');
+	}
+	else
+	{
+		$timediff = '';
+	}
+
+	$copyrightyear = vbdate('Y', TIMENOW, false, false);
+	$vbulletin->userinfo['tzoffset'] = $tzosstr; // preserve timzoneoffset
+
+	$datenow = vbdate($vbulletin->options['dateformat'], TIMENOW);
+	$timenow = vbdate($vbulletin->options['timeformat'], TIMENOW);
+}
+
+// #############################################################################
+/**
+* Formats a UNIX timestamp into a human-readable string according to vBulletin prefs
+*
+* Note: Ifvbdate() is called with a date format other than than one in $vbulletin->options[],
+* set $locale to false unless you dynamically set the date() and strftime() formats in the vbdate() call.
+*
+* @param	string	Date format string (same syntax as PHP's date() function)
+* @param	integer	Unix time stamp
+* @param	boolean	If true, attempt to show strings like "Yesterday, 12pm" instead of full date string
+* @param	boolean	If true, and user has a language locale, use strftime() to generate language specific dates
+* @param	boolean	If true, don't adjust time to user's adjusted time .. (think gmdate instead of date!)
+* @param	boolean	If true, uses gmstrftime() and gmdate() instead of strftime() and date()
+* @param array    If set, use specified info instead of $vbulletin->userinfo
+*
+* @return	string	Formatted date string
+*/
+function vbdate($format, $timestamp = TIMENOW, $doyestoday = false, $locale = true, $adjust = true, $gmdate = false, $userinfo = '')
+{
+	global $vbulletin, $vbphrase;
+	$uselocale = false;
+
+	if (defined('VB_API') AND VB_API === true)
+	{
+		$doyestoday = false;
+	}
+
+	if (is_array($userinfo) AND !empty($userinfo))
+	{
+		if ($userinfo['lang_locale'])
+		{
+			$uselocale = true;
+			$currentlocale = setlocale(LC_TIME, 0);
+			setlocale(LC_TIME, $userinfo['lang_locale']);
+			if (substr($userinfo['lang_locale'], 0, 5) != 'tr_TR')
+			{
+				setlocale(LC_CTYPE, $userinfo['lang_locale']);
+			}
+		}
+		if ($userinfo['dstonoff'])
+		{
+			// DST is on, add an hour
+			$userinfo['timezoneoffset']++;
+			if (substr($userinfo['timezoneoffset'], 0, 1) != '-')
+			{
+				// recorrect so that it has a + sign, if necessary
+				$userinfo['timezoneoffset'] = '+' . $userinfo['timezoneoffset'];
+			}
+		}
+		$hourdiff = (intval(date('Z', TIMENOW)) / 3600 - $userinfo['timezoneoffset']) * 3600;
+	}
+	else
+	{
+		$hourdiff = $vbulletin->options['hourdiff'];
+		if ($vbulletin->userinfo['lang_locale']  AND !(defined('VB_API') AND VB_API === true))
+		{
+			$uselocale = true;
+		}
+	}
+
+	if ($uselocale AND $locale)
+	{
+		if ($gmdate)
+		{
+			$datefunc = 'gmstrftime';
+		}
+		else
+		{
+			$datefunc = 'strftime';
+		}
+	}
+	else
+	{
+		if ($gmdate)
+		{
+			$datefunc = 'gmdate';
+		}
+		else
+		{
+			$datefunc = 'date';
+		}
+	}
+	if (!$adjust)
+	{
+		$hourdiff = 0;
+	}
+	$timestamp_adjusted = max(0, $timestamp - $hourdiff);
+
+	if ($format == $vbulletin->options['dateformat'] AND $doyestoday AND $vbulletin->options['yestoday'])
+	{
+		if ($vbulletin->options['yestoday'] == 1)
+		{
+			if (!defined('TODAYDATE'))
+			{
+				define ('TODAYDATE', vbdate('n-j-Y', TIMENOW, false, false));
+				define ('YESTDATE', vbdate('n-j-Y', TIMENOW - 86400, false, false));
+				define ('TOMDATE', vbdate('n-j-Y', TIMENOW + 86400, false, false));
+			}
+
+			$datetest = @date('n-j-Y', $timestamp - $hourdiff);
+
+			if ($datetest == TODAYDATE)
+			{
+				$returndate = $vbphrase['today'];
+			}
+			else if ($datetest == YESTDATE)
+			{
+				$returndate = $vbphrase['yesterday'];
+			}
+			else
+			{
+				$returndate = $datefunc($format, $timestamp_adjusted);
+			}
+		}
+		else
+		{
+			$timediff = TIMENOW - $timestamp;
+
+			if ($timediff >= 0)
+			{
+				if ($timediff < 120)
+				{
+					$returndate = $vbphrase['1_minute_ago'];
+				}
+				else if ($timediff < 3600)
+				{
+					$returndate = construct_phrase($vbphrase['x_minutes_ago'], intval($timediff / 60));
+				}
+				else if ($timediff < 7200)
+				{
+					$returndate = $vbphrase['1_hour_ago'];
+				}
+				else if ($timediff < 86400)
+				{
+					$returndate = construct_phrase($vbphrase['x_hours_ago'], intval($timediff / 3600));
+				}
+				else if ($timediff < 172800)
+				{
+					$returndate = $vbphrase['1_day_ago'];
+				}
+				else if ($timediff < 604800)
+				{
+					$returndate = construct_phrase($vbphrase['x_days_ago'], intval($timediff / 86400));
+				}
+				else if ($timediff < 1209600)
+				{
+					$returndate = $vbphrase['1_week_ago'];
+				}
+				else if ($timediff < 3024000)
+				{
+					$returndate = construct_phrase($vbphrase['x_weeks_ago'], intval($timediff / 604900));
+				}
+				else
+				{
+					$returndate = $datefunc($format, $timestamp_adjusted);
+				}
+			}
+			else
+			{
+				$returndate = $datefunc($format, $timestamp_adjusted);
+			}
+		}
+	}
+	else
+	{
+		$returndate = $datefunc($format, $timestamp_adjusted);
+	}
+
+	if (!empty($userinfo['lang_locale']))
+	{
+		setlocale(LC_TIME, $currentlocale);
+		if (substr($currentlocale, 0, 5) != 'tr_TR')
+		{
+			setlocale(LC_CTYPE, $currentlocale);
+		}
+	}
+	return $returndate;
+}
+
+// #############################################################################
+/**
+* Returns a string where HTML entities have been converted back to their original characters
+*
+* @param	string	String to be parsed
+* @param	boolean	Convert unicode characters back from HTML entities?
+*
+* @return	string
+*/
+function unhtmlspecialchars($text, $doUniCode = false)
+{
+	if ($doUniCode)
+	{
+		$text = preg_replace_callback('/&#([0-9]+);/siU', 'convert_int_to_utf8_callback', $text);
+	}
+
+	return str_replace(array('&lt;', '&gt;', '&quot;', '&amp;'), array('<', '>', '"', '&'), $text);
+}
+
+// #############################################################################
+/** PHP 5.5
+ * Callback function for preg_replace callbacks of convert_int_to_utf8()
+ *
+ * @return bool
+ */
+function convert_int_to_utf8_callback($matches)
+{
+	return convert_int_to_utf8($matches[1]);
+}
+
+// #############################################################################
+/**
+ * Checks if PCRE supports unicode
+ *
+ * @return bool
+ */
+function is_pcre_unicode()
+{
+	static $enabled;
+
+	if (NULL !== $enabled)
+	{
+		return $enabled;
+	}
+
+	return $enabled = @preg_match('#\pN#u', '1');
+}
+
+/**
+* Converts an integer into a UTF-8 character string
+*
+* @param	integer	Integer to be converted
+*
+* @return	string
+*/
+function convert_int_to_utf8($intval)
+{
+	$intval = intval($intval);
+	switch ($intval)
+	{
+		// 1 byte, 7 bits
+		case 0:
+			return chr(0);
+		case ($intval & 0x7F):
+			return chr($intval);
+
+		// 2 bytes, 11 bits
+		case ($intval & 0x7FF):
+			return chr(0xC0 | (($intval >> 6) & 0x1F)) .
+				chr(0x80 | ($intval & 0x3F));
+
+		// 3 bytes, 16 bits
+		case ($intval & 0xFFFF):
+			return chr(0xE0 | (($intval >> 12) & 0x0F)) .
+				chr(0x80 | (($intval >> 6) & 0x3F)) .
+				chr (0x80 | ($intval & 0x3F));
+
+		// 4 bytes, 21 bits
+		case ($intval & 0x1FFFFF):
+			return chr(0xF0 | ($intval >> 18)) .
+				chr(0x80 | (($intval >> 12) & 0x3F)) .
+				chr(0x80 | (($intval >> 6) & 0x3F)) .
+				chr(0x80 | ($intval & 0x3F));
+	}
+}
+
+// #############################################################################
+/**
+* Converts Unicode entities of the format %uHHHH where each H is a hexadecimal
+* character to &#DDDD; or the appropriate UTF-8 character based on current charset.
+*
+* @param	Mixed		array or text
+*
+* @return	string	Decoded text
+*/
+function convert_urlencoded_unicode($text)
+{
+	if (is_array($text))
+	{
+		foreach ($text AS $key => $value)
+		{
+			$text["$key"] = convert_urlencoded_unicode($value);
+		}
+		return $text;
+	}
+
+	if (!($charset = vB_Template_Runtime::fetchStyleVar('charset')))
+	{
+		global $vbulletin;
+		$charset = $vbulletin->userinfo['lang_charset'];
+	}
+	$callback = new Convert_unicode_char_to_charset_callback($charset, true);
+	$return = preg_replace_callback(
+		'#%u([0-9A-F]{1,4})#i',
+		array($callback, 'callback'),
+		$text
+	);
+
+	$lower_charset = strtolower($charset);
+
+	if ($lower_charset != 'utf-8' AND function_exists('html_entity_decode'))
+	{
+		// this converts certain &#123; entities to their actual character
+		// set values; don't do this if using UTF-8 as it's already done above.
+		// note: we don't want to convert &gt;, etc as that undoes the effects of STR_NOHTML
+		$return = preg_replace('#&([a-z]+);#i', '&amp;$1;', $return);
+
+		if ($lower_charset == 'windows-1251')
+		{
+			// there's a bug in PHP5 html_entity_decode that decodes some entities that
+			// it shouldn't. So double encode them to ensure they don't get decoded.
+			$return = preg_replace('/&#(128|129|1[3-9][0-9]|2[0-4][0-9]|25[0-5]);/', '&amp;#$1;', $return);
+		}
+
+		$return = @html_entity_decode($return, ENT_NOQUOTES, $charset);
+	}
+
+	return $return;
+}
+
+/**
+* Converts a single unicode character to the desired character set if possible.
+* Attempts to use iconv if it's available.
+* Callback function for the regular expression in convert_urlencoded_unicode.
+*
+* @param	integer	Unicode code point value
+* @param	string	Character to convert to
+*
+* @return	string	Character in desired character set or as an HTML entity
+*/
+function convert_unicode_char_to_charset($unicode_int, $charset)
+{
+	$is_utf8 = (strtolower($charset) == 'utf-8');
+
+	if ($is_utf8)
+	{
+		return convert_int_to_utf8($unicode_int);
+	}
+
+	if (function_exists('iconv'))
+	{
+		// convert this character -- if unrepresentable, it should fail
+		$output = @iconv('UTF-8', $charset, convert_int_to_utf8($unicode_int));
+		if ($output !== false AND $output !== '')
+		{
+			return $output;
+		}
+	}
+
+	return "&#$unicode_int;";
+}
+
+/**
+* Poor man's urlencode that only encodes specific characters and preserves unicode.
+* Use urldecode() to decode.
+*
+* @param	string	String to encode
+* @return	string	Encoded string
+*/
+function urlencode_uni($str)
+{
+	//not sure that this function is ever called.
+	return preg_replace_callback(
+		'`([\s/\\\?:@=+$,<>\%"\'\.\r\n\t\x00-\x1f\x7f]|(?(?<!&)#|#(?![0-9]+;))|&(?!#[0-9]+;)|(?<!&#\d|&#\d{2}|&#\d{3}|&#\d{4}|&#\d{5});)`',
+		function ($matches)
+		{
+			return urlencode($matches[1]);
+		},
+		$str
+	);
+}
+
+/**
+ * Converts a string to utf8
+ *
+ * @param	string	The variable to clean
+ * @param	string	The source charset
+ * @param	bool	Whether to strip invalid utf8 if we couldn't convert
+ *
+ * @return	string	The reencoded string
+ */
+function to_utf8($in, $charset = false, $strip = true)
+{
+	if ($in === '' OR $in === false OR is_null($in) OR strtolower($charset) == 'utf-8')
+	{
+		return $in;
+	}
+
+	// Fallback to UTF-8
+	if (!$charset)
+	{
+		$charset = 'UTF-8';
+	}
+
+	// Try iconv
+	// TRANSLIT is better but sometimes IGNORE works when TRANSLIT fails
+	if (function_exists('iconv') AND ($out = @iconv($charset, 'UTF-8//TRANSLIT', $in) OR $out = @iconv($charset, 'UTF-8//IGNORE', $in)))
+	{
+		return $out;
+	}
+
+	// Try mbstring
+	if (function_exists('mb_convert_encoding') AND $out = @mb_convert_encoding($in, 'UTF-8', $charset))
+	{
+		return $out;
+	}
+
+	if (!$strip)
+	{
+		return $in;
+	}
+
+	// Strip non valid UTF-8
+	// TODO: Do we really want to do this?
+	$utf8 = '#([\x09\x0A\x0D\x20-\x7E]' .			# ASCII
+			'|[\xC2-\xDF][\x80-\xBF]' .				# non-overlong 2-byte
+			'|\xE0[\xA0-\xBF][\x80-\xBF]' .			# excluding overlongs
+			'|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}' .	# straight 3-byte
+			'|\xED[\x80-\x9F][\x80-\xBF]' .			# excluding surrogates
+			'|\xF0[\x90-\xBF][\x80-\xBF]{2}' .		# planes 1-3
+			'|[\xF1-\xF3][\x80-\xBF]{3}' .			# planes 4-15
+			'|\xF4[\x80-\x8F][\x80-\xBF]{2})#S';	# plane 16
+
+	$out = '';
+	$matches = array();
+	while (preg_match($utf8, $in, $matches))
+	{
+		$out .= $matches[0];
+		$in = substr($in, strlen($matches[0]));
+	}
+
 	return $out;
 }
 
 /**
-* Transform a serialized array into an actual array
-*/
-function tracking_unserialize($string, $max_depth = 3)
+ * Converts a string from one character encoding to another.
+ * If the target encoding is not specified then it will be resolved from the current
+ * language settings.
+ *
+ * @param	string	The string to convert
+ * @param	string	The source encoding
+ * @return	string	The target encoding
+ */
+function to_charset($in, $in_encoding, $target_encoding = false)
 {
-	$n = strlen($string);
-	if ($n > 10010)
+	if (!$target_encoding)
 	{
-		die('Invalid data supplied');
-	}
-	$data = $stack = array();
-	$key = '';
-	$mode = 0;
-	$level = &$data;
-	for ($i = 0; $i < $n; ++$i)
-	{
-		switch ($mode)
+		if (!($target_encoding = vB_Template_Runtime::fetchStyleVar('charset')))
 		{
-			case 0:
-				switch ($string[$i])
-				{
-					case ':':
-						$level[$key] = 0;
-						$mode = 1;
-					break;
-					case ')':
-						unset($level);
-						$level = array_pop($stack);
-						$mode = 3;
-					break;
-					default:
-						$key .= $string[$i];
-				}
-			break;
-
-			case 1:
-				switch ($string[$i])
-				{
-					case '(':
-						if (count($stack) >= $max_depth)
-						{
-							die('Invalid data supplied');
-						}
-						$stack[] = &$level;
-						$level[$key] = array();
-						$level = &$level[$key];
-						$key = '';
-						$mode = 0;
-					break;
-					default:
-						$level[$key] = $string[$i];
-						$mode = 2;
-					break;
-				}
-			break;
-
-			case 2:
-				switch ($string[$i])
-				{
-					case ')':
-						unset($level);
-						$level = array_pop($stack);
-						$mode = 3;
-					break;
-					case ';':
-						$key = '';
-						$mode = 0;
-					break;
-					default:
-						$level[$key] .= $string[$i];
-					break;
-				}
-			break;
-
-			case 3:
-				switch ($string[$i])
-				{
-					case ')':
-						unset($level);
-						$level = array_pop($stack);
-					break;
-					case ';':
-						$key = '';
-						$mode = 0;
-					break;
-					default:
-						die('Invalid data supplied');
-					break;
-				}
-			break;
+			global $vbulletin;
+			if (!($target_encoding = $vbulletin->userinfo['lang_charset']))
+			{
+				return $in;
+			}
 		}
 	}
 
-	if (count($stack) != 0 || ($mode != 0 && $mode != 3))
+	// Try iconv
+	if (function_exists('iconv') AND $out = @iconv($in_encoding, $target_encoding, $in))
 	{
-		die('Invalid data supplied');
+		return $out;
 	}
 
-	return $level;
+	// Try mbstring
+	if (function_exists('mb_convert_encoding') AND $out = @mb_convert_encoding($in, $target_encoding, $in_encoding))
+	{
+		return $out;
+	}
+
+	return $in;
 }
 
-// Server functions (building urls, redirecting...)
+/**
+ * Strips NCRs from a string.
+ *
+ * @param	string	The string to strip from
+ * @return	string	The result
+ */
+function stripncrs($str)
+{
+	return preg_replace('/(&#[0-9]+;)/', '', $str);
+}
 
 /**
-* Append session id to url.
-* This function supports hooks.
-*
-* @param string $url The url the session id needs to be appended to (can have params)
-* @param mixed $params String or array of additional url parameters
-* @param bool $is_amp Is url using &amp; (true) or & (false)
-* @param string $session_id Possibility to use a custom session id instead of the global one
-* @param bool $is_route Is url generated by a route.
-*
-* @return string The corrected url.
-*
-* Examples:
-* <code> append_sid("{$phpbb_root_path}viewtopic.$phpEx?t=1");
-* append_sid("{$phpbb_root_path}viewtopic.$phpEx", 't=1');
-* append_sid("{$phpbb_root_path}viewtopic.$phpEx", 't=1', false);
-* append_sid("{$phpbb_root_path}viewtopic.$phpEx", array('t' => 1, 'f' => 2));
-* </code>
-*
-*/
-function append_sid($url, $params = false, $is_amp = true, $session_id = false, $is_route = false)
+ * Converts a UTF-8 string into unicode NCR equivelants.
+ *
+ * @param	string	String to encode
+ * @param	bool	Only ncrencode unicode bytes
+ * @param	bool	If true and $skip_ascii is true, it will skip windows-1252 extended chars
+ * @return	string	Encoded string
+ */
+function ncrencode($str, $skip_ascii = false, $skip_win = false)
 {
-	global $_SID, $_EXTRA_URL, $phpbb_hook, $phpbb_path_helper;
-	global $phpbb_dispatcher;
-
-	if ($params === '' || (is_array($params) && empty($params)))
+	if (!$str)
 	{
-		// Do not append the ? if the param-list is empty anyway.
-		$params = false;
+		return $str;
 	}
 
-	// Update the root path with the correct relative web path
-	if (!$is_route && $phpbb_path_helper instanceof \phpbb\path_helper)
+	if (function_exists('mb_encode_numericentity'))
 	{
-		$url = $phpbb_path_helper->update_web_root_path($url);
-	}
-
-	$append_sid_overwrite = false;
-
-	/**
-	* This event can either supplement or override the append_sid() function
-	*
-	* To override this function, the event must set $append_sid_overwrite to
-	* the new URL value, which will be returned following the event
-	*
-	* @event core.append_sid
-	* @var	string		url						The url the session id needs
-	*											to be appended to (can have
-	*											params)
-	* @var	mixed		params					String or array of additional
-	*											url parameters
-	* @var	bool		is_amp					Is url using &amp; (true) or
-	*											& (false)
-	* @var	bool|string	session_id				Possibility to use a custom
-	*											session id (string) instead of
-	*											the global one (false)
-	* @var	bool|string	append_sid_overwrite	Overwrite function (string
-	*											URL) or not (false)
-	* @var	bool	is_route					Is url generated by a route.
-	* @since 3.1.0-a1
-	*/
-	$vars = array('url', 'params', 'is_amp', 'session_id', 'append_sid_overwrite', 'is_route');
-	extract($phpbb_dispatcher->trigger_event('core.append_sid', compact($vars)));
-
-	if ($append_sid_overwrite)
-	{
-		return $append_sid_overwrite;
-	}
-
-	// The following hook remains for backwards compatibility, though use of
-	// the event above is preferred.
-	// Developers using the hook function need to globalise the $_SID and $_EXTRA_URL on their own and also handle it appropriately.
-	// They could mimic most of what is within this function
-	if (!empty($phpbb_hook) && $phpbb_hook->call_hook(__FUNCTION__, $url, $params, $is_amp, $session_id))
-	{
-		if ($phpbb_hook->hook_return(__FUNCTION__))
+		if ($skip_ascii)
 		{
-			return $phpbb_hook->hook_return_result(__FUNCTION__);
-		}
-	}
-
-	$params_is_array = is_array($params);
-
-	// Get anchor
-	$anchor = '';
-	if (strpos($url, '#') !== false)
-	{
-		list($url, $anchor) = explode('#', $url, 2);
-		$anchor = '#' . $anchor;
-	}
-	else if (!$params_is_array && strpos($params, '#') !== false)
-	{
-		list($params, $anchor) = explode('#', $params, 2);
-		$anchor = '#' . $anchor;
-	}
-
-	// Handle really simple cases quickly
-	if ($_SID == '' && $session_id === false && empty($_EXTRA_URL) && !$params_is_array && !$anchor)
-	{
-		if ($params === false)
-		{
-			return $url;
-		}
-
-		$url_delim = (strpos($url, '?') === false) ? '?' : (($is_amp) ? '&amp;' : '&');
-		return $url . ($params !== false ? $url_delim. $params : '');
-	}
-
-	// Assign sid if session id is not specified
-	if ($session_id === false)
-	{
-		$session_id = $_SID;
-	}
-
-	$amp_delim = ($is_amp) ? '&amp;' : '&';
-	$url_delim = (strpos($url, '?') === false) ? '?' : $amp_delim;
-
-	// Appending custom url parameter?
-	$append_url = (!empty($_EXTRA_URL)) ? implode($amp_delim, $_EXTRA_URL) : '';
-
-	// Use the short variant if possible ;)
-	if ($params === false)
-	{
-		// Append session id
-		if (!$session_id)
-		{
-			return $url . (($append_url) ? $url_delim . $append_url : '') . $anchor;
+			if ($skip_win)
+			{
+				$start = 0xFE;
+			}
+			else
+			{
+				$start = 0x80;
+			}
 		}
 		else
 		{
-			return $url . (($append_url) ? $url_delim . $append_url . $amp_delim : $url_delim) . 'sid=' . $session_id . $anchor;
+			$start = 0x0;
 		}
+		return mb_encode_numericentity($str, array($start, 0xffff, 0, 0xffff), 'UTF-8');
 	}
 
-	// Build string if parameters are specified as array
-	if (is_array($params))
+	if (is_pcre_unicode())
 	{
-		$output = array();
-
-		foreach ($params as $key => $item)
-		{
-			if ($item === NULL)
-			{
-				continue;
-			}
-
-			if ($key == '#')
-			{
-				$anchor = '#' . $item;
-				continue;
-			}
-
-			$output[] = $key . '=' . $item;
-		}
-
-		$params = implode($amp_delim, $output);
+		return preg_replace_callback(
+			'#\X#u',
+			function ($matches) use ($skip_ascii, $skip_win) {
+				return ncrencode_matches($matches, (int)$skip_ascii, (int)$skip_win);
+			},
+			$str
+		);
 	}
 
-	// Append session id and parameters (even if they are empty)
-	// If parameters are empty, the developer can still append his/her parameters without caring about the delimiter
-	return $url . (($append_url) ? $url_delim . $append_url . $amp_delim : $url_delim) . $params . ((!$session_id) ? '' : $amp_delim . 'sid=' . $session_id) . $anchor;
+	return $str;
 }
 
 /**
-* Generate board url (example: http://www.example.com/phpBB)
-*
-* @param bool $without_script_path if set to true the script path gets not appended (example: http://www.example.com)
-*
-* @return string the generated board url
-*/
-function generate_board_url($without_script_path = false)
-{
-	global $config, $user, $request, $symfony_request;
-
-	$server_name = $user->host;
-
-	// Forcing server vars is the only way to specify/override the protocol
-	if ($config['force_server_vars'] || !$server_name)
-	{
-		$server_protocol = ($config['server_protocol']) ? $config['server_protocol'] : (($config['cookie_secure']) ? 'https://' : 'http://');
-		$server_name = $config['server_name'];
-		$server_port = (int) $config['server_port'];
-		$script_path = $config['script_path'];
-
-		$url = $server_protocol . $server_name;
-		$cookie_secure = $config['cookie_secure'];
-	}
-	else
-	{
-		$server_port = (int) $symfony_request->getPort();
-
-		$forwarded_proto = $request->server('HTTP_X_FORWARDED_PROTO');
-
-		if (!empty($forwarded_proto) && $forwarded_proto === 'https')
-		{
-			$server_port = 443;
-		}
-		// Do not rely on cookie_secure, users seem to think that it means a secured cookie instead of an encrypted connection
-		$cookie_secure = $request->is_secure() ? 1 : 0;
-		$url = (($cookie_secure) ? 'https://' : 'http://') . $server_name;
-
-		$script_path = $user->page['root_script_path'];
-	}
-
-	if ($server_port && (($cookie_secure && $server_port <> 443) || (!$cookie_secure && $server_port <> 80)))
-	{
-		// HTTP HOST can carry a port number (we fetch $user->host, but for old versions this may be true)
-		if (strpos($server_name, ':') === false)
-		{
-			$url .= ':' . $server_port;
-		}
-	}
-
-	if (!$without_script_path)
-	{
-		$url .= $script_path;
-	}
-
-	// Strip / from the end
-	if (substr($url, -1, 1) == '/')
-	{
-		$url = substr($url, 0, -1);
-	}
-
-	return $url;
-}
-
-/**
-* Redirects the user to another page then exits the script nicely
-* This function is intended for urls within the board. It's not meant to redirect to cross-domains.
-*
-* @param string $url The url to redirect to
-* @param bool $return If true, do not redirect but return the sanitized URL. Default is no return.
-* @param bool $disable_cd_check If true, redirect() will redirect to an external domain. If false, the redirect point to the boards url if it does not match the current domain. Default is false.
-*/
-function redirect($url, $return = false, $disable_cd_check = false)
-{
-	global $user, $phpbb_path_helper, $phpbb_dispatcher;
-
-	if (!$user->is_setup())
-	{
-		$user->add_lang('common');
-	}
-
-	// Make sure no &amp;'s are in, this will break the redirect
-	$url = str_replace('&amp;', '&', $url);
-
-	// Determine which type of redirect we need to handle...
-	$url_parts = @parse_url($url);
-
-	if ($url_parts === false)
-	{
-		// Malformed url
-		trigger_error('INSECURE_REDIRECT', E_USER_WARNING);
-	}
-	else if (!empty($url_parts['scheme']) && !empty($url_parts['host']))
-	{
-		// Attention: only able to redirect within the same domain if $disable_cd_check is false (yourdomain.com -> www.yourdomain.com will not work)
-		if (!$disable_cd_check && $url_parts['host'] !== $user->host)
-		{
-			trigger_error('INSECURE_REDIRECT', E_USER_WARNING);
-		}
-	}
-	else if ($url[0] == '/')
-	{
-		// Absolute uri, prepend direct url...
-		$url = generate_board_url(true) . $url;
-	}
-	else
-	{
-		// Relative uri
-		$pathinfo = pathinfo($url);
-
-		// Is the uri pointing to the current directory?
-		if ($pathinfo['dirname'] == '.')
-		{
-			$url = str_replace('./', '', $url);
-
-			// Strip / from the beginning
-			if ($url && substr($url, 0, 1) == '/')
-			{
-				$url = substr($url, 1);
-			}
-		}
-
-		$url = $phpbb_path_helper->remove_web_root_path($url);
-
-		if ($user->page['page_dir'])
-		{
-			$url = $user->page['page_dir'] . '/' . $url;
-		}
-
-		$url = generate_board_url() . '/' . $url;
-	}
-
-	// Clean URL and check if we go outside the forum directory
-	$url = $phpbb_path_helper->clean_url($url);
-
-	if (!$disable_cd_check && strpos($url, generate_board_url(true) . '/') !== 0)
-	{
-		trigger_error('INSECURE_REDIRECT', E_USER_WARNING);
-	}
-
-	// Make sure no linebreaks are there... to prevent http response splitting for PHP < 4.4.2
-	if (strpos(urldecode($url), "\n") !== false || strpos(urldecode($url), "\r") !== false || strpos($url, ';') !== false)
-	{
-		trigger_error('INSECURE_REDIRECT', E_USER_WARNING);
-	}
-
-	// Now, also check the protocol and for a valid url the last time...
-	$allowed_protocols = array('http', 'https', 'ftp', 'ftps');
-	$url_parts = parse_url($url);
-
-	if ($url_parts === false || empty($url_parts['scheme']) || !in_array($url_parts['scheme'], $allowed_protocols))
-	{
-		trigger_error('INSECURE_REDIRECT', E_USER_WARNING);
-	}
-
-	/**
-	* Execute code and/or overwrite redirect()
-	*
-	* @event core.functions.redirect
-	* @var	string	url					The url
-	* @var	bool	return				If true, do not redirect but return the sanitized URL.
-	* @var	bool	disable_cd_check	If true, redirect() will redirect to an external domain. If false, the redirect point to the boards url if it does not match the current domain.
-	* @since 3.1.0-RC3
-	*/
-	$vars = array('url', 'return', 'disable_cd_check');
-	extract($phpbb_dispatcher->trigger_event('core.functions.redirect', compact($vars)));
-
-	if ($return)
-	{
-		return $url;
-	}
-	else
-	{
-		garbage_collection();
-	}
-
-	// Behave as per HTTP/1.1 spec for others
-	header('Location: ' . $url);
-	exit;
-}
-
-/**
- * Returns the install redirect path for phpBB.
+ * NCR encodes matches from a preg_replace.
+ * Single byte characters are preserved.
  *
- * @param string $phpbb_root_path The root path of the phpBB installation.
- * @param string $phpEx The file extension of php files, e.g., "php".
- * @return string The install redirect path.
+ * @param	string	The character to encode
+ * @return	string	The encoded character
  */
-function phpbb_get_install_redirect(string $phpbb_root_path, string $phpEx): string
+function ncrencode_matches($matches, $skip_ascii = false, $skip_win = false)
 {
-	$script_name = (!empty($_SERVER['REQUEST_URI'])) ? $_SERVER['REQUEST_URI'] : getenv('REQUEST_URI');
-	if (!$script_name)
+	$ord = ord_uni($matches[0]);
+
+	if ($skip_win)
 	{
-		$script_name = (!empty($_SERVER['PHP_SELF'])) ? $_SERVER['PHP_SELF'] : getenv('PHP_SELF');
-	}
-
-	// Add trailing dot to prevent dirname() from returning parent directory if $script_name is a directory
-	$script_name = substr($script_name, -1) === '/' ? $script_name . '.' : $script_name;
-
-	// $phpbb_root_path accounts for redirects from e.g. /adm
-	$script_path = trim(dirname($script_name)) . '/' . $phpbb_root_path . 'install/app.' . $phpEx;
-	// Replace any number of consecutive backslashes and/or slashes with a single slash
-	// (could happen on some proxy setups and/or Windows servers)
-	return preg_replace('#[\\\\/]{2,}#', '/', $script_path);
-}
-
-/**
-* Re-Apply session id after page reloads
-*/
-function reapply_sid($url, $is_route = false)
-{
-	global $phpEx, $phpbb_root_path;
-
-	if ($url === "index.$phpEx")
-	{
-		return append_sid("index.$phpEx");
-	}
-	else if ($url === "{$phpbb_root_path}index.$phpEx")
-	{
-		return append_sid("{$phpbb_root_path}index.$phpEx");
-	}
-
-	// Remove previously added sid
-	if (strpos($url, 'sid=') !== false)
-	{
-		// All kind of links
-		$url = preg_replace('/(\?)?(&amp;|&)?sid=[a-z0-9]+/', '', $url);
-		// if the sid was the first param, make the old second as first ones
-		$url = preg_replace("/$phpEx(&amp;|&)+?/", "$phpEx?", $url);
-	}
-
-	return append_sid($url, false, true, false, $is_route);
-}
-
-/**
-* Returns url from the session/current page with an re-appended SID with optionally stripping vars from the url
-*/
-function build_url($strip_vars = false)
-{
-	global $config, $user, $phpbb_path_helper;
-
-	$page = $phpbb_path_helper->get_valid_page($user->page['page'], $config['enable_mod_rewrite']);
-
-	// Append SID
-	$redirect = append_sid($page, false, false);
-
-	if ($strip_vars !== false)
-	{
-		$redirect = $phpbb_path_helper->strip_url_params($redirect, $strip_vars, false);
+		$start = 254;
 	}
 	else
 	{
-		$redirect = str_replace('&', '&amp;', $redirect);
+		$start = 128;
 	}
 
-	return $redirect . ((strpos($redirect, '?') === false) ? '?' : '');
+	if ($skip_ascii AND $ord < $start)
+	{
+		return $matches[0];
+	}
+
+	return '&#' . ord_uni($matches[0]) . ';';
 }
 
 /**
-* Meta refresh assignment
-* Adds META template variable with meta http tag.
-*
-* @param int $time Time in seconds for meta refresh tag
-* @param string $url URL to redirect to. The url will go through redirect() first before the template variable is assigned
-* @param bool $disable_cd_check If true, meta_refresh() will redirect to an external domain. If false, the redirect point to the boards url if it does not match the current domain. Default is false.
-*/
-function meta_refresh($time, $url, $disable_cd_check = false)
+ * Gets the Unicode Ordinal for a UTF-8 character.
+ *
+ * @param	string	Character to convert
+ * @return	int		Ordinal value or false if invalid
+ */
+function ord_uni($chr)
 {
-	global $template, $refresh_data, $request;
-
-	$url = redirect($url, true, $disable_cd_check);
-	if ($request->is_ajax())
-	{
-		$refresh_data = array(
-			'time'	=> $time,
-			'url'	=> $url,
-		);
-	}
-	else
-	{
-		// For XHTML compatibility we change back & to &amp;
-		$url = str_replace('&', '&amp;', $url);
-
-		$template->assign_vars(array(
-			'META' => '<meta http-equiv="refresh" content="' . $time . '; url=' . $url . '" />')
-		);
-	}
-
-	return $url;
-}
-
-/**
-* Outputs correct status line header.
-*
-* Depending on php sapi one of the two following forms is used:
-*
-* Status: 404 Not Found
-*
-* HTTP/1.x 404 Not Found
-*
-* HTTP version is taken from HTTP_VERSION environment variable,
-* and defaults to 1.0.
-*
-* Sample usage:
-*
-* send_status_line(404, 'Not Found');
-*
-* @param int $code HTTP status code
-* @param string $message Message for the status code
-* @return null
-*/
-function send_status_line($code, $message)
-{
-	if (substr(strtolower(@php_sapi_name()), 0, 3) === 'cgi')
-	{
-		// in theory, we shouldn't need that due to php doing it. Reality offers a differing opinion, though
-		header("Status: $code $message", true, $code);
-	}
-	else
-	{
-		$version = phpbb_request_http_version();
-		header("$version $code $message", true, $code);
-	}
-}
-
-/**
-* Returns the HTTP version used in the current request.
-*
-* Handles the case of being called before $request is present,
-* in which case it falls back to the $_SERVER superglobal.
-*
-* @return string HTTP version
-*/
-function phpbb_request_http_version()
-{
-	global $request;
-
-	$version = '';
-	if ($request && $request->server('SERVER_PROTOCOL'))
-	{
-		$version = $request->server('SERVER_PROTOCOL');
-	}
-	else if (isset($_SERVER['SERVER_PROTOCOL']))
-	{
-		$version = $_SERVER['SERVER_PROTOCOL'];
-	}
-
-	if (!empty($version) && is_string($version) && preg_match('#^HTTP/[0-9]\.[0-9]$#', $version))
-	{
-		return $version;
-	}
-
-	return 'HTTP/1.0';
-}
-
-//Form validation
-
-
-/**
-* Add a secret hash   for use in links/GET requests
-* @param string  $link_name The name of the link; has to match the name used in check_link_hash, otherwise no restrictions apply
-* @return string the hash
-
-*/
-function generate_link_hash($link_name)
-{
-	global $user;
-
-	if (!isset($user->data["hash_$link_name"]))
-	{
-		$user->data["hash_$link_name"] = substr(sha1($user->data['user_form_salt'] . $link_name), 0, 8);
-	}
-
-	return $user->data["hash_$link_name"];
-}
-
-
-/**
-* checks a link hash - for GET requests
-* @param string $token the submitted token
-* @param string $link_name The name of the link
-* @return boolean true if all is fine
-*/
-function check_link_hash($token, $link_name)
-{
-	return $token === generate_link_hash($link_name);
-}
-
-/**
-* Add a secret token to the form (requires the S_FORM_TOKEN template variable)
-* @param string  $form_name The name of the form; has to match the name used in check_form_key, otherwise no restrictions apply
-* @param string  $template_variable_suffix A string that is appended to the name of the template variable to which the form elements are assigned
-*/
-function add_form_key($form_name, $template_variable_suffix = '')
-{
-	global $config, $template, $user, $phpbb_dispatcher;
-
-	$now = time();
-	$token_sid = ($user->data['user_id'] == ANONYMOUS && !empty($config['form_token_sid_guests'])) ? $user->session_id : '';
-	$token = sha1($now . $user->data['user_form_salt'] . $form_name . $token_sid);
-
-	$s_fields = build_hidden_fields(array(
-		'creation_time' => $now,
-		'form_token'	=> $token,
-	));
-
-	/**
-	* Perform additional actions on creation of the form token
-	*
-	* @event core.add_form_key
-	* @var	string	form_name					The form name
-	* @var	int		now							Current time timestamp
-	* @var	string	s_fields					Generated hidden fields
-	* @var	string	token						Form token
-	* @var	string	token_sid					User session ID
-	* @var	string	template_variable_suffix	The string that is appended to template variable name
-	*
-	* @since 3.1.0-RC3
-	* @changed 3.1.11-RC1 Added template_variable_suffix
-	*/
-	$vars = array(
-		'form_name',
-		'now',
-		's_fields',
-		'token',
-		'token_sid',
-		'template_variable_suffix',
+	// Valid lengths and first byte ranges
+	static $check_len = array(
+		1 => array(0, 127),
+		2 => array(192, 223),
+		3 => array(224, 239),
+		4 => array(240, 247),
+		5 => array(248, 251),
+		6 => array(252, 253)
 	);
-	extract($phpbb_dispatcher->trigger_event('core.add_form_key', compact($vars)));
 
-	$template->assign_var('S_FORM_TOKEN' . $template_variable_suffix, $s_fields);
-}
+	// Get length
+	$blen = strlen($chr);
 
-/**
- * Check the form key. Required for all altering actions not secured by confirm_box
- *
- * @param	string	$form_name	The name of the form; has to match the name used
- *								in add_form_key, otherwise no restrictions apply
- * @param	int		$timespan	The maximum acceptable age for a submitted form
- *								in seconds. Defaults to the config setting.
- * @return	bool	True, if the form key was valid, false otherwise
- */
-function check_form_key($form_name, $timespan = false)
-{
-	global $config, $request, $user;
-
-	if ($timespan === false)
+	// Get single byte ordinals
+	$b = array();
+	for ($i = 0; $i < $blen; $i++)
 	{
-		// we enforce a minimum value of half a minute here.
-		$timespan = ($config['form_token_lifetime'] == -1) ? -1 : max(30, $config['form_token_lifetime']);
+		$b[$i] = ord($chr[$i]);
 	}
 
-	if ($request->is_set_post('creation_time') && $request->is_set_post('form_token'))
+	// Check expected length
+	foreach ($check_len AS $len => $range)
 	{
-		$creation_time	= abs($request->variable('creation_time', 0));
-		$token = $request->variable('form_token', '');
-
-		$diff = time() - $creation_time;
-
-		// If creation_time and the time() now is zero we can assume it was not a human doing this (the check for if ($diff)...
-		if (defined('DEBUG_TEST') || $diff && ($diff <= $timespan || $timespan === -1))
+		if (($b[0] >= $range[0]) AND ($b[0] <= $range[1]))
 		{
-			$token_sid = ($user->data['user_id'] == ANONYMOUS && !empty($config['form_token_sid_guests'])) ? $user->session_id : '';
-			$key = sha1($creation_time . $user->data['user_form_salt'] . $form_name . $token_sid);
+			$elen = $len;
+		}
+	}
 
-			if ($key === $token)
+	// If no range found, or chr is too short then it's invalid
+	if (!isset($elen) OR ($blen < $elen))
+	{
+		return false;
+	}
+
+	// Normalise based on octet-sequence length
+	switch ($elen)
+	{
+		case (1):
+			return $b[0];
+		case (2):
+			return ($b[0] - 192) * 64 + ($b[1] - 128);
+		case (3):
+			return ($b[0] - 224) * 4096 + ($b[1] - 128) * 64 + ($b[2] - 128);
+		case (4):
+			return ($b[0] - 240) * 262144 + ($b[1] - 128) * 4096 + ($b[2] - 128) * 64 + ($b[3] - 128);
+		case (5):
+			return ($b[0] - 248) * 16777216 + ($b[1] - 128) * 262144 + ($b[2] - 128) * 4096 + ($b[3] - 128) * 64 + ($b[4] - 128);
+		case (6):
+			return ($b[0] - 252) * 1073741824 + ($b[1] - 128) * 16777216 + ($b[2] - 128) * 262144 + ($b[3] - 128) * 4096 + ($b[4] - 128) * 64 + ($b[5] - 128);
+	}
+}
+
+// #############################################################################
+/**
+* Stuffs a message into the $DEVDEBUG array
+*
+* @param	string	Message to store
+*/
+function devdebug($text = '')
+{
+	global $vbulletin;
+
+	if ($vbulletin->debug)
+	{
+		$GLOBALS['DEVDEBUG'][] = $text;
+	}
+}
+
+// #############################################################################
+/**
+* Sends the appropriate HTTP headers for the page that is being displayed
+*
+* @param	boolean	If true, send HTTP 200
+* @param	boolean	If true, send no-cache headers
+*/
+function exec_headers($headers = true, $nocache = true)
+{
+	global $vbulletin;
+
+	$contenttype = $vbulletin->contenttype ? $vbulletin->contenttype : 'text/html';
+
+	$sendcontent = true;
+	if ($vbulletin->options['addheaders'] AND !$vbulletin->noheader AND $headers)
+	{
+		// default headers
+		if (SAPI_NAME == 'cgi' OR SAPI_NAME == 'cgi-fcgi')
+		{
+			header('Status: 200 OK');
+		}
+		else
+		{
+			header($_SERVER['SERVER_PROTOCOL'] . ' 200 OK');
+		}
+		@header('Content-Type: ' . $contenttype . iif($vbulletin->userinfo['lang_charset'] != '', '; charset=' . $vbulletin->userinfo['lang_charset']));
+		$sendcontent = false;
+	}
+
+	if ($vbulletin->options['nocacheheaders'] AND !$vbulletin->noheader AND $nocache)
+	{
+		// no caching
+		exec_nocache_headers($sendcontent);
+	}
+	else if (!$vbulletin->noheader)
+	{
+		@header("Cache-Control: private");
+		@header("Pragma: private");
+		if ($sendcontent)
+		{
+			$charset = $vbulletin->userinfo['lang_charset'] ? $vbulletin->userinfo['lang_charset'] : vB_Template_Runtime::fetchStyleVar('charset');
+			@header('Content-Type: ' . $contenttype . '; charset=' . $charset);
+		}
+	}
+}
+
+// #############################################################################
+/**
+* Sends no-cache HTTP headers
+*
+* @param	boolean	If true, send content-type header
+*/
+function exec_nocache_headers($sendcontent = true)
+{
+	global $vbulletin;
+	static $sentheaders;
+
+	if (!$sentheaders)
+	{
+		@header("Expires: 0"); // Date in the past
+		#@header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT"); // always modified
+		#@header("Cache-Control: no-store, no-cache, must-revalidate"); // HTTP/1.1
+		@header("Cache-Control: private, post-check=0, pre-check=0, max-age=0", false);
+		@header("Pragma: no-cache"); // HTTP/1.0
+		if ($sendcontent)
+		{
+			@header('Content-Type: text/html' . iif($vbulletin->userinfo['lang_charset'] != '', '; charset=' . $vbulletin->userinfo['lang_charset']));
+		}
+	}
+
+	$sentheaders = true;
+}
+
+// #############################################################################
+/**
+* Returns whether or not the visiting user can view the specified password-protected forum
+*
+* @param	integer	Forum ID
+* @param	string	Provided password
+* @param	boolean	If true, show error when access is denied
+*
+* @return	boolean
+*/
+function verify_forum_password($forumid, $password, $showerror = true)
+{
+	global $vbulletin;
+
+	if (!$password OR ($vbulletin->userinfo['permissions']['adminpermissions'] & $vbulletin->bf_ugp_adminpermissions['cancontrolpanel']) OR ($vbulletin->userinfo['permissions']['adminpermissions'] & $vbulletin->bf_ugp_adminpermissions['ismoderator']) OR can_moderate($forumid))
+	{
+		return true;
+	}
+
+	$foruminfo = fetch_foruminfo($forumid);
+	$parents = explode(',', $foruminfo['parentlist']);
+	if (!VB_API)
+	{
+		foreach ($parents AS $fid)
+			{
+				// get the pwd from any parent forums -- allows pwd cookies to cascade down
+			if ($temp = fetch_bbarray_cookie('forumpwd', $fid) AND $temp === md5($vbulletin->userinfo['userid'] . $password))
 			{
 				return true;
 			}
 		}
 	}
-
-	return false;
-}
-
-// Message/Login boxes
-
-/**
-* Build Confirm box
-* @param boolean $check True for checking if confirmed (without any additional parameters) and false for displaying the confirm box
-* @param string|array $title Title/Message used for confirm box.
-*		message text is _CONFIRM appended to title.
-*		If title cannot be found in user->lang a default one is displayed
-*		If title_CONFIRM cannot be found in user->lang the text given is used.
-*       If title is an array, the first array value is used as explained per above,
-*       all other array values are sent as parameters to the language function.
-* @param string $hidden Hidden variables
-* @param string $html_body Template used for confirm box
-* @param string $u_action Custom form action
-*
-* @return bool True if confirmation was successful, false if not
-*/
-function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_body.html', $u_action = '')
-{
-	global $user, $template, $db, $request;
-	global $config, $language, $phpbb_path_helper, $phpbb_dispatcher;
-
-	if (isset($_POST['cancel']))
-	{
-		return false;
-	}
-
-	$confirm = ($language->lang('YES') === $request->variable('confirm', '', true, \phpbb\request\request_interface::POST));
-
-	if ($check && $confirm)
-	{
-		$user_id = $request->variable('confirm_uid', 0);
-		$session_id = $request->variable('sess', '');
-		$confirm_key = $request->variable('confirm_key', '');
-
-		if ($user_id != $user->data['user_id'] || $session_id != $user->session_id || !$confirm_key || !$user->data['user_last_confirm_key'] || $confirm_key != $user->data['user_last_confirm_key'])
-		{
-			return false;
-		}
-
-		// Reset user_last_confirm_key
-		$sql = 'UPDATE ' . USERS_TABLE . " SET user_last_confirm_key = ''
-			WHERE user_id = " . $user->data['user_id'];
-		$db->sql_query($sql);
-
-		return true;
-	}
-	else if ($check)
-	{
-		return false;
-	}
-
-	$s_hidden_fields = build_hidden_fields(array(
-		'confirm_uid'	=> $user->data['user_id'],
-		'sess'			=> $user->session_id,
-		'sid'			=> $user->session_id,
-	));
-
-	// generate activation key
-	$confirm_key = gen_rand_string(10);
-
-	// generate language strings
-	if (is_array($title))
-	{
-		$key = array_shift($title);
-		$count = array_shift($title);
-		$confirm_title =  $language->is_set($key) ? $language->lang($key, $count, $title) : $language->lang('CONFIRM');
-		$confirm_text = $language->is_set($key . '_CONFIRM') ? $language->lang($key . '_CONFIRM', $count, $title) : $key;
-	}
 	else
 	{
-		$confirm_title = $language->is_set($title) ? $language->lang($title) : $language->lang('CONFIRM');
-		$confirm_text = $language->is_set($title . '_CONFIRM') ? $language->lang($title . '_CONFIRM') : $title;
-	}
-
-	if (defined('IN_ADMIN') && isset($user->data['session_admin']) && $user->data['session_admin'])
-	{
-		adm_page_header($confirm_title);
-	}
-	else
-	{
-		page_header($confirm_title);
-	}
-
-	$template->set_filenames(array(
-		'body' => $html_body)
-	);
-
-	// If activation key already exist, we better do not re-use the key (something very strange is going on...)
-	if ($request->variable('confirm_key', ''))
-	{
-		// This should not occur, therefore we cancel the operation to safe the user
-		return false;
-	}
-
-	// re-add sid / transform & to &amp; for user->page (user->page is always using &)
-	$use_page = ($u_action) ? $u_action : str_replace('&', '&amp;', $user->page['page']);
-	$u_action = reapply_sid($phpbb_path_helper->get_valid_page($use_page, $config['enable_mod_rewrite']));
-	$u_action .= ((strpos($u_action, '?') === false) ? '?' : '&amp;') . 'confirm_key=' . $confirm_key;
-
-	$template->assign_vars(array(
-		'MESSAGE_TITLE'		=> $confirm_title,
-		'MESSAGE_TEXT'		=> $confirm_text,
-
-		'YES_VALUE'			=> $language->lang('YES'),
-		'S_CONFIRM_ACTION'	=> $u_action,
-		'S_HIDDEN_FIELDS'	=> $hidden . $s_hidden_fields,
-		'S_AJAX_REQUEST'	=> $request->is_ajax(),
-	));
-
-	$sql = 'UPDATE ' . USERS_TABLE . " SET user_last_confirm_key = '" . $db->sql_escape($confirm_key) . "'
-		WHERE user_id = " . $user->data['user_id'];
-	$db->sql_query($sql);
-
-	if ($request->is_ajax())
-	{
-		$u_action .= '&confirm_uid=' . $user->data['user_id'] . '&sess=' . $user->session_id . '&sid=' . $user->session_id;
-		$data = array(
-			'MESSAGE_BODY'		=> $template->assign_display('body'),
-			'MESSAGE_TITLE'		=> $confirm_title,
-			'MESSAGE_TEXT'		=> $confirm_text,
-
-			'YES_VALUE'			=> $language->lang('YES'),
-			'S_CONFIRM_ACTION'	=> str_replace('&amp;', '&', $u_action), //inefficient, rewrite whole function
-			'S_HIDDEN_FIELDS'	=> $hidden . $s_hidden_fields
-		);
-
-		/**
-		 * This event allows an extension to modify the ajax output of confirm box.
-		 *
-		 * @event core.confirm_box_ajax_before
-		 * @var string	u_action		Action of the form
-		 * @var array	data			Data to be sent
-		 * @var string	hidden			Hidden fields generated by caller
-		 * @var string	s_hidden_fields	Hidden fields generated by this function
-		 * @since 3.2.8-RC1
-		 */
-		$vars = array(
-			'u_action',
-			'data',
-			'hidden',
-			's_hidden_fields',
-		);
-		extract($phpbb_dispatcher->trigger_event('core.confirm_box_ajax_before', compact($vars)));
-
-		$json_response = new \phpbb\json_response;
-		$json_response->send($data);
-	}
-
-	if (defined('IN_ADMIN') && isset($user->data['session_admin']) && $user->data['session_admin'])
-	{
-		adm_page_footer();
-	}
-	else
-	{
-		page_footer();
-	}
-
-	exit; // unreachable, page_footer() above will call exit()
-}
-
-/**
-* Generate login box or verify password
-*/
-function login_box($redirect = '', $l_explain = '', $l_success = '', $admin = false, $s_display = true)
-{
-	global $user, $template, $auth, $phpEx, $phpbb_root_path, $config;
-	global $request, $phpbb_container, $phpbb_dispatcher, $phpbb_log;
-
-	$err = '';
-	$form_name = 'login';
-	$username = $autologin = false;
-
-	// Make sure user->setup() has been called
-	if (!$user->is_setup())
-	{
-		$user->setup();
-	}
-
-	/**
-	 * This event allows an extension to modify the login process
-	 *
-	 * @event core.login_box_before
-	 * @var string	redirect	Redirect string
-	 * @var string	l_explain	Explain language string
-	 * @var string	l_success	Success language string
-	 * @var	bool	admin		Is admin?
-	 * @var bool	s_display	Display full login form?
-	 * @var string	err			Error string
-	 * @since 3.1.9-RC1
-	 */
-	$vars = array('redirect', 'l_explain', 'l_success', 'admin', 's_display', 'err');
-	extract($phpbb_dispatcher->trigger_event('core.login_box_before', compact($vars)));
-
-	// Print out error if user tries to authenticate as an administrator without having the privileges...
-	if ($admin && !$auth->acl_get('a_'))
-	{
-		// Not authd
-		// anonymous/inactive users are never able to go to the ACP even if they have the relevant permissions
-		if ($user->data['is_registered'])
+		$forumpwdmd5 = $vbulletin->input->clean_gpc('r', 'forumpwdmd5', TYPE_STR);
+		if ($forumpwdmd5 === md5($vbulletin->userinfo['userid'] . $password))
 		{
-			$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_ADMIN_AUTH_FAIL');
-		}
-		send_status_line(403, 'Forbidden');
-		trigger_error('NO_AUTH_ADMIN');
-	}
-
-	if (empty($err) && ($request->is_set_post('login') || ($request->is_set('login') && $request->variable('login', '') == 'external')))
-	{
-		// Get credential
-		if ($admin)
-		{
-			$credential = $request->variable('credential', '');
-
-			if (strspn($credential, 'abcdef0123456789') !== strlen($credential) || strlen($credential) != 32)
-			{
-				if ($user->data['is_registered'])
-				{
-					$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_ADMIN_AUTH_FAIL');
-				}
-				send_status_line(403, 'Forbidden');
-				trigger_error('NO_AUTH_ADMIN');
-			}
-
-			$password	= $request->untrimmed_variable('password_' . $credential, '', true);
-		}
-		else
-		{
-			$password	= $request->untrimmed_variable('password', '', true);
-		}
-
-		$username	= $request->variable('username', '', true);
-		$autologin	= $request->is_set_post('autologin');
-		$viewonline = (int) !$request->is_set_post('viewonline');
-		$admin 		= ($admin) ? 1 : 0;
-		$viewonline = ($admin) ? $user->data['session_viewonline'] : $viewonline;
-
-		// Check if the supplied username is equal to the one stored within the database if re-authenticating
-		if ($admin && utf8_clean_string($username) != utf8_clean_string($user->data['username']))
-		{
-			// We log the attempt to use a different username...
-			$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_ADMIN_AUTH_FAIL');
-
-			send_status_line(403, 'Forbidden');
-			trigger_error('NO_AUTH_ADMIN_USER_DIFFER');
-		}
-
-		// Check form key
-		if ($password && !defined('IN_CHECK_BAN') && !check_form_key($form_name))
-		{
-			$result = array(
-				'status' => false,
-				'error_msg' => 'FORM_INVALID',
-			);
-		}
-		else
-		{
-			// If authentication is successful we redirect user to previous page
-			$result = $auth->login($username, $password, $autologin, $viewonline, $admin);
-		}
-
-		// If admin authentication and login, we will log if it was a success or not...
-		// We also break the operation on the first non-success login - it could be argued that the user already knows
-		if ($admin)
-		{
-			if ($result['status'] == LOGIN_SUCCESS)
-			{
-				$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_ADMIN_AUTH_SUCCESS');
-			}
-			else
-			{
-				// Only log the failed attempt if a real user tried to.
-				// anonymous/inactive users are never able to go to the ACP even if they have the relevant permissions
-				if ($user->data['is_registered'])
-				{
-					$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_ADMIN_AUTH_FAIL');
-				}
-			}
-		}
-
-		// The result parameter is always an array, holding the relevant information...
-		if ($result['status'] == LOGIN_SUCCESS)
-		{
-			$redirect = $request->variable('redirect', "{$phpbb_root_path}index.$phpEx");
-
-			/**
-			* This event allows an extension to modify the redirection when a user successfully logs in
-			*
-			* @event core.login_box_redirect
-			* @var  string	redirect	Redirect string
-			* @var	bool	admin		Is admin?
-			* @var	array	result		Result from auth provider
-			* @since 3.1.0-RC5
-			* @changed 3.1.9-RC1 Removed undefined return variable
-			* @changed 3.2.4-RC1 Added result
-			*/
-			$vars = array('redirect', 'admin', 'result');
-			extract($phpbb_dispatcher->trigger_event('core.login_box_redirect', compact($vars)));
-
-			// append/replace SID (may change during the session for AOL users)
-			$redirect = reapply_sid($redirect);
-
-			// Special case... the user is effectively banned, but we allow founders to login
-			if (defined('IN_CHECK_BAN') && $result['user_row']['user_type'] != USER_FOUNDER)
-			{
-				return;
-			}
-
-			redirect($redirect);
-		}
-
-		// Something failed, determine what...
-		if ($result['status'] == LOGIN_BREAK)
-		{
-			trigger_error($result['error_msg']);
-		}
-
-		// Special cases... determine
-		switch ($result['status'])
-		{
-			case LOGIN_ERROR_PASSWORD_CONVERT:
-				$err = sprintf(
-					$user->lang[$result['error_msg']],
-					($config['email_enable']) ? '<a href="' . append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=sendpassword') . '">' : '',
-					($config['email_enable']) ? '</a>' : '',
-					'<a href="' . phpbb_get_board_contact_link($config, $phpbb_root_path, $phpEx) . '">',
-					'</a>'
-				);
-			break;
-
-			case LOGIN_ERROR_ATTEMPTS:
-
-				$captcha = $phpbb_container->get('captcha.factory')->get_instance($config['captcha_plugin']);
-				$captcha->init(CONFIRM_LOGIN);
-				// $captcha->reset();
-
-				$template->assign_vars(array(
-					'CAPTCHA_TEMPLATE'			=> $captcha->get_template(),
-				));
-			// no break;
-
-			// Username, password, etc...
-			default:
-				$err = $user->lang[$result['error_msg']];
-
-				// Assign admin contact to some error messages
-				if ($result['error_msg'] == 'LOGIN_ERROR_USERNAME' || $result['error_msg'] == 'LOGIN_ERROR_PASSWORD')
-				{
-					$err = sprintf($user->lang[$result['error_msg']], '<a href="' . append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=contactadmin') . '">', '</a>');
-				}
-
-			break;
-		}
-
-		/**
-		 * This event allows an extension to process when a user fails a login attempt
-		 *
-		 * @event core.login_box_failed
-		 * @var array   result      Login result data
-		 * @var string  username    User name used to login
-		 * @var string  password    Password used to login
-		 * @var string  err         Error message
-		 * @since 3.1.3-RC1
-		 */
-		$vars = array('result', 'username', 'password', 'err');
-		extract($phpbb_dispatcher->trigger_event('core.login_box_failed', compact($vars)));
-	}
-
-	// Assign credential for username/password pair
-	$credential = ($admin) ? md5(unique_id()) : false;
-
-	$s_hidden_fields = array(
-		'sid'		=> $user->session_id,
-	);
-
-	if ($redirect)
-	{
-		$s_hidden_fields['redirect'] = $redirect;
-	}
-
-	if ($admin)
-	{
-		$s_hidden_fields['credential'] = $credential;
-	}
-
-	/* @var $provider_collection \phpbb\auth\provider_collection */
-	$provider_collection = $phpbb_container->get('auth.provider_collection');
-	$auth_provider = $provider_collection->get_provider();
-
-	$auth_provider_data = $auth_provider->get_login_data();
-	if ($auth_provider_data)
-	{
-		if (isset($auth_provider_data['VARS']))
-		{
-			$template->assign_vars($auth_provider_data['VARS']);
-		}
-
-		if (isset($auth_provider_data['BLOCK_VAR_NAME']))
-		{
-			foreach ($auth_provider_data['BLOCK_VARS'] as $block_vars)
-			{
-				$template->assign_block_vars($auth_provider_data['BLOCK_VAR_NAME'], $block_vars);
-			}
-		}
-
-		$template->assign_vars(array(
-			'PROVIDER_TEMPLATE_FILE' => $auth_provider_data['TEMPLATE_FILE'],
-		));
-	}
-
-	$s_hidden_fields = build_hidden_fields($s_hidden_fields);
-
-	/** @var \phpbb\controller\helper $controller_helper */
-	$controller_helper = $phpbb_container->get('controller.helper');
-
-	$login_box_template_data = array(
-		'LOGIN_ERROR'		=> $err,
-		'LOGIN_EXPLAIN'		=> $l_explain,
-
-		'U_SEND_PASSWORD' 		=> ($config['email_enable'] && $config['allow_password_reset']) ? $controller_helper->route('phpbb_ucp_forgot_password_controller') : '',
-		'U_RESEND_ACTIVATION'	=> ($config['require_activation'] == USER_ACTIVATION_SELF && $config['email_enable']) ? append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=resend_act') : '',
-		'U_TERMS_USE'			=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=terms'),
-		'U_PRIVACY'				=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=privacy'),
-		'UA_PRIVACY'			=> addslashes(append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=privacy')),
-
-		'S_DISPLAY_FULL_LOGIN'	=> ($s_display) ? true : false,
-		'S_HIDDEN_FIELDS' 		=> $s_hidden_fields,
-
-		'S_ADMIN_AUTH'			=> $admin,
-		'USERNAME'				=> ($admin) ? $user->data['username'] : '',
-
-		'USERNAME_CREDENTIAL'	=> 'username',
-		'PASSWORD_CREDENTIAL'	=> ($admin) ? 'password_' . $credential : 'password',
-	);
-
-	/**
-	 * Event to add/modify login box template data
-	 *
-	 * @event core.login_box_modify_template_data
-	 * @var	int		admin							Flag whether user is admin
-	 * @var	string	username						User name
-	 * @var	int		autologin						Flag whether autologin is enabled
-	 * @var string	redirect						Redirect URL
-	 * @var	array	login_box_template_data			Array with the login box template data
-	 * @since 3.2.3-RC2
-	 */
-	$vars = array(
-		'admin',
-		'username',
-		'autologin',
-		'redirect',
-		'login_box_template_data',
-	);
-	extract($phpbb_dispatcher->trigger_event('core.login_box_modify_template_data', compact($vars)));
-
-	$template->assign_vars($login_box_template_data);
-
-	page_header($user->lang['LOGIN']);
-
-	$template->set_filenames(array(
-		'body' => 'login_body.html')
-	);
-	make_jumpbox(append_sid("{$phpbb_root_path}viewforum.$phpEx"));
-
-	page_footer();
-}
-
-/**
-* Generate forum login box
-*/
-function login_forum_box($forum_data)
-{
-	global $db, $phpbb_container, $request, $template, $user, $phpbb_dispatcher, $phpbb_root_path, $phpEx;
-
-	$password = $request->variable('password', '', true);
-
-	$sql = 'SELECT forum_id
-		FROM ' . FORUMS_ACCESS_TABLE . '
-		WHERE forum_id = ' . $forum_data['forum_id'] . '
-			AND user_id = ' . $user->data['user_id'] . "
-			AND session_id = '" . $db->sql_escape($user->session_id) . "'";
-	$result = $db->sql_query($sql);
-	$row = $db->sql_fetchrow($result);
-	$db->sql_freeresult($result);
-
-	if ($row)
-	{
-		return true;
-	}
-
-	if ($password)
-	{
-		// Remove expired authorised sessions
-		$sql = 'SELECT f.session_id
-			FROM ' . FORUMS_ACCESS_TABLE . ' f
-			LEFT JOIN ' . SESSIONS_TABLE . ' s ON (f.session_id = s.session_id)
-			WHERE s.session_id IS NULL';
-		$result = $db->sql_query($sql);
-
-		if ($row = $db->sql_fetchrow($result))
-		{
-			$sql_in = array();
-			do
-			{
-				$sql_in[] = (string) $row['session_id'];
-			}
-			while ($row = $db->sql_fetchrow($result));
-
-			// Remove expired sessions
-			$sql = 'DELETE FROM ' . FORUMS_ACCESS_TABLE . '
-				WHERE ' . $db->sql_in_set('session_id', $sql_in);
-			$db->sql_query($sql);
-		}
-		$db->sql_freeresult($result);
-
-		/* @var $passwords_manager \phpbb\passwords\manager */
-		$passwords_manager = $phpbb_container->get('passwords.manager');
-
-		if ($passwords_manager->check($password, $forum_data['forum_password']))
-		{
-			$sql_ary = array(
-				'forum_id'		=> (int) $forum_data['forum_id'],
-				'user_id'		=> (int) $user->data['user_id'],
-				'session_id'	=> (string) $user->session_id,
-			);
-
-			$db->sql_query('INSERT INTO ' . FORUMS_ACCESS_TABLE . ' ' . $db->sql_build_array('INSERT', $sql_ary));
-
 			return true;
 		}
-
-		$template->assign_var('LOGIN_ERROR', $user->lang['WRONG_PASSWORD']);
 	}
 
-	/**
-	* Performing additional actions, load additional data on forum login
-	*
-	* @event core.login_forum_box
-	* @var	array	forum_data		Array with forum data
-	* @var	string	password		Password entered
-	* @since 3.1.0-RC3
-	*/
-	$vars = array('forum_data', 'password');
-	extract($phpbb_dispatcher->trigger_event('core.login_forum_box', compact($vars)));
-
-	page_header($user->lang['LOGIN']);
-
-	$template->assign_vars(array(
-		'FORUM_NAME'			=> isset($forum_data['forum_name']) ? $forum_data['forum_name'] : '',
-		'S_LOGIN_ACTION'		=> build_url(array('f')),
-		'S_HIDDEN_FIELDS'		=> build_hidden_fields(array('f' => $forum_data['forum_id'])))
-	);
-
-	$template->set_filenames(array(
-		'body' => 'login_forum.html')
-	);
-
-	make_jumpbox(append_sid("{$phpbb_root_path}viewforum.$phpEx"), $forum_data['forum_id']);
-
-	page_footer();
-}
-
-// Little helpers
-
-/**
-* Little helper for the build_hidden_fields function
-*/
-function _build_hidden_fields($key, $value, $specialchar, $stripslashes)
-{
-	$hidden_fields = '';
-
-	if (!is_array($value))
+	// didn't match the password in any cookie
+	if ($showerror)
 	{
-		$value = ($stripslashes) ? stripslashes($value) : $value;
-		$value = ($specialchar) ? htmlspecialchars($value, ENT_COMPAT, 'UTF-8') : $value;
+		require_once(DIR . '/includes/functions_misc.php');
 
-		$hidden_fields .= '<input type="hidden" name="' . $key . '" value="' . $value . '" />' . "\n";
+		$security_token_html = '<input type="hidden" name="securitytoken" value="' . $vbulletin->userinfo['securitytoken'] . '" />';
+
+		// forum password is bad - show error
+
+		//use the basic link here.  I'm not sure how the advanced link will play with the postvars in the form.
+		require_once(DIR . '/includes/class_friendly_url.php');
+		$forumlink = vB_Friendly_Url::fetchLibrary($vbulletin, 'forum|nosession',
+			$foruminfo, array('do' => 'doenterpwd'));
+		$forumlink = $forumlink->get_url(FRIENDLY_URL_OFF);
+		// TODO convert the 'forumpasswordmissoing' phrase to vB4
+		eval(standard_error(fetch_error('forumpasswordmissing',
+			$vbulletin->session->vars['sessionhash'],
+			$vbulletin->scriptpath,
+			$forumid,
+			construct_post_vars_html() . $security_token_html,
+			10,
+			1,
+			$forumlink
+		)));
 	}
 	else
 	{
-		foreach ($value as $_key => $_value)
-		{
-			$_key = ($stripslashes) ? stripslashes($_key) : $_key;
-			$_key = ($specialchar) ? htmlspecialchars($_key, ENT_COMPAT, 'UTF-8') : $_key;
-
-			$hidden_fields .= _build_hidden_fields($key . '[' . $_key . ']', $_value, $specialchar, $stripslashes);
-		}
+		// forum password is bad - return false
+		return false;
 	}
-
-	return $hidden_fields;
 }
 
+// #############################################################################
 /**
-* Build simple hidden fields from array
+* Returns whether or not the user requires a human verification test to complete the specified action
 *
-* @param array $field_ary an array of values to build the hidden field from
-* @param bool $specialchar if true, keys and values get specialchared
-* @param bool $stripslashes if true, keys and values get stripslashed
-*
-* @return string the hidden fields
+* @param string $action						The name of the action to check
+* @return boolean							Whether a hv check is required
 */
-function build_hidden_fields($field_ary, $specialchar = false, $stripslashes = false)
+function fetch_require_hvcheck($action)
 {
-	$s_hidden_fields = '';
+	global $vbulletin;
 
-	foreach ($field_ary as $name => $vars)
+	if (!$vbulletin->options['hv_type']
+		OR !($vbulletin->options['hvcheck'] & $vbulletin->bf_misc_hvcheck[$action]))
 	{
-		$name = ($stripslashes) ? stripslashes($name) : $name;
-		$name = ($specialchar) ? htmlspecialchars($name, ENT_COMPAT, 'UTF-8') : $name;
-
-		$s_hidden_fields .= _build_hidden_fields($name, $vars, $specialchar, $stripslashes);
+		return false;
 	}
 
-	return $s_hidden_fields;
+	switch ($action)
+	{
+		case 'register':
+		{
+			$guestuser = array(
+				'userid'      => 0,
+				'usergroupid' => 0,
+			);
+			cache_permissions($guestuser);
+
+			return ($guestuser['permissions']['genericoptions'] & $vbulletin->bf_ugp_genericoptions['requirehvcheck']);
+		}
+
+		case 'lostpw':
+		{
+			if ($vbulletin->userinfo['permissions']['adminpermissions'] & $vbulletin->bf_ugp_adminpermissions['cancontrolpanel'])
+			{
+				return false;
+			}
+			break;
+		}
+	}
+
+	return ($vbulletin->userinfo['permissions']['genericoptions'] & $vbulletin->bf_ugp_genericoptions['requirehvcheck']);
 }
 
+// #############################################################################
 /**
-* Parse cfg file
+* Converts a bitfield into an array of 1 / 0 values based on the array describing the resulting fields
+*
+* @param	integer	(ref) Bitfield
+* @param	array	Array containing field definitions - array('canx' => 1, 'cany' => 2, 'canz' => 4) etc
+*
+* @return	array
 */
-function parse_cfg_file($filename, $lines = false)
+function convert_bits_to_array(&$bitfield, $_FIELDNAMES)
 {
-	$parsed_items = array();
-
-	if ($lines === false)
+	$bitfield = intval($bitfield);
+	$arry = array();
+	foreach ($_FIELDNAMES AS $field => $bitvalue)
 	{
-		$lines = file($filename);
+		if ($bitfield & $bitvalue)
+		{
+			$arry["$field"] = 1;
+		}
+		else
+
+		{
+			$arry["$field"] = 0;
+		}
+	}
+	return $arry;
+}
+
+// #############################################################################
+/**
+* Returns the full set of permissions for the specified user (called by global or init)
+*
+* @param	array	(ref) User info array
+* @param	boolean	If true, returns combined usergroup permissions, individual forum permissions, individual calendar permissions and attachment permissions
+* @param 	boolean Reset the accesscache array for permissions following access mask update. Only allows one reset.
+* @param	boolean	If true, returns calendar permissions if required, otherwise never returns them
+*
+* @return	array	Permissions component of user info array
+*/
+function cache_permissions(&$user, $getforumpermissions = true, $resetaccess = false, $calperms = true)
+{
+	global $vbulletin, $forumpermissioncache;
+
+	// these are the arrays created by this function
+
+	//this is only set if we load the calendar perms, which have been moved to another function
+	//global $calendarcache;
+
+	static $accesscache = array(), $reset;
+
+	if ($resetaccess AND !$reset)
+	{	// Reset the accesscache array for permissions following access mask update. Only allows one reset.
+		$accesscache = array();
+		$reset = true;
 	}
 
-	foreach ($lines as $line)
+	$intperms = array();
+
+	// set the usergroupid of the user's primary usergroup
+	$USERGROUPID = $user['usergroupid'];
+
+	if ($USERGROUPID == 0)
+	{ // set a default usergroupid if none is set
+		$USERGROUPID = 1;
+	}
+
+	// initialise $membergroups - make an array of the usergroups to which this user belongs
+	$membergroupids = fetch_membergroupids_array($user);
+
+	// build usergroup permissions
+	if (sizeof($membergroupids) == 1 OR !($vbulletin->usergroupcache["$USERGROUPID"]['genericoptions'] & $vbulletin->bf_ugp_genericoptions['allowmembergroups']))
 	{
-		$line = trim($line);
+		// if primary usergroup doesn't allow member groups then get rid of them!
+		$membergroupids = array($USERGROUPID);
 
-		if (!$line || $line[0] == '#' || ($delim_pos = strpos($line, '=')) === false)
+		// just return the permissions for the user's primary group (user is only a member of a single group)
+		$user['permissions'] = $vbulletin->usergroupcache["$USERGROUPID"];
+	}
+	else
+	{
+		// initialise fields to 0
+		foreach ($vbulletin->bf_ugp AS $dbfield => $permfields)
 		{
-			continue;
+			$user['permissions']["$dbfield"] = 0;
 		}
 
-		// Determine first occurrence, since in values the equal sign is allowed
-		$key = htmlspecialchars(strtolower(trim(substr($line, 0, $delim_pos))), ENT_COMPAT);
-		$value = trim(substr($line, $delim_pos + 1));
+		// return the merged array of all user's membergroup permissions (user has additional member groups)
+		foreach ($membergroupids AS $usergroupid)
+		{
+			foreach ($vbulletin->bf_ugp AS $dbfield => $permfields)
+			{
+				$user['permissions']["$dbfield"] |= $vbulletin->usergroupcache["$usergroupid"]["$dbfield"];
+			}
+			foreach ($vbulletin->bf_misc_intperms AS $dbfield => $precedence)
+			{
+				// put in some logic to handle $precedence
+				if (!isset($intperms["$dbfield"]))
+				{
+					$intperms["$dbfield"] = $vbulletin->usergroupcache["$usergroupid"]["$dbfield"];
+				}
+				else if (!$precedence)
+				{
+					if ($vbulletin->usergroupcache["$usergroupid"]["$dbfield"] > $intperms["$dbfield"])
+					{
+						$intperms["$dbfield"] = $vbulletin->usergroupcache["$usergroupid"]["$dbfield"];
+					}
+				}
+				else if ($vbulletin->usergroupcache["$usergroupid"]["$dbfield"] == 0 OR (isset($intperms["$dbfield"]) AND $intperms["$dbfield"] == 0)) // Set value to 0 as it overrides all
+				{
+					$intperms["$dbfield"] = 0;
+				}
+				else if ($vbulletin->usergroupcache["$usergroupid"]["$dbfield"] > $intperms["$dbfield"])
+				{
+					$intperms["$dbfield"] = $vbulletin->usergroupcache["$usergroupid"]["$dbfield"];
+				}
+			}
+		}
+		$user['permissions'] = array_merge($vbulletin->usergroupcache["$USERGROUPID"], $user['permissions'], $intperms);
+	}
 
-		if (in_array($value, array('off', 'false', '0')))
+	if (!empty($user['infractiongroupids']))
+	{
+		$infractiongroupids = explode(',', str_replace(' ', '', $user['infractiongroupids']));
+	}
+	else
+	{
+		$infractiongroupids = array();
+	}
+
+	foreach ($infractiongroupids AS $usergroupid)
+	{
+		foreach ($vbulletin->bf_ugp AS $dbfield => $permfields)
 		{
-			$value = false;
+			$user['permissions']["$dbfield"] &= $vbulletin->usergroupcache["$usergroupid"]["$dbfield"];
 		}
-		else if (in_array($value, array('on', 'true', '1')))
+		foreach ($vbulletin->bf_misc_intperms AS $dbfield => $precedence)
 		{
-			$value = true;
+			if (!$precedence)
+			{
+				if ($vbulletin->usergroupcache["$usergroupid"]["$dbfield"] < $user['permissions']["$dbfield"])
+				{
+					$user['permissions']["$dbfield"] = $vbulletin->usergroupcache["$usergroupid"]["$dbfield"];
+				}
+			}
+			else if ($vbulletin->usergroupcache["$usergroupid"]["$dbfield"] < $user['permissions']["$dbfield"] AND $vbulletin->usergroupcache["$usergroupid"]["$dbfield"] != 0)
+			{
+				$user['permissions']["$dbfield"] = $vbulletin->usergroupcache["$usergroupid"]["$dbfield"];
+			}
 		}
-		else if (!trim($value))
+	}
+
+	if (defined('SKIP_SESSIONCREATE') AND $user['userid'] == $vbulletin->userinfo['userid'] AND !($user['permissions']['forumpermissions'] & $vbulletin->bf_ugp_forumpermissions['canview']))
+	{	// grant canview for usergroup if session skipping is defined.
+		$user['permissions']['forumpermissions'] += $vbulletin->bf_ugp_forumpermissions['canview'];
+	}
+
+	if ($hook = vBulletinHook::fetch_hook('cache_permissions')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook cache_permissions eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	// if we do not need to grab the forum/calendar permissions
+	// then just return what we have so far
+	if ($getforumpermissions == false)
+	{
+		return $user['permissions'];
+	}
+
+	if (!isset($user['forumpermissions']) OR !is_array($user['forumpermissions']))
+	{
+		$user['forumpermissions'] = array();
+	}
+	if(!empty($vbulletin->forumcache))
+	{
+		foreach (array_keys($vbulletin->forumcache) AS $forumid)
 		{
-			$value = '';
+			if (!isset($user['forumpermissions']["$forumid"]))
+			{
+				$user['forumpermissions']["$forumid"] = 0;
+			}
+			foreach ($membergroupids AS $usergroupid)
+			{
+				$user['forumpermissions']["$forumid"] |= $vbulletin->forumcache["$forumid"]['permissions']["$usergroupid"];
+			}
+			foreach ($infractiongroupids AS $usergroupid)
+			{
+				$user['forumpermissions']["$forumid"] &= $vbulletin->forumcache["$forumid"]['permissions']["$usergroupid"];
+			}
 		}
-		else if (($value[0] == "'" && $value[strlen($value) - 1] == "'") || ($value[0] == '"' && $value[strlen($value) - 1] == '"'))
+	}
+	// do access mask stuff if required
+	if ($vbulletin->options['enableaccess'] AND isset($user['hasaccessmask']) AND ($user['hasaccessmask'] == 1))
+	{
+		if (empty($accesscache["$user[userid]"]))
 		{
-			$value = htmlspecialchars(substr($value, 1, strlen($value)-2), ENT_COMPAT);
+			// query access masks
+			// the ordercontrol is required! (3.5 bug 1878)
+			$accessmasks = $vbulletin->db->query_read_slave("
+				SELECT access.*, forum.forumid,
+					FIND_IN_SET(access.forumid, forum.parentlist) AS ordercontrol
+				FROM " . TABLE_PREFIX . "forum AS forum
+				INNER JOIN " . TABLE_PREFIX . "access AS access ON (access.userid = $user[userid] AND FIND_IN_SET(access.forumid, forum.parentlist))
+				ORDER BY ordercontrol DESC
+			");
+
+			$accesscache["$user[userid]"] = array();
+			while ($access = $vbulletin->db->fetch_array($accessmasks))
+			{
+				$accesscache["$user[userid]"]["$access[forumid]"] = $access['accessmask'];
+			}
+			unset($access);
+			$vbulletin->db->free_result($accessmasks);
+		}
+
+		// if an access mask is set for a forum, set the permissions accordingly
+		// If this is empty then the user really has no access masks but the switch is turned on?!?
+		if (!empty($accesscache["$user[userid]"]))
+		{
+			foreach ($accesscache["$user[userid]"] AS $forumid => $accessmask)
+			{
+				if ($accessmask == 0) // disable access
+				{
+					$user['forumpermissions']["$forumid"] = 0;
+				}
+				else // use combined permissions
+				{
+					$user['forumpermissions']["$forumid"] = $user['permissions']['forumpermissions'];
+				}
+			}
 		}
 		else
 		{
-			$value = htmlspecialchars($value, ENT_COMPAT);
+			// says the user has access masks, but doesn't actually
+			// so turn them off
+			$userdm = datamanager_init('User', $vbulletin, ERRTYPE_SILENT);
+			$userdm->set_existing($user);
+			$userdm->set_bitfield('options', 'hasaccessmask', false);
+			$userdm->save();
+			unset($userdm);
 		}
 
-		$parsed_items[$key] = $value;
-	}
+	} // end if access masks enabled and is logged in user
 
-	if (isset($parsed_items['parent']) && isset($parsed_items['name']) && $parsed_items['parent'] == $parsed_items['name'])
+	$calfiles = array(
+		'online'   => true,
+		'calendar' => true,
+		'index'    => $vbulletin->options['showevents'] ? true : false,
+	);
+
+	if (defined('THIS_SCRIPT') AND THIS_SCRIPT == 'index' AND $vbulletin->options['showevents'])
 	{
-		unset($parsed_items['parent']);
-	}
-
-	return $parsed_items;
-}
-
-/**
-* Return a nicely formatted backtrace.
-*
-* Turns the array returned by debug_backtrace() into HTML markup.
-* Also filters out absolute paths to phpBB root.
-*
-* @return string	HTML markup
-*/
-function get_backtrace()
-{
-	$output = '<div style="font-family: monospace;">';
-	$backtrace = debug_backtrace();
-
-	// We skip the first one, because it only shows this file/function
-	unset($backtrace[0]);
-
-	foreach ($backtrace as $trace)
-	{
-		// Strip the current directory from path
-		$trace['file'] = (empty($trace['file'])) ? '(not given by php)' : htmlspecialchars(phpbb_filter_root_path($trace['file']), ENT_COMPAT);
-		$trace['line'] = (empty($trace['line'])) ? '(not given by php)' : $trace['line'];
-
-		// Only show function arguments for include etc.
-		// Other parameters may contain sensible information
-		$argument = '';
-		if (!empty($trace['args'][0]) && in_array($trace['function'], array('include', 'require', 'include_once', 'require_once')))
+		if (!is_array($vbulletin->eventcache)
+			OR gmdate('n-j-Y' , TIMENOW + 86400 + 86400 * $vbulletin->options['showevents']) != $vbulletin->eventcache['date']
+		)
 		{
-			$argument = htmlspecialchars(phpbb_filter_root_path($trace['args'][0]), ENT_COMPAT);
+			// need perms with rebuild
+			$calfiles['index'] = true;
 		}
-
-		$trace['class'] = (!isset($trace['class'])) ? '' : $trace['class'];
-		$trace['type'] = (!isset($trace['type'])) ? '' : $trace['type'];
-
-		$output .= '<br />';
-		$output .= '<b>FILE:</b> ' . $trace['file'] . '<br />';
-		$output .= '<b>LINE:</b> ' . ((!empty($trace['line'])) ? $trace['line'] : '') . '<br />';
-
-		$output .= '<b>CALL:</b> ' . htmlspecialchars($trace['class'] . $trace['type'] . $trace['function'], ENT_COMPAT);
-		$output .= '(' . (($argument !== '') ? "'$argument'" : '') . ')<br />';
-	}
-	$output .= '</div>';
-	return $output;
-}
-
-/**
-* This function returns a regular expression pattern for commonly used expressions
-* Use with / as delimiter for email mode and # for url modes
-* mode can be: email|bbcode_htm|url|url_inline|www_url|www_url_inline|relative_url|relative_url_inline|ipv4|ipv6
-*/
-function get_preg_expression($mode)
-{
-	switch ($mode)
-	{
-		case 'email':
-			// Regex written by James Watts and Francisco Jose Martin Moreno
-			// http://fightingforalostcause.net/misc/2006/compare-email-regex.php
-			return '((?:[\w\!\#$\%\&\'\*\+\-\/\=\?\^\`{\|\}\~]+\.)*(?:[\w\!\#$\%\'\*\+\-\/\=\?\^\`{\|\}\~]|&amp;)+)@((((([a-z0-9]{1}[a-z0-9\-]{0,62}[a-z0-9]{1})|[a-z])\.)+[a-z]{2,63})|(\d{1,3}\.){3}\d{1,3}(\:\d{1,5})?)';
-		break;
-
-		case 'bbcode_htm':
-			return array(
-				'#<!\-\- e \-\-><a href="mailto:(.*?)">.*?</a><!\-\- e \-\->#',
-				'#<!\-\- l \-\-><a (?:class="[\w-]+" )?href="(.*?)(?:(&amp;|\?)sid=[0-9a-f]{32})?">.*?</a><!\-\- l \-\->#',
-				'#<!\-\- ([mw]) \-\-><a (?:class="[\w-]+" )?href="http://(.*?)">\2</a><!\-\- \1 \-\->#',
-				'#<!\-\- ([mw]) \-\-><a (?:class="[\w-]+" )?href="(.*?)">.*?</a><!\-\- \1 \-\->#',
-				'#<!\-\- s(.*?) \-\-><img src="\{SMILIES_PATH\}\/.*? \/><!\-\- s\1 \-\->#',
-				'#<!\-\- .*? \-\->#s',
-				'#<.*?>#s',
-			);
-		break;
-
-		// Whoa these look impressive!
-		// The code to generate the following two regular expressions which match valid IPv4/IPv6 addresses
-		// can be found in the develop directory
-
-		// @deprecated
-		case 'ipv4':
-			return '#^(?:(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$#';
-		break;
-
-		// @deprecated
-		case 'ipv6':
-			return '#^(?:(?:(?:[\dA-F]{1,4}:){6}(?:[\dA-F]{1,4}:[\dA-F]{1,4}|(?:(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])))|(?:::(?:[\dA-F]{1,4}:){0,5}(?:[\dA-F]{1,4}(?::[\dA-F]{1,4})?|(?:(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])))|(?:(?:[\dA-F]{1,4}:):(?:[\dA-F]{1,4}:){4}(?:[\dA-F]{1,4}:[\dA-F]{1,4}|(?:(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])))|(?:(?:[\dA-F]{1,4}:){1,2}:(?:[\dA-F]{1,4}:){3}(?:[\dA-F]{1,4}:[\dA-F]{1,4}|(?:(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])))|(?:(?:[\dA-F]{1,4}:){1,3}:(?:[\dA-F]{1,4}:){2}(?:[\dA-F]{1,4}:[\dA-F]{1,4}|(?:(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])))|(?:(?:[\dA-F]{1,4}:){1,4}:(?:[\dA-F]{1,4}:)(?:[\dA-F]{1,4}:[\dA-F]{1,4}|(?:(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])))|(?:(?:[\dA-F]{1,4}:){1,5}:(?:[\dA-F]{1,4}:[\dA-F]{1,4}|(?:(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(?:\d{1,2}|1\d\d|2[0-4]\d|25[0-5])))|(?:(?:[\dA-F]{1,4}:){1,6}:[\dA-F]{1,4})|(?:(?:[\dA-F]{1,4}:){1,7}:)|(?:::))$#i';
-		break;
-
-		case 'url':
-			// generated with regex_idn.php file in the develop folder
-			return "[a-z][a-z\d+\-.]*(?<!javascript):/{2}(?:(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@|]+|%[\dA-F]{2})+|[0-9.]+|\[[a-z0-9.]+:[a-z0-9.]+:[a-z0-9.:]+\])(?::\d*)?(?:/(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@|]+|%[\dA-F]{2})*)*(?:\?(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@/?|]+|%[\dA-F]{2})*)?(?:\#(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@/?|]+|%[\dA-F]{2})*)?";
-		break;
-
-		case 'url_http':
-			// generated with regex_idn.php file in the develop folder
-			return "http[s]?:/{2}(?:(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@|]+|%[\dA-F]{2})+|[0-9.]+|\[[a-z0-9.]+:[a-z0-9.]+:[a-z0-9.:]+\])(?::\d*)?(?:/(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@|]+|%[\dA-F]{2})*)*(?:\?(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@/?|]+|%[\dA-F]{2})*)?(?:\#(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@/?|]+|%[\dA-F]{2})*)?";
-		break;
-
-		case 'url_inline':
-			// generated with regex_idn.php file in the develop folder
-			return "[a-z][a-z\d+]*(?<!javascript):/{2}(?:(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@|]+|%[\dA-F]{2})+|[0-9.]+|\[[a-z0-9.]+:[a-z0-9.]+:[a-z0-9.:]+\])(?::\d*)?(?:/(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@|]+|%[\dA-F]{2})*)*(?:\?(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@/?|]+|%[\dA-F]{2})*)?(?:\#(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@/?|]+|%[\dA-F]{2})*)?";
-		break;
-
-		case 'www_url':
-			// generated with regex_idn.php file in the develop folder
-			return "www\.(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@|]+|%[\dA-F]{2})+(?::\d*)?(?:/(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@|]+|%[\dA-F]{2})*)*(?:\?(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@/?|]+|%[\dA-F]{2})*)?(?:\#(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@/?|]+|%[\dA-F]{2})*)?";
-		break;
-
-		case 'www_url_inline':
-			// generated with regex_idn.php file in the develop folder
-			return "www\.(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@|]+|%[\dA-F]{2})+(?::\d*)?(?:/(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@|]+|%[\dA-F]{2})*)*(?:\?(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@/?|]+|%[\dA-F]{2})*)?(?:\#(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@/?|]+|%[\dA-F]{2})*)?";
-		break;
-
-		case 'relative_url':
-			// generated with regex_idn.php file in the develop folder
-			return "(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@|]+|%[\dA-F]{2})*(?:/(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@|]+|%[\dA-F]{2})*)*(?:\?(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@/?|]+|%[\dA-F]{2})*)?(?:\#(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'()*+,;=:@/?|]+|%[\dA-F]{2})*)?";
-		break;
-
-		case 'relative_url_inline':
-			// generated with regex_idn.php file in the develop folder
-			return "(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@|]+|%[\dA-F]{2})*(?:/(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@|]+|%[\dA-F]{2})*)*(?:\?(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@/?|]+|%[\dA-F]{2})*)?(?:\#(?:[^\p{C}\p{Z}\p{S}\p{P}\p{Nl}\p{No}\p{Me}\x{1100}-\x{115F}\x{A960}-\x{A97C}\x{1160}-\x{11A7}\x{D7B0}-\x{D7C6}\x{20D0}-\x{20FF}\x{1D100}-\x{1D1FF}\x{1D200}-\x{1D24F}\x{0640}\x{07FA}\x{302E}\x{302F}\x{3031}-\x{3035}\x{303B}]*[\x{00B7}\x{0375}\x{05F3}\x{05F4}\x{30FB}\x{002D}\x{06FD}\x{06FE}\x{0F0B}\x{3007}\x{00DF}\x{03C2}\x{200C}\x{200D}\pL0-9\-._~!$&'(*+,;=:@/?|]+|%[\dA-F]{2})*)?";
-		break;
-
-		case 'table_prefix':
-			return '#^[a-zA-Z][a-zA-Z0-9_]*$#';
-		break;
-
-		// Matches the predecing dot
-		case 'path_remove_dot_trailing_slash':
-			return '#^(?:(\.)?)+(?:(.+)?)+(?:([\\/\\\])$)#';
-		break;
-
-		case 'semantic_version':
-			// Regular expression to match semantic versions by http://rgxdb.com/
-			return '/(?<=^[Vv]|^)(?:(?<major>(?:0|[1-9](?:(?:0|[1-9])+)*))[.](?<minor>(?:0|[1-9](?:(?:0|[1-9])+)*))[.](?<patch>(?:0|[1-9](?:(?:0|[1-9])+)*))(?:-(?<prerelease>(?:(?:(?:[A-Za-z]|-)(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)?|(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)(?:[A-Za-z]|-)(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)?)|(?:0|[1-9](?:(?:0|[1-9])+)*))(?:[.](?:(?:(?:[A-Za-z]|-)(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)?|(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)(?:[A-Za-z]|-)(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)?)|(?:0|[1-9](?:(?:0|[1-9])+)*)))*))?(?:[+](?<build>(?:(?:(?:[A-Za-z]|-)(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)?|(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)(?:[A-Za-z]|-)(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)?)|(?:(?:0|[1-9])+))(?:[.](?:(?:(?:[A-Za-z]|-)(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)?|(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)(?:[A-Za-z]|-)(?:(?:(?:0|[1-9])|(?:[A-Za-z]|-))+)?)|(?:(?:0|[1-9])+)))*))?)$/';
-		break;
-	}
-
-	return '';
-}
-
-/**
-* Generate regexp for naughty words censoring
-* Depends on whether installed PHP version supports unicode properties
-*
-* @param string	$word			word template to be replaced
-*
-* @return string $preg_expr		regex to use with word censor
-*/
-function get_censor_preg_expression($word)
-{
-	// Unescape the asterisk to simplify further conversions
-	$word = str_replace('\*', '*', preg_quote($word, '#'));
-
-	// Replace asterisk(s) inside the pattern, at the start and at the end of it with regexes
-	$word = preg_replace(array('#(?<=[\p{Nd}\p{L}_])\*+(?=[\p{Nd}\p{L}_])#iu', '#^\*+#', '#\*+$#'), array('([\x20]*?|[\p{Nd}\p{L}_-]*?)', '[\p{Nd}\p{L}_-]*?', '[\p{Nd}\p{L}_-]*?'), $word);
-
-	// Generate the final substitution
-	$preg_expr = '#(?<![\p{Nd}\p{L}_-])(' . $word . ')(?![\p{Nd}\p{L}_-])#iu';
-
-	return $preg_expr;
-}
-
-/**
-* Returns the first block of the specified IPv6 address and as many additional
-* ones as specified in the length parameter.
-* If length is zero, then an empty string is returned.
-* If length is greater than 3 the complete IP will be returned
-*/
-function short_ipv6($ip, $length)
-{
-	if ($length < 1)
-	{
-		return '';
-	}
-
-	// Handle IPv4 embedded IPv6 addresses
-	if (preg_match('/(?:\d{1,3}\.){3}\d{1,3}$/i', $ip))
-	{
-		$binary_ip = inet_pton($ip);
-		$ip_v6 = $binary_ip ? inet_ntop($binary_ip) : $ip;
-		$ip = $ip_v6 ?: $ip;
-	}
-
-	// extend IPv6 addresses
-	$blocks = substr_count($ip, ':') + 1;
-	if ($blocks < 9)
-	{
-		$ip = str_replace('::', ':' . str_repeat('0000:', 9 - $blocks), $ip);
-	}
-	if ($ip[0] == ':')
-	{
-		$ip = '0000' . $ip;
-	}
-	if ($length < 4)
-	{
-		$ip = implode(':', array_slice(explode(':', $ip), 0, 1 + $length));
-	}
-
-	return $ip;
-}
-
-/**
-* Normalises an internet protocol address,
-* also checks whether the specified address is valid.
-*
-* IPv4 addresses are returned 'as is'.
-*
-* IPv6 addresses are normalised according to
-*	A Recommendation for IPv6 Address Text Representation
-*	http://tools.ietf.org/html/draft-ietf-6man-text-addr-representation-07
-*
-* @param string $address	IP address
-*
-* @return mixed		false if specified address is not valid,
-*					string otherwise
-*/
-function phpbb_ip_normalise(string $address)
-{
-	$ip_normalised = false;
-
-	if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4))
-	{
-		$ip_normalised = $address;
-	}
-	else if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6))
-	{
-		$ip_normalised = inet_ntop(inet_pton($address));
-
-		// If is ipv4
-		if (stripos($ip_normalised, '::ffff:') === 0)
+		else if (count($vbulletin->eventcache) == 1)
 		{
-			$ip_normalised = substr($ip_normalised, 7);
+			// no events, only the date - don't need to cache the perms
+			$calfiles['index'] = false;
 		}
 	}
 
-	return $ip_normalised;
-}
-
-// Handler, header and footer
-
-/**
-* Error and message handler, call with trigger_error if read
-*/
-function msg_handler($errno, $msg_text, $errfile, $errline)
-{
-	global $cache, $db, $auth, $template, $config, $user, $request;
-	global $phpbb_root_path, $msg_title, $msg_long_text, $phpbb_log;
-	global $phpbb_container;
-
-	// https://www.php.net/manual/en/language.operators.errorcontrol.php
-	// error_reporting() return a different error code inside the error handler after php 8.0
-	$suppresed = E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR | E_PARSE;
-	if (PHP_VERSION_ID < 80000)
+	// query calendar permissions
+	if (defined('THIS_SCRIPT') AND !empty($calfiles[THIS_SCRIPT]) AND $calperms)
 	{
-		$suppresed = 0;
+		// Only query calendar permissions when accessing the calendar or subscriptions or index.php
+		cache_calendar_permissions($user);
 	}
 
-	// Do not display notices if we suppress them via @
-	if (error_reporting() == $suppresed && $errno != E_USER_ERROR && $errno != E_USER_WARNING && $errno != E_USER_NOTICE)
+	if (!empty($vbulletin->attachmentcache) AND empty($vbulletin->attachmentcache['extensions']))
 	{
-		return;
-	}
+		$fields = array(
+			'size'   => true,
+			'width'  => true,
+			'height' => true,
+		);
+		$user['attachmentextensions'] = '';
 
-	// Message handler is stripping text. In case we need it, we are possible to define long text...
-	if (isset($msg_long_text) && $msg_long_text && !$msg_text)
-	{
-		$msg_text = $msg_long_text;
-	}
-
-	switch ($errno)
-	{
-		case E_NOTICE:
-		case E_WARNING:
-
-			// Check the error reporting level and return if the error level does not match
-			// If DEBUG is defined the default level is E_ALL
-			if (($errno & ($phpbb_container != null && $phpbb_container->getParameter('debug.show_errors') ? E_ALL : error_reporting())) == 0)
+		// Combine the attachment permissions for all member groups
+		foreach($vbulletin->attachmentcache AS $extension => $attachment)
+		{
+			$need_default = false;
+			foreach($membergroupids AS $usergroupid)
 			{
-				return;
-			}
-
-			if (strpos($errfile, 'cache') === false && strpos($errfile, 'template.') === false)
-			{
-				$errfile = phpbb_filter_root_path($errfile);
-				$msg_text = phpbb_filter_root_path($msg_text);
-				$error_name = ($errno === E_WARNING) ? 'PHP Warning' : 'PHP Notice';
-				echo '<b>[phpBB Debug] ' . $error_name . '</b>: in file <b>' . $errfile . '</b> on line <b>' . $errline . '</b>: <b>' . $msg_text . '</b><br />' . "\n";
-
-				// we are writing an image - the user won't see the debug, so let's place it in the log
-				if (defined('IMAGE_OUTPUT') || defined('IN_CRON'))
+				if (!empty($attachment['custom']["$usergroupid"]))
 				{
-					$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_IMAGE_GENERATION_ERROR', false, array($errfile, $errline, $msg_text));
-				}
-				// echo '<br /><br />BACKTRACE<br />' . get_backtrace() . '<br />' . "\n";
-			}
+					$perm = $attachment['custom']["$usergroupid"];
+					if (!isset($user['attachmentpermissions']["$extension"]['permissions']))
+					{
+						$user['attachmentpermissions']["$extension"]['permissions'] = 0;
+					}
+					$user['attachmentpermissions']["$extension"]['permissions'] |= $perm['permissions'];
 
-			return;
-
-		break;
-
-		case E_USER_ERROR:
-
-			if (!empty($user) && $user->is_setup())
-			{
-				$msg_text = (!empty($user->lang[$msg_text])) ? $user->lang[$msg_text] : $msg_text;
-				$msg_title = (!isset($msg_title)) ? $user->lang['GENERAL_ERROR'] : ((!empty($user->lang[$msg_title])) ? $user->lang[$msg_title] : $msg_title);
-
-				$l_return_index = sprintf($user->lang['RETURN_INDEX'], '<a href="' . $phpbb_root_path . '">', '</a>');
-				$l_notify = '';
-
-				if (!empty($config['board_contact']))
-				{
-					$l_notify = '<p>' . sprintf($user->lang['NOTIFY_ADMIN_EMAIL'], $config['board_contact']) . '</p>';
-				}
-			}
-			else
-			{
-				$msg_title = 'General Error';
-				$l_return_index = '<a href="' . $phpbb_root_path . '">Return to index page</a>';
-				$l_notify = '';
-
-				if (!empty($config['board_contact']))
-				{
-					$l_notify = '<p>Please notify the board administrator or webmaster: <a href="mailto:' . $config['board_contact'] . '">' . $config['board_contact'] . '</a></p>';
-				}
-			}
-
-			$log_text = $msg_text;
-			$backtrace = get_backtrace();
-			if ($backtrace)
-			{
-				$log_text .= '<br /><br />BACKTRACE<br />' . $backtrace;
-			}
-
-			if (defined('IN_INSTALL') || ($phpbb_container != null && $phpbb_container->getParameter('debug.show_errors')) || isset($auth) && $auth->acl_get('a_'))
-			{
-				$msg_text = $log_text;
-
-				// If this is defined there already was some output
-				// So let's not break it
-				if (defined('IN_DB_UPDATE'))
-				{
-					echo '<div class="errorbox">' . $msg_text . '</div>';
-
-					$db->sql_return_on_error(true);
-					phpbb_end_update($cache, $config);
-				}
-			}
-
-			if ((defined('IN_CRON') || defined('IMAGE_OUTPUT')) && isset($db))
-			{
-				// let's avoid loops
-				$db->sql_return_on_error(true);
-				$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_GENERAL_ERROR', false, array($msg_title, $log_text));
-				$db->sql_return_on_error(false);
-			}
-
-			// Do not send 200 OK, but service unavailable on errors
-			send_status_line(503, 'Service Unavailable');
-
-			garbage_collection();
-
-			// Try to not call the adm page data...
-
-			echo '<!DOCTYPE html>';
-			echo '<html dir="ltr">';
-			echo '<head>';
-			echo '<meta charset="utf-8">';
-			echo '<meta http-equiv="X-UA-Compatible" content="IE=edge">';
-			echo '<title>' . $msg_title . '</title>';
-			echo '<style type="text/css">' . "\n" . '/* <![CDATA[ */' . "\n";
-			echo '* { margin: 0; padding: 0; } html { font-size: 100%; height: 100%; margin-bottom: 1px; background-color: #E4EDF0; } body { font-family: "Lucida Grande", Verdana, Helvetica, Arial, sans-serif; color: #536482; background: #E4EDF0; font-size: 62.5%; margin: 0; } ';
-			echo 'a:link, a:active, a:visited { color: #006699; text-decoration: none; } a:hover { color: #DD6900; text-decoration: underline; } ';
-			echo '#wrap { padding: 0 20px 15px 20px; min-width: 615px; } #page-header { text-align: right; height: 40px; } #page-footer { clear: both; font-size: 1em; text-align: center; } ';
-			echo '.panel { margin: 4px 0; background-color: #FFFFFF; border: solid 1px  #A9B8C2; } ';
-			echo '#errorpage #page-header a { font-weight: bold; line-height: 6em; } #errorpage #content { padding: 10px; } #errorpage #content h1 { line-height: 1.2em; margin-bottom: 0; color: #DF075C; } ';
-			echo '#errorpage #content div { margin-top: 20px; margin-bottom: 5px; border-bottom: 1px solid #CCCCCC; padding-bottom: 5px; color: #333333; font: bold 1.2em "Lucida Grande", Arial, Helvetica, sans-serif; text-decoration: none; line-height: 120%; text-align: left; } ';
-			echo "\n" . '/* ]]> */' . "\n";
-			echo '</style>';
-			echo '</head>';
-			echo '<body id="errorpage">';
-			echo '<div id="wrap">';
-			echo '	<div id="page-header">';
-			echo '		' . $l_return_index;
-			echo '	</div>';
-			echo '	<div id="acp">';
-			echo '	<div class="panel">';
-			echo '		<div id="content">';
-			echo '			<h1>' . $msg_title . '</h1>';
-
-			echo '			<div>' . $msg_text . '</div>';
-
-			echo $l_notify;
-
-			echo '		</div>';
-			echo '	</div>';
-			echo '	</div>';
-			echo '	<div id="page-footer">';
-			echo '		Powered by <a href="https://www.phpbb.com/">phpBB</a>&reg; Forum Software &copy; phpBB Limited';
-			echo '	</div>';
-			echo '</div>';
-			echo '</body>';
-			echo '</html>';
-
-			exit_handler();
-
-			// On a fatal error (and E_USER_ERROR *is* fatal) we never want other scripts to continue and force an exit here.
-			exit;
-		break;
-
-		case E_USER_WARNING:
-		case E_USER_NOTICE:
-
-			define('IN_ERROR_HANDLER', true);
-
-			if (empty($user->data))
-			{
-				$user->session_begin();
-			}
-
-			// We re-init the auth array to get correct results on login/logout
-			$auth->acl($user->data);
-
-			if (!$user->is_setup())
-			{
-				$user->setup();
-			}
-
-			if ($msg_text == 'ERROR_NO_ATTACHMENT' || $msg_text == 'NO_FORUM' || $msg_text == 'NO_TOPIC' || $msg_text == 'NO_USER')
-			{
-				send_status_line(404, 'Not Found');
-			}
-
-			$msg_text = (!empty($user->lang[$msg_text])) ? $user->lang[$msg_text] : $msg_text;
-			$msg_title = (!isset($msg_title)) ? $user->lang['INFORMATION'] : ((!empty($user->lang[$msg_title])) ? $user->lang[$msg_title] : $msg_title);
-
-			if (!defined('HEADER_INC'))
-			{
-				if (defined('IN_ADMIN') && isset($user->data['session_admin']) && $user->data['session_admin'])
-				{
-					adm_page_header($msg_title);
+					foreach ($fields AS $dbfield => $precedence)
+					{
+						// put in some logic to handle $precedence
+						if (!isset($user['attachmentpermissions']["$extension"]["$dbfield"]))
+						{
+							$user['attachmentpermissions']["$extension"]["$dbfield"] = $perm["$dbfield"];
+						}
+						else if (!$precedence)
+						{
+							if ($perm["$dbfield"] > $user['attachmentpermissions']["$extension"]["$dbfield"])
+							{
+								$user['attachmentpermissions']["$extension"]["$dbfield"] = $perm["$dbfield"];
+							}
+						}
+						else if ($perm["$dbfield"] == 0 OR (isset($user['attachmentpermissions']["$extension"]["$dbfield"]) AND $user['attachmentpermissions']["$extension"]["$dbfield"] == 0))
+						{
+							$user['attachmentpermissions']["$extension"]["$dbfield"] = 0;
+						}
+						else if ($perm["$dbfield"] > $user['attachmentpermissions']["$extension"]["$dbfield"])
+						{
+							$user['attachmentpermissions']["$extension"]["$dbfield"] = $perm["$dbfield"];
+						}
+					}
 				}
 				else
 				{
-					page_header($msg_title);
+						$need_default = true;
 				}
 			}
 
-			$template->set_filenames(array(
-				'body' => 'message_body.html')
-			);
-
-			$template->assign_vars(array(
-				'MESSAGE_TITLE'		=> $msg_title,
-				'MESSAGE_TEXT'		=> $msg_text,
-				'S_USER_WARNING'	=> ($errno == E_USER_WARNING) ? true : false,
-				'S_USER_NOTICE'		=> ($errno == E_USER_NOTICE) ? true : false)
-			);
-
-			if ($request->is_ajax())
+			if (empty($user['attachmentpermissions']["$extension"]))
 			{
-				global $refresh_data;
-
-				$json_response = new \phpbb\json_response;
-				$json_response->send(array(
-					'MESSAGE_TITLE'		=> $msg_title,
-					'MESSAGE_TEXT'		=> $msg_text,
-					'S_USER_WARNING'	=> ($errno == E_USER_WARNING) ? true : false,
-					'S_USER_NOTICE'		=> ($errno == E_USER_NOTICE) ? true : false,
-					'REFRESH_DATA'		=> (!empty($refresh_data)) ? $refresh_data : null
-				));
+				$user['attachmentpermissions']["$extension"] = array(
+					'permissions'  => 1,
+					'size'         => $vbulletin->attachmentcache["$extension"]['size'],
+					'height'       => $vbulletin->attachmentcache["$extension"]['height'],
+					'width'        => $vbulletin->attachmentcache["$extension"]['width'],
+					'contenttypes' => isset($vbulletin->attachmentcache["$extension"]['contenttypes']) ?
+						$vbulletin->attachmentcache["$extension"]['contenttypes'] : null,
+				);
+			}
+			else if ($need_default)
+			{
+				$user['attachmentpermissions']["$extension"]['permissions'] = 1;
+				$perm = $vbulletin->attachmentcache["$extension"];
+				foreach ($fields AS $dbfield => $precedence)
+				{
+					// put in some logic to handle $precedence
+					if (!isset($user['attachmentpermissions']["$extension"]["$dbfield"]))
+					{
+						$user['attachmentpermissions']["$extension"]["$dbfield"] = $perm["$dbfield"];
+					}
+					else if (!$precedence)
+					{
+						if ($perm["$dbfield"] > $user['attachmentpermissions']["$extension"]["$dbfield"])
+						{
+							$user['attachmentpermissions']["$extension"]["$dbfield"] = $perm["$dbfield"];
+						}
+					}
+					else if ($perm["$dbfield"] == 0 OR (isset($user['attachmentpermissions']["$extension"]["$dbfield"]) AND $user['attachmentpermissions']["$extension"]["$dbfield"] == 0))
+					{
+ 						$user['attachmentpermissions']["$extension"]["$dbfield"] = 0;
+					}
+					else if ($perm["$dbfield"] > $user['attachmentpermissions']["$extension"]["$dbfield"])
+					{
+						$user['attachmentpermissions']["$extension"]["$dbfield"] = $perm["$dbfield"];
+					}
+				}
 			}
 
-			// We do not want the cron script to be called on error messages
-			define('IN_CRON', true);
-
-			if (defined('IN_ADMIN') && isset($user->data['session_admin']) && $user->data['session_admin'])
+			foreach($infractiongroupids AS $usergroupid)
 			{
-				adm_page_footer();
+				if (!empty($attachment['custom']["$usergroupid"]))
+				{
+					$perm = $attachment['custom']["$usergroupid"];
+					$user['attachmentpermissions']["$extension"]['permissions'] &= $perm['permissions'];
+
+					foreach ($fields AS $dbfield => $precedence)
+					{
+						if (!$precedence)
+						{
+							if ($perm["$dbfield"] < $user['attachmentpermissions']["$extension"]["$dbfield"])
+							{
+								$user['attachmentpermissions']["$extension"]["$dbfield"] = $perm["$dbfield"];
+							}
+						}
+						else if ($perm["$dbfield"] < $user['attachmentpermissions']["$extension"]["$dbfield"] AND $perm["$dbfield"] != 0)
+						{
+							$user['attachmentpermissions']["$extension"]["$dbfield"] = $perm["$dbfield"];
+						}
+					}
+				}
+			}
+		}
+
+		foreach ($user['attachmentpermissions'] AS $extension => $foo)
+		{
+			if ($user['attachmentpermissions']["$extension"]['permissions'])
+			{
+				$user['attachmentextensions'] .= (!empty($user['attachmentextensions']) ? ' ' : '') . $extension;
+			}
+		}
+	}
+
+	return $user['permissions'];
+}
+
+/**
+* Sets the calendar permissions to the passed user info array
+*
+* @param	array	(ref) User info array
+*
+* @return	array	Calendar permissions component of user info array
+*/
+function cache_calendar_permissions(&$user)
+{
+	global $calendarcache;
+	global $vbulletin;
+
+	$cpermscache = array();
+	$calendarcache = array();
+	$displayorder = array();
+
+	//we should move this stuff to a user object.
+	if (!empty($user['infractiongroupids']))
+	{
+		$infractiongroupids = explode(',', str_replace(' ', '', $user['infractiongroupids']));
+	}
+	else
+	{
+		$infractiongroupids = array();
+	}
+
+	// initialise $membergroups - make an array of the usergroups to which this user belongs
+	$membergroupids = fetch_membergroupids_array($user);
+
+	// build usergroup permissions
+	if (sizeof($membergroupids) == 1 OR
+		!($vbulletin->usergroupcache["$user[usergroupid]"]['genericoptions'] &
+		$vbulletin->bf_ugp_genericoptions['allowmembergroups'])
+	)
+	{
+		// if primary usergroup doesn't allow member groups then get rid of them!
+		$membergroupids = array($user['usergroupid']);
+	}
+
+	$calendarpermissions = $vbulletin->db->query_read_slave("
+		SELECT calendarpermission.usergroupid, calendarpermission.calendarpermissions,
+			calendar.calendarid,calendar.title, displayorder
+		FROM " . TABLE_PREFIX . "calendar AS calendar
+		LEFT JOIN " . TABLE_PREFIX . "calendarpermission AS calendarpermission ON
+			(calendarpermission.calendarid = calendar.calendarid AND
+				usergroupid IN (" . implode(', ', $membergroupids) . "))
+		ORDER BY displayorder ASC
+	");
+	while ($cp = $vbulletin->db->fetch_array($calendarpermissions))
+	{
+		$cpermscache["$cp[calendarid]"]["$cp[usergroupid]"] = intval($cp['calendarpermissions']);
+		$calendarcache["$cp[calendarid]"] = $cp['title'];
+		$displayorder["$cp[calendarid]"] = $cp['displayorder'];
+	}
+	$vbulletin->db->free_result($calendarpermissions);
+
+	// Combine the calendar permissions for all member groups
+	foreach ($cpermscache AS $calendarid => $cpermissions)
+	{
+		$user['calendarpermissions']["$calendarid"] = 0;
+
+		if (empty($displayorder["$calendarid"]))
+		{
+			// leave permissions at 0 for calendars that aren't being displayed
+			continue;
+		}
+
+		foreach ($membergroupids AS $usergroupid)
+		{
+			if (isset($cpermissions["$usergroupid"]))
+			{
+				$user['calendarpermissions']["$calendarid"] |= $cpermissions["$usergroupid"];
 			}
 			else
 			{
-				page_footer();
+				$user['calendarpermissions']["$calendarid"] |= $vbulletin->usergroupcache["$usergroupid"]['calendarpermissions'];
 			}
+		}
+		foreach ($infractiongroupids AS $usergroupid)
+		{
+			if (isset($cpermissions["$usergroupid"]))
+			{
+				$user['calendarpermissions']["$calendarid"] &= $cpermissions["$usergroupid"];
+			}
+			else
+			{
+				$user['calendarpermissions']["$calendarid"] &= $vbulletin->usergroupcache["$usergroupid"]['calendarpermissions'];
+			}
+		}
+	}
+	return $user['calendarpermissions'];
+}
 
-			exit_handler();
-		break;
+// #############################################################################
+/**
+* Returns permissions for given forum and user
+*
+* @param	integer	Forum ID
+* @param	integer	User ID
+* @param	array	User info array
+* @param	bool	Get calendar permissions if required, false = always skip them
+*
+* @return	mixed
+*/
+function fetch_permissions($forumid = 0, $userid = -1, $userinfo = false, $calperms = true)
+{
+	// gets permissions, depending on given userid and forumid
+	global $vbulletin, $usercache, $permscache;
 
-		// PHP4 compatibility
-		case E_DEPRECATED:
-			return true;
-		break;
+	$userid = intval($userid);
+	$usergroupid = $usergroupid ?? ($userinfo['usergroupid'] ?? 0);
+	if ($userid == -1)
+	{
+		$userid = $vbulletin->userinfo['userid'];
+		$usergroupid = $vbulletin->userinfo['usergroupid'];
 	}
 
-	// If we notice an error not handled here we pass this back to PHP by returning false
-	// This may not work for all php versions
+	// ########## #DEBUG# CODE ##############
+	$DEBUG_MESSAGE = (isset($GLOBALS['_permsgetter_']) ? "($GLOBALS[_permsgetter_])" : '(unspecified)') .
+		" fetch_permissions($forumid, $userid, $usergroupid); ";
+	unset($GLOBALS['_permsgetter_']);
+	// ########## END #DEBUG# CODE ##############
+
+	if ($userid == $vbulletin->userinfo['userid'])
+	{
+		// we are getting permissions for $vbulletin->userinfo
+		// so return permissions built in querypermissions
+		if ($forumid)
+		{
+			DEVDEBUG($DEBUG_MESSAGE."-> cached fperms for forum $forumid");
+			return $vbulletin->userinfo['forumpermissions']["$forumid"];
+		}
+		else
+		{
+			DEVDEBUG($DEBUG_MESSAGE.'-> cached combined permissions');
+			return $vbulletin->userinfo['permissions'];
+		}
+	}
+	else
+	{
+	// we are getting permissions for another user...
+		if (!is_array($userinfo))
+		{
+			return 0;
+		}
+		if ($forumid)
+		{
+			DEVDEBUG($DEBUG_MESSAGE."-> trying to get forumpermissions for non \$bbuserinfo");
+			cache_permissions($userinfo, true, false, $calperms);
+			return $userinfo['forumpermissions']["$forumid"];
+		}
+		else
+		{
+			DEVDEBUG($DEBUG_MESSAGE."-> trying to get combined permissions for non \$bbuserinfo");
+			return cache_permissions($userinfo, false, false, $calperms);
+		}
+	}
+}
+
+// #############################################################################
+/**
+* Returns moderator permissions bitfield for the given forum and user
+*
+* @param	integer	Forum ID
+* @param	integer	User ID
+* @param	boolean	Include Global Permissions for Super Moderators
+*
+* @return	integer
+*/
+function fetch_moderator_permissions($forumid, $userid = -1, $useglobalperms = false)
+{
+	// gets permissions, depending on given userid and forumid
+	global $vbulletin, $imodcache;
+	static $modpermscache;
+
+	$forumid = intval($forumid);
+
+	if ($userid == -1)
+	{
+		$userid = $vbulletin->userinfo['userid'];
+	}
+
+	if (isset($modpermscache["$forumid"]["$userid"]))
+	{
+		DEVDEBUG("  CACHE \$modpermscache cache result");
+		return $modpermscache["$forumid"]["$userid"];
+	}
+
+	$globalperms = array(
+		'permissions'  => 0,
+		'permissions2' => 0,
+	);
+	$getperms = array();
+	$hasglobalperms = false;
+	$getperms = array();
+
+	if (isset($imodcache))
+	{
+		if (isset($imodcache["$forumid"]["$userid"]))
+		{
+			DEVDEBUG("  CACHE first result from imodcache");
+			$getperms = $imodcache["$forumid"]["$userid"];
+		}
+		else
+		{
+			$parentlist = explode(',', fetch_forum_parent_list($forumid));
+			foreach($parentlist AS $parentid)
+			{
+				// we dont want the super perms since we'll merge them when required further down
+				if (isset($imodcache["$parentid"]["$userid"]) AND $parentid != -1)
+				{
+					DEVDEBUG("  CACHE looped result from imodcache");
+					$getperms = $imodcache["$parentid"]["$userid"];
+				}
+			}
+		}
+		$globalperms['permissions'] = $imodcache['-1']["$userid"]['permissions'];
+		$globalperms['permissions2'] = $imodcache['-1']["$userid"]['permissions2'];
+		$hasglobalperms = isset($imodcache['-1']["$userid"]['permissions']);
+	}
+	else
+	{
+		$forumlist = fetch_forum_clause_sql($forumid, 'forumid');
+		if (!empty($forumlist))
+		{
+			$forumlist = 'AND ' . $forumlist;
+		}
+		DEVDEBUG("  QUERY: get mod permissions for user $userid");
+		$perms = $vbulletin->db->query_read_slave("
+			(SELECT permissions, permissions2, FIND_IN_SET(forumid, '" . fetch_forum_parent_list($forumid) . "') AS pos, forumid
+			FROM " . TABLE_PREFIX . "moderator
+			WHERE userid = $userid $forumlist
+			ORDER BY pos ASC
+			LIMIT 1)
+			UNION
+			(SELECT permissions, permissions2, 0, forumid
+			FROM " . TABLE_PREFIX . "moderator
+			WHERE userid = $userid AND forumid = -1
+			)
+		");
+		while ($perm = $vbulletin->db->fetch_array($perms))
+		{
+			if ($perm['forumid'] == -1)
+			{
+				$globalperms['permissions'] = $perm['permissions'];
+				$globalperms['permission2'] = $perm['permissions2'];
+				$hasglobalperms = true;
+			}
+			else
+			{
+				$getperms['permissions'] = $perm['permissions'];
+				$getperms['permissions2'] = $perm['permissions2'];
+			}
+		}
+	}
+
+	if ($useglobalperms)
+	{
+		if (!$hasglobalperms)
+		{
+			// super mod without a record, give them all permissions
+			$globalperms['permissions'] = array_sum($vbulletin->bf_misc_moderatorpermissions) - ($vbulletin->bf_misc_moderatorpermissions['newthreademail'] + $vbulletin->bf_misc_moderatorpermissions['newpostemail']);
+			$globalperms['permissions2'] = array_sum($vbulletin->bf_misc_moderatorpermissions2);
+		}
+		$getperms['permissions'] = isset($getperms['permissions']) ? intval($getperms['permissions']) : 0;
+		$getperms['permissions'] |= intval($globalperms['permissions']);
+		$getperms['permissions2'] = isset($getperms['permissions2']) ? intval($getperms['permissions2']) : 0;
+		$getperms['permissions2'] |= intval($globalperms['permissions2']);
+	}
+
+	$modpermscache["$forumid"]["$userid"]['permissions'] = intval($getperms['permissions']);
+	$modpermscache["$forumid"]["$userid"]['permissions2'] = intval($getperms['permissions2']);
+
+	return $modpermscache["$forumid"]["$userid"];
+
+}
+
+// #############################################################################
+/**
+* Returns whether or not the given user can perform a specific moderation action in the specified forum
+*
+* @param	integer	Forum ID
+* @param	string	If you want to check a particular moderation permission, name it here
+* @param	integer	User ID
+* @param	string	Comma separated list of usergroups to which the user belongs
+*
+* @return	boolean
+*/
+function can_moderate($forumid = 0, $do = '', $userid = -1, $usergroupids = '')
+{
+	global $vbulletin, $imodcache;
+	static $modcache;
+	static $permissioncache;
+
+	$userid = intval($userid);
+	$forumid = intval($forumid);
+
+	if ($do)
+	{
+			if (isset($vbulletin->bf_misc_moderatorpermissions["$do"]))
+			{
+					$permission =& $vbulletin->bf_misc_moderatorpermissions["$do"];
+					$set = 'permissions';
+			}
+			else if (isset($vbulletin->bf_misc_moderatorpermissions2["$do"]))
+			{
+					$permission =& $vbulletin->bf_misc_moderatorpermissions2["$do"];
+					$set = 'permissions2';
+			}
+	}
+
+	if ($userid == -1)
+	{
+		$userid = $vbulletin->userinfo['userid'];
+	}
+
+	if ($userid == 0)
+	{
+		return false;
+	}
+
+	$issupermod = false;
+	if ($userid == $vbulletin->userinfo['userid'])
+	{
+		if ($vbulletin->userinfo['permissions']['adminpermissions'] & $vbulletin->bf_ugp_adminpermissions['ismoderator'])
+		{
+			DEVDEBUG('  USER IS A SUPER MODERATOR');
+			$issupermod = true;
+		}
+	}
+	else
+	{
+		if (!$usergroupids)
+		{
+			$tempuser = $vbulletin->db->query_first_slave("SELECT usergroupid, membergroupids FROM " . TABLE_PREFIX . "user WHERE userid = $userid");
+			if (!$tempuser)
+			{
+				return false;
+			}
+			$usergroupids = $tempuser['usergroupid'] . iif(trim($tempuser['membergroupids']), ",$tempuser[membergroupids]");
+		}
+		$supermodcheck = $vbulletin->db->query_first_slave("
+			SELECT usergroupid
+			FROM " . TABLE_PREFIX . "usergroup
+			WHERE usergroupid IN ($usergroupids)
+				AND (adminpermissions & " . $vbulletin->bf_ugp_adminpermissions['ismoderator'] . ") != 0
+			LIMIT 1
+		");
+		if ($supermodcheck)
+		{
+			DEVDEBUG('  USER IS A SUPER MODERATOR');
+			$issupermod = true;
+		}
+
+	}
+
+	if ($forumid == 0)
+	{ // just check to see if the user is a moderator of any forum
+		if (isset($imodcache))
+		{ // loop through imodcache to find user
+			DEVDEBUG("looping through imodcache to find userid $userid");
+			foreach ($imodcache AS $forummodid => $forummods)
+			{
+				if (isset($forummods["$userid"]) AND ($forummodid != -1 OR $issupermod))
+				{
+					if (!$do)
+					{
+						return true;
+					}
+					else if ($forummods["$userid"]["$set"] & $permission)
+					{
+						return true;
+					}
+				}
+			}
+
+			if ($issupermod AND !isset($imodcache['-1']["$userid"]))
+			{
+				// super mod without a record -- has all perms
+				return true;
+			}
+
+			return false;
+		}
+		else
+		{ // imodcache is not set - do a query
+
+			if (isset($modcache["$userid"]["$do"]))
+			{
+				return $modcache["$userid"]["$do"];
+			}
+
+			if ($issupermod AND ($permissioncache["$userid"]['hassuperrecord'] === false))
+			{
+				$modcache["$userid"]["$do"] = 1;
+				return $modcache["$userid"]["$do"];
+			}
+
+			if ($do AND isset($permissioncache["$userid"]["$set"]))
+			{
+				if ($set == 'permissions2')
+				{
+					$modcache["$userid"]["$do"] = $permissioncache["$userid"]["$set"] & $vbulletin->bf_misc_moderatorpermissions2["$do"];
+					return $modcache["$userid"]["$do"];
+				}
+				else
+				{
+					$modcache["$userid"]["$do"] = $permissioncache["$userid"]["$set"] & $vbulletin->bf_misc_moderatorpermissions["$do"];
+					return $modcache["$userid"]["$do"];
+				}
+			}
+
+			$modcache["$userid"]["$do"] = 0;
+
+			DEVDEBUG('QUERY: is the user a moderator (any forum)?');
+			$ismod_all = $vbulletin->db->query_read_slave("
+				SELECT forumid, moderatorid, permissions, permissions2
+				FROM " . TABLE_PREFIX . "moderator
+				WHERE userid = $userid" . (!$issupermod ? ' AND forumid != -1' : '')
+			);
+
+			if (!isset($permissioncache["$userid"]))
+			{
+				$permissioncache["$userid"]['permissions'] = 0;
+				$permissioncache["$userid"]['permissions2'] = 0;
+			}
+
+			while ($ismod = $vbulletin->db->fetch_array($ismod_all))
+			{
+				$permissioncache["$userid"]['permissions'] = $permissioncache["$userid"]['permissions'] | $ismod['permissions'];
+				$permissioncache["$userid"]['permissions2'] = $permissioncache["$userid"]['permissions2'] | $ismod['permissions2'];
+
+				if ($ismod['forumid'] == '-1')
+				{
+					$permissioncache["$userid"]['hassuperrecord'] = true;
+				}
+				if ($do)
+				{
+					if ($ismod["$set"] & $permission)
+					{
+						$modcache["$userid"]["$do"] = 1;
+					}
+				}
+				else
+				{
+					$modcache["$userid"]["$do"] = 1;
+				}
+			}
+			$vbulletin->db->free_result($ismod_all);
+
+			if ($issupermod AND !isset($permissioncache["$userid"]['hassuperrecord']))
+			{
+				$permissioncache["$userid"]['hassuperrecord'] = false;
+				$modcache["$userid"]["$do"] = 1;
+			}
+
+			return $modcache["$userid"]["$do"];
+		}
+	}
+	else
+	{ // check to see if user is a moderator of specific forum
+		$getmodperms = fetch_moderator_permissions($forumid, $userid, $issupermod);
+
+		if (($getmodperms['permissions'] OR $getmodperms['permissions2']) AND empty($do))
+		{ // check if user is a mod - no specific permission required
+			return true;
+		}
+		else
+		{ // check if user is a mod and has permissions to '$do'
+			if ($getmodperms["$set"] & $permission)
+			{
+				return true;
+			}
+			else
+			{
+				$return = false;
+				if ($hook = vBulletinHook::fetch_hook('can_moderate_forum')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook can_moderate_forum eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+				return $return;
+			}  // if has perms for this action
+		}// if is mod for forum and no action set
+	} // if forumid=0
+}
+
+// #############################################################################
+/**
+* Returns whether or not vBulletin is running in demo mode
+*
+* if DEMO_MODE is defined and set to true in config.php this function will return false,
+* the main purpose of which is to disable parsing of stuff that is undesirable for a
+* board running with a publicly accessible admin control panel
+*
+* @return	boolean
+*/
+function is_demo_mode()
+{
+	return (defined('DEMO_MODE') AND DEMO_MODE == true) ? true : false;
+}
+
+// #############################################################################
+/**
+* Browser detection system - returns whether or not the visiting browser is the one specified
+*
+* @param	string	Browser name (opera, ie, mozilla, firebord, firefox... etc. - see $is array)
+* @param	float	Minimum acceptable version for true result (optional)
+*
+* @return	boolean
+*/
+function is_browser($browser, $version = 0)
+{
+	static $is;
+	if (!is_array($is))
+	{
+		$useragent = strtolower($_SERVER['HTTP_USER_AGENT']);
+		$is = array(
+			'opera'     => 0,
+			'ie'        => 0,
+			'mozilla'   => 0,
+			'firebird'  => 0,
+			'firefox'   => 0,
+			'camino'    => 0,
+			'konqueror' => 0,
+			'safari'    => 0,
+			'webkit'    => 0,
+			'webtv'     => 0,
+			'netscape'  => 0,
+			'mac'       => 0,
+			'ie64bit'   => 0,
+			'chrome'    => 0,
+		);
+
+		// detect chrome
+			# Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2228.0 Safari/537.36
+			# Mozilla/5.0 (Macintosh; Intel Mac OS X 10.18.6) AppleWebKit/535.12 (KHTML, like Gecko) Chrome/54.0.2741.60 Safari/535.12
+		if (strpos($useragent, 'chrome') !== false)
+		{
+			preg_match('#chrome(/| )([0-9\.]+)#', $useragent, $regs);
+			$is['chrome'] = $regs[2];
+		}
+
+		// detect opera
+			# Opera/7.11 (Windows NT 5.1; U) [en]
+			# Mozilla/4.0 (compatible; MSIE 6.0; MSIE 5.5; Windows NT 5.0) Opera 7.02 Bork-edition [en]
+			# Mozilla/4.0 (compatible; MSIE 6.0; MSIE 5.5; Windows NT 4.0) Opera 7.0 [en]
+			# Mozilla/4.0 (compatible; MSIE 5.0; Windows 2000) Opera 6.0 [en]
+			# Mozilla/4.0 (compatible; MSIE 5.0; Mac_PowerPC) Opera 5.0 [en]
+		if (strpos($useragent, 'opera') !== false)
+		{
+			preg_match('#opera(/| )([0-9\.]+)#', $useragent, $regs);
+			$is['opera'] = $regs[2];
+		}
+
+		// detect internet explorer
+			# Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; Q312461)
+			# Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; .NET CLR 1.0.3705)
+			# Mozilla/4.0 (compatible; MSIE 5.22; Mac_PowerPC)
+			# Mozilla/4.0 (compatible; MSIE 5.0; Mac_PowerPC; e504460WanadooNL)
+		if (strpos($useragent, 'msie ') !== false AND !$is['opera'])
+		{
+			preg_match('#msie ([0-9\.]+)#', $useragent, $regs);
+			$is['ie'] = $regs[1];
+			if (strpos($useragent, 'x64') !== false)
+			{
+				$is['ie64bit'] = 1;
+			}
+		}
+
+		// Detect IE11(+)
+			# Mozilla/5.0 (IE 11.0; Windows NT 6.3; Trident/7.0; .NET4.0E; .NET4.0C; rv:11.0)
+		if (strpos($useragent, 'trident') !== false AND !$is['opera'] AND !$is['ie'])
+		{
+			// Trident = IE, So look for rv number
+			preg_match('#rv:([0-9\.-]+)#', $useragent, $regs);
+			$is['ie'] = $regs[1];
+		}
+
+		// detect macintosh
+		if (strpos($useragent, 'mac') !== false)
+		{
+			$is['mac'] = 1;
+		}
+
+		// detect safari
+			# Mozilla/5.0 (Macintosh; U; PPC Mac OS X; en-us) AppleWebKit/74 (KHTML, like Gecko) Safari/74
+			# Mozilla/5.0 (Macintosh; U; PPC Mac OS X; en) AppleWebKit/51 (like Gecko) Safari/51
+			# Mozilla/5.0 (Windows; U; Windows NT 6.0; en) AppleWebKit/522.11.3 (KHTML, like Gecko) Version/3.0 Safari/522.11.3
+			# Mozilla/5.0 (iPhone; U; CPU like Mac OS X; en) AppleWebKit/420+ (KHTML, like Gecko) Version/3.0 Mobile/1C28 Safari/419.3
+			# Mozilla/5.0 (iPod; U; CPU like Mac OS X; en) AppleWebKit/420.1 (KHTML, like Gecko) Version/3.0 Mobile/3A100a Safari/419.3
+		if (strpos($useragent, 'applewebkit') !== false)
+		{
+			preg_match('#applewebkit/([0-9\.]+)#', $useragent, $regs);
+			$is['webkit'] = $regs[1];
+
+			if (strpos($useragent, 'safari') !== false)
+			{
+				preg_match('#safari/([0-9\.]+)#', $useragent, $regs);
+				$is['safari'] = $regs[1];
+			}
+		}
+
+		// detect konqueror
+			# Mozilla/5.0 (compatible; Konqueror/3.1; Linux; X11; i686)
+			# Mozilla/5.0 (compatible; Konqueror/3.1; Linux 2.4.19-32mdkenterprise; X11; i686; ar, en_US)
+			# Mozilla/5.0 (compatible; Konqueror/2.1.1; X11)
+		if (strpos($useragent, 'konqueror') !== false)
+		{
+			preg_match('#konqueror/([0-9\.-]+)#', $useragent, $regs);
+			$is['konqueror'] = $regs[1];
+		}
+
+		// detect mozilla
+			# Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.4b) Gecko/20030504 Mozilla
+			# Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.2a) Gecko/20020910
+			# Mozilla/5.0 (X11; U; Linux 2.4.3-20mdk i586; en-US; rv:0.9.1) Gecko/20010611
+		if (strpos($useragent, 'gecko') !== false AND !$is['safari'] AND !$is['konqueror'] AND !$is['ie'])
+		{
+			// See bug #26926, this is for Gecko based products without a build
+			$is['mozilla'] = 20090105;
+			if (preg_match('#gecko/(\d+)#', $useragent, $regs))
+			{
+				$is['mozilla'] = $regs[1];
+			}
+
+			// detect firebird / firefox
+				# Mozilla/5.0 (Windows; U; WinNT4.0; en-US; rv:1.3a) Gecko/20021207 Phoenix/0.5
+				# Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.4b) Gecko/20030516 Mozilla Firebird/0.6
+				# Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.4a) Gecko/20030423 Firebird Browser/0.6
+				# Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.6) Gecko/20040206 Firefox/0.8
+			if (strpos($useragent, 'firefox') !== false OR strpos($useragent, 'firebird') !== false OR strpos($useragent, 'phoenix') !== false)
+			{
+				preg_match('#(phoenix|firebird|firefox)( browser)?/([0-9\.]+)#', $useragent, $regs);
+				$is['firebird'] = $regs[3];
+
+				if ($regs[1] == 'firefox')
+				{
+					$is['firefox'] = $regs[3];
+				}
+			}
+
+			// detect camino
+				# Mozilla/5.0 (Macintosh; U; PPC Mac OS X; en-US; rv:1.0.1) Gecko/20021104 Chimera/0.6
+			if (strpos($useragent, 'chimera') !== false OR strpos($useragent, 'camino') !== false)
+			{
+				preg_match('#(chimera|camino)/([0-9\.]+)#', $useragent, $regs);
+				$is['camino'] = $regs[2];
+			}
+		}
+
+		// detect web tv
+		if (strpos($useragent, 'webtv') !== false)
+		{
+			preg_match('#webtv/([0-9\.]+)#', $useragent, $regs);
+			$is['webtv'] = $regs[1];
+		}
+
+		// detect pre-gecko netscape
+		if (preg_match('#mozilla/([1-4]{1})\.([0-9]{2}|[1-8]{1})#', $useragent, $regs))
+		{
+			$is['netscape'] = "$regs[1].$regs[2]";
+		}
+	}
+
+	// sanitize the incoming browser name
+	$browser = strtolower($browser);
+	if (substr($browser, 0, 3) == 'is_')
+	{
+		$browser = substr($browser, 3);
+	}
+
+	// return the version number of the detected browser if it is the same as $browser
+	if ($is["$browser"])
+	{
+		// $version was specified - only return version number if detected version is >= to specified $version
+		if ($version)
+		{
+			if ($is["$browser"] >= $version)
+			{
+				return $is["$browser"];
+			}
+		}
+		else
+		{
+			return $is["$browser"];
+		}
+	}
+
+	// if we got this far, we are not the specified browser, or the version number is too low
+	return 0;
+}
+
+// #############################################################################
+/**
+* Check webserver's make and model
+*
+* @param	string	Browser name (apache, iis, samber, nginx... etc. - see $is array)
+* @param	float	Minimum acceptable version for true result (optional)
+*
+* @return	boolean
+*/
+function is_server($server_name, $version = 0)
+{
+	static $server;
+
+	// Resolve server
+	if (!is_array($server))
+	{
+		$server_name = preg_quote(strtolower($server_name), '#');
+		$server = strtolower($_SERVER['SERVER_SOFTWARE']);
+		$matches = array();
+
+		if (preg_match("#(.*)(?:/| )([0-9\.]*)#i", $server, $matches))
+		{
+			$server = array('name' => $matches[1]);
+			$server['version'] = (isset($matches[2]) AND $matches[2]) ? $matches[2] : true;
+		}
+	}
+
+	if (!empty($server['name']) AND strpos($server['name'], $server_name))
+	{
+		if (!$version OR (true === $server['version']) OR ($server['version'] >= $version))
+		{
+			return true;
+		}
+	}
+
 	return false;
 }
 
+// #############################################################################
 /**
-* Removes absolute path to phpBB root directory from error messages
-* and converts backslashes to forward slashes.
+* Sets up the Fakey stylevars
 *
-* @param string $errfile	Absolute file path
-*							(e.g. /var/www/phpbb3/phpBB/includes/functions.php)
-*							Please note that if $errfile is outside of the phpBB root,
-*							the root path will not be found and can not be filtered.
-* @return string			Relative file path
-*							(e.g. /includes/functions.php)
+* @param	array	(ref) Style info array
+* @param	array	User info array
+*
+* @return	array
 */
-function phpbb_filter_root_path($errfile)
+function fetch_stylevars(&$style, $userinfo)
 {
-	global $phpbb_filesystem;
+	global $vbulletin, $show;
 
-	static $root_path;
-
-	if (empty($root_path))
+	if (is_array($style))
 	{
-		if ($phpbb_filesystem)
+		// if we have a buttons directory override, use it
+		if ($userinfo['lang_imagesoverride'])
 		{
-			$root_path = $phpbb_filesystem->realpath(__DIR__ . '/../');
+			vB_Template_Runtime::addStyleVar('imgdir_button', str_replace('<#>', $style['styleid'], $userinfo['lang_imagesoverride']), 'imagedir');
+		}
+	}
+
+	// get text direction and left/right values
+	if ($userinfo['lang_options'] & $vbulletin->bf_misc_languageoptions['direction'])
+	{
+		vB_Template_Runtime::addStyleVar('left', 'left');
+		vB_Template_Runtime::addStyleVar('right', 'right');
+		vB_Template_Runtime::addStyleVar('textdirection', 'ltr');
+	}
+	else
+	{
+		vB_Template_Runtime::addStyleVar('left', 'right');
+		vB_Template_Runtime::addStyleVar('right', 'left');
+		vB_Template_Runtime::addStyleVar('textdirection', 'rtl');
+	}
+
+	if ($userinfo['lang_options'] & $vbulletin->bf_misc_languageoptions['dirmark'])
+	{
+		vB_Template_Runtime::addStyleVar('dirmark', ($userinfo['lang_options'] & $vbulletin->bf_misc_languageoptions['direction']) ? '&lrm;' : '&rlm;');
+	}
+
+	// get the 'lang' attribute for <html> tags
+	vB_Template_Runtime::addStyleVar('languagecode', $userinfo['lang_code']);
+
+	// get the 'charset' attribute
+	vB_Template_Runtime::addStyleVar('charset', $userinfo['lang_charset']);
+
+	// create the path to YUI depending on the version
+	if ($vbulletin->options['customyui_path'])
+	{
+		$show['remoteyui'] = true;
+		vB_Template_Runtime::addStyleVar('yuipath', $vbulletin->options['customyui_path'] . YUI_VERSION . '/build');
+		if ($vbulletin->options['customyui_combopath'])
+		{
+			vB_Template_Runtime::addStyleVar('yuicombopath', $vbulletin->options['customyui_combopath']);
+			$show['remoteyuicombo'] = true;
 		}
 		else
 		{
-			$filesystem = new \phpbb\filesystem\filesystem();
-			$root_path = $filesystem->realpath(__DIR__ . '/../');
+			vB_Template_Runtime::addStyleVar('yuicombopath', '');
+			$show['remoteyuicombo'] = false;
+		}
+	}
+	else if ($vbulletin->options['remoteyui'] == 1)
+	{	// Yahoo CDN
+		$show['remoteyui'] = true;
+		$show['remoteyuicombo'] = true;
+		vB_Template_Runtime::addStyleVar('yuipath', 'http://yui.yahooapis.com/' . YUI_VERSION . '/build');
+		vB_Template_Runtime::addStyleVar('yuicombopath', 'http://yui.yahooapis.com/combo');
+	}
+	else if ($vbulletin->options['remoteyui'] == 2)
+	{	// Google CDN (Doesn't support Combo)
+		$show['remoteyui'] = true;
+		$show['remoteyuicombo'] = false;
+		vB_Template_Runtime::addStyleVar('yuipath', REQ_PROTOCOL . '://ajax.googleapis.com/ajax/libs/yui/' . YUI_VERSION . '/build');
+		vB_Template_Runtime::addStyleVar('yuicombopath', '');
+	}
+	else
+	{
+		$show['remoteyui'] = false;
+		$show['remoteyuicombo'] = false;
+		vB_Template_Runtime::addStyleVar('yuipath', 'clientscript/yui');
+	}
+
+	// get CSS width for divwidth from tablewidth
+	if (empty($stylevar['tablewidth']))
+	{
+		$stylevar['tablewidth'] = '100%';
+	}
+
+	// get CSS width for outerdivwidth from outertablewidth
+	if (empty($stylevar['outertablewidth']))
+	{
+		$stylevar['outertablewidth'] = '100%';
+	}
+
+	if (strpos($stylevar['outertablewidth'], '%') === false)
+	{
+		$stylevar['outerdivwidth'] = $stylevar['outertablewidth'] . 'px';
+	}
+
+	vB_Template_Runtime::addStyleVar('yuiversion', YUI_VERSION);
+
+	// create the path to jQuery depending on the version
+	if ($vbulletin->options['customjquery_path'])
+	{
+		$show['remotejquery'] = true;
+		$path = str_replace('{version}', JQUERY_VERSION, $vbulletin->options['customjquery_path']);
+		if (!preg_match('#^https?://#si', $vbulletin->options['customjquery_path']))
+		{
+			$path = REQ_PROTOCOL . '://' . $path;
+		}
+		vB_Template_Runtime::addStyleVar('jquerymain', $path);
+
+		// Custom Mobile CDN is not here because the mobile style uses a modified jQuery file at present.
+		// So the mobile references below are just placeholders for now.
+	}
+	else if ($vbulletin->options['remotejquery'] == 1)
+	{	// Google CDN
+		$show['remotejquery'] = true;
+		vB_Template_Runtime::addStyleVar('jquerymain', REQ_PROTOCOL . '://ajax.googleapis.com/ajax/libs/jquery/' . JQUERY_VERSION . '/jquery.min.js');
+		// Google doesn't support mobile jquery at this point so fallback to jQuery CDN
+		//vB_Template_Runtime::addStyleVar('jquerymobilemain', REQ_PROTOCOL . '://code.jquery.com/mobile/' . JQUERY_MOBILE_VERSION . '/jquery.mobile-' . JQUERY_MOBILE_VERSION . '.min.js');
+	}
+	else if ($vbulletin->options['remotejquery'] == 2)
+	{	// jQuery CDN
+		$show['remotejquery'] = true;
+		vB_Template_Runtime::addStyleVar('jquerymain', REQ_PROTOCOL . '://code.jquery.com/jquery-' . JQUERY_VERSION . '.min.js');
+		//vB_Template_Runtime::addStyleVar('jquerymobilemain', REQ_PROTOCOL . '://code.jquery.com/mobile/' . JQUERY_MOBILE_VERSION . '/jquery.mobile-' . JQUERY_MOBILE_VERSION . '.min.js');
+	}
+	else if ($vbulletin->options['remotejquery'] == 3)
+	{	// Microsoft CDN
+		$show['remotejquery'] = true;
+		vB_Template_Runtime::addStyleVar('jquerymain', REQ_PROTOCOL . '://ajax.aspnetcdn.com/ajax/jquery/jquery-' . JQUERY_VERSION . '.min.js');
+		//vB_Template_Runtime::addStyleVar('jquerymobilemain', REQ_PROTOCOL . '://ajax.aspnetcdn.com/ajax/jquery.mobile/' . JQUERY_MOBILE_VERSION . '/jquery.mobile-' . JQUERY_MOBILE_VERSION . '.min.js');
+	}
+	else
+	{
+		$show['remotejquery'] = false;
+		vB_Template_Runtime::addStyleVar('jquerymain', 'clientscript/jquery/jquery-' . JQUERY_VERSION . '.min.js');
+		//vB_Template_Runtime::addStyleVar('jquerymobilemain', REQ_PROTOCOL . '://code.jquery.com/mobile/' . JQUERY_MOBILE_VERSION . '/jquery.mobile-' . JQUERY_MOBILE_VERSION . '.min.js');
+	}
+
+	vB_Template_Runtime::addStyleVar('jqueryversion', JQUERY_VERSION);
+	vB_Template_Runtime::addStyleVar('jquerymobileversion', JQUERY_MOBILE_VERSION);
+
+	vB_Template_Runtime::addStyleVar('basepath', $vbulletin->options['bburl'] . '/');
+}
+
+// #############################################################################
+/**
+* Function to override various settings in $vbulletin->options depending on user preferences
+*
+* @param	array	User info array
+*/
+function fetch_options_overrides($userinfo)
+{
+	global $vbulletin;
+
+	$vbulletin->options['default_dateformat'] = $vbulletin->options['dateformat'];
+	$vbulletin->options['default_timeformat'] = $vbulletin->options['timeformat'];
+
+	if ($userinfo['lang_dateoverride'] != '')
+	{
+		$vbulletin->options['dateformat'] = $userinfo['lang_dateoverride'];
+	}
+	if ($userinfo['lang_timeoverride'] != '')
+	{
+		$vbulletin->options['timeformat'] = $userinfo['lang_timeoverride'];
+	}
+	if ($userinfo['lang_registereddateoverride'] != '')
+	{
+		$vbulletin->options['registereddateformat'] = $userinfo['lang_registereddateoverride'];
+	}
+	if ($userinfo['lang_calformat1override'] != '')
+	{
+		$vbulletin->options['calformat1'] = $userinfo['lang_calformat1override'];
+	}
+	if ($userinfo['lang_calformat2override'] != '')
+	{
+		$vbulletin->options['calformat2'] = $userinfo['lang_calformat2override'];
+	}
+	if ($userinfo['lang_logdateoverride'] != '')
+	{
+		$vbulletin->options['logdateformat'] = $userinfo['lang_logdateoverride'];
+	}
+	if ($userinfo['lang_locale'] != '')
+	{
+		$locale1 = setlocale(LC_TIME, $userinfo['lang_locale']);
+		if (substr($userinfo['lang_locale'], 0, 5) != 'tr_TR')
+		{
+			$locale2 = setlocale(LC_CTYPE, $userinfo['lang_locale']);
 		}
 	}
 
-	return str_replace(array($root_path, '\\'), array('[ROOT]', '/'), $errfile);
+	if (defined('VB_API') AND VB_API === true)
+	{
+		// vboptions overwrite for API
+		$vbulletin->options['dateformat'] = 'm-d-Y';
+		$vbulletin->options['timeformat'] = 'h:i A';
+		$vbulletin->options['registereddateformat'] = 'm-d-Y';
+	}
+
 }
 
+// #############################################################################
 /**
-* Queries the session table to get information about online guests
-* @param int $item_id Limits the search to the item with this id
-* @param string $item The name of the item which is stored in the session table as session_{$item}_id
-* @return int The number of active distinct guest sessions
+* Returns the initial $vbphrase array
+*
+* @return	array
 */
-function obtain_guest_count($item_id = 0, $item = 'forum')
+function init_language()
 {
-	global $db, $config;
+	global $vbulletin, $phrasegroups, $vbphrasegroup;
+	global $copyrightyear, $timediff, $timenow, $datenow;
 
-	if ($item_id)
+	// define languageid
+	define('LANGUAGEID', iif(empty($vbulletin->userinfo['languageid']), $vbulletin->options['languageid'], $vbulletin->userinfo['languageid']));
+
+	// define language direction
+	define('LANGUAGE_DIRECTION', iif(($vbulletin->userinfo['lang_options'] & $vbulletin->bf_misc_languageoptions['direction']), 'ltr', 'rtl'));
+
+	// define html language code (lang="xyz")
+	define('LANGUAGE_CODE', $vbulletin->userinfo['lang_code']);
+
+	// initialize the $vbphrase array
+	$vbphrase = array();
+
+	// populate the $vbphrase array with phrase groups
+	foreach ($phrasegroups AS $phrasegroup)
 	{
-		$reading_sql = ' AND s.session_' . $item . '_id = ' . (int) $item_id;
-	}
-	else
-	{
-		$reading_sql = '';
-	}
-	$time = (time() - (intval($config['load_online_time']) * 60));
-
-	// Get number of online guests
-
-	if ($db->get_sql_layer() === 'sqlite3')
-	{
-		$sql = 'SELECT COUNT(session_ip) as num_guests
-			FROM (
-				SELECT DISTINCT s.session_ip
-				FROM ' . SESSIONS_TABLE . ' s
-				WHERE s.session_user_id = ' . ANONYMOUS . '
-					AND s.session_time >= ' . ($time - ((int) ($time % 60))) .
-				$reading_sql .
-			')';
-	}
-	else
-	{
-		$sql = 'SELECT COUNT(DISTINCT s.session_ip) as num_guests
-			FROM ' . SESSIONS_TABLE . ' s
-			WHERE s.session_user_id = ' . ANONYMOUS . '
-				AND s.session_time >= ' . ($time - ((int) ($time % 60))) .
-			$reading_sql;
-	}
-	$result = $db->sql_query($sql);
-	$guests_online = (int) $db->sql_fetchfield('num_guests');
-	$db->sql_freeresult($result);
-
-	return $guests_online;
-}
-
-/**
-* Queries the session table to get information about online users
-* @param int $item_id Limits the search to the item with this id
-* @param string $item The name of the item which is stored in the session table as session_{$item}_id
-* @return array An array containing the ids of online, hidden and visible users, as well as statistical info
-*/
-function obtain_users_online($item_id = 0, $item = 'forum')
-{
-	global $db, $config;
-
-	$reading_sql = '';
-	if ($item_id !== 0)
-	{
-		$reading_sql = ' AND s.session_' . $item . '_id = ' . (int) $item_id;
-	}
-
-	$online_users = array(
-		'online_users'			=> array(),
-		'hidden_users'			=> array(),
-		'total_online'			=> 0,
-		'visible_online'		=> 0,
-		'hidden_online'			=> 0,
-		'guests_online'			=> 0,
-	);
-
-	if ($config['load_online_guests'])
-	{
-		$online_users['guests_online'] = obtain_guest_count($item_id, $item);
-	}
-
-	// a little discrete magic to cache this for 30 seconds
-	$time = (time() - (intval($config['load_online_time']) * 60));
-
-	$sql = 'SELECT s.session_user_id, s.session_ip, s.session_viewonline
-		FROM ' . SESSIONS_TABLE . ' s
-		WHERE s.session_time >= ' . ($time - ((int) ($time % 30))) .
-			$reading_sql .
-		' AND s.session_user_id <> ' . ANONYMOUS;
-	$result = $db->sql_query($sql);
-
-	while ($row = $db->sql_fetchrow($result))
-	{
-		// Skip multiple sessions for one user
-		if (!isset($online_users['online_users'][$row['session_user_id']]))
+		$tmp = vb_unserialize($vbulletin->userinfo["phrasegroup_$phrasegroup"]);
+		if (is_array($tmp))
 		{
-			$online_users['online_users'][$row['session_user_id']] = (int) $row['session_user_id'];
-			if ($row['session_viewonline'])
+			$tmp = vb_unserialize($vbulletin->userinfo["phrasegroup_$phrasegroup"]);
+			if (is_array($tmp))
 			{
-				$online_users['visible_online']++;
+				$vbphrase = array_merge($vbphrase, $tmp);
+			}
+			unset($vbulletin->userinfo["phrasegroup_$phrasegroup"], $tmp);
+		}
+	}
+
+	$vbphrasegroup = array();
+	$tmp = vb_unserialize($vbulletin->userinfo["lang_phrasegroupinfo"]);
+	if (is_array($tmp))
+	{
+		$vbphrasegroup = $tmp;
+	}
+	unset($vbulletin->userinfo['lang_phrasegroupinfo']);
+
+	// prepare phrases for construct_phrase / sprintf use
+	//$vbphrase = preg_replace('/\{([0-9]+)\}/siU', '%\\1$s', $vbphrase);
+
+	if (!defined('NOGLOBALPHRASE'))
+	{
+		// pre-parse some global phrases
+		$tzoffset = iif($vbulletin->userinfo['tzoffset'], ' ' . $vbulletin->userinfo['tzoffset']);
+		$vbphrase['all_times_are_gmt_x_time_now_is_y'] = construct_phrase($vbphrase['all_times_are_gmt_x_time_now_is_y'], $tzoffset, $timenow, $datenow);
+		$vbphrase['vbulletin_copyright_orig'] = $vbphrase['vbulletin_copyright'];
+		$vbphrase['vbulletin_copyright'] = construct_phrase($vbphrase['vbulletin_copyright'], $vbulletin->options['templateversion'], $copyrightyear);
+		$vbphrase['powered_by_vbulletin'] = construct_phrase($vbphrase['powered_by_vbulletin'], $vbulletin->options['templateversion'], $copyrightyear);
+		$vbphrase['timezone'] = construct_phrase($vbphrase['timezone'], $timediff, $timenow, $datenow);
+	}
+
+	vB_Phrase::preCache($vbphrase, $phrasegroups);
+
+	// all done
+	return $vbphrase;
+}
+
+// #############################################################################
+/**
+* Constructs a language chooser HTML menu
+*
+* @param	string	Marker to prepend each language name with
+* @param	boolean	Whether or not this will build the quick chooser menu
+* @param	integer	Reference to the total number of languages available in the chooser
+*
+* @return	string
+*/
+function construct_language_options($depthmark = '', $quickchooser = false, &$languagecount = 0)
+{
+	global $vbulletin, $vbphrase;
+
+	$thislanguageid = iif($quickchooser, $vbulletin->userinfo['languageid'], (empty($vbulletin->userinfo['reallanguageid']) ? 0 : $vbulletin->userinfo['reallanguageid']));
+	if ($thislanguageid == 0 AND $quickchooser)
+	{
+		$thislanguageid = $vbulletin->options['languageid'];
+	}
+
+	$languagelist = '';
+	// set the user's 'real language id'
+	if (!isset($vbulletin->userinfo['reallanguageid']))
+	{
+		$vbulletin->userinfo['reallanguageid'] = $vbulletin->userinfo['languageid'];
+	}
+
+	if (!$quickchooser)
+	{
+		if ($thislanguageid == 0)
+		{
+			$optionselected = 'selected="selected"';
+		}
+		$optionvalue = 0;
+		$optiontitle = $vbphrase['use_forum_default'];
+		$languagelist .= render_option_template($optiontitle, $optionvalue, $optionselected, $optionclass);
+	}
+
+	if ($vbulletin->languagecache === null)
+	{
+		$vbulletin->languagecache = array();
+	}
+
+	foreach ($vbulletin->languagecache AS $language)
+	{
+		if ($language['userselect']) # OR $vbulletin->userinfo['permissions']['adminpermissions'] & $vbulletin->bf_ugp_adminpermissions['cancontrolpanel'])
+		{
+			++$languagecount;
+			if ($thislanguageid == $language['languageid'])
+			{
+				$optionselected = 'selected="selected"';
 			}
 			else
 			{
-				$online_users['hidden_users'][$row['session_user_id']] = (int) $row['session_user_id'];
-				$online_users['hidden_online']++;
+				$optionselected = '';
 			}
+			$optionvalue = $language['languageid'];
+			$optiontitle = $depthmark . ' ' . $language['title'];
+			$optionclass = '';
+			$languagelist .= render_option_template($optiontitle, $optionvalue, $optionselected, $optionclass);
 		}
 	}
-	$online_users['total_online'] = $online_users['guests_online'] + $online_users['visible_online'] + $online_users['hidden_online'];
-	$db->sql_freeresult($result);
 
-	return $online_users;
+	return $languagelist;
 }
 
+// #############################################################################
 /**
-* Uses the result of obtain_users_online to generate a localized, readable representation.
-* @param mixed $online_users result of obtain_users_online - array with user_id lists for total, hidden and visible users, and statistics
-* @param int $item_id Indicate that the data is limited to one item and not global
-* @param string $item The name of the item which is stored in the session table as session_{$item}_id
-* @return array An array containing the string for output to the template
+* Constructs a style chooser HTML menu
+*
+* @param	integer	Style ID
+* @param	string	String repeated before style name to indicate nesting
+* @param	boolean	Whether or not to initialize this function (this function is recursive)
+* @param	boolean	Whether or not this will build the quick chooser menu
+* @param	integer Reference to the total number of styles available in the chooser
+*
+* @return	string
 */
-function obtain_users_online_string($online_users, $item_id = 0, $item = 'forum')
+function construct_style_options($styleid = -1, $depthmark = '', $init = true, $quickchooser = false, &$stylecount = 0)
 {
-	global $config, $db, $user, $auth, $phpbb_dispatcher;
+	global $vbulletin, $vbphrase, $show;
 
-	$user_online_link = $rowset = array();
-	// Need caps version of $item for language-strings
-	$item_caps = strtoupper($item);
-
-	if (count($online_users['online_users']))
+	$thisstyleid = ($quickchooser ? $vbulletin->userinfo['styleid'] : $vbulletin->userinfo['realstyleid']);
+	if ($thisstyleid == 0)
 	{
-		$sql_ary = array(
-			'SELECT'	=> 'u.username, u.username_clean, u.user_id, u.user_type, u.user_allow_viewonline, u.user_colour',
-			'FROM'		=> array(
-				USERS_TABLE	=> 'u',
-			),
-			'WHERE'		=> $db->sql_in_set('u.user_id', $online_users['online_users']),
-			'ORDER_BY'	=> 'u.username_clean ASC',
-		);
+		$thisstyleid = ($quickchooser ? $vbulletin->userinfo['realstyleid'] : $vbulletin->userinfo['styleid']);
+	}
+	if ($thisstyleid == 0)
+	{
+		$thisstyleid = $vbulletin->options['styleid'];
+	}
 
-		/**
-		* Modify SQL query to obtain online users data
-		*
-		* @event core.obtain_users_online_string_sql
-		* @var	array	online_users	Array with online users data
-		*								from obtain_users_online()
-		* @var	int		item_id			Restrict online users to item id
-		* @var	string	item			Restrict online users to a certain
-		*								session item, e.g. forum for
-		*								session_forum_id
-		* @var	array	sql_ary			SQL query array to obtain users online data
-		* @since 3.1.4-RC1
-		* @changed 3.1.7-RC1			Change sql query into array and adjust var accordingly. Allows extension authors the ability to adjust the sql_ary.
-		*/
-		$vars = array('online_users', 'item_id', 'item', 'sql_ary');
-		extract($phpbb_dispatcher->trigger_event('core.obtain_users_online_string_sql', compact($vars)));
-
-		$result = $db->sql_query($db->sql_build_query('SELECT', $sql_ary));
-		$rowset = $db->sql_fetchrowset($result);
-		$db->sql_freeresult($result);
-
-		foreach ($rowset as $row)
+	// initialize various vars
+	$stylesetlist = '';
+	if ($init)
+	{
+		// set the user's 'real style id'
+		if (!isset($vbulletin->userinfo['realstyleid']))
 		{
-			// User is logged in and therefore not a guest
-			if ($row['user_id'] != ANONYMOUS)
+			$vbulletin->userinfo['realstyleid'] = $vbulletin->userinfo['styleid'];
+		}
+
+		if (!$quickchooser)
+		{
+			if ($thisstyleid == 0)
 			{
-				if (isset($online_users['hidden_users'][$row['user_id']]))
-				{
-					$row['username'] = '<em>' . $row['username'] . '</em>';
-				}
-
-				if (!isset($online_users['hidden_users'][$row['user_id']]) || $auth->acl_get('u_viewonline') || $row['user_id'] === $user->data['user_id'])
-				{
-					$user_online_link[$row['user_id']] = get_username_string(($row['user_type'] <> USER_IGNORE) ? 'full' : 'no_profile', $row['user_id'], $row['username'], $row['user_colour']);
-				}
+				$optionselected = 'selected="selected"';
+				$show['style_option_default_selected'] = true;
 			}
+			$show['style_option_default'] = true;
 		}
 	}
 
-	/**
-	* Modify online userlist data
-	*
-	* @event core.obtain_users_online_string_before_modify
-	* @var	array	online_users		Array with online users data
-	*									from obtain_users_online()
-	* @var	int		item_id				Restrict online users to item id
-	* @var	string	item				Restrict online users to a certain
-	*									session item, e.g. forum for
-	*									session_forum_id
-	* @var	array	rowset				Array with online users data
-	* @var	array	user_online_link	Array with online users items (usernames)
-	* @since 3.1.10-RC1
-	*/
-	$vars = array(
-		'online_users',
-		'item_id',
-		'item',
-		'rowset',
-		'user_online_link',
-	);
-	extract($phpbb_dispatcher->trigger_event('core.obtain_users_online_string_before_modify', compact($vars)));
-
-	$online_userlist = implode(', ', $user_online_link);
-
-	if (!$online_userlist)
+	// check to see that the current styleid exists
+	// and workaround a very very odd bug (#2079)
+	if (isset($vbulletin->stylecache["$styleid"]) AND is_array($vbulletin->stylecache["$styleid"]))
 	{
-		$online_userlist = $user->lang['NO_ONLINE_USERS'];
+		$cache =& $vbulletin->stylecache["$styleid"];
 	}
-
-	if ($item_id === 0)
+	else if (isset($vbulletin->stylecache[$styleid]) AND is_array($vbulletin->stylecache[$styleid]))
 	{
-		$online_userlist = $user->lang['REGISTERED_USERS'] . ' ' . $online_userlist;
-	}
-	else if ($config['load_online_guests'])
-	{
-		$online_userlist = $user->lang('BROWSING_' . $item_caps . '_GUESTS', $online_users['guests_online'], $online_userlist);
+		$cache =& $vbulletin->stylecache[$styleid];
 	}
 	else
-	{
-		$online_userlist = sprintf($user->lang['BROWSING_' . $item_caps], $online_userlist);
-	}
-	// Build online listing
-	$visible_online = $user->lang('REG_USERS_TOTAL', (int) $online_users['visible_online']);
-	$hidden_online = $user->lang('HIDDEN_USERS_TOTAL', (int) $online_users['hidden_online']);
-
-	if ($config['load_online_guests'])
-	{
-		$guests_online = $user->lang('GUEST_USERS_TOTAL', (int) $online_users['guests_online']);
-		$l_online_users = $user->lang('ONLINE_USERS_TOTAL_GUESTS', (int) $online_users['total_online'], $visible_online, $hidden_online, $guests_online);
-	}
-	else
-	{
-		$l_online_users = $user->lang('ONLINE_USERS_TOTAL', (int) $online_users['total_online'], $visible_online, $hidden_online);
-	}
-
-	/**
-	* Modify online userlist data
-	*
-	* @event core.obtain_users_online_string_modify
-	* @var	array	online_users		Array with online users data
-	*									from obtain_users_online()
-	* @var	int		item_id				Restrict online users to item id
-	* @var	string	item				Restrict online users to a certain
-	*									session item, e.g. forum for
-	*									session_forum_id
-	* @var	array	rowset				Array with online users data
-	* @var	array	user_online_link	Array with online users items (usernames)
-	* @var	string	online_userlist		String containing users online list
-	* @var	string	l_online_users		String with total online users count info
-	* @since 3.1.4-RC1
-	*/
-	$vars = array(
-		'online_users',
-		'item_id',
-		'item',
-		'rowset',
-		'user_online_link',
-		'online_userlist',
-		'l_online_users',
-	);
-	extract($phpbb_dispatcher->trigger_event('core.obtain_users_online_string_modify', compact($vars)));
-
-	return array(
-		'online_userlist'	=> $online_userlist,
-		'l_online_users'	=> $l_online_users,
-	);
-}
-
-/**
-* Get option bitfield from custom data
-*
-* @param int	$bit		The bit/value to get
-* @param int	$data		Current bitfield to check
-* @return bool	Returns true if value of constant is set in bitfield, else false
-*/
-function phpbb_optionget($bit, $data)
-{
-	return ($data & 1 << (int) $bit) ? true : false;
-}
-
-/**
-* Set option bitfield
-*
-* @param int	$bit		The bit/value to set/unset
-* @param bool	$set		True if option should be set, false if option should be unset.
-* @param int	$data		Current bitfield to change
-*
-* @return int	The new bitfield
-*/
-function phpbb_optionset($bit, $set, $data)
-{
-	if ($set && !($data & 1 << $bit))
-	{
-		$data += 1 << $bit;
-	}
-	else if (!$set && ($data & 1 << $bit))
-	{
-		$data -= 1 << $bit;
-	}
-
-	return $data;
-}
-
-
-/**
-* Escapes and quotes a string for use as an HTML/XML attribute value.
-*
-* This is a port of Python xml.sax.saxutils quoteattr.
-*
-* The function will attempt to choose a quote character in such a way as to
-* avoid escaping quotes in the string. If this is not possible the string will
-* be wrapped in double quotes and double quotes will be escaped.
-*
-* @param string $data The string to be escaped
-* @param array $entities Associative array of additional entities to be escaped
-* @return string Escaped and quoted string
-*/
-function phpbb_quoteattr($data, $entities = null)
-{
-	$data = str_replace('&', '&amp;', $data);
-	$data = str_replace('>', '&gt;', $data);
-	$data = str_replace('<', '&lt;', $data);
-
-	$data = str_replace("\n", '&#10;', $data);
-	$data = str_replace("\r", '&#13;', $data);
-	$data = str_replace("\t", '&#9;', $data);
-
-	if (!empty($entities))
-	{
-		$data = str_replace(array_keys($entities), array_values($entities), $data);
-	}
-
-	if (strpos($data, '"') !== false)
-	{
-		if (strpos($data, "'") !== false)
-		{
-			$data = '"' . str_replace('"', '&quot;', $data) . '"';
-		}
-		else
-		{
-			$data = "'" . $data . "'";
-		}
-	}
-	else
-	{
-		$data = '"' . $data . '"';
-	}
-
-	return $data;
-}
-
-/**
-* Get user avatar
-*
-* @param array $user_row Row from the users table
-* @param string $alt Optional language string for alt tag within image, can be a language key or text
-* @param bool $ignore_config Ignores the config-setting, to be still able to view the avatar in the UCP
-* @param bool $lazy If true, will be lazy loaded (requires JS)
-*
-* @return string Avatar html
-*/
-function phpbb_get_user_avatar($user_row, $alt = 'USER_AVATAR', $ignore_config = false, $lazy = false)
-{
-	$row = \phpbb\avatar\manager::clean_row($user_row, 'user');
-	return phpbb_get_avatar($row, $alt, $ignore_config, $lazy);
-}
-
-/**
-* Get group avatar
-*
-* @param array $group_row Row from the groups table
-* @param string $alt Optional language string for alt tag within image, can be a language key or text
-* @param bool $ignore_config Ignores the config-setting, to be still able to view the avatar in the UCP
-* @param bool $lazy If true, will be lazy loaded (requires JS)
-*
-* @return string Avatar html
-*/
-function phpbb_get_group_avatar($group_row, $alt = 'GROUP_AVATAR', $ignore_config = false, $lazy = false)
-{
-	$row = \phpbb\avatar\manager::clean_row($group_row, 'group');
-	return phpbb_get_avatar($row, $alt, $ignore_config, $lazy);
-}
-
-/**
-* Get avatar
-*
-* @param array $row Row cleaned by \phpbb\avatar\manager::clean_row
-* @param string $alt Optional language string for alt tag within image, can be a language key or text
-* @param bool $ignore_config Ignores the config-setting, to be still able to view the avatar in the UCP
-* @param bool $lazy If true, will be lazy loaded (requires JS)
-*
-* @return string Avatar html
-*/
-function phpbb_get_avatar($row, $alt, $ignore_config = false, $lazy = false)
-{
-	global $user, $config;
-	global $phpbb_container, $phpbb_dispatcher;
-
-	if (!$config['allow_avatar'] && !$ignore_config)
-	{
-		return '';
-	}
-
-	$avatar_data = array(
-		'src' => $row['avatar'],
-		'width' => $row['avatar_width'],
-		'height' => $row['avatar_height'],
-	);
-
-	/* @var $phpbb_avatar_manager \phpbb\avatar\manager */
-	$phpbb_avatar_manager = $phpbb_container->get('avatar.manager');
-	$driver = $phpbb_avatar_manager->get_driver($row['avatar_type'], !$ignore_config);
-	$html = '';
-
-	if ($driver)
-	{
-		$html = $driver->get_custom_html($user, $row, $alt);
-		$avatar_data = $driver->get_data($row);
-	}
-	else
-	{
-		$avatar_data['src'] = '';
-	}
-
-	if (empty($html) && !empty($avatar_data['src']))
-	{
-		if ($lazy)
-		{
-			// This path is sent with the base template paths in the assign_vars()
-			// call below. We need to correct it in case we are accessing from a
-			// controller because the web paths will be incorrect otherwise.
-			$phpbb_path_helper = $phpbb_container->get('path_helper');
-			$web_path = $phpbb_path_helper->get_web_root_path();
-
-			$theme = "{$web_path}styles/" . rawurlencode($user->style['style_path']) . '/theme';
-
-			$src = 'src="' . $theme . '/images/no_avatar.gif" data-src="' . $avatar_data['src'] . '"';
-		}
-		else
-		{
-			$src = 'src="' . $avatar_data['src'] . '"';
-		}
-
-		$html = '<img class="avatar" ' . $src . ' ' .
-			($avatar_data['width'] ? ('width="' . $avatar_data['width'] . '" ') : '') .
-			($avatar_data['height'] ? ('height="' . $avatar_data['height'] . '" ') : '') .
-			'alt="' . ((!empty($user->lang[$alt])) ? $user->lang[$alt] : $alt) . '" />';
-	}
-
-	/**
-	* Event to modify HTML <img> tag of avatar
-	*
-	* @event core.get_avatar_after
-	* @var	array	row				Row cleaned by \phpbb\avatar\manager::clean_row
-	* @var	string	alt				Optional language string for alt tag within image, can be a language key or text
-	* @var	bool	ignore_config	Ignores the config-setting, to be still able to view the avatar in the UCP
-	* @var	array	avatar_data		The HTML attributes for avatar <img> tag
-	* @var	string	html			The HTML <img> tag of generated avatar
-	* @since 3.1.6-RC1
-	*/
-	$vars = array('row', 'alt', 'ignore_config', 'avatar_data', 'html');
-	extract($phpbb_dispatcher->trigger_event('core.get_avatar_after', compact($vars)));
-
-	return $html;
-}
-
-/**
-* Generate page header
-*/
-function page_header($page_title = '', $display_online_list = false, $item_id = 0, $item = 'forum', $send_headers = true)
-{
-	global $db, $config, $template, $SID, $_SID, $_EXTRA_URL, $user, $auth, $phpEx, $phpbb_root_path;
-	global $phpbb_dispatcher, $request, $phpbb_container, $phpbb_admin_path;
-
-	if (defined('HEADER_INC'))
 	{
 		return;
 	}
 
-	define('HEADER_INC', true);
-
-	// A listener can set this variable to `true` when it overrides this function
-	$page_header_override = false;
-
-	/**
-	* Execute code and/or overwrite page_header()
-	*
-	* @event core.page_header
-	* @var	string	page_title			Page title
-	* @var	bool	display_online_list		Do we display online users list
-	* @var	string	item				Restrict online users to a certain
-	*									session item, e.g. forum for
-	*									session_forum_id
-	* @var	int		item_id				Restrict online users to item id
-	* @var	bool	page_header_override	Shall we return instead of running
-	*										the rest of page_header()
-	* @since 3.1.0-a1
-	*/
-	$vars = array('page_title', 'display_online_list', 'item_id', 'item', 'page_header_override');
-	extract($phpbb_dispatcher->trigger_event('core.page_header', compact($vars)));
-
-	if ($page_header_override)
+	// loop through the stylecache to get results
+	foreach ($cache AS $x)
 	{
-		return;
-	}
-
-	// gzip_compression
-	if ($config['gzip_compress'])
-	{
-		// to avoid partially compressed output resulting in blank pages in
-		// the browser or error messages, compression is disabled in a few cases:
-		//
-		// 1) if headers have already been sent, this indicates plaintext output
-		//    has been started so further content must not be compressed
-		// 2) the length of the current output buffer is non-zero. This means
-		//    there is already some uncompressed content in this output buffer
-		//    so further output must not be compressed
-		// 3) if more than one level of output buffering is used because we
-		//    cannot test all output buffer level content lengths. One level
-		//    could be caused by php.ini output_buffering. Anything
-		//    beyond that is manual, so the code wrapping phpBB in output buffering
-		//    can easily compress the output itself.
-		//
-		if (@extension_loaded('zlib') && !headers_sent() && ob_get_level() <= 1 && ob_get_length() == 0)
+		foreach ($x AS $style)
 		{
-			ob_start('ob_gzhandler');
-		}
-	}
+			if (!$vbulletin->options['allowchangestyles'])
+			{	// Only allow the default style and any mobile styles.
+				if (!$style['userselect'] OR ($style['styleid'] != $vbulletin->options['styleid'] AND !isset($vbulletin->stylecache['mobile'][$style['styleid']])))
+				{
+					continue;
+				}
+			}
 
-	$user->update_session_infos();
-
-	// Generate logged in/logged out status
-	if ($user->data['user_id'] != ANONYMOUS)
-	{
-		$u_login_logout = append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=logout', true, $user->session_id);
-		$l_login_logout = $user->lang['LOGOUT'];
-	}
-	else
-	{
-		$redirect = $request->variable('redirect', rawurlencode($user->page['page']));
-		$u_login_logout = append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=login&amp;redirect=' . $redirect);
-		$l_login_logout = $user->lang['LOGIN'];
-	}
-
-	// Last visit date/time
-	$s_last_visit = ($user->data['user_id'] != ANONYMOUS) ? $user->format_date($user->data['session_last_visit']) : '';
-
-	// Get users online list ... if required
-	$l_online_users = $online_userlist = $l_online_record = $l_online_time = '';
-
-	if ($config['load_online'] && $config['load_online_time'] && $display_online_list)
-	{
-		/**
-		* Load online data:
-		* For obtaining another session column use $item and $item_id in the function-parameter, whereby the column is session_{$item}_id.
-		*/
-		$item_id = max($item_id, 0);
-
-		$online_users = obtain_users_online($item_id, $item);
-		$user_online_strings = obtain_users_online_string($online_users, $item_id, $item);
-
-		$l_online_users = $user_online_strings['l_online_users'];
-		$online_userlist = $user_online_strings['online_userlist'];
-		$total_online_users = $online_users['total_online'];
-
-		if ($total_online_users > $config['record_online_users'])
-		{
-			$config->set('record_online_users', $total_online_users, false);
-			$config->set('record_online_date', time(), false);
-		}
-
-		$l_online_record = $user->lang('RECORD_ONLINE_USERS', (int) $config['record_online_users'], $user->format_date($config['record_online_date'], false, true));
-
-		$l_online_time = $user->lang('VIEW_ONLINE_TIMES', (int) $config['load_online_time']);
-	}
-
-	$s_privmsg_new = false;
-
-	// Check for new private messages if user is logged in
-	if (!empty($user->data['is_registered']))
-	{
-		if ($user->data['user_new_privmsg'])
-		{
-			if (!$user->data['user_last_privmsg'] || $user->data['user_last_privmsg'] > $user->data['session_last_visit'])
+			if ($style['userselect'] OR $vbulletin->userinfo['permissions']['adminpermissions'] & $vbulletin->bf_ugp_adminpermissions['cancontrolpanel'])
 			{
-				$sql = 'UPDATE ' . USERS_TABLE . '
-					SET user_last_privmsg = ' . $user->data['session_last_visit'] . '
-					WHERE user_id = ' . $user->data['user_id'];
-				$db->sql_query($sql);
-
-				$s_privmsg_new = true;
+				$stylecount++;
+				if ($thisstyleid == $style['styleid'])
+				{
+					$optionselected = 'selected="selected"';
+				}
+				else
+				{
+					$optionselected = '';
+				}
+				$optionvalue = $style['styleid'];
+				$optiontitle = $depthmark . ' ' . htmlspecialchars_uni($style['title']);
+				$optionclass = '';
+				$stylesetlist .= render_option_template($optiontitle, $optionvalue, $optionselected, $optionclass);
+				$stylesetlist .= construct_style_options($style['styleid'], $depthmark . '--', false, $quickchooser, $stylecount);
 			}
 			else
 			{
-				$s_privmsg_new = false;
+				$stylesetlist .= construct_style_options($style['styleid'], $depthmark, false, $quickchooser, $stylecount);
+			}
+		}
+	}
+
+	return $stylesetlist;
+}
+
+// #############################################################################
+/**
+* Saves the specified data into the datastore
+*
+* @param	string	The name of the datastore item to save
+* @param	mixed	The data to be saved
+* @param        integer 1 or 0 as to whether this value is to be automatically unserialised on retrieval
+*/
+function build_datastore($title = '', $data = '', $unserialize = 0)
+{
+	global $vbulletin;
+
+	if ($title != '')
+	{
+		/*insert query*/
+		$vbulletin->db->query_write("
+			REPLACE INTO " . TABLE_PREFIX . "datastore
+				(title, data, unserialize)
+			VALUES
+				('" . $vbulletin->db->escape_string(trim($title)) . "', '" . $vbulletin->db->escape_string(trim($data)) . "', " . intval($unserialize) . ")
+		");
+
+		if (is_callable(array($vbulletin->datastore, 'build')))
+		{
+			$vbulletin->datastore->build($title, $data);
+		}
+	}
+}
+
+// #############################################################################
+/**
+* Checks whether or not user came from search engine
+*/
+function is_came_from_search_engine()
+{
+	global $vbulletin;
+
+	static $is_came_from_search_engine;	// hey, you, user, you came from search engine?
+
+	if (!isset($is_came_from_search_engine))
+	{
+		$user_referrer = $_SERVER['HTTP_REFERER'] . '.';		// we're trusting wherever the user claims they're from, if they lie, we can't do anything about it
+
+		if ($vbulletin->options['searchenginereferrers'] = trim($vbulletin->options['searchenginereferrers']))
+		{
+
+			$searchengines = preg_split('#\s+#', $vbulletin->options['searchenginereferrers'], -1, PREG_SPLIT_NO_EMPTY);
+			foreach ($searchengines AS $searchengine)
+			{
+				if (strpos($searchengine, '*') === false AND $searchengine[strlen($searchengine) - 1] != '.')
+				{
+					$searchengine .= '.';
+				}
+
+				$searchengine_regex = str_replace('\*', '(.*)', preg_quote($searchengine, '#'));
+				if (preg_match('#' . $searchengine_regex . '#U', $user_referrer))
+				{
+					$is_came_from_search_engine = true;
+					return $is_came_from_search_engine;
+				}
+			}
+		}
+
+		// if nothing to match against (or we didn't return earlier)
+		$is_came_from_search_engine = false;
+	}
+
+	return $is_came_from_search_engine;
+}
+
+// #############################################################################
+/**
+* Updates the LoadAverage DataStore
+*/
+
+function update_loadavg()
+{
+	global $vbulletin;
+
+	if (!isset($vbulletin->loadcache))
+	{
+		$vbulletin->loadcache = array();
+	}
+
+	if (function_exists('exec') AND $stats = @exec('uptime 2>&1') AND trim($stats) != '' AND preg_match('#: ([\d.,]+),?\s+([\d.,]+),?\s+([\d.,]+)$#', $stats, $regs))
+	{
+		$vbulletin->loadcache['loadavg'] = $regs[2];
+	}
+	else if (@file_exists('/proc/loadavg') AND $filestuff = @file_get_contents('/proc/loadavg'))
+	{
+		$loadavg = explode(' ', $filestuff);
+
+		$vbulletin->loadcache['loadavg'] = $loadavg[1];
+	}
+	else
+	{
+ 		$vbulletin->loadcache['loadavg'] = 0;
+	}
+
+	$vbulletin->loadcache['lastcheck'] = TIMENOW;
+	build_datastore('loadcache', serialize($vbulletin->loadcache), 1);
+}
+
+// #############################################################################
+/**
+* Escapes quotes in strings destined for Javascript
+*
+* @param	string	String to be prepared for Javascript
+* @param	string	Type of quote (single or double quote)
+*
+* @return	string
+*/
+function addslashes_js($text, $quotetype = "'")
+{
+	if ($quotetype == "'")
+	{
+		// single quotes
+		$replaced = str_replace(array('\\', '\'', "\n", "\r"), array('\\\\', "\\'","\\n", "\\r"), $text);
+	}
+	else
+	{
+		// double quotes
+		$replaced = str_replace(array('\\', '"', "\n", "\r"), array('\\\\', "\\\"","\\n", "\\r"), $text);
+	}
+
+	$replaced = preg_replace('#(-(?=-))#', "-$quotetype + $quotetype", $replaced);
+	$replaced = preg_replace('#</script#i', "<\\/scr$quotetype + {$quotetype}ipt", $replaced);
+
+	return $replaced;
+}
+
+// #############################################################################
+/**
+* Returns the provided string with occurences of replacement variables replaced with their appropriate replacement values
+*
+* @param	string	Text containing replacement variables
+* @param 	array	Override global $style if specified
+*
+* @return	string
+*/
+function process_replacement_vars($newtext, $paramstyle = false)
+{
+	global $vbulletin;
+	static $replacementvars;
+
+	if (connection_status())
+	{
+		exit;
+	}
+
+	if (is_array($paramstyle))
+	{
+		$style =& $paramstyle;
+	}
+	else
+	{
+		$style =& $GLOBALS['style'];
+	}
+
+	if ($hook = vBulletinHook::fetch_hook('replacement_vars')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook replacement_vars eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	// do vBulletin 3 replacement variables
+	if (!empty($style['replacements']))
+	{
+		if (!isset($replacementvars["$style[styleid]"]))
+		{
+			$replacementvars["$style[styleid]"] = vb_unserialize($style['replacements']);
+		}
+
+		if (is_array($replacementvars["$style[styleid]"]) AND !empty($replacementvars["$style[styleid]"]))
+		{
+			$newtext = preg_replace(array_keys($replacementvars["$style[styleid]"]), $replacementvars["$style[styleid]"], $newtext);
+		}
+	}
+
+	return $newtext;
+}
+
+// #############################################################################
+/**
+* Finishes off the current page (using templates), prints it out to the browser and halts execution
+*
+* @param	string	The HTML of the page to be printed
+* @param	boolean	Send the content length header?
+*/
+function print_output($vartext, $sendheader = true)
+{
+	global $querytime, $vbulletin, $show, $vbphrase;
+
+	if (VB_API)
+	{
+		$template = vB_Template::create('response');
+		$template->register('response', $vartext);
+		$vartext = $template->render(true, true);
+	}
+
+	if (!VB_API AND $vbulletin->options['addtemplatename'])
+	{
+		if ($doctypepos = @strpos($vartext, vB_Template_Runtime::fetchStyleVar('htmldoctype')))
+		{
+			$comment = substr($vartext, 0, $doctypepos);
+			$vartext = substr($vartext, $doctypepos + strlen(vB_Template_Runtime::fetchStyleVar('htmldoctype')));
+			$vartext = vB_Template_Runtime::fetchStyleVar('htmldoctype') . "\n" . $comment . $vartext;
+		}
+	}
+
+	if (!VB_API AND (!empty($vbulletin->db->explain) OR $vbulletin->debug))
+	{
+		$totaltime = microtime(true) - TIMESTART;
+
+		$vartext .= "<!-- Page generated in " . vb_number_format($totaltime, 5) . " seconds with " . $vbulletin->db->querycount . " queries -->";
+	}
+
+	// set cookies for displayed notices
+	if ($show['notices'] AND !defined('NOPMPOPUP') AND !empty($vbulletin->np_notices_displayed) AND is_array($vbulletin->np_notices_displayed))
+	{
+		$np_notices_cookie = $_COOKIE[COOKIE_PREFIX . 'np_notices_displayed'];
+		vbsetcookie('np_notices_displayed',
+			($np_notices_cookie ? "$np_notices_cookie," : '') . implode(',', $vbulletin->np_notices_displayed),
+			false
+		);
+	}
+
+	// debug code
+	global $DEVDEBUG, $vbcollapse;
+	if (!VB_API AND $vbulletin->debug)
+	{
+		devdebug('php_sapi_name(): ' . SAPI_NAME);
+
+		$messages = '';
+		if (is_array($DEVDEBUG))
+		{
+			foreach($DEVDEBUG AS $debugmessage)
+			{
+				$messages .= "\t<option>" . htmlspecialchars_uni($debugmessage) . "</option>\n";
+			}
+		}
+
+		if (!empty(vB_Template::$template_usage))
+		{
+			$tempusagecache = vB_Template::$template_usage;
+			$_TEMPLATEQUERIES = vB_Template::$template_queries;
+
+			unset($tempusagecache['board_inactive_warning'], $_TEMPLATEQUERIES['board_inactive_warning']);
+
+			ksort($tempusagecache);
+			foreach ($tempusagecache AS $template_name => $times)
+			{
+				$tempusagecache["$template_name"] =
+					"<span class=\"shade\" style=\"float:right\">($times)</span>" .
+						((isset($_TEMPLATEQUERIES["$template_name"]) AND $_TEMPLATEQUERIES["$template_name"]) ?
+							"<span style=\"color:red; font-weight:bold\">$template_name</span>" : $template_name);
 			}
 		}
 		else
 		{
-			$s_privmsg_new = false;
+			$tempusagecache = array();
 		}
-	}
 
-	// Negative forum and topic IDs are not allowed
-	$forum_id = max(0, $request->variable('f', 0));
-	$topic_id = max(0, $request->variable('t', 0));
-
-	$s_feed_news = false;
-
-	// Get option for news
-	if ($config['feed_enable'])
-	{
-		$sql = 'SELECT forum_id
-			FROM ' . FORUMS_TABLE . '
-			WHERE ' . $db->sql_bit_and('forum_options', FORUM_OPTION_FEED_NEWS, '<> 0');
-		$result = $db->sql_query_limit($sql, 1, 0, 600);
-		$s_feed_news = (int) $db->sql_fetchfield('forum_id');
-		$db->sql_freeresult($result);
-	}
-
-	// This path is sent with the base template paths in the assign_vars()
-	// call below. We need to correct it in case we are accessing from a
-	// controller because the web paths will be incorrect otherwise.
-	/* @var $phpbb_path_helper \phpbb\path_helper */
-	$phpbb_path_helper = $phpbb_container->get('path_helper');
-	$web_path = $phpbb_path_helper->get_web_root_path();
-
-	// Send a proper content-language to the output
-	$user_lang = $user->lang['USER_LANG'];
-	if (strpos($user_lang, '-x-') !== false)
-	{
-		$user_lang = substr($user_lang, 0, strpos($user_lang, '-x-'));
-	}
-
-	$s_search_hidden_fields = array();
-	if ($_SID)
-	{
-		$s_search_hidden_fields['sid'] = $_SID;
-	}
-
-	if (!empty($_EXTRA_URL))
-	{
-		foreach ($_EXTRA_URL as $url_param)
+		$hook_usage = '';
+		$hook_total = 0;
+		foreach (vBulletinHook::fetch_hookusage() AS $hook_name => $has_code)
 		{
-			$url_param = explode('=', $url_param, 2);
-			$s_search_hidden_fields[$url_param[0]] = $url_param[1];
+			$hook_usage .= '<li class="smallfont' . (!$has_code ? ' shade' : '') . '">' . $hook_name . '</li>';
+			$hook_total++;
 		}
-	}
-
-	$dt = $user->create_datetime();
-	$timezone_offset = $user->lang(array('timezones', 'UTC_OFFSET'), phpbb_format_timezone_offset($dt->getOffset()));
-	$timezone_name = $user->timezone->getName();
-	if (isset($user->lang['timezones'][$timezone_name]))
-	{
-		$timezone_name = $user->lang['timezones'][$timezone_name];
-	}
-
-	// Output the notifications
-	$notifications = false;
-	if ($config['load_notifications'] && $config['allow_board_notifications'] && $user->data['user_id'] != ANONYMOUS && $user->data['user_type'] != USER_IGNORE)
-	{
-		/* @var $phpbb_notifications \phpbb\notification\manager */
-		$phpbb_notifications = $phpbb_container->get('notification_manager');
-
-		$notifications = $phpbb_notifications->load_notifications('notification.method.board', array(
-			'all_unread'	=> true,
-			'limit'			=> 5,
-		));
-
-		foreach ($notifications['notifications'] as $notification)
+		if (!$hook_usage)
 		{
-			$template->assign_block_vars('notifications', $notification->prepare_for_display());
+			$hook_usage = '<li class="smallfont">&nbsp;</li>';
 		}
-	}
 
-	/** @var \phpbb\controller\helper $controller_helper */
-	$controller_helper = $phpbb_container->get('controller.helper');
-	$notification_mark_hash = generate_link_hash('mark_all_notifications_read');
-
-	$s_login_redirect = build_hidden_fields(array('redirect' => $phpbb_path_helper->remove_web_root_path(build_url())));
-
-	// Add form token for login box, in case page is presenting a login form.
-	add_form_key('login', '_LOGIN');
-
-	/**
-	 * Workaround for missing template variable in pre phpBB 3.2.6 styles.
-	 * @deprecated 3.2.7 (To be removed: 4.0.0-a1)
-	 */
-	$form_token_login = $template->retrieve_var('S_FORM_TOKEN_LOGIN');
-	if (!empty($form_token_login))
-	{
-		$s_login_redirect .= $form_token_login;
-		// Remove S_FORM_TOKEN_LOGIN as it's already appended to S_LOGIN_REDIRECT
-		$template->assign_var('S_FORM_TOKEN_LOGIN', '');
-	}
-
-	// The following assigns all _common_ variables that may be used at any point in a template.
-	$template->assign_vars(array(
-		'SITENAME'						=> $config['sitename'],
-		'SITE_DESCRIPTION'				=> $config['site_desc'],
-		'PAGE_TITLE'					=> $page_title,
-		'SCRIPT_NAME'					=> str_replace('.' . $phpEx, '', $user->page['page_name']),
-		'LAST_VISIT_DATE'				=> sprintf($user->lang['YOU_LAST_VISIT'], $s_last_visit),
-		'LAST_VISIT_YOU'				=> $s_last_visit,
-		'CURRENT_TIME'					=> sprintf($user->lang['CURRENT_TIME'], $user->format_date(time(), false, true)),
-		'TOTAL_USERS_ONLINE'			=> $l_online_users,
-		'LOGGED_IN_USER_LIST'			=> $online_userlist,
-		'RECORD_USERS'					=> $l_online_record,
-
-		'PRIVATE_MESSAGE_COUNT'			=> (!empty($user->data['user_unread_privmsg'])) ? $user->data['user_unread_privmsg'] : 0,
-		'CURRENT_USER_AVATAR'			=> phpbb_get_user_avatar($user->data),
-		'CURRENT_USERNAME_SIMPLE'		=> get_username_string('no_profile', $user->data['user_id'], $user->data['username'], $user->data['user_colour']),
-		'CURRENT_USERNAME_FULL'			=> get_username_string('full', $user->data['user_id'], $user->data['username'], $user->data['user_colour']),
-		'UNREAD_NOTIFICATIONS_COUNT'	=> ($notifications !== false) ? $notifications['unread_count'] : '',
-		'NOTIFICATIONS_COUNT'			=> ($notifications !== false) ? $notifications['unread_count'] : '',
-		'U_VIEW_ALL_NOTIFICATIONS'		=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'i=ucp_notifications'),
-		'U_MARK_ALL_NOTIFICATIONS'		=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'i=ucp_notifications&amp;mode=notification_list&amp;mark=all&amp;token=' . $notification_mark_hash),
-		'U_NOTIFICATION_SETTINGS'		=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'i=ucp_notifications&amp;mode=notification_options'),
-		'S_NOTIFICATIONS_DISPLAY'		=> $config['load_notifications'] && $config['allow_board_notifications'],
-
-		'S_USER_NEW_PRIVMSG'			=> $user->data['user_new_privmsg'],
-		'S_USER_UNREAD_PRIVMSG'			=> $user->data['user_unread_privmsg'],
-		'S_USER_NEW'					=> $user->data['user_new'],
-
-		'SID'				=> $SID,
-		'_SID'				=> $_SID,
-		'SESSION_ID'		=> $user->session_id,
-		'ROOT_PATH'			=> $web_path,
-		'BOARD_URL'			=> generate_board_url() . '/',
-
-		'L_LOGIN_LOGOUT'	=> $l_login_logout,
-		'L_INDEX'			=> ($config['board_index_text'] !== '') ? $config['board_index_text'] : $user->lang['FORUM_INDEX'],
-		'L_SITE_HOME'		=> ($config['site_home_text'] !== '') ? $config['site_home_text'] : $user->lang['HOME'],
-		'L_ONLINE_EXPLAIN'	=> $l_online_time,
-
-		'U_PRIVATEMSGS'			=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'i=pm&amp;folder=inbox'),
-		'U_RETURN_INBOX'		=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'i=pm&amp;folder=inbox'),
-		'U_MEMBERLIST'			=> append_sid("{$phpbb_root_path}memberlist.$phpEx"),
-		'U_VIEWONLINE'			=> ($auth->acl_gets('u_viewprofile', 'a_user', 'a_useradd', 'a_userdel')) ? append_sid("{$phpbb_root_path}viewonline.$phpEx") : '',
-		'U_LOGIN_LOGOUT'		=> $u_login_logout,
-		'U_INDEX'				=> append_sid("{$phpbb_root_path}index.$phpEx"),
-		'U_SEARCH'				=> append_sid("{$phpbb_root_path}search.$phpEx"),
-		'U_SITE_HOME'			=> $config['site_home_url'],
-		'U_REGISTER'			=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=register'),
-		'U_PROFILE'				=> append_sid("{$phpbb_root_path}ucp.$phpEx"),
-		'U_USER_PROFILE'		=> get_username_string('profile', $user->data['user_id'], $user->data['username'], $user->data['user_colour']),
-		'U_MODCP'				=> append_sid("{$phpbb_root_path}mcp.$phpEx", false, true, $user->session_id),
-		'U_FAQ'					=> $controller_helper->route('phpbb_help_faq_controller'),
-		'U_SEARCH_SELF'			=> append_sid("{$phpbb_root_path}search.$phpEx", 'search_id=egosearch'),
-		'U_SEARCH_NEW'			=> append_sid("{$phpbb_root_path}search.$phpEx", 'search_id=newposts'),
-		'U_SEARCH_UNANSWERED'	=> append_sid("{$phpbb_root_path}search.$phpEx", 'search_id=unanswered'),
-		'U_SEARCH_UNREAD'		=> append_sid("{$phpbb_root_path}search.$phpEx", 'search_id=unreadposts'),
-		'U_SEARCH_ACTIVE_TOPICS'=> append_sid("{$phpbb_root_path}search.$phpEx", 'search_id=active_topics'),
-		'U_DELETE_COOKIES'		=> $controller_helper->route('phpbb_ucp_delete_cookies_controller'),
-		'U_CONTACT_US'			=> ($config['contact_admin_form_enable'] && $config['email_enable']) ? append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=contactadmin') : '',
-		'U_TEAM'				=> (!$auth->acl_get('u_viewprofile')) ? '' : append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=team'),
-		'U_TERMS_USE'			=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=terms'),
-		'U_PRIVACY'				=> append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=privacy'),
-		'UA_PRIVACY'			=> addslashes(append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=privacy')),
-		'U_RESTORE_PERMISSIONS'	=> ($user->data['user_perm_from'] && $auth->acl_get('a_switchperm')) ? append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=restore_perm') : '',
-		'U_FEED'				=> $controller_helper->route('phpbb_feed_index'),
-
-		'S_USER_LOGGED_IN'		=> ($user->data['user_id'] != ANONYMOUS) ? true : false,
-		'S_AUTOLOGIN_ENABLED'	=> ($config['allow_autologin']) ? true : false,
-		'S_BOARD_DISABLED'		=> ($config['board_disable']) ? true : false,
-		'S_REGISTERED_USER'		=> (!empty($user->data['is_registered'])) ? true : false,
-		'S_IS_BOT'				=> (!empty($user->data['is_bot'])) ? true : false,
-		'S_USER_LANG'			=> $user_lang,
-		'S_USER_BROWSER'		=> (isset($user->data['session_browser'])) ? $user->data['session_browser'] : $user->lang['UNKNOWN_BROWSER'],
-		'S_USERNAME'			=> $user->data['username'],
-		'S_CONTENT_DIRECTION'	=> $user->lang['DIRECTION'],
-		'S_CONTENT_FLOW_BEGIN'	=> ($user->lang['DIRECTION'] == 'ltr') ? 'left' : 'right',
-		'S_CONTENT_FLOW_END'	=> ($user->lang['DIRECTION'] == 'ltr') ? 'right' : 'left',
-		'S_CONTENT_ENCODING'	=> 'UTF-8',
-		'S_TIMEZONE'			=> sprintf($user->lang['ALL_TIMES'], $timezone_offset, $timezone_name),
-		'S_DISPLAY_ONLINE_LIST'	=> ($l_online_time) ? 1 : 0,
-		'S_DISPLAY_SEARCH'		=> (!$config['load_search']) ? 0 : (isset($auth) ? ($auth->acl_get('u_search') && $auth->acl_getf_global('f_search')) : 1),
-		'S_DISPLAY_PM'			=> ($config['allow_privmsg'] && !empty($user->data['is_registered']) && ($auth->acl_get('u_readpm') || $auth->acl_get('u_sendpm'))) ? true : false,
-		'S_DISPLAY_MEMBERLIST'	=> (isset($auth)) ? $auth->acl_get('u_viewprofile') : 0,
-		'S_NEW_PM'				=> ($s_privmsg_new) ? 1 : 0,
-		'S_REGISTER_ENABLED'	=> ($config['require_activation'] != USER_ACTIVATION_DISABLE) ? true : false,
-		'S_FORUM_ID'			=> $forum_id,
-		'S_TOPIC_ID'			=> $topic_id,
-
-		'S_LOGIN_ACTION'		=> ((!defined('ADMIN_START')) ? append_sid("{$phpbb_root_path}ucp.$phpEx", 'mode=login') : append_sid("{$phpbb_admin_path}index.$phpEx", false, true, $user->session_id)),
-		'S_LOGIN_REDIRECT'		=> $s_login_redirect,
-
-		'S_ENABLE_FEEDS'			=> ($config['feed_enable']) ? true : false,
-		'S_ENABLE_FEEDS_OVERALL'	=> ($config['feed_overall']) ? true : false,
-		'S_ENABLE_FEEDS_FORUMS'		=> ($config['feed_overall_forums']) ? true : false,
-		'S_ENABLE_FEEDS_TOPICS'		=> ($config['feed_topics_new']) ? true : false,
-		'S_ENABLE_FEEDS_TOPICS_ACTIVE'	=> ($config['feed_topics_active']) ? true : false,
-		'S_ENABLE_FEEDS_NEWS'		=> ($s_feed_news) ? true : false,
-
-		'S_LOAD_UNREADS'			=> (bool) $config['load_unreads_search'] && ($config['load_anon_lastread'] || !empty($user->data['is_registered'])),
-
-		'S_SEARCH_HIDDEN_FIELDS'	=> build_hidden_fields($s_search_hidden_fields),
-
-		'T_ASSETS_VERSION'		=> $config['assets_version'],
-		'T_ASSETS_PATH'			=> "{$web_path}assets",
-		'T_THEME_PATH'			=> "{$web_path}styles/" . rawurlencode($user->style['style_path']) . '/theme',
-		'T_TEMPLATE_PATH'		=> "{$web_path}styles/" . rawurlencode($user->style['style_path']) . '/template',
-		'T_SUPER_TEMPLATE_PATH'	=> "{$web_path}styles/" . rawurlencode($user->style['style_path']) . '/template',
-		'T_IMAGES_PATH'			=> "{$web_path}images/",
-		'T_SMILIES_PATH'		=> "{$web_path}{$config['smilies_path']}/",
-		'T_AVATAR_PATH'			=> "{$web_path}{$config['avatar_path']}/",
-		'T_AVATAR_GALLERY_PATH'	=> "{$web_path}{$config['avatar_gallery_path']}/",
-		'T_ICONS_PATH'			=> "{$web_path}{$config['icons_path']}/",
-		'T_RANKS_PATH'			=> "{$web_path}{$config['ranks_path']}/",
-		'T_UPLOAD_PATH'			=> "{$web_path}{$config['upload_path']}/",
-		'T_STYLESHEET_LINK'		=> "{$web_path}styles/" . rawurlencode($user->style['style_path']) . '/theme/stylesheet.css?assets_version=' . $config['assets_version'],
-		'T_STYLESHEET_LANG_LINK'=> "{$web_path}styles/" . rawurlencode($user->style['style_path']) . '/theme/' . $user->lang_name . '/stylesheet.css?assets_version=' . $config['assets_version'],
-
-		'T_FONT_AWESOME_LINK'	=> !empty($config['allow_cdn']) && !empty($config['load_font_awesome_url']) ? $config['load_font_awesome_url'] : "{$web_path}assets/css/font-awesome.min.css?assets_version=" . $config['assets_version'],
-
-		'T_JQUERY_LINK'			=> !empty($config['allow_cdn']) && !empty($config['load_jquery_url']) ? $config['load_jquery_url'] : "{$web_path}assets/javascript/jquery-3.7.1.min.js?assets_version=" . $config['assets_version'],
-		'S_ALLOW_CDN'			=> !empty($config['allow_cdn']),
-		'S_COOKIE_NOTICE'		=> !empty($config['cookie_notice']),
-
-		'T_THEME_NAME'			=> rawurlencode($user->style['style_path']),
-		'T_THEME_LANG_NAME'		=> $user->lang_name,
-		'T_TEMPLATE_NAME'		=> $user->style['style_path'],
-		'T_SUPER_TEMPLATE_NAME'	=> rawurlencode((isset($user->style['style_parent_tree']) && $user->style['style_parent_tree']) ? $user->style['style_parent_tree'] : $user->style['style_path']),
-		'T_IMAGES'				=> 'images',
-		'T_SMILIES'				=> $config['smilies_path'],
-		'T_AVATAR'				=> $config['avatar_path'],
-		'T_AVATAR_GALLERY'		=> $config['avatar_gallery_path'],
-		'T_ICONS'				=> $config['icons_path'],
-		'T_RANKS'				=> $config['ranks_path'],
-		'T_UPLOAD'				=> $config['upload_path'],
-
-		'SITE_LOGO_IMG'			=> $user->img('site_logo'),
-	));
-
-	$http_headers = array();
-
-	if ($send_headers)
-	{
-		// An array of http headers that phpBB will set. The following event may override these.
-		$http_headers += array(
-			// application/xhtml+xml not used because of IE
-			'Content-type' => 'text/html; charset=UTF-8',
-			'Cache-Control' => 'private, no-cache="set-cookie"',
-			'Expires' => gmdate('D, d M Y H:i:s', time()) . ' GMT',
-			'Referrer-Policy' => 'strict-origin-when-cross-origin',
-		);
-		if (!empty($user->data['is_bot']))
+		$phrase_groups = '';
+		sort($GLOBALS['phrasegroups']);
+		foreach ($GLOBALS['phrasegroups'] AS $phrase_group)
 		{
-			// Let reverse proxies know we detected a bot.
-			$http_headers['X-PHPBB-IS-BOT'] = 'yes';
+			$phrase_groups .= '<li class="smallfont">' . $phrase_group . '</li>';
 		}
-	}
-
-	/**
-	* Execute code and/or overwrite _common_ template variables after they have been assigned.
-	*
-	* @event core.page_header_after
-	* @var	string	page_title			Page title
-	* @var	bool	display_online_list		Do we display online users list
-	* @var	string	item				Restrict online users to a certain
-	*									session item, e.g. forum for
-	*									session_forum_id
-	* @var	int		item_id				Restrict online users to item id
-	* @var	array		http_headers			HTTP headers that should be set by phpbb
-	*
-	* @since 3.1.0-b3
-	*/
-	$vars = array('page_title', 'display_online_list', 'item_id', 'item', 'http_headers');
-	extract($phpbb_dispatcher->trigger_event('core.page_header_after', compact($vars)));
-
-	foreach ($http_headers as $hname => $hval)
-	{
-		header((string) $hname . ': ' . (string) $hval);
-	}
-
-	return;
-}
-
-/**
-* Check and display the SQL report if requested.
-*
-* @param \phpbb\request\request_interface		$request	Request object
-* @param \phpbb\auth\auth						$auth		Auth object
-* @param \phpbb\db\driver\driver_interface		$db			Database connection
- *
- * @deprecated 3.3.1 (To be removed: 4.0.0-a1); use controller helper's display_sql_report()
-*/
-function phpbb_check_and_display_sql_report(\phpbb\request\request_interface $request, \phpbb\auth\auth $auth, \phpbb\db\driver\driver_interface $db)
-{
-	global $phpbb_container;
-
-	/** @var \phpbb\controller\helper $controller_helper */
-	$controller_helper = $phpbb_container->get('controller.helper');
-
-	$controller_helper->display_sql_report();
-}
-
-/**
-* Generate the debug output string
-*
-* @param \phpbb\db\driver\driver_interface	$db			Database connection
-* @param \phpbb\config\config				$config		Config object
-* @param \phpbb\auth\auth					$auth		Auth object
-* @param \phpbb\user						$user		User object
-* @param \phpbb\event\dispatcher_interface	$phpbb_dispatcher	Event dispatcher
-* @return string
-*/
-function phpbb_generate_debug_output(\phpbb\db\driver\driver_interface $db, \phpbb\config\config $config, \phpbb\auth\auth $auth, \phpbb\user $user, \phpbb\event\dispatcher_interface $phpbb_dispatcher)
-{
-	global $phpbb_container;
-
-	$debug_info = array();
-
-	// Output page creation time
-	if ($phpbb_container->getParameter('debug.load_time'))
-	{
-		if (isset($GLOBALS['starttime']))
+		if (!$phrase_groups)
 		{
-			$totaltime = microtime(true) - $GLOBALS['starttime'];
-			$debug_info[] = sprintf('<span title="SQL time: %.3fs / PHP time: %.3fs">Time: %.3fs</span>', $db->get_sql_time(), ($totaltime - $db->get_sql_time()), $totaltime);
+			$phrase_groups = '<li class="smallfont">&nbsp;</li>';
 		}
+
+		$vbcollapse['collapseimg_debuginfo'] = (!empty($vbcollapse['collapseimg_debuginfo']) ? $vbcollapse['collapseimg_debuginfo'] : '');
+		$vbcollapse['collapseobj_debuginfo'] = (!empty($vbcollapse['collapseobj_debuginfo']) ? $vbcollapse['collapseobj_debuginfo'] : '');
+
+		$debughtml = "
+			<div class=\"block\" id=\"debuginfo\" style=\"width:800px; margin:4px auto;\">
+				<h2 class=\"blockhead collapse\">
+					<a style=\"float:" . vB_Template_Runtime::fetchStyleVar('right') . ";\" href=\"" . htmlspecialchars_uni($vbulletin->input->fetch_relpath()) . "#\" title=\"Close Debug Information\" onclick=\"document.getElementById('debuginfo').parentNode.removeChild(document.getElementById('debuginfo')); return false;\">X</a>
+						vBulletin {$vbulletin->options['templateversion']} Debug Information
+				</h2>
+				<div style=\"border:" . vB_Template_Runtime::fetchStyleVar('blockhead_border') . "; border-top:0;\">
+					<div class=\"blockbody\">
+						<div class=\"blockrow\">
+						<ul style=\"list-style:none; margin:0px; padding:0px\">
+							<li class=\"smallfont\" style=\"display:inline; margin-right:8px\"><span class=\"shade\">Page Generation</span> " . vb_number_format($totaltime, 5) . " seconds</li>
+							" . (function_exists('memory_get_usage') ? "<li class=\"smallfont\" style=\"display:inline; margin-right:8px\"><span class=\"shade\">Memory Usage</span> " . number_format(memory_get_usage() / 1024) . 'KB</li>' : '') . "
+							<li class=\"smallfont\" style=\"display:inline; margin-right:8px\"><span class=\"shade\">Queries Executed</span> " . (empty($_TEMPLATEQUERIES) ? $vbulletin->db->querycount : "<span title=\"Uncached Templates!\" style=\"color:red; font-weight:bold\">{$vbulletin->db->querycount}</span>") . " <a href=\"" . ($vbulletin->scriptpath) . (strpos($vbulletin->scriptpath, '?') === false ? '?' : '&amp;') . "explain=1\" target=\"_blank\" title=\"Explain Queries\">(?)</a></li>
+						</ul>
+						</div>
+					</div>
+					<div class=\"blocksubhead collapse\" style=\"width: 98.5%; padding-" . vB_Template_Runtime::fetchStyleVar('right') . ": 1px;\">
+						<a style=\"top:5px;\" class=\"collapse\" id=\"collapse_debuginfo_body\" href=\"#top\"><img src=\"" . vB_Template_Runtime::fetchStyleVar('imgdir_button') . "/collapse_40b.png\" alt=\"\" title=\"Collapse Debug Information\" /></a>
+						More Information
+					</div>
+					<div class=\"blockbody\" id=\"debuginfo_body\">
+						<div class=\"blockrow\">
+							<div style=\"width:48%; float:left;\">
+								<div style=\"margin-bottom:6px; font-weight:bold;\">Template Usage (" . sizeof($tempusagecache) . "):</div>
+						<ul style=\"list-style:none; margin:0px; padding:0px\"><li class=\"smallfont\">" . implode('</li><li class="smallfont">', $tempusagecache) . "&nbsp;</li></ul>
+						<hr style=\"margin:10px 0px 10px 0px\" />
+
+								<div style=\"margin-bottom:6px; font-weight:bold;\">Phrase Groups Available (" . sizeof($GLOBALS['phrasegroups']) . "):</div>
+						<ul style=\"list-style:none; margin:0px; padding:0px\">$phrase_groups</ul>
+							</div>
+							<div style=\"width:48%; float:right;\">
+								<div style=\"margin-bottom:6px; font-weight:bold;\">Included Files (" . sizeof($included_files = get_included_files()) . "):</div>
+						<ul style=\"list-style:none; margin:0px; padding:0px\"><li class=\"smallfont\">" . implode('</li><li class="smallfont">', str_replace(str_replace('\\', '/', DIR) . '/', '', preg_replace('#^(.*/)#si', '<span class="shade">./\1</span>', str_replace('\\', '/', $included_files)))) . "&nbsp;</li></ul>
+						<hr style=\"margin:10px 0px 10px 0px\" />
+
+								<div style=\"margin-bottom:6px; font-weight:bold;\">Hooks Called ($hook_total):</div>
+						<ul style=\"list-style:none; margin:0px; padding:0px\">$hook_usage</ul>
+							</div>
+							<br style=\"clear:both;\" />
+						</div>
+					</div>
+					<div class=\"blockbody\">
+						<div class=\"blockrow\">
+							<label>Messages:<select style=\"display:block; width:100%\">$messages</select></label>
+						</div>
+					</div>
+				</div>
+			</div>
+		";
+
+		$vartext = str_replace('</body>', "<!--start debug html-->$debughtml<!--end debug html-->\n</body>", $vartext);
+	}
+	// end debug code
+
+	$output = process_replacement_vars($vartext);
+
+	if (!VB_API AND ($vbulletin->debug AND function_exists('memory_get_usage')))
+	{
+		$output = preg_replace('#(<!--querycount-->Executed <b>\d+</b> queries<!--/querycount-->)#siU', 'Memory Usage: <strong>' . number_format((memory_get_usage() / 1024)) . 'KB</strong>, \1', $output);
 	}
 
-	if ($phpbb_container->getParameter('debug.memory'))
+	// parse PHP include ##################
+	if ($hook = vBulletinHook::fetch_hook('global_complete')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook global_complete eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+
+	// make sure headers sent returns correctly
+	if (ob_get_level() AND ob_get_length())
 	{
-		$memory_usage = memory_get_peak_usage();
-		if ($memory_usage)
+		ob_end_flush();
+	}
+
+	if (defined('VB_API') AND VB_API === true AND !headers_sent() AND $sendheader)
+	{
+		// API Verification
+		global $VB_API_REQUESTS;
+		if (!in_array($VB_API_REQUESTS['api_m'], array('login_login', 'login_logout')))
 		{
-			$memory_usage = get_formatted_filesize($memory_usage);
-
-			$debug_info[] = 'Peak Memory Usage: ' . $memory_usage;
+			$sign = md5($output . $vbulletin->apiclient['apiaccesstoken'] . $vbulletin->apiclient['apiclientid'] . $vbulletin->apiclient['secret'] . $vbulletin->options['apikey']);
+			@header('Authorization: ' . $sign);
 		}
 
-		$debug_info[] = 'GZIP: ' . (($config['gzip_compress'] && @extension_loaded('zlib')) ? 'On' : 'Off');
-
-		if ($user->load)
+		if (!$vbulletin->debug OR !$vbulletin->GPC['debug'])
 		{
-			$debug_info[] = 'Load: ' . $user->load;
+			//  JSON header
+			@header('Content-Type: application/json');
 		}
+
 	}
 
-	if ($phpbb_container->getParameter('debug.sql_explain'))
+	if (!headers_sent())
 	{
-		$debug_info[] = sprintf('<span title="Cached: %d">Queries: %d</span>', $db->sql_num_queries(true), $db->sql_num_queries());
-
-		if ($auth->acl_get('a_'))
+		if ($vbulletin->options['gzipoutput'])
 		{
-			$debug_info[] = '<a href="' . build_url() . '&amp;explain=1">SQL Explain</a>';
+			$output = fetch_gzipped_text($output, $vbulletin->options['gziplevel']);
 		}
-	}
 
-	/**
-	* Modify debug output information
-	*
-	* @event core.phpbb_generate_debug_output
-	* @var	array	debug_info		Array of strings with debug information
-	*
-	* @since 3.1.0-RC3
-	*/
-	$vars = array('debug_info');
-	extract($phpbb_dispatcher->trigger_event('core.phpbb_generate_debug_output', compact($vars)));
-
-	return implode(' | ', $debug_info);
-}
-
-/**
-* Generate page footer
-*
-* @param bool $run_cron Whether or not to run the cron
-* @param bool $display_template Whether or not to display the template
-* @param bool $exit_handler Whether or not to run the exit_handler()
-*/
-function page_footer($run_cron = true, $display_template = true, $exit_handler = true)
-{
-	global $phpbb_dispatcher, $phpbb_container, $template;
-
-	// A listener can set this variable to `true` when it overrides this function
-	$page_footer_override = false;
-
-	/**
-	* Execute code and/or overwrite page_footer()
-	*
-	* @event core.page_footer
-	* @var	bool	run_cron			Shall we run cron tasks
-	* @var	bool	page_footer_override	Shall we return instead of running
-	*										the rest of page_footer()
-	* @since 3.1.0-a1
-	*/
-	$vars = array('run_cron', 'page_footer_override');
-	extract($phpbb_dispatcher->trigger_event('core.page_footer', compact($vars)));
-
-	if ($page_footer_override)
-	{
-		return;
-	}
-
-	/** @var \phpbb\controller\helper $controller_helper */
-	$controller_helper = $phpbb_container->get('controller.helper');
-
-	$controller_helper->display_footer($run_cron);
-
-	/**
-	* Execute code and/or modify output before displaying the template.
-	*
-	* @event core.page_footer_after
-	* @var	bool display_template	Whether or not to display the template
-	* @var	bool exit_handler		Whether or not to run the exit_handler()
-	*
-	* @since 3.1.0-RC5
-	*/
-	$vars = array('display_template', 'exit_handler');
-	extract($phpbb_dispatcher->trigger_event('core.page_footer_after', compact($vars)));
-
-	if ($display_template)
-	{
-		$template->display('body');
-	}
-
-	garbage_collection();
-
-	if ($exit_handler)
-	{
-		exit_handler();
-	}
-}
-
-/**
-* Closing the cache object and the database
-* Cool function name, eh? We might want to add operations to it later
-*/
-function garbage_collection()
-{
-	global $cache, $db;
-	global $phpbb_dispatcher;
-
-	if (!empty($phpbb_dispatcher))
-	{
-		/**
-		* Unload some objects, to free some memory, before we finish our task
-		*
-		* @event core.garbage_collection
-		* @since 3.1.0-a1
-		*/
-		$phpbb_dispatcher->dispatch('core.garbage_collection');
-	}
-
-	// Unload cache, must be done before the DB connection if closed
-	if (!empty($cache))
-	{
-		$cache->unload();
-	}
-
-	// Close our DB connection.
-	if (!empty($db))
-	{
-		$db->sql_close();
-	}
-}
-
-/**
-* Handler for exit calls in phpBB.
-* This function supports hooks.
-*
-* Note: This function is called after the template has been outputted.
-*/
-function exit_handler()
-{
-	global $phpbb_hook;
-
-	if (!empty($phpbb_hook) && $phpbb_hook->call_hook(__FUNCTION__))
-	{
-		if ($phpbb_hook->hook_return(__FUNCTION__))
+		if ($sendheader AND $vbulletin->donegzip)
 		{
-			return $phpbb_hook->hook_return_result(__FUNCTION__);
+			@header('Content-Length: ' . strlen($output));
 		}
 	}
 
-	// As a pre-caution... some setups display a blank page if the flush() is not there.
-	(ob_get_level() > 0) ? @ob_flush() : @flush();
+	// Trigger shutdown event
+	$vbulletin->shutdown->shutdown();
+
+	if (defined('NOSHUTDOWNFUNC'))
+	{
+		exec_shut_down();
+	}
+
+	// show regular page
+	if (empty($vbulletin->db->explain) OR (defined('VB_API') AND VB_API === true))
+	{
+		echo $output;
+	}
+	// show explain
+	elseif (!VB_API)
+	{
+		$querytime = $vbulletin->db->time_total;
+		echo "\n<b>Page generated in $totaltime seconds with " . $vbulletin->db->querycount . " queries,\nspending $querytime doing MySQL queries and " . ($totaltime - $querytime) . " doing PHP things.\n\n<hr />Shutdown Queries:</b>" . (defined('NOSHUTDOWNFUNC') ? " <b>DISABLED</b>" : '') . "<hr />\n\n";
+	}
+
+	// broken if zlib.output_compression is on with Apache 2
+	if (SAPI_NAME != 'apache2handler' AND SAPI_NAME != 'apache2filter')
+	{
+		flush();
+	}
 
 	exit;
 }
 
+// #############################################################################
 /**
-* Handler for init calls in phpBB. This function is called in \phpbb\user::setup();
-* This function supports hooks.
+* Converts raw link information into an appropriate URL
+* Verifies that the requested linktype can be handled
+*
+* @param	string	Type of link, 'thread', etc
+* @param	array		Specific information relevant to the page being linked to, $threadinfo, etc
+* @param	array		Other information relevant to the page being linked to
+* @param	string	Override the default $linkinfo[userid] with $linkinfo[$primaryid]
+* @param	string	Override the default $linkinfo[title] with $linkinfo[$primarytitle]
+* @param	bool	Get the raw, canonical url.  Set to true if the url is for a redirect.
 */
-function phpbb_user_session_handler()
+function fetch_seo_url($link, $linkinfo, $pageinfo = null, $primaryid = null, $primarytitle = null, $canonical = false)
 {
-	global $phpbb_hook;
+	global $vbulletin;
 
-	if (!empty($phpbb_hook) && $phpbb_hook->call_hook(__FUNCTION__))
+	require_once(DIR . '/includes/class_friendly_url.php');
+	$friendlyurl = vB_Friendly_Url::fetchLibrary($vbulletin, $link, $linkinfo, $pageinfo, $primaryid, $primarytitle);
+
+	return $friendlyurl->get_url(false, $canonical);
+}
+
+/**
+* Verifies that we are at the proper canonical seo url based on admin settings
+*
+* @param	string	Type of link, 'thread', etc
+* @param	array		Specific information relevant to the page being linked to, $threadinfo, etc
+* @param	array		Other information relevant to the page being linked to
+* @param	string	Override the default $linkinfo[userid] with $linkinfo[$primaryid]
+* @param	string	Override the default $linkinfo[title] with $linkinfo[$primarytitle]
+*/
+function verify_seo_url($link, $linkinfo, $pageinfo = null, $primaryid = null, $primarytitle = null)
+{
+	global $vbulletin;
+
+	require_once(DIR . '/includes/class_friendly_url.php');
+
+	// Check we have something to compare
+	if (empty($linkinfo) OR !isset($vbulletin->input->friendly_uri))
 	{
-		if ($phpbb_hook->hook_return(__FUNCTION__))
+		return;
+	}
+
+	// Redirect if the current request is not canonical
+	$canonical = vB_Friendly_Url::fetchLibrary($vbulletin, $link . '|nosession', $linkinfo, $pageinfo, $primaryid, $primarytitle);
+	$canonical->redirect_canonical_url($vbulletin->input->friendly_uri);
+
+
+	// Set the WOLPATH
+	$url = $canonical->get_url(FRIENDLY_URL_OFF);
+	$vbulletin->session->set('location', $url);
+	define('WOLPATH', $vbulletin->input->strip_sessionhash($url));
+}
+
+
+function verify_subdirectory_url($prefix, $scriptid = null)
+{
+	global $vbulletin;
+	if (!$prefix)
+	{
+		return;
+	}
+
+	// Never redirect a post
+	// unless we're in debug mode and we wan't to error out on the bad urls
+	// unless again its ajax... we're relying on the old urls for ajax because
+	// a) it doesn't matter, users and search engines one see them and b) getting the
+	// url logic into javascript is difficult.
+	if (('GET' != $_SERVER['REQUEST_METHOD']) AND
+		(!(defined('DEV_REDIRECT_404') AND DEV_REDIRECT_404) OR $vbulletin->GPC['ajax']) )
+	{
+		return;
+	}
+
+	if (defined('FRIENDLY_URL_LINK'))
+	{
+		$friendly = vB_Friendly_Url::fetchLibrary($vbulletin, FRIENDLY_URL_LINK . '|nosession');
+		if (vB_Friendly_Url::getMethodUsed() == FRIENDLY_URL_REWRITE)
 		{
-			return $phpbb_hook->hook_return_result(__FUNCTION__);
+			$scriptid = $friendly->getRewriteSegment();
+		}
+		else
+		{
+			$scriptid = $friendly->getScript();
+		}
+	}
+	else
+	{
+		if (is_null($scriptid))
+		{
+			$scriptid = THIS_SCRIPT;
 		}
 	}
 
-	return;
-}
-
-/**
-* Casts a numeric string $input to an appropriate numeric type (i.e. integer or float)
-*
-* @param string $input		A numeric string.
-*
-* @return int|float			Integer $input if $input fits integer,
-*							float $input otherwise.
-*/
-function phpbb_to_numeric($input)
-{
-	return ($input > PHP_INT_MAX) ? (float) $input : (int) $input;
-}
-
-/**
-* Get the board contact details (e.g. for emails)
-*
-* @param \phpbb\config\config	$config
-* @param string					$phpEx
-* @return string
-*/
-function phpbb_get_board_contact(\phpbb\config\config $config, $phpEx)
-{
-	if ($config['contact_admin_form_enable'])
+	$pos = strrpos(VB_URL_CLEAN, '/' . $scriptid);
+	if ($pos === false)
 	{
-		return generate_board_url() . '/memberlist.' . $phpEx . '?mode=contactadmin';
+		//if we don't know what this url is, then lets not try to mess with it.
+		//this came up with the situation where the main index.php is set to forum
+		//but the forums have been moved to a subdirectory.  Doesn't make much sense
+		//but we should handle it gracefully.
+		return;
+	}
+
+	$base_part = substr(VB_URL_CLEAN, 0, $pos);
+	$script_part = substr(VB_URL_CLEAN, $pos+1);
+
+	if (!preg_match('#' . preg_quote($prefix) . '$#', $base_part))
+	{
+		//force the old urls to 404 for testing purposes
+		if (defined('DEV_REDIRECT_404') AND DEV_REDIRECT_404)
+		{
+			//dev only, no need to phrase the error.
+			header("HTTP/1.0 404 Not Found");
+			standard_error("old style url found, shouldn't get here");
+		}
+		else
+		{
+			$url = $prefix . '/' . $script_part;
+			// redirect to the correct url
+			exec_header_redirect($url, 301);
+		}
+	}
+}
+
+
+function verify_forum_url($scriptid = null)
+{
+	global $vbulletin;
+	return verify_subdirectory_url($vbulletin->options['vbforum_url'], $scriptid);
+}
+
+
+/**
+ * Implodes an array using both values and keys
+ *
+ * @param string $glue1							- Glue between key and value
+ * @param string $glue2							- Glue between value and key
+ * @param mixed $array							- Arr to implode
+ * @param boolean $skip_empty					- Whether to skip empty elements
+ * @return string								- The imploded result
+ */
+function implode_both($glue1, $glue2, $array, $skip_empty = false)
+{
+	if (!is_array($array))
+	{
+		return '';
+	}
+
+	$newarray = array();
+	foreach ($array as $key => $val)
+	{
+		if (!$skip_empty OR !empty($val))
+		{
+			$newarray[$key] = $key . $glue1 . $val;
+		}
+	}
+
+	return implode($glue2, $newarray);
+}
+
+/**
+ * Implodes an assoc array into a partial url query string
+ *
+ * @param mixed $array							- Array to parse
+ * @param boolean $skip_empty					- Whether to skip empty elements
+ * @return string								- The parsed result
+ */
+function urlimplode($array, $skip_empty = true, $skip_urlencode = false, $preserve_uni = false)
+{
+	if (!$skip_urlencode)
+	{
+		foreach ($array AS $key => $value)
+		{
+			$array[$key] = ($preserve_uni ? urlencode_uni($value) : urlencode($value));
+		}
+	}
+
+	return implode_both('=', ($skip_urlencode ? '&' : '&amp;'), $array, $skip_empty);
+}
+
+// #############################################################################
+/**
+* Performs general clean-up after the system exits, such as running shutdown queries
+*/
+function exec_shut_down()
+{
+	global $vbulletin;
+	global $foruminfo, $threadinfo, $calendarinfo;
+
+	if (VB_AREA == 'Install' OR VB_AREA == 'Upgrade')
+	{
+		return;
+	}
+
+	$vbulletin->db->unlock_tables();
+
+	if (!empty($vbulletin->userinfo['badlocation']))
+	{
+		$threadinfo = array('threadid' => 0);
+		$foruminfo = array('forumid' => 0);
+		$calendarinfo = array('calendarid' => 0);
+	}
+
+	if (!$vbulletin->options['bbactive'] AND !($vbulletin->userinfo['permissions']['adminpermissions'] & $vbulletin->bf_ugp_adminpermissions['cancontrolpanel']))
+	{ // Forum is disabled and this is not someone with admin access
+		$vbulletin->userinfo['badlocation'] = 2;
+	}
+
+	if (class_exists('vBulletinHook', false))
+	{
+		if ($hook = vBulletinHook::fetch_hook('global_shutdown')) { try { eval($hook); } catch (\Error $_vbHkErr) { trigger_error('vB hook global_shutdown eval error: ' . $_vbHkErr->getMessage(), E_USER_WARNING); } }
+	}
+
+	if (is_object($vbulletin->session))
+	{
+		if (!defined('LOCATION_BYPASS'))
+		{
+			$vbulletin->session->set('inforum', (!empty($foruminfo['forumid']) ? $foruminfo['forumid'] : 0));
+			$vbulletin->session->set('inthread', (!empty($threadinfo['threadid']) ? $threadinfo['threadid'] : 0));
+			$vbulletin->session->set('incalendar', (!empty($calendarinfo['calendarid']) ? $calendarinfo['calendarid'] : 0));
+		}
+		$vbulletin->session->set('badlocation', (!empty($vbulletin->userinfo['badlocation']) ? $vbulletin->userinfo['badlocation'] : ''));
+		if ($vbulletin->session->vars['loggedin'] == 1 AND !$vbulletin->session->created)
+		{
+			# If loggedin = 1, this is out first page view after a login so change value to 2 to signify we are past the first page view
+			# We do a DST update check if loggedin = 1
+			$vbulletin->session->set('loggedin', 2);
+			if (!empty($vbulletin->profilefield['required']))
+			{
+				foreach ($vbulletin->profilefield['required'] AS $fieldname => $value)
+				{
+					if (!isset($vbulletin->userinfo["$fieldname"]) OR $vbulletin->userinfo["$fieldname"] === '')
+					{
+						$vbulletin->session->set('profileupdate', 1);
+						break;
+					}
+				}
+			}
+		}
+		$vbulletin->session->save();
+	}
+
+	if (is_array($vbulletin->db->shutdownqueries))
+	{
+		$vbulletin->db->hide_errors();
+		foreach($vbulletin->db->shutdownqueries AS $name => $query)
+		{
+			if (!empty($query) AND ($name !== 'pmpopup' OR !defined('NOPMPOPUP')))
+			{
+				$vbulletin->db->query_write($query);
+			}
+		}
+		$vbulletin->db->show_errors();
+	}
+
+	if (!$vbulletin->options['mailqueue'])
+	{
+		exec_mail_queue();
+	}
+
+	// Make sure the database connection is closed since it can get hung up for a long time on php4 do to the mysterious echo() lagging issue
+	// If NOSHUTDOWNFUNC is defined then this function should always be the last one called, before echoing of data
+	if (defined('NOSHUTDOWNFUNC'))
+	{
+		$vbulletin->db->close();
+	}
+	$vbulletin->db->shutdownqueries = array();
+	// bye bye!
+}
+
+/**
+ * Spreads an array of values across the given number of stepped levels based on
+ * their standard deviation from the mean value.
+ *
+ * The function accepts an array of $id => $value and returns $id => $level.
+ *
+ * @param array $values							- Array of id => values
+ * @param integer $levels						- Number of levels to assign
+ */
+function fetch_standard_deviated_levels($values, $levels=5)
+{
+	if (!is_array($values) || !$count = sizeof($values))
+	{
+		return array();
+	}
+
+	$total = $summation = 0;
+	$results = array();
+
+	// calculate the total
+	foreach ($values AS $value)
+	{
+		$total += $value;
+	}
+
+	// calculate the mean
+	$mean = $total / $count;
+
+	// calculate the summation
+	foreach ($values AS $id => $value)
+	{
+		$summation += (($value-$mean)**2);
+	}
+
+	$sd = sqrt($summation / $count);
+
+	if ($sd)
+	{
+		$sdvalues = array();
+		$lowestsds = 0;
+		$highestsds = 0;
+
+		// find the max and min standard deviations
+		foreach ($values AS $id => $value)
+		{
+			$value = (($value - $mean) / $sd);
+			$values[$id] = $value;
+
+			$lowestsds = min($value, $lowestsds);
+			$highestsds = max($value, $highestsds);
+		}
+
+		foreach ($values AS $id => $value)
+		{
+			// normalize the std devs to 0 - 1, then map back to 1 - #levls
+			$values[$id] = round((($value - $lowestsds) / ($highestsds - $lowestsds)) * ($levels - 1)) + 1;
+		}
 	}
 	else
 	{
-		return $config['board_contact'];
+		foreach ($values AS $id => $value)
+		{
+			$values[$id] = round($levels / 2);
+		}
+	}
+
+	return $values;
+}
+
+/**
+ * Checks if Facebook is enabled, and applicable to the current request
+ *
+ * @return bool, true if Facebook code should be run for the current request
+ */
+function is_facebookenabled()
+{
+	global $vbulletin;
+	static $fb_funcs = false;
+
+	// on top of facebook being enabled, make sure we are not skipping session for this request
+	if (
+		$vbulletin->options['enablefacebookconnect']
+			AND
+		$vbulletin->options['facebookappid']
+			AND
+		$vbulletin->options['facebooksecret']
+			AND
+		!defined('SKIP_SESSIONCREATE')
+	)
+	{
+		// make sure to include facebook objects if they aren't already
+		if (!class_exists('vB_Facebook'))
+		{
+			require_once(DIR . '/includes/class_facebook.php');
+			require_once(DIR . '/includes/functions_facebook.php');
+		}
+		return true;
+	}
+	else
+	{
+		if (!$fb_funcs)
+		{
+			$fb_funcs = true;
+			// Only try and load this once.
+			require_once(DIR . '/includes/functions_facebook.php');
+		}
+		return false;
 	}
 }
 
 /**
-* Get a clickable board contact details link
-*
-* @param \phpbb\config\config	$config
-* @param string					$phpbb_root_path
-* @param string					$phpEx
-* @return string
-*/
-function phpbb_get_board_contact_link(\phpbb\config\config $config, $phpbb_root_path, $phpEx)
+ * Ensures the framework is bootstrapped.
+ */
+function bootstrap_framework()
 {
-	if ($config['contact_admin_form_enable'] && $config['email_enable'])
+	if (defined('VB_FRAMEWORK') AND VB_FRAMEWORK === true)
 	{
-		return append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=contactadmin');
+		return;
+	}
+
+	require_once(DIR . '/includes/class_bootstrap_framework.php');
+	vB_Bootstrap_Framework::init();
+
+}
+
+/** Checks to see if the current user has at least read access to the CMS root node.
+*
+* @return	boolean
+**/
+
+function can_see_cms()
+{
+	global $vbulletin;
+
+	if (!$vbulletin->products['vbcms'])
+	{
+		return false;
+	}
+
+	if (class_exists('vBCMS_Permissions', false))
+	{
+		return vBCMS_Permissions::canView(1);
+	}
+
+	$ids = array();
+	$rawids = explode(',', $vbulletin->userinfo['usergroupid'] . ',' . $vbulletin->userinfo['membergroupids']);
+	foreach ($rawids AS $id)
+	{
+		if (($id = intval($id)) > 0)
+		{
+			$ids[] = $id;
+		}
+	}
+
+	if (!empty($ids))
+	{
+		$perms = $vbulletin->db->query_first("
+			SELECT MAX(permissions & 1) AS perm
+			FROM " . TABLE_PREFIX . "cms_permissions
+			WHERE nodeid = 1 AND usergroupid IN (" . implode(',', $ids) . ")
+		");
+
+		return (intval($perms['perm']) > 0);
+	}
+
+	return false;
+}
+
+/**
+ * Clear out autosave content .. we need this all over the place
+ */
+function clear_autosave_text($contenttypeid, $contentid, $parentcontentid, $userid)
+{
+	global $vbulletin;
+
+	$vbulletin->db->query_write("
+		DELETE FROM " . TABLE_PREFIX . "autosave
+		WHERE
+			contenttypeid = '" . $vbulletin->db->escape_string($contenttypeid) . "'
+				AND
+			contentid = " . intval($contentid) . "
+				AND
+			parentcontentid = " . intval($parentcontentid) . "
+				AND
+			userid = " . intval($userid) . "
+	");
+}
+
+/**
+ * Write mobile device usage ..
+ */
+function post_vb_api_details($contenttype, $contentid)
+{
+	global $vbulletin;
+
+	if (defined('VB_API') AND VB_API === true)
+	{
+		if ($contenttypeid = vB_Types::instance()->getContentTypeID($contenttype))
+		{
+			$vbulletin->db->query_write("
+				INSERT INTO " . TABLE_PREFIX . "apipost
+					(
+						contenttypeid, contentid, userid, clientname, clientversion, platformname, platformversion
+					)
+				VALUES
+					(
+						{$contenttypeid},
+						{$contentid},
+						{$vbulletin->userinfo['userid']},
+						'" . $vbulletin->db->escape_string($vbulletin->apiclient['clientname']) . "',
+						'" . $vbulletin->db->escape_string($vbulletin->apiclient['clientversion']) . "',
+						'" . $vbulletin->db->escape_string($vbulletin->apiclient['platformname']) . "',
+						'" . $vbulletin->db->escape_string($vbulletin->apiclient['platformversion']) . "'
+					)
+			");
+		}
+	}
+}
+
+/**
+* Determines if the server is over the defined load limits
+*
+* @return	bool
+*/
+function server_overloaded()
+{
+	global $vbulletin;
+	if (strtoupper(substr(PHP_OS, 0, 3)) != 'WIN' AND $vbulletin->options['loadlimit'] > 0)
+	{
+		if (!is_array($vbulletin->loadcache) OR $vbulletin->loadcache['lastcheck'] < (TIMENOW - $vbulletin->options['recheckfrequency']))
+		{
+			update_loadavg();
+		}
+		if ($vbulletin->loadcache['loadavg'] > $vbulletin->options['loadlimit'])
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Wrapper for the PHP function var_export to work around PHP bug #52534. See: http://bugs.php.net/bug.php?id=52534
+ *
+ * @param	mixed	The variable to be exported
+ * @param	bool	Whether or not to return the output
+ * @param	int	Recursion level (for internal function recursive calls only)
+ *
+ * @return	mixed	Retuns the exported value, or null
+ */
+function vb_var_export($expression, $return = false, $level = 0)
+{
+	// Bug was fixed in PHP 5.3 so we dont need this (its unsed anyway).
+	trigger_error('Function removed, use PHP var_export() instead.', E_USER_ERROR);
+}
+
+/**
+* Get the CMS Node a thread is associated with.
+*
+* @param	int	Thread id
+*
+* @return	int The nodeid or zero if the thread isnt associated with a node
+*/
+function get_nodeFromThreadid($threadid)
+{
+	global $vbulletin;
+
+	// No CMS installed, return 0.
+	if (!$vbulletin->products['vbcms'])
+	{
+		return 0;
+	}
+
+	$threadid = intval($threadid);
+	$data = $vbulletin->db->query_first_slave("
+		SELECT nodeid
+		FROM " . TABLE_PREFIX . "cms_nodeinfo
+		WHERE associatedthreadid = $threadid
+		LIMIT 1
+	");
+
+	return intval($data['nodeid']);
+}
+
+/**
+* Verify the threadid associated with a CMS Node.
+*
+* @param	int	Thread id
+* @param	int	Node id
+*
+* @return	bool True if the nodes associated threadid matches the supplied node id
+*/
+function verify_threadNode($threadid, $nodeid)
+{
+	global $vbulletin;
+
+	// No CMS installed, return false.
+	if (!$vbulletin->products['vbcms'])
+	{
+		return false;
+	}
+
+	$nodeid = intval($nodeid);
+	$data = $vbulletin->db->query_first_slave("
+		SELECT associatedthreadid AS threadid
+		FROM " . TABLE_PREFIX . "cms_nodeinfo
+		WHERE nodeid = $nodeid
+		LIMIT 1
+	");
+
+	return intval($data['threadid']) == $threadid;
+}
+
+/*
+* Create a comma separated values (csv) list.
+*
+* @param	mixed	The input, can be a string, array or serialized string
+* @param	bool	Return zero if the list would otherwise be empty
+* @param	bool	Remove null, zero, false elements.
+* @param	bool	Remove duplicates from the list
+*
+* @return	string	the redirect url (or false).
+*/
+function make_csv_list($list, $zero = true, $filter = true, $unique = true)
+{
+	if (is_string($list) 
+	AND substr($list,0,2) == 'a:')
+	{
+		$list = vb_unserialize($list);
+	}
+
+	if (is_array($list))
+	{
+		$array = array_map('intval',$list);
 	}
 	else
 	{
-		return 'mailto:' . htmlspecialchars($config['board_contact'], ENT_COMPAT);
+		$array = array_map('intval', explode(',', trim($list)));
+	}
+
+	if ($unique)
+	{
+		$array = array_unique($array);
+	}
+
+	if ($filter)
+	{
+		$array = array_filter($array);
+	}
+
+	$csv = trim(implode(',', $array));
+
+	if (!$csv and $zero)
+	{
+		$csv = '0';
+	}
+
+	return $csv;
+}
+
+/**
+* Compares two version strings. Returns true if the first parameter is
+* newer than the second.
+*
+* @param	string	Version string; usually the latest version
+* @param	string	Version string; usually the current version
+* @param	bool	Flag to allow check if the versions are the same
+*
+* @return	bool	True if the first argument is newer than the second, or if the check_same is true and the versions are the equals
+*/
+function is_newer_version($new_version_str, $cur_version_str, $check_same = false)
+{
+	// if they're the same, don't even bother
+	if ($cur_version_str != $new_version_str)
+	{
+		$cur_version = fetch_version_array($cur_version_str);
+		$new_version = fetch_version_array($new_version_str);
+
+		// iterate parts
+		for ($i = 0; $i <= 5; $i++)
+		{
+			if ($new_version["$i"] != $cur_version["$i"])
+			{
+				// true if newer is greater
+				return ($new_version["$i"] > $cur_version["$i"]);
+			}
+		}
+	}
+	else if ($check_same)
+	{
+		return true;
+	}
+
+	return false;
+}
+function fetch_version_array($version)
+{
+	// parse for a main and subversion
+	if (preg_match('#^([a-z]+ )?([0-9\.]+)[\s-]*([a-z].*)$#i', trim($version), $match))
+	{
+		$main_version = $match[2];
+		$sub_version = $match[3];
+	}
+	else
+	{
+		$main_version = $version;
+		$sub_version = '';
+	}
+
+	$version_bits = explode('.', $main_version);
+
+	// pad the main version to 4 parts (1.1.1.1)
+	if (sizeof($version_bits) < 4)
+	{
+		for ($i = sizeof($version_bits); $i < 4; $i++)
+		{
+			$version_bits["$i"] = 0;
+		}
+	}
+
+	// default sub-versions
+	$version_bits[4] = 0; // for alpha, beta, rc, pl, etc
+	$version_bits[5] = 0; // alpha, beta, etc number
+
+	if (!empty($sub_version))
+	{
+		// match the sub-version
+		if (preg_match('#^(A|ALPHA|B|BETA|G|GAMMA|RC|RELEASE CANDIDATE|GOLD|STABLE|FINAL|PL|PATCH LEVEL)\s*(\d*)\D*$#i', $sub_version, $match))
+		{
+			switch (strtoupper($match[1]))
+			{
+				case 'A':
+				case 'ALPHA';
+					$version_bits[4] = -4;
+					break;
+
+				case 'B':
+				case 'BETA':
+					$version_bits[4] = -3;
+					break;
+
+				case 'G':
+				case 'GAMMA':
+					$version_bits[4] = -2;
+					break;
+
+				case 'RC':
+				case 'RELEASE CANDIDATE':
+					$version_bits[4] = -1;
+					break;
+
+				case 'PL':
+				case 'PATCH LEVEL';
+					$version_bits[4] = 1;
+					break;
+
+				case 'GOLD':
+				case 'STABLE':
+				case 'FINAL':
+				default:
+					$version_bits[4] = 0;
+					break;
+			}
+
+			$version_bits[5] = $match[2];
+		}
+	}
+
+	// sanity check -- make sure each bit is an int
+	for ($i = 0; $i <= 5; $i++)
+	{
+		$version_bits["$i"] = intval($version_bits["$i"]);
+	}
+
+	return $version_bits;
+}
+
+/**
+ * Used as callback of preg_replace_callback to convert_unicode_char_to_charset function 
+ */
+class Convert_unicode_char_to_charset_callback
+{
+	private $charset;
+	private $hexdecode;
+
+	public function __construct($charset, $hexdecode = false)
+	{
+		$this->charset = $charset;
+		$this->hexdecode = $hexdecode;
+	}
+
+	public function callback($matches)
+	{
+		if ($this->hexdecode)
+		{
+			$matches[1] = hexdec($matches[1]);
+		}
+
+		return convert_unicode_char_to_charset($matches[1], $this->charset);
 	}
 }
+
+function css_escape_string($string)
+{
+	static $map = null;
+	//url(<something>) is valid.
+
+	$checkstr = strtolower(trim($string));
+	$add_url = false;
+	if ((substr($checkstr, 0, 4) == 'url(') AND (substr($checkstr,-1,1) == ')'))
+	{
+		//we need to leave the "url()" part alone.
+		$add_url = true;
+		$string = trim($string);
+		$string = substr($string,4, strlen($string)- 5);
+		if ((($string[0] == '"') AND (substr($checkstr,-1,1) == '"'))
+			OR
+			(($string[0] == "'") AND (substr($checkstr,-1,1) == "'")))
+		{
+			$string = substr($string,1, strlen($string)- 2);
+		}
+	}
+
+	if(is_null($map))
+	{
+		$chars = array(
+			'\\', '!', '@', '#', '$', '%', '^',  '*', '"', "'",
+			'<', '>', ',', '`', '~','/','&', '.',':', ')','(', ';'
+		);
+
+		foreach ($chars as $char)
+		{
+			$map[$char] = '\\' . dechex(ord($char)) . ' ';
+		}
+		//var_dump($map);
+	}
+
+	$string = str_replace(array_keys($map), $map, $string);
+
+	//add back the url() if we need it.
+	if ($add_url)
+	{
+		$string = 'url(\'' . $string . '\')';
+	}
+	return $string;
+}
+
+// #############################################################################
+/**
+* Formats a number with user's own decimal and thousands chars
+*
+* @param	mixed	Number to be formatted: integer / 8MB / 16 GB / 6.0 KB / 3M / 5K / ETC
+* @param	integer	Number of decimal places to display
+* @param	boolean	Special case for byte-based numbers
+*
+* @return	mixed	The formatted number
+*/
+function vb_number_format($number, $decimals = 0, $bytesize = false, $decimalsep = null, $thousandsep = null)
+{
+	global $vbulletin, $vbphrase;	
+
+	$type = '';
+
+	if (empty($number))
+	{
+		return 0;
+	}
+	else if (preg_match('#^(\d+(?:\.\d+)?)(?>\s*)([mkg])b?$#i', trim($number), $matches))
+	{
+		switch(strtolower($matches[2]))
+		{
+			case 'g':
+				$number = $matches[1] * 1073741824;
+				break;
+			case 'm':
+				$number = $matches[1] * 1048576;
+				break;
+			case 'k':
+				$number = $matches[1] * 1024;
+				break;
+			default:
+				$number = $matches[1] * 1;
+		}
+	}
+
+	if ($bytesize)
+	{
+		if ($number >= 1073741824)
+		{
+			$number = $number / 1073741824;
+			$decimals = 2;
+			$type = " $vbphrase[gigabytes]";
+		}
+		else if ($number >= 1048576)
+		{
+			$number = $number / 1048576;
+			$decimals = 2;
+			$type = " $vbphrase[megabytes]";
+		}
+		else if ($number >= 1024)
+		{
+			$number = $number / 1024;
+			$decimals = 1;
+			$type = " $vbphrase[kilobytes]";
+		}
+		else
+		{
+			$decimals = 0;
+			$type = " $vbphrase[bytes]";
+		}
+	}
+
+	if ($decimalsep === null)
+	{
+		$decimalsep = $vbulletin->userinfo['lang_decimalsep'];
+	}
+	if ($thousandsep === null)
+	{
+		$thousandsep = $vbulletin->userinfo['lang_thousandsep'];
+	}
+
+	return str_replace('_', '&nbsp;', number_format($number, $decimals, $decimalsep, $thousandsep)) . $type;
+}
+
+/*
+VBIV-11070
+Wrapper for Base64 operations due to some hosts
+now disabling these functions. vBulletin needs them.
+*/
+function vb_base64_encode($string)
+{
+	if (function_exists('base64_encode'))
+	{
+		// Run the PHP Version
+		return base64_encode($string);
+	}
+	else
+	{
+		// Run Custom Version
+		$enc1 = $enc2 = $enc3 = $enc4 = $chr1 = $chr2 = $chr3 = $return = '';
+		$i = 0;
+		$base64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+
+		while($i < strlen($string))
+		{
+			$chr1 = ord(substr($string, $i++, 1));
+			$chr2 = ord(substr($string, $i++, 1));
+			$chr3 = ord(substr($string, $i++, 1));
+
+			$enc1 = $chr1 >> 2;
+			$enc2 = (($chr1 & 3) << 4) | ($chr2 >> 4);
+			$enc3 = (($chr2 & 15) << 2) | ($chr3 >> 6);
+			$enc4 = $chr3 & 63;
+
+			$return[] = substr($base64, $enc1, 1) . substr($base64, $enc2, 1) . substr($base64, $enc3, 1) . substr($base64, $enc4, 1);
+		}
+
+		$return = join('', $return);
+
+		switch(strlen($string) % 3)
+		{
+	        case 1:
+	            $return = substr($return, 0, -2) . '==';
+	        break;
+
+	        case 2:
+	            $return = substr($return, 0, -1) . '=';
+	        break;
+	    }
+
+		return $return;
+	}
+}
+
+function vb_base64_decode($string)
+{
+	if (function_exists('base64_decode'))
+	{
+		// Run the PHP Version
+		return base64_decode($string);
+	}
+	else
+	{
+		// Run Custom Version
+		$enc1 = $enc2 = $enc3 = $enc4 = $chr1 = $chr2 = $chr3 = $return = '';
+		$i = 0;
+		$base64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+		$return = array();
+
+		while($i < strlen($string))
+		{
+			$enc1 = strrpos($base64, substr($string, $i++, 1));
+			$enc2 = strrpos($base64, substr($string, $i++, 1));
+			$enc3 = strrpos($base64, substr($string, $i++, 1));
+			$enc4 = strrpos($base64, substr($string, $i++, 1));
+			$chr1 = ($enc1 << 2) | ($enc2 >> 4);
+			$chr2 = (($enc2 & 15) << 4) | ($enc3 >> 2);
+			$chr3 = (($enc3 & 3) << 6) | $enc4;
+
+			if ($enc3 == 64)
+			{
+				$return[] = chr($chr1);
+			}
+			else if ($enc4 == 64)
+			{
+				$return[] = chr($chr1) . chr($chr2);
+			}
+			else
+			{
+				$return[] = chr($chr1) . chr($chr2) . chr($chr3);
+			}
+		}
+
+		$return = join('', $return);
+
+		return $return;
+	}
+}
+
+function convert_array_utf8($data, $charset = '')
+{
+	$result = array();
+	
+	if (empty($charset))
+	{
+		$charset = vB_Template_Runtime::fetchStyleVar('charset');
+	}
+
+	if (is_array($data) AND !empty($data))
+	{
+		foreach($data AS $name => $value)
+		{
+			if (is_array($value))
+			{
+				$result[$name] = convert_array_utf8($data[$name], $charset);
+			}
+			else
+			{
+				/* Try converting to utf8
+				//IGNORE tells it to discard any failed characters */
+				$result[$name] = iconv($charset, 'UTF-8//IGNORE', $value);
+			}
+		}
+	}
+	
+	return $result;
+}
+
+/*
+vB Version of ip2long, this can accept IPv6 or IPv4.
+If $convert is false it acts similar to the php function,
+the difference being it will return 0 for a valid IPv6 address, not false.
+If $convert is true it will return the unsigned (non negative) integer value, via sprintf.
+*/
+function vb_ip2long($ipaddress, $convert = false)
+{
+	$valid = get_iptype($ipaddress);
+	
+	if ($valid == 4)
+	{
+		if (!$convert)
+		{
+			return ip2long($ipaddress); // May be negative
+		}
+		else
+		{
+			return sprintf('%u', ip2long($ipaddress)); // Positive number only
+		}
+	}
+	else if ($valid == 6)
+	{
+		/* 
+		Just return a dummy value of zero. 
+		Valid IPv6 addresses cannot be converted to a 32 bit integer.
+		This isnt particularly great, but there are not really many options here. 
+		*/
+
+		return 0; 
+	}
+	else
+	{
+		return false; // Not a valid IP address
+	}
+}
+
+/*======================================================================*\
+|| ####################################################################
+|| # $Revision: 93880 $
+|| # $Date: 2017-05-01 05:53:57 -0700 (Mon, 01 May 2017) $
+|| ####################################################################
+\*======================================================================*/
